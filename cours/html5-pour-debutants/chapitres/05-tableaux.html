@@ -213,19 +213,21 @@ tbody th {
 &lt;/table&gt;</code></pre></div><div class="callout exercise"><strong>Défi progressif. </strong>Ajoutez une troisième colonne « Capacité spéciale ». Donnez un en-tête explicite à cette colonne et renseignez les deux personnages.</div><div class="callout errors"><strong>Point de vigilance. </strong>Évitez les tableaux utilisés uniquement pour aligner des blocs. Une grille CSS ou Flexbox est plus adaptée et plus souple sur mobile.</div></section><h2>Exercice pratique exécutable</h2>
 <div class="exo">
 <p class="exo-title">Construire un tableau de données accessible</p>
-<p>Réalisez un tableau accessible avec une légende, deux en-têtes de colonne et une ligne de données. Utilisez aussi un en-tête de ligne avec <code>scope="row"</code>.</p>
+<p>Le squelette contient déjà deux en-têtes de colonne. Complétez la légende <code>caption</code>, puis vérifiez que la ligne de données possède un en-tête de ligne <code>th scope="row"</code> et une cellule de valeur <code>td</code>.</p>
 <div class="hp" data-checks='[{"selector":"table &gt; caption","label":"Le tableau possède une légende"},{"selector":"thead th[scope=col]:nth-child(2)","label":"Les colonnes sont annoncées avec scope=col"},{"selector":"tbody tr th[scope=row]","label":"La ligne possède un en-tête avec scope=row"},{"selector":"tbody tr td:nth-child(1)","label":"La ligne contient une cellule de valeur"}]'>
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;table&gt;
   &lt;!-- Ajoutez une légende caption --&gt;
   &lt;thead&gt;
     &lt;tr&gt;
-      &lt;!-- Ajoutez deux cellules d’en-tête th --&gt;
+      &lt;th scope="col"&gt;Navigateur&lt;/th&gt;
+      &lt;th scope="col"&gt;Moteur&lt;/th&gt;
     &lt;/tr&gt;
   &lt;/thead&gt;
   &lt;tbody&gt;
     &lt;tr&gt;
-      &lt;!-- Ajoutez deux cellules td --&gt;
+      &lt;th scope="row"&gt;Firefox&lt;/th&gt;
+      &lt;td&gt;Gecko&lt;/td&gt;
     &lt;/tr&gt;
   &lt;/tbody&gt;
 &lt;/table&gt;</textarea>
@@ -233,11 +235,21 @@ tbody th {
 <div aria-live="polite" class="pg-out"></div>
 </div>
 <p>Complétez le code, cliquez sur « Exécuter et tester », puis vérifiez que tous les tests affichent ✔. Vous pouvez modifier le code autant de fois que nécessaire.</p>
-<details class="exo-hint"><summary>Indice</summary><p>La structure attendue est table, caption, thead avec th, puis tbody avec td.</p></details>
+<details class="exo-hint"><summary>Indice</summary><p>Ajoutez <code>caption</code> juste après <code>table</code>. Dans <code>tbody</code>, utilisez un <code>th scope="row"</code> pour le nom du navigateur, puis un seul <code>td</code> pour son moteur.</p></details>
 <details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;table&gt;
   &lt;caption&gt;Navigateurs utilisés pour tester le site&lt;/caption&gt;
-  &lt;thead&gt;&lt;tr&gt;&lt;th scope="col"&gt;Navigateur&lt;/th&gt;&lt;th scope="col"&gt;Moteur&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
-  &lt;tbody&gt;&lt;tr&gt;&lt;td&gt;Firefox&lt;/td&gt;&lt;td&gt;Gecko&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th scope="col"&gt;Navigateur&lt;/th&gt;
+      &lt;th scope="col"&gt;Moteur&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;th scope="row"&gt;Firefox&lt;/th&gt;
+      &lt;td&gt;Gecko&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
 &lt;/table&gt;</code></pre></div></details>
 </div>
 <h2 id="mini-projet">Mini-projet fil rouge · étape 5/10 : Le tableau des commandes</h2>
