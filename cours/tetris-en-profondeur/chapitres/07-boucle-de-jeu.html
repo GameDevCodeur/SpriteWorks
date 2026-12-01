@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 7 — La boucle de jeu à pas fixe, la gravité et le verrouillage · Tetris — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <script>window.SW_MODULE = 3; window.SW_MODULE_TITLE = "Hasard, temps et entrées";</script>
+  <script src="../gate.js" defer></script>
+  <link rel="stylesheet" href="../playground.css" />
+  <link rel="stylesheet" href="../live.css" />
+  <script src="../playground.js" defer></script>
+  <script src="../quiz.js" defer></script>
+  <script src="../live.js" defer></script>
+  <script src="../progress.js" defer></script>
+  <script src="../autosave.js" defer></script>
+  <script src="../stepper.js" defer></script>
+  <script src="../sandbox.js" defer></script>
+  <script src="../classdiag.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 7 sur 20 · 50 min</span><h1>La boucle de jeu à pas fixe, la gravité et le verrouillage</h1><p class="section-subtitle">Hasard, temps et entrées</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Écrire une boucle de jeu indépendante de la fréquence d'écran</li><li>Calculer la gravité d'après le niveau</li><li>Implémenter le délai de verrouillage (lock delay)</li></ul></div>
+        <p>Jusqu'ici, nous avons utilisé <code>setInterval</code>. C'est insuffisant : la fréquence d'un écran varie (60, 120, 144 Hz), les onglets inactifs sont ralentis, et un jeu dont la vitesse dépend de la machine est injuste et impossible à tester. La solution classique est la <strong>boucle à pas fixe</strong> : la simulation avance par petits pas de durée <em>constante</em>, tandis que l'affichage s'adapte.</p>
+        <h2>1. L'accumulateur</h2>
+        <p><code>requestAnimationFrame(frame)</code> appelle <code>frame(now)</code> avant chaque affichage, avec l'heure en millisecondes. On calcule le temps écoulé depuis la dernière image et on l'<strong>ajoute à un accumulateur</strong> ; tant que l'accumulateur contient au moins un pas (<code>STEP</code>), on exécute <code>update(STEP)</code> et on le retire. Une machine rapide fait un pas par image ; une machine lente en fait plusieurs d'un coup. Dans les deux cas, le jeu vit <em>exactement</em> à la même vitesse.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">const STEP = 10;        // pas de simulation (ms) — un nombre rond pour des résultats lisibles
+
+function simulate(frameTimes, cap = 250) {
+  let accumulator = 0, updates = 0;
+  for (const dt of frameTimes) {
+    accumulator += Math.min(dt, cap);        // plafond contre les très longues images
+    while (accumulator &gt;= STEP) {
+      updates++;                              // ici : update(STEP)
+      accumulator -= STEP;
+    }
+  }
+  return updates;
+}
+
+const at100fps = Array(300).fill(10);                       // 3 secondes à 100 images/s
+const at30fps = Array(100).fill(30);                        // 3 secondes à 30 images/s
+const irregular = Array(50).fill([5, 25, 10, 20]).flat();   // 3 secondes, cadence chaotique
+
+const results = [at100fps, at30fps, irregular].map((frames) =&gt; simulate(frames));
+console.log('pas de simulation :', results.join(' / '));
+console.log('identiques :', new Set(results).size === 1);
+
+// Onglet endormi : une seule « image » de 5 secondes
+console.log('sans plafond :', simulate([5000], Infinity), 'pas d\'un coup');
+console.log('avec plafond de 250 ms :', simulate([5000]), 'pas');</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout"><strong>À savoir.</strong> <strong>Pourquoi plafonner ?</strong> Si une image dure très longtemps (onglet en arrière-plan), l'accumulateur contiendrait des milliers de pas : le jeu rattraperait le temps perdu d'un coup, et ce rattrapage peut lui-même durer plus longtemps que le temps simulé, c'est la « spirale de la mort ». Le plafond de 250 ms coupe court : le jeu ralentit au lieu de s'emballer.</div>
+        <figure class="diagram"><svg viewBox="0 0 760 300" role="img" aria-label="L'accumulateur : des images irrégulières, des pas de simulation réguliers (STEP = 10 ms)" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs></defs><rect width="760" height="300" rx="10" fill="#0f1411"/><line x1="80" y1="120" x2="720.0" y2="120" stroke="#8aa096" stroke-width="1.5"/><line x1="80.0" y1="112" x2="80.0" y2="128" stroke="#e5c07b" stroke-width="2"/><line x1="144.0" y1="112" x2="144.0" y2="128" stroke="#e5c07b" stroke-width="2"/><line x1="208.0" y1="112" x2="208.0" y2="128" stroke="#e5c07b" stroke-width="2"/><line x1="272.0" y1="112" x2="272.0" y2="128" stroke="#e5c07b" stroke-width="2"/><line x1="336.0" y1="112" x2="336.0" y2="128" stroke="#e5c07b" stroke-width="2"/><line x1="400.0" y1="112" x2="400.0" y2="128" stroke="#e5c07b" stroke-width="2"/><line x1="464.0" y1="112" x2="464.0" y2="128" stroke="#e5c07b" stroke-width="2"/><line x1="528.0" y1="112" x2="528.0" y2="128" stroke="#e5c07b" stroke-width="2"/><line x1="592.0" y1="112" x2="592.0" y2="128" stroke="#e5c07b" stroke-width="2"/><line x1="656.0" y1="112" x2="656.0" y2="128" stroke="#e5c07b" stroke-width="2"/><line x1="720.0" y1="112" x2="720.0" y2="128" stroke="#e5c07b" stroke-width="2"/><text x="18" y="100" font-size="12" fill="#e5c07b" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">pas</text><text x="18" y="80" font-size="12" fill="#ba68c8" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">images</text><line x1="80.0" y1="60" x2="80.0" y2="120" stroke="#ba68c8" stroke-width="2" stroke-dasharray="4 3"/><circle cx="80.0" cy="60" r="4" fill="#ba68c8" stroke="none"/><line x1="240.0" y1="60" x2="240.0" y2="120" stroke="#ba68c8" stroke-width="2" stroke-dasharray="4 3"/><circle cx="240.0" cy="60" r="4" fill="#ba68c8" stroke="none"/><text x="160.0" y="160" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">dt = 25</text><text x="160.0" y="178" font-size="12.5" fill="#2aa379" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">2 pas</text><line x1="304.0" y1="60" x2="304.0" y2="120" stroke="#ba68c8" stroke-width="2" stroke-dasharray="4 3"/><circle cx="304.0" cy="60" r="4" fill="#ba68c8" stroke="none"/><text x="272.0" y="160" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">dt = 10</text><text x="272.0" y="178" font-size="12.5" fill="#2aa379" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">1 pas</text><line x1="464.0" y1="60" x2="464.0" y2="120" stroke="#ba68c8" stroke-width="2" stroke-dasharray="4 3"/><circle cx="464.0" cy="60" r="4" fill="#ba68c8" stroke="none"/><text x="384.0" y="160" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">dt = 25</text><text x="384.0" y="178" font-size="12.5" fill="#2aa379" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">3 pas</text><line x1="528.0" y1="60" x2="528.0" y2="120" stroke="#ba68c8" stroke-width="2" stroke-dasharray="4 3"/><circle cx="528.0" cy="60" r="4" fill="#ba68c8" stroke="none"/><text x="496.0" y="160" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">dt = 10</text><text x="496.0" y="178" font-size="12.5" fill="#2aa379" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">1 pas</text><line x1="688.0" y1="60" x2="688.0" y2="120" stroke="#ba68c8" stroke-width="2" stroke-dasharray="4 3"/><circle cx="688.0" cy="60" r="4" fill="#ba68c8" stroke="none"/><text x="608.0" y="160" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">dt = 25</text><text x="608.0" y="178" font-size="12.5" fill="#2aa379" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">2 pas</text><text x="380" y="225" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Machine rapide : 1 pas par image · machine lente : plusieurs pas d'un coup.</text><text x="380" y="250" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Le reste (accumulator) est conservé pour l'image suivante : aucun temps perdu.</text><text x="380" y="278" font-size="12.5" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Plafond de 250 ms par image : évite la « spirale de la mort » après un onglet en veille.</text></svg><figcaption><strong>Schéma.</strong> Des images irrégulières (traits violets) et des pas de simulation réguliers (traits jaunes). Chaque image exécute autant de pas que le temps écoulé le permet et garde le reste.</figcaption></figure>
+        <h2>2. La gravité</h2>
+        <p>La guideline donne la durée d'une chute d'une ligne selon le niveau : <code>(0,8 − (niveau − 1) × 0,007)<sup>niveau − 1</sup></code> secondes. Elle décroît de manière exponentielle : le niveau 1 descend d'une ligne par seconde, le niveau 15 en vingt fois par seconde.</p>
+        <figure class="diagram"><svg viewBox="0 0 760 300" role="img" aria-label="Gravité : durée (ms) d'une chute d'une ligne selon le niveau" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs></defs><rect width="760" height="300" rx="10" fill="#0f1411"/><line x1="70" y1="230" x2="710" y2="230" stroke="#8aa096" stroke-width="1.5"/><line x1="70" y1="30" x2="70" y2="230" stroke="#8aa096" stroke-width="1.5"/><path d="M70.0,30.0 L115.7,71.4 L161.4,106.4 L207.1,135.5 L252.9,159.0 L298.6,177.6 L344.3,192.1 L390.0,203.1 L435.7,211.2 L481.4,217.2 L527.1,221.4 L572.9,224.4 L618.6,226.4 L664.3,227.7 L710.0,228.6" stroke="#2aa379" stroke-width="2.5" fill="none"/><circle cx="70.0" cy="30.0" r="3.5" fill="#e5c07b" stroke="none"/><text x="70.0" y="248" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">1</text><circle cx="115.71428571428572" cy="71.4" r="3.5" fill="#e5c07b" stroke="none"/><text x="115.71428571428572" y="248" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">2</text><circle cx="161.42857142857144" cy="106.4408" r="3.5" fill="#e5c07b" stroke="none"/><text x="161.42857142857144" y="248" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">3</text><circle cx="207.14285714285714" cy="135.45417220000002" r="3.5" fill="#e5c07b" stroke="none"/><text x="207.14285714285714" y="248" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">4</text><circle cx="252.85714285714286" cy="158.9606143488" r="3.5" fill="#e5c07b" stroke="none"/><text x="252.85714285714286" y="248" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">5</text><circle cx="298.57142857142856" cy="177.599290004375" r="3.5" fill="#e5c07b" stroke="none"/><text x="298.57142857142856" y="248" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">6</text><circle cx="344.2857142857143" cy="192.06455093345636" r="3.5" fill="#e5c07b" stroke="none"/><text x="344.2857142857143" y="248" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">7</text><circle cx="390.0" cy="203.05305383688827" r="3.5" fill="#e5c07b" stroke="none"/><text x="390.0" y="248" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">8</text><circle cx="435.7142857142857" cy="211.22355021915746" r="3.5" fill="#e5c07b" stroke="none"/><text x="435.7142857142857" y="248" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">9</text><circle cx="481.42857142857144" cy="217.16968300802884" r="3.5" fill="#e5c07b" stroke="none"/><text x="481.42857142857144" y="248" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">10</text><circle cx="527.1428571428571" cy="221.40474834059287" r="3.5" fill="#e5c07b" stroke="none"/><text x="527.1428571428571" y="248" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">11</text><circle cx="572.8571428571429" cy="224.35646443975767" r="3.5" fill="#e5c07b" stroke="none"/><text x="572.8571428571429" y="248" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">12</text><circle cx="618.5714285714286" cy="226.36933429129644" r="3.5" fill="#e5c07b" stroke="none"/><text x="618.5714285714286" y="248" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">13</text><circle cx="664.2857142857143" cy="227.71213153063852" r="3.5" fill="#e5c07b" stroke="none"/><text x="664.2857142857143" y="248" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">14</text><circle cx="710.0" cy="228.58827675581315" r="3.5" fill="#e5c07b" stroke="none"/><text x="710.0" y="248" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">15</text><line x1="66" y1="230.0" x2="70" y2="230.0" stroke="#8aa096" stroke-width="1.5"/><text x="62" y="234.0" font-size="10.5" fill="#8aa096" text-anchor="end" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">0</text><line x1="66" y1="180.0" x2="70" y2="180.0" stroke="#8aa096" stroke-width="1.5"/><text x="62" y="184.0" font-size="10.5" fill="#8aa096" text-anchor="end" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">250</text><line x1="66" y1="130.0" x2="70" y2="130.0" stroke="#8aa096" stroke-width="1.5"/><text x="62" y="134.0" font-size="10.5" fill="#8aa096" text-anchor="end" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">500</text><line x1="66" y1="80.0" x2="70" y2="80.0" stroke="#8aa096" stroke-width="1.5"/><text x="62" y="84.0" font-size="10.5" fill="#8aa096" text-anchor="end" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">750</text><line x1="66" y1="30.0" x2="70" y2="30.0" stroke="#8aa096" stroke-width="1.5"/><text x="62" y="34.0" font-size="10.5" fill="#8aa096" text-anchor="end" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">1000</text><text x="390.0" y="270" font-size="12" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">niveau</text><text x="190" y="50" font-size="12" fill="#d8e6df" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">niveau 1 : 1000 ms</text><text x="400" y="180" font-size="12" fill="#d8e6df" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">niveau 10 : ≈ 85 ms</text><text x="700" y="205" font-size="12" fill="#d8e6df" text-anchor="end" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">niveau 15 : ≈ 12 ms</text><text x="380" y="290" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Décroissance exponentielle : (0,8 − (niveau − 1) × 0,007)^(niveau − 1) secondes par ligne</text></svg><figcaption><strong>Schéma.</strong> La durée d'une chute d'une ligne diminue exponentiellement : environ 1 s au niveau 1, 85 ms au niveau 10, 12 ms au niveau 15.</figcaption></figure>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="8" aria-label="Code JavaScript modifiable">function gravityMs(level) {
+  return Math.pow(0.8 - (level - 1) * 0.007, level - 1) * 1000;
+}
+
+for (let level = 1; level &lt;= 15; level++) {
+  const ms = gravityMs(level);
+  console.log('niveau ' + level + ' : ' + ms.toFixed(1) + ' ms par ligne  (' + (1000 / ms).toFixed(2) + ' lignes/s)');
+}</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>3. Le délai de verrouillage (lock delay)</h2>
+        <p>Quand la pièce touche le sol, elle n'est pas figée tout de suite : un <strong>compte à rebours de 500 ms</strong> démarre. Pendant ce temps, le joueur peut encore la glisser ou la faire pivoter (c'est ce qui permet les manœuvres avancées). Chaque déplacement réussi <strong>relance</strong> le compte à rebours, mais seulement 15 fois, sinon on pourrait retarder indéfiniment. Si la pièce n'est plus posée (on l'a glissée au-delà d'un bord), le décompte repart de zéro.</p>
+        <figure class="diagram"><svg viewBox="0 0 760 260" role="img" aria-label="Délai de verrouillage : 500 ms, relancé par les mouvements (15 fois au plus)" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs><marker id="a19m61afef" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#61afef"/></marker><marker id="a19m2aa379" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2aa379"/></marker><marker id="a19me57373" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e57373"/></marker></defs><rect width="760" height="260" rx="10" fill="#0f1411"/><rect x="30" y="50" width="180" height="50" rx="8" fill="#161d19" stroke="#2aa379" stroke-width="1.5"/><text x="120" y="80" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Chute (gravité)</text><rect x="210" y="50" width="330" height="50" rx="8" fill="#1d2a24" stroke="#e5c07b" stroke-width="1.5"/><text x="375" y="70" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Posée : le compte à rebours tourne</text><text x="375" y="90" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">lockTimer += dt</text><rect x="540" y="50" width="190" height="50" rx="8" fill="#161d19" stroke="#e57373" stroke-width="1.5"/><text x="635" y="80" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">lockPiece()</text><line x1="210" y1="125" x2="210" y2="100" stroke="#2aa379" stroke-width="2" marker-end="url(#a19m2aa379)"/><text x="210" y="145" font-size="11.5" fill="#2aa379" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">touche le sol</text><path d="M420,100 Q420,170 300,170 Q300,130 300,104" stroke="#61afef" stroke-width="1.8" fill="none" marker-end="url(#a19m61afef)"/><text x="360" y="190" font-size="12" fill="#61afef" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">déplacement ou rotation réussi : lockTimer = 0, lockResets++</text><path d="M470,100 Q470,125 520,125 Q535,125 538,102" stroke="#e57373" stroke-width="1.8" fill="none" marker-end="url(#a19me57373)"/><text x="600" y="128" font-size="12" fill="#e57373" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">lockTimer ≥ 500 ms</text><text x="380" y="225" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Si la pièce n'est plus posée (glissée au-delà d'un bord) : retour à la chute, compteur à zéro.</text><text x="380" y="247" font-size="12.5" fill="#d8e6df" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Limite de 15 relances : sinon on pourrait retarder le verrouillage indéfiniment.</text></svg><figcaption><strong>Schéma.</strong> Une fois la pièce posée, un compte à rebours de 500 ms démarre. Un déplacement réussi le relance (15 fois au plus). Quand il expire, la pièce est verrouillée.</figcaption></figure>
+        <p>L'état du jeu est maintenant regroupé dans un objet <code>game</code>. La fonction <code>update(dt)</code> fait avancer la gravité ou le compte à rebours ; <code>lockPiece</code> fusionne la pièce et en fait apparaître une autre. Remarquez que le <strong>clavier</strong> de cette étape utilise la répétition de touches du système d'exploitation : maintenez une flèche, la pièce hésite puis file. Ce comportement dépend de vos réglages, c'est ce que le chapitre suivant corrige.</p>
+        <div class="lv" data-shell="full" data-stage="7"><div class="lv-head"><span>Essayez : modifiez le code puis exécutez (Ctrl + Entrée)</span><span class="lv-buttons"><button type="button" class="lv-run">&#9654; Exécuter</button><button type="button" class="lv-stop">&#9632; Arrêter</button><button type="button" class="lv-reset">Réinitialiser</button></span></div><textarea class="lv-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="24" aria-label="Code JavaScript modifiable">// ── Configuration ──
+const COLS = 10;       // colonnes du plateau
+const ROWS = 20;       // lignes visibles
+const CELL = 24;       // taille d'une case en pixels
+
+const COLORS = {
+  I: '#4dd0e1', O: '#ffd54f', T: '#ba68c8', S: '#81c784',
+  Z: '#e57373', J: '#64b5f6', L: '#ffb74d',
+};
+
+// ── Le canvas ──
+const $ = (id) =&gt; document.getElementById(id);
+
+// Prépare un canvas net sur les écrans haute densité : la taille interne est
+// multipliée par devicePixelRatio, la taille affichée (CSS) ne change pas.
+function setupCanvas(canvas, cols, rows, cell) {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = cols * cell * dpr;
+  canvas.height = rows * cell * dpr;
+  canvas.style.width = cols * cell + 'px';
+  canvas.style.height = rows * cell + 'px';
+  const context = canvas.getContext('2d');
+  context.scale(dpr, dpr);
+  return context;
+}
+
+const canvas = $('board');
+const ctx = setupCanvas(canvas, COLS, ROWS, CELL);
+
+// ── Le plateau ──
+// Une matrice ROWS x COLS : null = case vide, sinon la lettre de la pièce.
+function createBoard() {
+  return Array.from({ length: ROWS }, () =&gt; Array(COLS).fill(null));
+}
+
+// ── Dessin du plateau ──
+function drawCell(context, x, y, color, size = CELL) {
+  const px = x * size, py = y * size;
+  context.fillStyle = color;
+  context.fillRect(px, py, size, size);
+  context.fillStyle = 'rgba(255, 255, 255, 0.3)';          // reflet en haut
+  context.fillRect(px, py, size, 3);
+  context.fillStyle = 'rgba(0, 0, 0, 0.3)';                // ombre en bas
+  context.fillRect(px, py + size - 3, size, 3);
+}
+
+function drawBoard(board) {
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';           // la grille
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 1; x &lt; COLS; x++) { ctx.moveTo(x * CELL + 0.5, 0); ctx.lineTo(x * CELL + 0.5, ROWS * CELL); }
+  for (let y = 1; y &lt; ROWS; y++) { ctx.moveTo(0, y * CELL + 0.5); ctx.lineTo(COLS * CELL, y * CELL + 0.5); }
+  ctx.stroke();
+
+  for (let y = 0; y &lt; ROWS; y++)
+    for (let x = 0; x &lt; COLS; x++)
+      if (board[y][x]) drawCell(ctx, x, y, COLORS[board[y][x]]);
+}
+
+// ── Les tétrominos ──
+const SHAPES = {
+  I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+  O: [[1, 1], [1, 1]],
+  T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+  S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+  Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+  J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+  L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+};
+const TYPES = Object.keys(SHAPES);
+
+// Rotation horaire : transposer, puis inverser chaque ligne.
+function rotateCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse()); }
+function rotateCCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[row.length - 1 - c])); }
+
+function createPiece(type) {
+  const matrix = SHAPES[type].map((row) =&gt; [...row]);
+  const firstRow = matrix.findIndex((row) =&gt; row.some(Boolean));
+  return {
+    type, matrix, rotation: 0,
+    x: Math.floor((COLS - matrix[0].length) / 2),   // centrée
+    y: -firstRow,                                    // la première ligne pleine est sur la ligne 0
+  };
+}
+
+// ── Dessin d'une pièce ──
+function drawPiece(piece, context = ctx, size = CELL, offsetX = 0, offsetY = 0, alpha = 1) {
+  context.globalAlpha = alpha;
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    if (value) drawCell(context, piece.x + c + offsetX, piece.y + r + offsetY, COLORS[piece.type], size);
+  }));
+  context.globalAlpha = 1;
+}
+
+// ── Collisions et fusion ──
+// La pièce, décalée de (dx, dy), touche-t-elle un mur, le sol ou une case occupée ?
+function collides(board, piece, dx = 0, dy = 0, matrix = piece.matrix) {
+  for (let r = 0; r &lt; matrix.length; r++) {
+    for (let c = 0; c &lt; matrix[r].length; c++) {
+      if (!matrix[r][c]) continue;
+      const x = piece.x + c + dx;
+      const y = piece.y + r + dy;
+      if (x &lt; 0 || x &gt;= COLS || y &gt;= ROWS) return true;   // murs et sol
+      if (y &gt;= 0 &amp;&amp; board[y][x]) return true;             // (au-dessus du plateau : libre)
+    }
+  }
+  return false;
+}
+
+// Écrit les cases de la pièce dans le plateau.
+function merge(board, piece) {
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    const y = piece.y + r;
+    if (value &amp;&amp; y &gt;= 0) board[y][piece.x + c] = piece.type;
+  }));
+}
+
+// ── Rotation SRS et wall kicks ──
+// Tests de décalage SRS : [dx, dy] avec dy POSITIF VERS LE HAUT (convention de la doc SRS).
+// Clé « a&gt;b » : de l'orientation a à b (0 = initiale, 1 = droite, 2 = inversée, 3 = gauche).
+const KICKS_JLSTZ = {
+  '0&gt;1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '1&gt;0': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '1&gt;2': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '2&gt;1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '2&gt;3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+  '3&gt;2': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '3&gt;0': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '0&gt;3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+};
+const KICKS_I = {
+  '0&gt;1': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '1&gt;0': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '1&gt;2': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+  '2&gt;1': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '2&gt;3': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '3&gt;2': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '3&gt;0': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '0&gt;3': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+};
+
+// Tente la rotation (dir = 1 horaire, -1 anti-horaire) en essayant chaque décalage.
+// Renvoie le numéro du test réussi (0 à 4), ou -1 si la rotation est impossible.
+function rotatePiece(board, piece, dir) {
+  if (piece.type === 'O') return 0;                        // le carré ne change pas
+  const from = piece.rotation;
+  const to = (from + dir + 4) % 4;
+  const matrix = dir === 1 ? rotateCW(piece.matrix) : rotateCCW(piece.matrix);
+  const tests = (piece.type === 'I' ? KICKS_I : KICKS_JLSTZ)[from + '&gt;' + to];
+  for (let i = 0; i &lt; tests.length; i++) {
+    const [dx, dy] = tests[i];
+    if (!collides(board, piece, dx, -dy, matrix)) {        // -dy : notre axe y va vers le bas
+      piece.matrix = matrix;
+      piece.rotation = to;
+      piece.x += dx;
+      piece.y -= dy;
+      return i;
+    }
+  }
+  return -1;
+}
+
+// ── Hasard reproductible et sac de 7 ──
+// Générateur pseudo-aléatoire à graine (mulberry32) : même graine, même suite.
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed &gt;&gt;&gt; 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t &gt;&gt;&gt; 7), 61 | t)) ^ t;
+    return ((t ^ (t &gt;&gt;&gt; 14)) &gt;&gt;&gt; 0) / 4294967296;
+  };
+}
+
+// Le « 7-bag » : on mélange les 7 pièces (Fisher-Yates) et on les distribue une à une.
+function createBag(random) {
+  let bag = [];
+  return {
+    next() {
+      if (bag.length === 0) {
+        bag = [...TYPES];
+        for (let i = bag.length - 1; i &gt; 0; i--) {
+          const j = Math.floor(random() * (i + 1));
+          [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+      }
+      return bag.pop();
+    },
+  };
+}
+
+// ── Aperçus (pièces suivantes) ──
+const PREVIEW = 20;                       // taille des cases des aperçus
+const nextCanvas = $('next');
+const nextCtx = nextCanvas &amp;&amp; setupCanvas(nextCanvas, 4, 15, PREVIEW);
+
+// Dessine une pièce centrée dans un emplacement de 4 x 3 cases.
+function drawPreview(context, type, slotY) {
+  const matrix = SHAPES[type];
+  const rows = [], cols = [];
+  matrix.forEach((row, r) =&gt; row.forEach((v, c) =&gt; { if (v) { rows.push(r); cols.push(c); } }));
+  const w = Math.max(...cols) - Math.min(...cols) + 1;
+  const h = Math.max(...rows) - Math.min(...rows) + 1;
+  const ox = (4 - w) / 2 - Math.min(...cols);
+  const oy = slotY + (3 - h) / 2 - Math.min(...rows);
+  matrix.forEach((row, r) =&gt; row.forEach((v, c) =&gt; {
+    if (v) drawCell(context, c + ox, r + oy, COLORS[type], PREVIEW);
+  }));
+}
+
+function renderQueue(queue) {
+  if (!nextCtx) return;
+  nextCtx.clearRect(0, 0, 4 * PREVIEW, 15 * PREVIEW);
+  queue.slice(0, 5).forEach((type, i) =&gt; drawPreview(nextCtx, type, i * 3));
+}
+
+// ▼▼ NOUVEAU : État du jeu ▼▼
+const LOCK_DELAY = 500;        // ms avant verrouillage une fois la pièce posée
+const MAX_LOCK_RESETS = 15;    // nombre maximal de réinitialisations du délai
+
+function newGame(seed = Date.now()) {
+  return {
+    board: createBoard(), piece: null, queue: [], bag: createBag(mulberry32(seed)),
+    dropTimer: 0, lockTimer: 0, lockResets: 0,
+    score: 0, level: 1, over: false,
+  };
+}
+let game = newGame();
+
+const active = () =&gt; !game.over;
+
+// Sort la prochaine pièce de la file (ou une pièce imposée) et la fait apparaître.
+function spawn(type) {
+  while (game.queue.length &lt; 6) game.queue.push(game.bag.next());
+  game.piece = createPiece(type ?? game.queue.shift());
+  game.dropTimer = 0;
+  game.lockTimer = 0;
+  game.lockResets = 0;
+  if (collides(game.board, game.piece)) endGame();      // plus de place : partie perdue
+}
+
+// Durée (en ms) pour descendre d'une ligne, selon le niveau (formule « guideline »).
+function gravityMs(level) {
+  return Math.pow(0.8 - (level - 1) * 0.007, level - 1) * 1000;
+}
+
+// ▼▼ NOUVEAU : Actions du joueur ▼▼
+function onGround() { return collides(game.board, game.piece, 0, 1); }
+
+// Un déplacement réussi redonne un peu de temps à une pièce posée (limité à 15 fois).
+function resetLock() {
+  if (game.lockTimer &gt; 0 &amp;&amp; game.lockResets &lt; MAX_LOCK_RESETS) {
+    game.lockTimer = 0;
+    game.lockResets++;
+  }
+}
+
+function move(dx) {
+  if (!active() || collides(game.board, game.piece, dx, 0)) return false;
+  game.piece.x += dx;
+  resetLock();
+  return true;
+}
+
+function rotate(dir) {
+  if (!active() || rotatePiece(game.board, game.piece, dir) &lt; 0) return false;
+  resetLock();
+  return true;
+}
+
+function hardDrop() {
+  if (!active()) return;
+  let rows = 0;
+  while (!onGround()) { game.piece.y++; rows++; }
+  game.score += rows * 2;                                // 2 points par ligne en chute directe
+  lockPiece();
+}
+
+// ▼▼ NOUVEAU : Verrouillage ▼▼
+function lockPiece() {
+  merge(game.board, game.piece);
+  spawn();
+}
+
+function endGame() { game.over = true; }
+
+// ▼▼ NOUVEAU : Mise à jour (un pas de simulation) ▼▼
+function update(dt) {
+  if (!active()) return;
+  if (!onGround()) {
+    game.lockTimer = 0;
+    game.dropTimer += dt;
+    const interval = gravityMs(game.level);
+    while (game.dropTimer &gt;= interval &amp;&amp; !onGround()) {
+      game.piece.y++;
+      game.dropTimer -= interval;
+    }
+  } else {
+    game.lockTimer += dt;                                 // posée : le compte à rebours tourne
+    if (game.lockTimer &gt;= LOCK_DELAY) lockPiece();
+  }
+}
+
+// ▼▼ NOUVEAU : Clavier (version simple) ▼▼
+const KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'KeyX', 'KeyZ', 'Space']);
+
+document.addEventListener('keydown', (e) =&gt; {
+  if (!KEYS.has(e.code)) return;
+  e.preventDefault();
+  switch (e.code) {
+    case 'ArrowLeft': move(-1); break;                    // la répétition vient de l'OS...
+    case 'ArrowRight': move(1); break;
+    case 'ArrowDown': if (!onGround() &amp;&amp; active()) { game.piece.y++; game.score++; } break;
+    case 'ArrowUp': case 'KeyX': rotate(1); break;
+    case 'KeyZ': rotate(-1); break;
+    case 'Space': hardDrop(); break;
+  }
+});
+
+// ▼▼ NOUVEAU : Rendu ▼▼
+const scoreEl = $('score');
+
+function drawOverlay(lines) {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+  ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 20px system-ui, sans-serif';
+  lines.forEach((text, i) =&gt; ctx.fillText(text, COLS * CELL / 2, ROWS * CELL / 2 + i * 28));
+}
+
+function render() {
+  drawBoard(game.board);
+  if (!game.over) drawPiece(game.piece);
+  renderQueue(game.queue);
+  scoreEl.textContent = game.score;
+  if (game.over) drawOverlay(['GAME OVER']);
+}
+
+// ▼▼ NOUVEAU : Boucle de jeu à pas fixe ▼▼
+const STEP = 1000 / 60;          // un pas de simulation = 1/60 s
+let last = performance.now();
+let accumulator = 0;
+
+function frame(now) {
+  // Le plafond évite l'« avalanche » de pas après un onglet resté en veille.
+  accumulator += Math.min(now - last, 250);
+  last = now;
+  while (accumulator &gt;= STEP) {
+    update(STEP);
+    accumulator -= STEP;
+  }
+  render();
+  requestAnimationFrame(frame);
+}
+
+spawn();
+requestAnimationFrame(frame);
+</textarea><div class="lv-stage"></div><div class="lv-status" role="status"></div></div>
+        <div class="walk"><h3>Le code expliqué</h3><p class="walk-intro">Parcourez, section par section, les parties apparues ou modifiées dans ce chapitre (elles sont signalées par un commentaire dans l'éditeur ci-dessus). Chaque extrait est suivi de son explication.</p><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> État du jeu</summary><div class="walk-step"><pre><code>const LOCK_DELAY = 500;        // ms avant verrouillage une fois la pièce posée
+const MAX_LOCK_RESETS = 15;    // nombre maximal de réinitialisations du délai</code></pre><p>Deux réglages du verrouillage : 500 ms avant de figer une pièce posée, et au plus 15 relances de ce délai.</p></div><div class="walk-step"><pre><code>function newGame(seed = Date.now()) {
+  return {
+    board: createBoard(), piece: null, queue: [], bag: createBag(mulberry32(seed)),
+    dropTimer: 0, lockTimer: 0, lockResets: 0,
+    score: 0, level: 1, over: false,</code></pre><p>Tout ce qui change pendant une partie est regroupé dans <strong>un seul objet</strong> : plateau, pièce courante, file, sac, minuteurs, score, niveau. Recommencer revient à en créer un nouveau. La graine par défaut est l'heure : chaque partie est différente.</p></div><div class="walk-step"><pre><code>let game = newGame();</code></pre><p>Variable globale unique de l'état. <code>let</code> (et non <code>const</code>) pour pouvoir la remplacer au redémarrage.</p></div><div class="walk-step"><pre><code>const active = () =&gt; !game.over;</code></pre><p>Une petite fonction qui répond « le joueur peut-il agir ? ». Elle servira de garde dans toutes les actions ; on l'enrichira plus tard (pause).</p></div><div class="walk-step"><pre><code>function spawn(type) {
+  while (game.queue.length &lt; 6) game.queue.push(game.bag.next());</code></pre><p>On garde la file à 6 pièces au moins avant de tirer : le panneau « Suivantes » est donc toujours rempli.</p></div><div class="walk-step"><pre><code>  game.piece = createPiece(type ?? game.queue.shift());
+  game.dropTimer = 0;
+  game.lockTimer = 0;
+  game.lockResets = 0;
+  if (collides(game.board, game.piece)) endGame();      // plus de place : partie perdue</code></pre><p>La pièce suivante apparaît, les minuteurs sont remis à zéro, et si elle touche déjà un bloc dès son apparition, la partie est perdue. Le paramètre <code>type</code> (facultatif) servira à la réserve.</p></div><div class="walk-step"><pre><code>function gravityMs(level) {
+  return Math.pow(0.8 - (level - 1) * 0.007, level - 1) * 1000;
+}</code></pre><p>La formule officielle : la durée d'une chute d'une ligne diminue exponentiellement avec le niveau (1000 ms au niveau 1).</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Actions du joueur</summary><div class="walk-step"><pre><code>function onGround() { return collides(game.board, game.piece, 0, 1); }</code></pre><p>« La pièce repose-t-elle sur quelque chose ? » : c'est simplement <code>collides</code> une case plus bas.</p></div><div class="walk-step"><pre><code>function resetLock() {
+  if (game.lockTimer &gt; 0 &amp;&amp; game.lockResets &lt; MAX_LOCK_RESETS) {
+    game.lockTimer = 0;
+    game.lockResets++;
+  }</code></pre><p>Un déplacement réussi relance le délai de verrouillage, à condition qu'il ait déjà démarré (<code>lockTimer &gt; 0</code>) et que la limite de 15 relances ne soit pas atteinte.</p></div><div class="walk-step"><pre><code>function move(dx) {
+  if (!active() || collides(game.board, game.piece, dx, 0)) return false;
+  game.piece.x += dx;
+  resetLock();
+  return true;
+}</code></pre><p>Le garde <code>!active()</code> refuse l'action si la partie est finie ; <code>collides</code> refuse un déplacement impossible. Sinon on déplace, on relance le verrouillage et on renvoie <code>true</code> (utile pour DAS/ARR au chapitre suivant).</p></div><div class="walk-step"><pre><code>function rotate(dir) {
+  if (!active() || rotatePiece(game.board, game.piece, dir) &lt; 0) return false;
+  resetLock();
+  return true;
+}</code></pre><p>Même schéma : <code>rotatePiece</code> renvoie -1 si aucune rotation ne fonctionne, sinon la pièce a déjà été modifiée.</p></div><div class="walk-step"><pre><code>function hardDrop() {
+  if (!active()) return;
+  let rows = 0;
+  while (!onGround()) { game.piece.y++; rows++; }</code></pre><p>On descend case par case jusqu'au sol en comptant les lignes, on ajoute 2 points par ligne, puis on verrouille immédiatement la pièce, sans attendre le délai.</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Verrouillage</summary><div class="walk-step"><pre><code>function lockPiece() {
+  merge(game.board, game.piece);
+  spawn();
+}</code></pre><p>Verrouiller = fusionner la pièce dans le plateau puis faire apparaître la suivante. Le chapitre 9 y ajoutera la suppression des lignes et le score.</p></div><div class="walk-step"><pre><code>function endGame() { game.over = true; }</code></pre><p>Fin de partie : un simple drapeau. C'est <code>render()</code> qui affichera « GAME OVER » ; la logique, elle, ignore l'affichage.</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Mise à jour (un pas de simulation)</summary><div class="walk-step"><pre><code>function update(dt) {
+  if (!active()) return;</code></pre><p><code>update</code> fait avancer le jeu d'un pas de durée <code>dt</code>. Si la partie est finie, on ne fait rien.</p></div><div class="walk-step"><pre><code>  if (!onGround()) {
+    game.lockTimer = 0;
+    game.dropTimer += dt;
+    const interval = gravityMs(game.level);
+    while (game.dropTimer &gt;= interval &amp;&amp; !onGround()) {
+      game.piece.y++;
+      game.dropTimer -= interval;
+    }
+  } else {</code></pre><p>La pièce est en l'air : le minuteur de verrouillage reste à zéro et celui de gravité avance. Tant qu'il dépasse l'intervalle du niveau, la pièce descend d'une ligne ; le <code>while</code> gère le cas (rare) de plusieurs lignes dans le même pas.</p></div><div class="walk-step"><pre><code>    game.lockTimer += dt;                                 // posée : le compte à rebours tourne
+    if (game.lockTimer &gt;= LOCK_DELAY) lockPiece();</code></pre><p>La pièce est posée : le compte à rebours tourne, et quand il atteint 500 ms, on la verrouille. Un déplacement réussi peut le relancer (<code>resetLock</code>).</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Clavier (version simple)</summary><div class="walk-step"><pre><code>const KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'KeyX', 'KeyZ', 'Space']);</code></pre><p>La liste des touches gérées. On ne bloque (<code>preventDefault</code>) que celles-ci : les autres, comme F5 ou Ctrl+C, gardent leur comportement habituel.</p></div><div class="walk-step"><pre><code>    case 'ArrowLeft': move(-1); break;                    // la répétition vient de l'OS...
+    case 'ArrowRight': move(1); break;</code></pre><p>Chaque appui déplace d'une case. La répétition vient ici du <strong>système d'exploitation</strong> : maintenez la touche, elle hésite puis file, avec des réglages propres à chaque machine. Le chapitre 8 corrige cela.</p></div><div class="walk-step"><pre><code>    case 'ArrowDown': if (!onGround() &amp;&amp; active()) { game.piece.y++; game.score++; } break;</code></pre><p>Chute douce rudimentaire : une case et un point par appui.</p></div><div class="walk-step"><pre><code>    case 'ArrowUp': case 'KeyX': rotate(1); break;
+    case 'KeyZ': rotate(-1); break;
+    case 'Space': hardDrop(); break;</code></pre><p>Flèche haut ou X : rotation horaire ; Z : anti-horaire ; Espace : chute directe. Plusieurs <code>case</code> consécutifs partagent la même action.</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Rendu</summary><div class="walk-step"><pre><code>const scoreEl = $('score');</code></pre><p>On cherche l'élément HTML du score une seule fois, pas à chaque image : accéder au DOM coûte cher.</p></div><div class="walk-step"><pre><code>function drawOverlay(lines) {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+  ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 20px system-ui, sans-serif';
+  lines.forEach((text, i) =&gt; ctx.fillText(text, COLS * CELL / 2, ROWS * CELL / 2 + i * 28));
+}</code></pre><p>Un voile sombre et des lignes de texte centrées par-dessus le plateau (pour « GAME OVER », « PAUSE »).</p></div><div class="walk-step"><pre><code>function render() {
+  drawBoard(game.board);
+  if (!game.over) drawPiece(game.piece);
+  renderQueue(game.queue);
+  scoreEl.textContent = game.score;
+  if (game.over) drawOverlay(['GAME OVER']);
+}</code></pre><p>Le rendu <strong>lit</strong> l'état et dessine : fond et grille, pièce, aperçu, score. Il ne modifie jamais le jeu : on peut l'appeler autant de fois qu'on veut.</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Boucle de jeu à pas fixe</summary><div class="walk-step"><pre><code>const STEP = 1000 / 60;          // un pas de simulation = 1/60 s
+let last = performance.now();
+let accumulator = 0;</code></pre><p><code>STEP</code> est la durée d'un pas de simulation (1/60 s). <code>last</code> mémorise l'heure de l'image précédente ; <code>accumulator</code> le temps à « consommer ».</p></div><div class="walk-step"><pre><code>  accumulator += Math.min(now - last, 250);
+  last = now;</code></pre><p>On ajoute le temps écoulé depuis la dernière image, plafonné à 250 ms (onglet en veille). Puis on mémorise l'heure actuelle.</p></div><div class="walk-step"><pre><code>  while (accumulator &gt;= STEP) {
+    update(STEP);
+    accumulator -= STEP;
+  }</code></pre><p>Tant qu'il reste au moins un pas de temps, on fait avancer le jeu d'un pas fixe et on le retire de l'accumulateur. Le jeu va ainsi à la même vitesse sur toutes les machines.</p></div><div class="walk-step"><pre><code>  render();
+  requestAnimationFrame(frame);</code></pre><p>On dessine une fois par image affichée, puis on demande au navigateur de rappeler <code>frame</code> à l'image suivante : c'est la boucle.</p></div><div class="walk-step"><pre><code>spawn();
+requestAnimationFrame(frame);</code></pre><p>Démarrage : première pièce, puis premier appel de la boucle.</p></div></details></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Le jeu est jouable ! Les pièces tombent à la vitesse du niveau 1 ; posée, une pièce reste mobile un instant avant de se figer (essayez de la glisser sous un surplomb pendant ce délai). Les lignes ne disparaissent pas encore, le plateau se remplit jusqu'à « GAME OVER ».</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Dans <code>gravityMs</code>, forcez <code>game.level</code> à 10 au démarrage de la partie (dans <code>newGame</code>) pour sentir la vitesse du niveau 10. Puis réglez <code>LOCK_DELAY</code> à <code>0</code> : les glissades de dernière seconde deviennent impossibles.</div>
+        <h2>Exercice corrigé</h2>
+        <div class="exo"><p class="exo-title">Le compte à rebours de verrouillage</p><p>Écrivez <code>stepLock(state, dt, onGround, moved)</code> qui fait avancer le délai de verrouillage et renvoie <code>true</code> si la pièce doit être verrouillée maintenant. Règles : en l'air, le compteur reste à 0 ; posée, il avance de <code>dt</code> ; un déplacement réussi (<code>moved</code>) le remet à 0 tant qu'il reste des réinitialisations (15 au maximum) ; à 500 ms, on verrouille.</p><div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">// ── Code des chapitres précédents (inchangé) ──
+const COLS = 10, ROWS = 8;       // plateau réduit pour l'affichage
+
+function assertEqual(actual, expected, name) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  console.log((ok ? '✔ ' : '✘ ') + name + (ok ? '' : ' — obtenu ' + JSON.stringify(actual) + ', attendu ' + JSON.stringify(expected)));
+}
+
+// ── À vous : complétez la fonction ──
+const LOCK_DELAY = 500;
+const MAX_LOCK_RESETS = 15;
+
+function stepLock(state, dt, onGround, moved) {
+  // state = { lockTimer, lockResets }
+  // TODO
+}
+
+// ── Tests (ne pas modifier) ──
+const s = { lockTimer: 0, lockResets: 0 };
+assertEqual(stepLock(s, 100, false, false), false, 'en l\'air : on ne verrouille pas');
+assertEqual(s.lockTimer, 0, '... et le compteur reste à 0');
+assertEqual(stepLock(s, 300, true, false), false, 'posée depuis 300 ms : pas encore');
+assertEqual(stepLock(s, 250, true, false), true, '550 ms ≥ 500 ms : verrouillage');
+
+const t = { lockTimer: 400, lockResets: 0 };
+assertEqual(stepLock(t, 50, true, true), false, 'un déplacement relance le compte à rebours');
+assertEqual([t.lockTimer, t.lockResets], [0, 1], '... et consomme une réinitialisation');
+
+const u = { lockTimer: 400, lockResets: 15 };
+assertEqual(stepLock(u, 150, true, true), true, 'plus de réinitialisation : 550 ms, on verrouille');</textarea><div class="pg-out" aria-live="polite"></div></div><p>Complétez le code, puis exécutez : chaque test affiche ✔ ou ✘. Les indices et la solution sont repliés ci-dessous.</p><details class="exo-hint"><summary>Indice 1</summary><p>Commencez par le cas « pas posée » : remettre le compteur à 0 et répondre <code>false</code>.</p></details><details class="exo-hint"><summary>Indice 2</summary><p>Ensuite le cas « déplacement + il reste des réinitialisations » : compteur à 0, une réinitialisation de moins, <code>false</code>.</p></details><details class="exo-hint"><summary>Indice 3</summary><p>Dans tous les autres cas, ajoutez <code>dt</code> et comparez à <code>LOCK_DELAY</code>.</p></details><details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution</span><span class="code-tag">corrigé</span></div><pre><code>const LOCK_DELAY = 500;
+const MAX_LOCK_RESETS = 15;
+
+function stepLock(state, dt, onGround, moved) {
+  if (!onGround) {
+    state.lockTimer = 0;
+    return false;
+  }
+  if (moved &amp;&amp; state.lockResets &lt; MAX_LOCK_RESETS) {
+    state.lockTimer = 0;
+    state.lockResets++;
+    return false;
+  }
+  state.lockTimer += dt;
+  return state.lockTimer &gt;= LOCK_DELAY;
+}</code></pre></div><p>La limite de 15 réinitialisations empêche un joueur de retarder le verrouillage indéfiniment en glissant la pièce de gauche à droite (« infinity »). Écrire cette règle comme fonction pure la rend testable sans jeu autour.</p></details></div>
+        <h2>Quiz de compréhension</h2>
+        <div class="qz"><fieldset class="qz-q"><legend>1. Pourquoi utiliser une boucle à pas fixe ?</legend><button type="button" class="qz-opt" data-ok="0">Pour afficher plus d'images</button><button type="button" class="qz-opt" data-ok="0">Parce que le canvas l'impose</button><button type="button" class="qz-opt" data-ok="0">Pour économiser la batterie</button><button type="button" class="qz-opt" data-ok="1">Pour que le jeu ait le même comportement sur toutes les machines et se teste facilement</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>La simulation avance par pas identiques, quel que soit le rythme d'affichage.</p></fieldset><fieldset class="qz-q"><legend>2. Pourquoi plafonner le temps écoulé à 250 ms par image ?</legend><button type="button" class="qz-opt" data-ok="0">C'est la durée du lock delay</button><button type="button" class="qz-opt" data-ok="0">Pour limiter la vitesse du jeu</button><button type="button" class="qz-opt" data-ok="1">Pour éviter une avalanche de pas après un onglet resté en veille</button><button type="button" class="qz-opt" data-ok="0">Pour économiser la mémoire</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Sans plafond, un retour d'onglet déclencherait des centaines de pas d'un coup.</p></fieldset><fieldset class="qz-q"><legend>3. Pourquoi limite-t-on les réinitialisations du délai de verrouillage (15) ?</legend><button type="button" class="qz-opt" data-ok="1">Pour empêcher de retarder indéfiniment le verrouillage en glissant la pièce</button><button type="button" class="qz-opt" data-ok="0">Pour simplifier le code</button><button type="button" class="qz-opt" data-ok="0">Pour accélérer la chute</button><button type="button" class="qz-opt" data-ok="0">Pour des raisons de performance</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Sans limite, on pourrait garder une pièce en équilibre pour toujours (« infinity »).</p></fieldset><fieldset class="qz-q"><legend>4. Comment évolue la durée de chute d'une ligne avec le niveau ?</legend><button type="button" class="qz-opt" data-ok="0">Elle est constante</button><button type="button" class="qz-opt" data-ok="0">Elle double à chaque niveau</button><button type="button" class="qz-opt" data-ok="1">Exponentiellement décroissante</button><button type="button" class="qz-opt" data-ok="0">Linéairement</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Environ 1 s au niveau 1, 85 ms au niveau 10 : la formule est une puissance.</p></fieldset><p class="qz-score" role="status" aria-live="polite" hidden></p><button type="button" class="qz-retry" hidden>Recommencer le quiz</button></div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="06-generateur-7-bag.html">&larr; Chapitre 6</a><a class="btn btn-primary" href="08-entrees-das-arr.html">Chapitre 8 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

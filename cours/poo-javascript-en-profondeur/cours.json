@@ -1,0 +1,15 @@
+{
+  "title": "POO en JavaScript en profondeur : classes, prototypes, encapsulation et architecture",
+  "level": "intermediate",
+  "description": "Maîtrisez la Programmation Orientée Objet en JavaScript moderne (ES6+) et sur les prototypes : constructeurs, prototypes, classes, champs privés (#), héritage, polymorphisme, composition et design patterns appliqués à HTML5/CSS/JS.",
+  "meta": [
+    "6 chapitres",
+    "4h 00",
+    "HTML5 · CSS3 · JS ES6+ POO"
+  ],
+  "syllabus": [
+    "Module 1 : Fondations objets, prototypes et classes",
+    "Module 2 : Encapsulation, héritage et polymorphisme",
+    "Module 3 : Composition, patterns et application interactive"
+  ]
+}

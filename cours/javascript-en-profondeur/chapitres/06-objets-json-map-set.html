@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 6 — Objets, déstructuration, JSON, Map et Set · JavaScript — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../playground.css" />
+  <script src="../playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 6 sur 12 · 30 min</span><h1>Objets, déstructuration, JSON, Map et Set</h1><p class="section-subtitle">Les données et les objets</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Créer et manipuler des objets</li><li>Copier sans se tromper : copie superficielle et profonde</li><li>Utiliser JSON, Map et Set</li></ul></div>
+        <p>Un <strong>objet</strong> est une collection de paires clé-valeur. Presque tout est objet en JavaScript : c'est la structure de données centrale du langage.</p>
+        <h2>1. Créer et manipuler un objet</h2>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">const joueur = {
+  nom: "Zoé",
+  niveau: 3,
+  "points-vie": 100,                // clé avec tiret : guillemets obligatoires
+  inventaire: ["épée", "potion"],
+  saluer() {                        // méthode (syntaxe abrégée)
+    return "Je suis " + this.nom;
+  },
+};
+
+console.log(joueur.nom, joueur["points-vie"]);   // notation point ou crochets
+joueur.niveau++;                                  // modification
+joueur.equipe = "Rouge";                          // ajout
+delete joueur.equipe;                             // suppression
+console.log(joueur.saluer());
+
+console.log("niveau" in joueur, joueur.hasOwnProperty("xp"));
+console.log(Object.keys(joueur));
+console.log(Object.entries({ a: 1, b: 2 }));
+
+// Propriétés abrégées et clés calculées
+const x = 10, y = 20;
+const cle = "score";
+console.log({ x, y, [cle]: 99 });</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>2. Déstructuration et spread d'objets</h2>
+        <p>La <strong>déstructuration</strong> extrait des propriétés dans des variables en une ligne, avec renommage, valeur par défaut et imbrication possibles. Le <strong>spread</strong> <code>{ ...objet }</code> copie les propriétés d'un objet dans un nouveau.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="21" aria-label="Code JavaScript modifiable">const utilisateur = {
+  nom: "Camille",
+  adresse: { ville: "Lyon", cp: "69000" },
+  roles: ["admin", "editeur"],
+};
+
+const { nom, adresse: { ville }, roles: [premierRole] } = utilisateur;
+console.log(nom, ville, premierRole);
+
+const { age = 18, nom: prenom } = utilisateur;   // défaut + renommage
+console.log(age, prenom);
+
+// Idéal pour les paramètres de fonction
+function afficher({ nom, titre = "M./Mme" }) {
+  return titre + " " + nom;
+}
+console.log(afficher({ nom: "Dupont" }));
+
+// Copier et modifier sans toucher à l'original
+const misAJour = { ...utilisateur, nom: "Camille Martin" };
+console.log(utilisateur.nom, "→", misAJour.nom);</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>3. Les objets sont des références : le piège de la copie</h2>
+        <p>Une variable contenant un objet ne contient pas l'objet lui-même mais une <strong>référence</strong> vers lui. Affecter <code>b = a</code> ne copie rien : deux noms désignent le même objet. Le spread et <code>Object.assign</code> font une copie <strong>superficielle</strong> (<em>shallow</em>) : les objets imbriqués restent partagés. Pour une copie <strong>profonde</strong>, utilisez <code>structuredClone()</code>.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="17" aria-label="Code JavaScript modifiable">const a = { nom: "A", tags: ["x"] };
+const b = a;                      // même objet !
+b.nom = "B";
+console.log(a.nom);               // B
+
+const superficielle = { ...a };
+superficielle.tags.push("y");     // l'objet imbriqué est partagé
+console.log(a.tags);              // ["x", "y"]
+
+const profonde = structuredClone(a);
+profonde.tags.push("z");
+console.log(a.tags, profonde.tags);
+
+console.log({} === {});           // false : deux objets distincts ne sont jamais égaux
+const figee = Object.freeze({ niveau: 1 });
+figee.niveau = 99;                // ignoré silencieusement (erreur en mode strict)
+console.log(figee.niveau);</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>4. JSON : échanger des données</h2>
+        <p><strong>JSON</strong> (JavaScript Object Notation) est un format texte pour échanger des données. <code>JSON.stringify()</code> transforme une valeur en texte, <code>JSON.parse()</code> fait l'inverse. Attention : les fonctions, <code>undefined</code> et les dates (converties en texte) ne survivent pas à l'aller-retour, et <code>JSON.parse</code> lève une erreur sur un texte invalide.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="15" aria-label="Code JavaScript modifiable">const donnees = { nom: "Zoé", score: 42, actif: true, equipe: null,
+  rang: undefined, salut() {}, date: new Date(0) };
+
+const texte = JSON.stringify(donnees);
+console.log(texte);                      // rang et salut ont disparu
+console.log(JSON.stringify({ a: [1, 2] }, null, 2));   // joli affichage (indentation 2)
+
+const objet = JSON.parse('{"x": 1, "liste": [1, 2, 3]}');
+console.log(objet.liste.length);
+
+try {
+  JSON.parse("{ invalide }");
+} catch (erreur) {
+  console.log("JSON invalide :", erreur.name);
+}</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>5. Map et Set</h2>
+        <p><code>Map</code> est un dictionnaire qui accepte <strong>n'importe quel type de clé</strong> et conserve l'ordre d'insertion ; <code>Set</code> est une collection de valeurs <strong>uniques</strong>. Tous deux sont itérables et très efficaces pour tester l'appartenance.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="20" aria-label="Code JavaScript modifiable">const scores = new Map();
+scores.set("Ana", 12).set("Ben", 15);
+scores.set("Ana", scores.get("Ana") + 5);     // mise à jour
+console.log(scores.get("Ana"), scores.has("Zoé"), scores.size);
+
+for (const [nom, score] of scores) {
+  console.log(nom, "→", score);
+}
+
+const uniques = new Set([3, 1, 3, 2, 1]);
+console.log(uniques, uniques.size);
+console.log([...new Set("abracadabra")].join(""));   // doublons supprimés
+
+// Regrouper avec reduce
+const mots = ["chat", "chien", "cheval", "oiseau"];
+const parLettre = mots.reduce((groupes, mot) =&gt; {
+  (groupes[mot[0]] ??= []).push(mot);
+  return groupes;
+}, {});
+console.log(parLettre);</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> La copie superficielle partage bien le tableau <code>tags</code> avec l'original, alors que <code>structuredClone</code> le duplique ; <code>JSON.stringify</code> perd la fonction et <code>undefined</code>.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Écrivez une fonction <code>compterMots(texte)</code> qui renvoie une <code>Map</code> associant chaque mot (en minuscules) à son nombre d'occurrences. Triez ensuite les résultats par fréquence décroissante.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="05-tableaux.html">&larr; Chapitre 5</a><a class="btn btn-primary" href="07-this-prototypes-classes.html">Chapitre 7 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

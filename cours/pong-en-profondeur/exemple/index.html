@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pong en profondeur — Projet final SpriteWorks</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <header class="hud">
+      <div class="title-group">
+        <h1>PONG // ES6 CANVAS</h1>
+        <p class="hint">Contrôles : <kbd>Z</kbd>/<kbd>S</kbd> ou <kbd>&uarr;</kbd>/<kbd>&darr;</kbd> · <kbd>Espace</kbd> pour lancer/pause</p>
+      </div>
+      <div class="controls">
+        <label for="difficulty">IA :</label>
+        <select id="difficulty">
+          <option value="easy">Débutant</option>
+          <option value="medium" selected>Intermédiaire</option>
+          <option value="hard">Expert</option>
+        </select>
+        <button id="muteBtn" type="button" aria-label="Activer ou couper le son">Son : ON</button>
+      </div>
+    </header>
+
+    <div class="canvas-wrapper">
+      <canvas id="gameCanvas" width="800" height="480" tabindex="0"></canvas>
+    </div>
+  </main>
+
+  <script src="app.js" defer></script>
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+</body>
+</html>

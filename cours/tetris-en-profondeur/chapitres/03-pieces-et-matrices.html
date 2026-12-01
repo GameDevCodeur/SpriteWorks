@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 3 — Les tétrominos : matrices et rotations · Tetris — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <script>window.SW_MODULE = 2; window.SW_MODULE_TITLE = "Pièces, collisions et rotations";</script>
+  <script src="../gate.js" defer></script>
+  <link rel="stylesheet" href="../playground.css" />
+  <link rel="stylesheet" href="../live.css" />
+  <script src="../playground.js" defer></script>
+  <script src="../quiz.js" defer></script>
+  <script src="../live.js" defer></script>
+  <script src="../progress.js" defer></script>
+  <script src="../autosave.js" defer></script>
+  <script src="../stepper.js" defer></script>
+  <script src="../sandbox.js" defer></script>
+  <script src="../classdiag.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 3 sur 20 · 40 min</span><h1>Les tétrominos : matrices et rotations</h1><p class="section-subtitle">Pièces, collisions et rotations</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Représenter chaque pièce par une matrice</li><li>Écrire la rotation comme une transformation de matrice</li><li>Faire apparaître une pièce au bon endroit</li></ul></div>
+        <p>Un tétromino, c'est quatre carrés collés. Comment le représenter pour que la <strong>rotation</strong> soit triviale ? En utilisant une <strong>matrice carrée</strong> dont la taille est celle de la « boîte » de la pièce : 4×4 pour le I, 2×2 pour le O, 3×3 pour les cinq autres. Un <code>1</code> marque une case occupée.</p>
+        <h2>1. Faire pivoter une matrice</h2>
+        <p>Une rotation de 90° dans le sens horaire se fait en deux gestes : <strong>transposer</strong> la matrice (les lignes deviennent des colonnes), puis <strong>inverser</strong> chaque ligne. En JavaScript : <code>m[0].map((_, c) =&gt; m.map(row =&gt; row[c]).reverse())</code>. Comme la boîte est carrée et que la pièce tourne autour de son centre, la rotation SRS « officielle » correspond exactement à cette transformation.</p>
+        <figure class="diagram"><svg viewBox="0 0 760 270" role="img" aria-label="Rotation horaire : transposer puis inverser chaque ligne" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs><marker id="a6m2aa379" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2aa379"/></marker></defs><rect width="760" height="270" rx="10" fill="#0f1411"/><text x="75" y="30" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Matrice d'origine (T)</text><rect x="30" y="50" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="60" y="50" width="30" height="30" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="90" y="50" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="30" y="80" width="30" height="30" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="60" y="80" width="30" height="30" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="90" y="80" width="30" height="30" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="30" y="110" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="60" y="110" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="90" y="110" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><text x="335" y="30" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">1. Transposée (lignes ↔ colonnes)</text><rect x="290" y="50" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="320" y="50" width="30" height="30" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="350" y="50" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="290" y="80" width="30" height="30" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="320" y="80" width="30" height="30" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="350" y="80" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="290" y="110" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="320" y="110" width="30" height="30" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="350" y="110" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><text x="595" y="30" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">2. Chaque ligne inversée</text><rect x="550" y="50" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="580" y="50" width="30" height="30" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="610" y="50" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="550" y="80" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="580" y="80" width="30" height="30" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="610" y="80" width="30" height="30" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="550" y="110" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="580" y="110" width="30" height="30" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="610" y="110" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><line x1="135" y1="95" x2="280" y2="95" stroke="#2aa379" stroke-width="2" marker-end="url(#a6m2aa379)"/><line x1="395" y1="95" x2="540" y2="95" stroke="#2aa379" stroke-width="2" marker-end="url(#a6m2aa379)"/><text x="207" y="83" font-size="11" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">new[c][r] = old[r][c]</text><text x="467" y="83" font-size="11" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">.reverse()</text><text x="380" y="200" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse())</text><text x="380" y="232" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Quatre rotations successives redonnent la matrice de départ.</text></svg><figcaption><strong>Schéma.</strong> Une rotation horaire : on transpose la matrice (les lignes deviennent des colonnes) puis on inverse chaque ligne. Aucune trigonométrie.</figcaption></figure>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">// ── Code des chapitres précédents (inchangé) ──
+const COLS = 10, ROWS = 8;
+
+const SHAPES = {
+  I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+  O: [[1, 1], [1, 1]],
+  T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+  S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+  Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+  J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+  L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+};
+const TYPES = Object.keys(SHAPES);
+
+// Rotation horaire : transposer, puis inverser chaque ligne.
+function rotateCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse()); }
+function rotateCCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[row.length - 1 - c])); }
+
+function createPiece(type) {
+  const matrix = SHAPES[type].map((row) =&gt; [...row]);
+  const firstRow = matrix.findIndex((row) =&gt; row.some(Boolean));
+  return {
+    type, matrix, rotation: 0,
+    x: Math.floor((COLS - matrix[0].length) / 2),   // centrée
+    y: -firstRow,                                    // la première ligne pleine est sur la ligne 0
+  };
+}
+
+function toAscii(board, piece) {
+  const rows = board.map((row) =&gt; row.map((cell) =&gt; cell ?? '.'));
+  if (piece) piece.matrix.forEach((row, r) =&gt; row.forEach((v, c) =&gt; {
+    const y = piece.y + r, x = piece.x + c;
+    if (v &amp;&amp; y &gt;= 0 &amp;&amp; y &lt; ROWS &amp;&amp; x &gt;= 0 &amp;&amp; x &lt; COLS) rows[y][x] = piece.type.toLowerCase();
+  }));
+  return rows.map((row) =&gt; row.join('')).join('\n');
+}
+
+function assertEqual(actual, expected, name) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  console.log((ok ? '✔ ' : '✘ ') + name + (ok ? '' : ' — obtenu ' + JSON.stringify(actual) + ', attendu ' + JSON.stringify(expected)));
+}
+
+// ── Nouveau : à vous de jouer ──
+const show = (m) =&gt; m.map((row) =&gt; row.map((v) =&gt; (v ? '█' : '·')).join('')).join('\n');
+
+let m = SHAPES.T;
+for (let i = 0; i &lt; 4; i++) {
+  console.log('rotation ' + i + ' :\n' + show(m));
+  m = rotateCW(m);
+}
+console.log('quatre rotations = retour au départ :', JSON.stringify(m) === JSON.stringify(SHAPES.T));
+
+// Combien d'orientations distinctes pour chaque pièce ?
+for (const [type, shape] of Object.entries(SHAPES)) {
+  const seen = new Set();
+  let r = shape;
+  for (let i = 0; i &lt; 4; i++) { seen.add(JSON.stringify(r)); r = rotateCW(r); }
+  console.log(type, seen.size, seen.size === 1 ? 'orientation' : 'orientations');
+}</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <p>Le résultat confirme ce que savent les joueurs : le <strong>O</strong> n'a qu'une orientation, <strong>I</strong>, <strong>S</strong> et <strong>Z</strong> en ont deux, <strong>T</strong>, <strong>J</strong> et <strong>L</strong> en ont quatre. Soit <strong>19 orientations</strong> au total. La rotation anti-horaire est le miroir (<code>rotateCCW</code>).</p>
+        <h2>2. Créer une pièce</h2>
+        <p>Une pièce est un petit objet : son <code>type</code> (la lettre), sa <code>matrix</code> actuelle, son état de <code>rotation</code> (0 à 3) et la position <code>(x, y)</code> du <strong>coin supérieur gauche de sa boîte</strong> sur le plateau. La pièce apparaît centrée horizontalement ; pour le I, dont la première ligne de la boîte est vide, on remonte la boîte de une ligne (<code>y = -1</code>) afin que les cases soient bien sur la <em>première ligne visible</em>.</p>
+        <figure class="diagram"><svg viewBox="0 0 760 280" role="img" aria-label="Position d'apparition : boîte centrée, le I remonté d'une ligne" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs></defs><rect width="760" height="280" rx="10" fill="#0f1411"/><text x="190" y="22" font-size="13" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Pièce T (boîte 3×3)</text><rect x="40" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="66" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="92" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="118" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="144" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="170" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="196" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="222" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="248" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="274" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="40" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="66" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="92" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="118" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="144" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="170" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="196" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="222" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="248" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="274" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="40" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="66" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="92" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="118" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="144" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="170" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="196" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="222" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="248" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="274" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="40" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="66" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="92" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="118" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="144" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="170" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="196" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="222" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="248" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="274" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="118" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="144" y="40" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="170" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="118" y="66" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="144" y="66" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="170" y="66" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="118" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="144" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="170" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="118" y="40" width="78" height="78" rx="2" fill="none" stroke="#e5c07b" stroke-width="2" stroke-dasharray="4 3"/><text x="190" y="170" font-size="12.5" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">x = ⌊(10 − 3) / 2⌋ = 3      y = 0</text><text x="570" y="10" font-size="13" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Pièce I (boîte 4×4)</text><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="420" y="0" width="0" height="0" rx="6" fill="none" stroke="none" stroke-width="1.5"/><rect x="400" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="426" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="452" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="478" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="504" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="530" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="556" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="582" y="40" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="400" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="426" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="452" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="478" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="504" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="530" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="556" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="582" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="400" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="426" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="452" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="478" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="504" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="530" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="556" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="582" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="400" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="426" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="452" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="478" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="504" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="530" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="556" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="582" y="118" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="452" y="14" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="478" y="14" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="504" y="14" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="530" y="14" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="452" y="40" width="26" height="26" rx="2" fill="#4dd0e1" stroke="#2f3d36" stroke-width="1"/><rect x="478" y="40" width="26" height="26" rx="2" fill="#4dd0e1" stroke="#2f3d36" stroke-width="1"/><rect x="504" y="40" width="26" height="26" rx="2" fill="#4dd0e1" stroke="#2f3d36" stroke-width="1"/><rect x="530" y="40" width="26" height="26" rx="2" fill="#4dd0e1" stroke="#2f3d36" stroke-width="1"/><rect x="452" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="478" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="504" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="530" y="66" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="452" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="478" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="504" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="530" y="92" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="452" y="14" width="104" height="104" rx="2" fill="none" stroke="#e5c07b" stroke-width="2" stroke-dasharray="4 3"/><text x="570" y="170" font-size="12.5" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">x = ⌊(10 − 4) / 2⌋ = 3 ; y = −1</text><text x="570" y="195" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">(la 1re ligne de la boîte est vide : on la place au-dessus)</text><text x="380" y="250" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">y = − (indice de la première ligne contenant une case pleine)</text></svg><figcaption><strong>Schéma.</strong> La pièce apparaît centrée en haut du plateau. Pour le I, dont la première ligne de boîte est vide, on remonte la boîte d'une ligne pour que les cases soient sur la ligne 0.</figcaption></figure>
+        <div class="callout"><strong>À savoir.</strong> <strong>Pourquoi ne pas stocker quatre coordonnées ?</strong> Une liste de points est plus compacte, mais la rotation autour du bon pivot devient une affaire de cas particuliers. Avec une matrice dans sa boîte, le pivot est implicite : le centre. Les <em>wall kicks</em> du chapitre 5 s'écrivent alors comme de simples décalages de la boîte.</div>
+        <h2>3. À vous : voir les 7 pièces tourner</h2>
+        <div class="lv" data-shell="board" data-stage="3"><div class="lv-head"><span>Essayez : modifiez le code puis exécutez (Ctrl + Entrée)</span><span class="lv-buttons"><button type="button" class="lv-run">&#9654; Exécuter</button><button type="button" class="lv-stop">&#9632; Arrêter</button><button type="button" class="lv-reset">Réinitialiser</button></span></div><textarea class="lv-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="24" aria-label="Code JavaScript modifiable">// ── Configuration ──
+const COLS = 10;       // colonnes du plateau
+const ROWS = 20;       // lignes visibles
+const CELL = 24;       // taille d'une case en pixels
+
+const COLORS = {
+  I: '#4dd0e1', O: '#ffd54f', T: '#ba68c8', S: '#81c784',
+  Z: '#e57373', J: '#64b5f6', L: '#ffb74d',
+};
+
+// ── Le canvas ──
+const $ = (id) =&gt; document.getElementById(id);
+
+// Prépare un canvas net sur les écrans haute densité : la taille interne est
+// multipliée par devicePixelRatio, la taille affichée (CSS) ne change pas.
+function setupCanvas(canvas, cols, rows, cell) {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = cols * cell * dpr;
+  canvas.height = rows * cell * dpr;
+  canvas.style.width = cols * cell + 'px';
+  canvas.style.height = rows * cell + 'px';
+  const context = canvas.getContext('2d');
+  context.scale(dpr, dpr);
+  return context;
+}
+
+const canvas = $('board');
+const ctx = setupCanvas(canvas, COLS, ROWS, CELL);
+
+// ── Le plateau ──
+// Une matrice ROWS x COLS : null = case vide, sinon la lettre de la pièce.
+function createBoard() {
+  return Array.from({ length: ROWS }, () =&gt; Array(COLS).fill(null));
+}
+
+// ── Dessin du plateau ──
+function drawCell(context, x, y, color, size = CELL) {
+  const px = x * size, py = y * size;
+  context.fillStyle = color;
+  context.fillRect(px, py, size, size);
+  context.fillStyle = 'rgba(255, 255, 255, 0.3)';          // reflet en haut
+  context.fillRect(px, py, size, 3);
+  context.fillStyle = 'rgba(0, 0, 0, 0.3)';                // ombre en bas
+  context.fillRect(px, py + size - 3, size, 3);
+}
+
+function drawBoard(board) {
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';           // la grille
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 1; x &lt; COLS; x++) { ctx.moveTo(x * CELL + 0.5, 0); ctx.lineTo(x * CELL + 0.5, ROWS * CELL); }
+  for (let y = 1; y &lt; ROWS; y++) { ctx.moveTo(0, y * CELL + 0.5); ctx.lineTo(COLS * CELL, y * CELL + 0.5); }
+  ctx.stroke();
+
+  for (let y = 0; y &lt; ROWS; y++)
+    for (let x = 0; x &lt; COLS; x++)
+      if (board[y][x]) drawCell(ctx, x, y, COLORS[board[y][x]]);
+}
+
+// ▼▼ NOUVEAU : Les tétrominos ▼▼
+const SHAPES = {
+  I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+  O: [[1, 1], [1, 1]],
+  T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+  S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+  Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+  J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+  L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+};
+const TYPES = Object.keys(SHAPES);
+
+// Rotation horaire : transposer, puis inverser chaque ligne.
+function rotateCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse()); }
+function rotateCCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[row.length - 1 - c])); }
+
+function createPiece(type) {
+  const matrix = SHAPES[type].map((row) =&gt; [...row]);
+  const firstRow = matrix.findIndex((row) =&gt; row.some(Boolean));
+  return {
+    type, matrix, rotation: 0,
+    x: Math.floor((COLS - matrix[0].length) / 2),   // centrée
+    y: -firstRow,                                    // la première ligne pleine est sur la ligne 0
+  };
+}
+
+// ▼▼ NOUVEAU : Dessin d'une pièce ▼▼
+function drawPiece(piece, context = ctx, size = CELL, offsetX = 0, offsetY = 0, alpha = 1) {
+  context.globalAlpha = alpha;
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    if (value) drawCell(context, piece.x + c + offsetX, piece.y + r + offsetY, COLORS[piece.type], size);
+  }));
+  context.globalAlpha = 1;
+}
+
+// ▼▼ MODIFIÉ : Programme de démonstration (remplace la version précédente) ▼▼
+// Les 7 pièces, rangées en grille. Flèche haut (ou clic) : rotation de toutes les pièces.
+const pieces = TYPES.map((type, i) =&gt; {
+  const piece = createPiece(type);
+  piece.x = 1 + (i % 2) * 5;
+  piece.y = 1 + Math.floor(i / 2) * 5;
+  return piece;
+});
+
+function render() {
+  drawBoard(createBoard());
+  pieces.forEach((piece) =&gt; drawPiece(piece));
+}
+
+function rotateAll() {
+  pieces.forEach((piece) =&gt; { piece.matrix = rotateCW(piece.matrix); });
+  render();
+}
+
+document.addEventListener('keydown', (e) =&gt; { if (e.code === 'ArrowUp') { e.preventDefault(); rotateAll(); } });
+canvas.addEventListener('click', rotateAll);
+render();
+</textarea><div class="lv-stage"></div><div class="lv-status" role="status"></div></div>
+        <div class="walk"><h3>Le code expliqué</h3><p class="walk-intro">Parcourez, section par section, les parties apparues ou modifiées dans ce chapitre (elles sont signalées par un commentaire dans l'éditeur ci-dessus). Chaque extrait est suivi de son explication.</p><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Les tétrominos</summary><div class="walk-step"><pre><code>const SHAPES = {
+  I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+  O: [[1, 1], [1, 1]],
+  T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+  S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+  Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+  J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+  L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+};</code></pre><p>Chaque pièce est une matrice carrée de 0 et de 1, dans sa « boîte » : 4×4 pour le I, 2×2 pour le O, 3×3 pour les autres. La rotation se fera simplement en transformant la matrice.</p></div><div class="walk-step"><pre><code>const TYPES = Object.keys(SHAPES);</code></pre><p>La liste des lettres <code>['I', 'O', 'T', ...]</code>, dérivée de <code>SHAPES</code> : si on ajoute une pièce, elle apparaît partout automatiquement.</p></div><div class="walk-step"><pre><code>function rotateCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse()); }
+function rotateCCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[row.length - 1 - c])); }</code></pre><p><code>rotateCW</code> (horaire) : pour chaque colonne <code>c</code>, on lit la colonne de haut en bas (<code>m.map(row =&gt; row[c])</code>) puis on l'inverse : elle devient une ligne de la nouvelle matrice. <code>rotateCCW</code> fait l'inverse en lisant les colonnes depuis la droite. Ni l'une ni l'autre ne modifient la matrice d'origine.</p></div><div class="walk-step"><pre><code>function createPiece(type) {
+  const matrix = SHAPES[type].map((row) =&gt; [...row]);
+  const firstRow = matrix.findIndex((row) =&gt; row.some(Boolean));</code></pre><p>On <strong>copie</strong> la matrice de <code>SHAPES</code> (<code>map(row =&gt; [...row])</code>) : sinon la rotation d'une pièce modifierait le modèle partagé par toutes les suivantes. <code>findIndex</code> repère la première ligne qui contient une case pleine.</p></div><div class="walk-step"><pre><code>    type, matrix, rotation: 0,
+    x: Math.floor((COLS - matrix[0].length) / 2),   // centrée
+    y: -firstRow,                                    // la première ligne pleine est sur la ligne 0</code></pre><p>Une pièce est un objet : sa lettre, sa matrice actuelle, son état de rotation (0 à 3) et la position <code>(x, y)</code> du coin de sa boîte. Elle apparaît centrée horizontalement, et on remonte la boîte pour que la première ligne pleine soit sur la ligne 0 (<code>y = -1</code> pour le I).</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Dessin d'une pièce</summary><div class="walk-step"><pre><code>function drawPiece(piece, context = ctx, size = CELL, offsetX = 0, offsetY = 0, alpha = 1) {
+  context.globalAlpha = alpha;</code></pre><p>Les paramètres facultatifs (contexte, taille, décalage, transparence) servent plus tard : pièce fantôme, aperçus, réserve. <code>globalAlpha</code> règle la transparence de tout ce qui suit.</p></div><div class="walk-step"><pre><code>  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    if (value) drawCell(context, piece.x + c + offsetX, piece.y + r + offsetY, COLORS[piece.type], size);
+  }));</code></pre><p>On parcourt la matrice de la pièce et on dessine une case pour chaque 1, à la position <code>piece.x + c, piece.y + r</code> : le coin de la boîte plus la position dans la boîte.</p></div><div class="walk-step"><pre><code>  context.globalAlpha = 1;</code></pre><p>On remet l'opacité à 1 : oublier cette ligne rendrait tout le reste translucide.</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-mod">MODIFIÉ</span> Programme de démonstration</summary><div class="walk-step"><pre><code>const pieces = TYPES.map((type, i) =&gt; {
+  const piece = createPiece(type);
+  piece.x = 1 + (i % 2) * 5;
+  piece.y = 1 + Math.floor(i / 2) * 5;
+  return piece;
+});</code></pre><p>On crée une pièce de chaque type et on la place dans une grille de 2 colonnes (<code>i % 2</code>) et 4 lignes (<code>Math.floor(i / 2)</code>) : un classique pour ranger des éléments en tableau.</p></div><div class="walk-step"><pre><code>function rotateAll() {
+  pieces.forEach((piece) =&gt; { piece.matrix = rotateCW(piece.matrix); });</code></pre><p>On remplace la matrice de chaque pièce par sa version tournée, puis on redessine : voilà toute la rotation, sans trigonométrie.</p></div><div class="walk-step"><pre><code>document.addEventListener('keydown', (e) =&gt; { if (e.code === 'ArrowUp') { e.preventDefault(); rotateAll(); } });
+canvas.addEventListener('click', rotateAll);</code></pre><p>Flèche haut ou clic déclenchent la rotation. <code>preventDefault()</code> empêche la page de défiler avec la flèche.</p></div></details></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Les sept pièces, chacune avec sa couleur. Chaque pression sur la flèche haut (ou un clic sur le plateau) les fait toutes tourner d'un quart de tour ; après 4 pressions, tout revient à l'identique. Le I et le O ne se déplacent pas visuellement, mais leur matrice change bien.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Ajoutez la touche <code>Z</code> pour tourner dans l'autre sens avec <code>rotateCCW</code>. Puis affichez, dans <code>#msg</code>, le nombre de rotations effectuées modulo 4 : il doit repasser à 0 toutes les quatre pressions.</div>
+        <h2>Exercice corrigé</h2>
+        <div class="exo"><p class="exo-title">Mesurer la boîte d'une pièce</p><p>Écrivez <code>boundingBox(matrix)</code> qui renvoie le plus petit rectangle contenant les cases pleines : <code>{ top, left, bottom, right, width, height }</code>. On s'en sert pour centrer une pièce dans l'aperçu « Suivante ».</p><div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">// ── Code des chapitres précédents (inchangé) ──
+const COLS = 10, ROWS = 8;       // plateau réduit pour l'affichage
+
+const SHAPES = {
+  I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+  O: [[1, 1], [1, 1]],
+  T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+  S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+  Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+  J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+  L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+};
+const TYPES = Object.keys(SHAPES);
+
+// Rotation horaire : transposer, puis inverser chaque ligne.
+function rotateCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse()); }
+function rotateCCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[row.length - 1 - c])); }
+
+function createPiece(type) {
+  const matrix = SHAPES[type].map((row) =&gt; [...row]);
+  const firstRow = matrix.findIndex((row) =&gt; row.some(Boolean));
+  return {
+    type, matrix, rotation: 0,
+    x: Math.floor((COLS - matrix[0].length) / 2),   // centrée
+    y: -firstRow,                                    // la première ligne pleine est sur la ligne 0
+  };
+}
+
+function assertEqual(actual, expected, name) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  console.log((ok ? '✔ ' : '✘ ') + name + (ok ? '' : ' — obtenu ' + JSON.stringify(actual) + ', attendu ' + JSON.stringify(expected)));
+}
+
+// ── À vous : complétez la fonction ──
+function boundingBox(matrix) {
+  // TODO
+}
+
+// ── Tests (ne pas modifier) ──
+const box = (m) =&gt; { const b = boundingBox(m); return [b.top, b.left, b.bottom, b.right, b.width, b.height]; };
+assertEqual(box(SHAPES.O), [0, 0, 1, 1, 2, 2], 'le O : un carré 2 x 2');
+assertEqual(box(SHAPES.T), [0, 0, 1, 2, 3, 2], 'le T : 3 de large, 2 de haut');
+assertEqual(box(SHAPES.I), [1, 0, 1, 3, 4, 1], 'le I horizontal : seulement la ligne 1');
+assertEqual(box(rotateCW(SHAPES.I)), [0, 2, 3, 2, 1, 4], 'le I tourné : seulement la colonne 2');</textarea><div class="pg-out" aria-live="polite"></div></div><p>Complétez le code, puis exécutez : chaque test affiche ✔ ou ✘. Les indices et la solution sont repliés ci-dessous.</p><details class="exo-hint"><summary>Indice 1</summary><p>Parcourez la matrice avec <code>forEach</code> sur les lignes puis sur les colonnes, et ignorez les 0.</p></details><details class="exo-hint"><summary>Indice 2</summary><p>Gardez quatre variables : plus petite et plus grande ligne, plus petite et plus grande colonne, avec <code>Math.min</code> / <code>Math.max</code>.</p></details><details class="exo-hint"><summary>Indice 3</summary><p>Largeur = <code>right - left + 1</code>, hauteur = <code>bottom - top + 1</code>.</p></details><details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution</span><span class="code-tag">corrigé</span></div><pre><code>function boundingBox(matrix) {
+  let top = Infinity, left = Infinity, bottom = -1, right = -1;
+  matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    if (!value) return;
+    top = Math.min(top, r);
+    bottom = Math.max(bottom, r);
+    left = Math.min(left, c);
+    right = Math.max(right, c);
+  }));
+  return { top, left, bottom, right, width: right - left + 1, height: bottom - top + 1 };
+}</code></pre></div><p>Le piège classique est d'oublier le <code>+ 1</code> : une pièce qui occupe les colonnes 0 à 2 est large de 3, pas de 2. Le I a une boîte 4 x 4 mais n'occupe qu'une ligne : sans cette mesure, il serait mal centré.</p></details><details class="exo-sol exo-alt"><summary>Une autre façon de faire : Collecter les coordonnées, puis prendre les extrêmes</summary><div class="code-block"><div class="code-head"><span>variante</span><span class="code-tag">autre solution</span></div><pre><code>function boundingBox(matrix) {
+  const cells = matrix.flatMap((row, r) =&gt; row.flatMap((value, c) =&gt; (value ? [[r, c]] : [])));
+  const rows = cells.map(([r]) =&gt; r);
+  const cols = cells.map(([, c]) =&gt; c);
+  const top = Math.min(...rows), bottom = Math.max(...rows);
+  const left = Math.min(...cols), right = Math.max(...cols);
+  return { top, left, bottom, right, width: right - left + 1, height: bottom - top + 1 };
+}</code></pre></div><p class="alt-note">Cette variante réussit les mêmes tests que la solution du cours. Comparez :</p><table class="alt-cmp"><thead><tr><th></th><th>Solution du cours</th><th>Autre façon de faire</th></tr></thead><tbody><tr><th scope="row">Idée</th><td>Un parcours, quatre variables mises à jour au fil de l'eau.</td><td>Deux étapes : lister les cases occupées, puis demander le minimum et le maximum.</td></tr><tr><th scope="row">Lecture</th><td>Il faut suivre quatre variables en même temps.</td><td>Chaque étape se lit seule et se teste seule (<code>cells</code>, <code>rows</code>, <code>cols</code>).</td></tr><tr><th scope="row">Coût</th><td>Un seul passage, aucun tableau créé.</td><td>Plusieurs tableaux temporaires ; négligeable pour 16 cases.</td></tr><tr><th scope="row">Matrice vide</th><td>Renvoie <code>Infinity</code> et <code>-1</code> (valeurs de départ).</td><td>Renvoie <code>Infinity</code> et <code>-Infinity</code> : autre résultat absurde, à traiter à part dans les deux cas.</td></tr></tbody></table><p>Les deux sont corrects. La version « en deux étapes » explique mieux <em>ce qu'on cherche</em> ; la version à variables est plus économe. Dans les deux cas, le vrai piège est la matrice <strong>sans aucune case</strong> : décidez ce que la fonction doit alors renvoyer.</p></details></div>
+        <h2>Quiz de compréhension</h2>
+        <div class="qz"><fieldset class="qz-q"><legend>1. Comment tourner une matrice de 90° dans le sens horaire ?</legend><button type="button" class="qz-opt" data-ok="0">Échanger deux lignes</button><button type="button" class="qz-opt" data-ok="1">La transposer, puis inverser chaque ligne</button><button type="button" class="qz-opt" data-ok="0">Inverser seulement les colonnes</button><button type="button" class="qz-opt" data-ok="0">Utiliser <code>Math.sin</code> et <code>Math.cos</code></button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Transposer fait des lignes des colonnes ; inverser chaque ligne achève la rotation. Aucune trigonométrie n'est nécessaire.</p></fieldset><fieldset class="qz-q"><legend>2. Pourquoi <code>createPiece</code> recopie-t-elle la matrice du modèle <code>SHAPES</code> ?</legend><button type="button" class="qz-opt" data-ok="0">Pour gagner du temps</button><button type="button" class="qz-opt" data-ok="1">Sinon la rotation d'une pièce modifierait le modèle partagé par toutes les pièces du même type</button><button type="button" class="qz-opt" data-ok="0">Parce que <code>SHAPES</code> est un objet</button><button type="button" class="qz-opt" data-ok="0">Pour changer la couleur</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Les tableaux sont partagés par référence : sans copie, tourner un T tournerait tous les T futurs.</p></fieldset><fieldset class="qz-q"><legend>3. Pourquoi le I a-t-il une matrice de 4 × 4 ?</legend><button type="button" class="qz-opt" data-ok="0">Pour économiser du code</button><button type="button" class="qz-opt" data-ok="0">Pour qu'il soit plus gros</button><button type="button" class="qz-opt" data-ok="1">C'est sa boîte de rotation : il tourne autour d'un point entre les cases</button><button type="button" class="qz-opt" data-ok="0">Pour le colorier</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>La boîte 4 × 4 donne au I le bon centre de rotation ; les autres pièces utilisent des boîtes 3 × 3 (et le O 2 × 2).</p></fieldset><fieldset class="qz-q"><legend>4. Pourquoi la position verticale initiale est-elle parfois négative (le I) ?</legend><button type="button" class="qz-opt" data-ok="1">Pour que la première ligne pleine de la boîte soit sur la ligne 0 du plateau</button><button type="button" class="qz-opt" data-ok="0">Pour faire entrer la pièce par le bas</button><button type="button" class="qz-opt" data-ok="0">Pour la faire tomber plus vite</button><button type="button" class="qz-opt" data-ok="0">C'est un bug toléré</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>La première ligne de la boîte du I est vide : on remonte la boîte d'une ligne pour que les cases visibles soient en haut.</p></fieldset><p class="qz-score" role="status" aria-live="polite" hidden></p><button type="button" class="qz-retry" hidden>Recommencer le quiz</button></div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="02-canvas-et-plateau.html">&larr; Chapitre 2</a><a class="btn btn-primary" href="04-collisions-et-verrouillage.html">Chapitre 4 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

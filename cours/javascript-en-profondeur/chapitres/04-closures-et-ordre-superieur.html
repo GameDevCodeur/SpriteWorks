@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 4 — Closures et fonctions d'ordre supérieur · JavaScript — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../playground.css" />
+  <script src="../playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 4 sur 12 · 30 min</span><h1>Closures et fonctions d'ordre supérieur</h1><p class="section-subtitle">Les fondations du langage</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Comprendre ce qu'est une closure et à quoi elle sert</li><li>Passer des fonctions en argument (callbacks)</li><li>Maîtriser <code>map</code>, <code>filter</code> et <code>reduce</code></li></ul></div>
+        <h2>1. Les closures</h2>
+        <p>Une <strong>closure</strong> (fermeture) est une fonction qui <em>se souvient des variables de l'endroit où elle a été créée</em>, même quand elle est appelée bien après, et ailleurs. Le mécanisme est simple : une fonction garde une référence vers son environnement de création. C'est l'un des concepts les plus importants du langage, et ce qui permet notamment des variables <strong>privées</strong>.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="14" aria-label="Code JavaScript modifiable">function creerCompteur() {
+  let compte = 0;                 // variable « privée » : inaccessible de l'extérieur
+  return function () {
+    compte++;
+    return compte;
+  };
+}
+
+const a = creerCompteur();
+const b = creerCompteur();        // chaque appel crée un environnement indépendant
+
+console.log(a(), a(), a());       // 1 2 3
+console.log(b());                 // 1 : b a son propre compte
+console.log(typeof compte);       // undefined : impossible d'y toucher directement</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>2. Le piège classique de la boucle</h2>
+        <p>Avec <code>var</code>, une seule variable <code>i</code> est partagée par toute la boucle : quand les fonctions s'exécutent plus tard, elle vaut déjà sa valeur finale. Avec <code>let</code>, <em>chaque tour reçoit sa propre variable</em>, et chaque closure garde la sienne.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="7" aria-label="Code JavaScript modifiable">for (var i = 0; i &lt; 3; i++) {
+  setTimeout(() =&gt; console.log("var :", i), 0);   // affichera 3, 3, 3
+}
+
+for (let j = 0; j &lt; 3; j++) {
+  setTimeout(() =&gt; console.log("let :", j), 0);   // affichera 0, 1, 2
+}</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>3. Fonctions d'ordre supérieur et callbacks</h2>
+        <p>Une <strong>fonction d'ordre supérieur</strong> est une fonction qui prend une fonction en argument et/ou en renvoie une. La fonction passée en argument s'appelle un <strong>callback</strong> (« fonction de rappel »).</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="16" aria-label="Code JavaScript modifiable">function repeter(n, action) {
+  for (let i = 0; i &lt; n; i++) action(i);
+}
+repeter(3, (i) =&gt; console.log("Étape", i + 1));
+
+// Une fonction qui fabrique des fonctions
+function multiplierPar(facteur) {
+  return (nombre) =&gt; nombre * facteur;
+}
+const triple = multiplierPar(3);
+console.log(triple(7));
+
+// Composition : enchaîner des fonctions
+const composer = (f, g) =&gt; (x) =&gt; g(f(x));
+const doublerPuisIncrementer = composer((x) =&gt; x * 2, (x) =&gt; x + 1);
+console.log(doublerPuisIncrementer(10));</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>4. map, filter et reduce</h2>
+        <p>Ces trois méthodes de tableau, qui prennent un callback, remplacent la plupart des boucles <code>for</code>. Elles <strong>ne modifient pas</strong> le tableau d'origine.</p>
+        <ul class="plain"><li><code>map(fn)</code> : transforme chaque élément et renvoie un tableau de même taille.</li><li><code>filter(fn)</code> : garde les éléments pour lesquels <code>fn</code> renvoie une valeur truthy.</li><li><code>reduce(fn, valeurInitiale)</code> : « réduit » le tableau à une seule valeur (somme, objet, autre tableau...).</li></ul>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">const produits = [
+  { nom: "Clavier", prix: 50, stock: 3 },
+  { nom: "Souris", prix: 20, stock: 0 },
+  { nom: "Écran", prix: 200, stock: 5 },
+  { nom: "Câble", prix: 5, stock: 40 },
+];
+
+const noms = produits.map((p) =&gt; p.nom);
+console.log(noms);
+
+const enStock = produits.filter((p) =&gt; p.stock &gt; 0);
+console.log(enStock.length, "produits en stock");
+
+const valeurTotale = produits.reduce((total, p) =&gt; total + p.prix * p.stock, 0);
+console.log("Valeur du stock :", valeurTotale, "€");
+
+// On enchaîne naturellement
+const budget = produits
+  .filter((p) =&gt; p.stock &gt; 0)
+  .map((p) =&gt; p.prix)
+  .reduce((a, b) =&gt; a + b, 0);
+console.log("Un de chaque :", budget, "€");</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Les compteurs <code>a</code> et <code>b</code> sont indépendants ; la boucle <code>var</code> affiche trois fois 3 alors que la boucle <code>let</code> affiche 0, 1, 2 ; la valeur du stock vaut 150 + 0 + 1000 + 200 = 1350 €.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Écrivez une fonction <code>creerCompteurAvecPas(pas)</code> qui renvoie une fonction ajoutant <code>pas</code> à chaque appel. Puis, avec <code>reduce</code>, écrivez le code qui compte le nombre d'occurrences de chaque lettre d'un mot et renvoie un objet comme <code>{ b: 1, a: 3, n: 2 }</code>.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="03-fonctions-et-portee.html">&larr; Chapitre 3</a><a class="btn btn-primary" href="05-tableaux.html">Chapitre 5 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

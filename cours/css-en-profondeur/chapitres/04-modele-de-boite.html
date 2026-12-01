@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 4 — Le modèle de boîte · CSS — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 4 sur 10 · 25 min</span><h1>Le modèle de boîte</h1><p class="section-subtitle">La mise en page : boîtes, positionnement, Flexbox et Grid</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Décomposer une boîte : contenu, padding, bordure, marge</li><li>Maîtriser <code>box-sizing</code></li><li>Comprendre <code>display</code> et la fusion des marges</li></ul></div>
+        <p>Pour le navigateur, <strong>tout élément est une boîte</strong>. Comprendre cette boîte est la clé de toute mise en page. De l'intérieur vers l'extérieur : le <strong>contenu</strong>, le <strong>padding</strong> (marge intérieure), la <strong>bordure</strong> (<code>border</code>) et la <strong>marge</strong> (<code>margin</code>, marge extérieure).</p>
+        <h2>1. La taille réelle d'une boîte</h2>
+        <p>Par défaut (<code>box-sizing: content-box</code>), <code>width</code> ne mesure que le <em>contenu</em> : le padding et la bordure s'ajoutent. Une boîte de <code>width: 200px</code> avec 20 px de padding et 5 px de bordure occupe donc 250 px ! C'est source de nombreux débordements. La solution universelle : <code>box-sizing: border-box</code>, où <code>width</code> inclut padding et bordure.</p>
+        <div class="code-block"><div class="code-head"><span>exemple</span><span class="code-tag">CSS</span></div><pre><code>/* À placer au début de toutes vos feuilles de style */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>div {
+  width: 200px;
+  padding: 20px;
+  border: 5px solid #2aa379;
+  background: #eef6f2;
+  margin-bottom: 12px;
+}
+.content-box { box-sizing: content-box; }
+.border-box  { box-sizing: border-box; }</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;div class="content-box"&gt;content-box : 250px au total&lt;/div&gt;
+&lt;div class="border-box"&gt;border-box : 200px au total&lt;/div&gt;</code></pre></div>
+        <div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" title="Résultat de l'exemple" style="height:192px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
+div {
+  width: 200px;
+  padding: 20px;
+  border: 5px solid #2aa379;
+  background: #eef6f2;
+  margin-bottom: 12px;
+}
+.content-box { box-sizing: content-box; }
+.border-box  { box-sizing: border-box; }
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;content-box&quot;&gt;content-box : 250px au total&lt;/div&gt;
+&lt;div class=&quot;border-box&quot;&gt;border-box : 200px au total&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+        <h2>2. Marges et raccourcis</h2>
+        <p>Les raccourcis acceptent plusieurs valeurs. <code>margin: 10px</code> : les quatre côtés. <code>margin: 10px 20px</code> : haut-bas, puis gauche-droite. <code>margin: 10px 20px 30px 40px</code> : haut, droite, bas, gauche (dans le sens des aiguilles d'une montre). Une marge horizontale <code>auto</code> sur un bloc de largeur définie le <strong>centre</strong> : <code>margin: 0 auto</code>. Autre détail à connaître : les marges verticales de deux blocs voisins <strong>fusionnent</strong> : entre un bloc ayant 30 px de marge basse et un autre 20 px de marge haute, l'espace est de 30 px, pas 50.</p>
+        <h2>3. Le type d'affichage : display</h2>
+        <ul class="plain"><li><code>display: block</code> : occupe toute la largeur et passe à la ligne (<code>div</code>, <code>p</code>, <code>h1</code>...). Largeur et hauteur applicables.</li><li><code>display: inline</code> : coule dans le texte (<code>span</code>, <code>a</code>). Largeur, hauteur et marges verticales sont ignorées.</li><li><code>display: inline-block</code> : reste dans la ligne <em>mais</em> accepte largeur, hauteur et marges. Idéal pour des boutons.</li><li><code>display: none</code> : retire l'élément de l'affichage et de l'accessibilité. (<code>visibility: hidden</code> le cache mais garde la place.)</li><li><code>display: flex</code> et <code>display: grid</code> : les deux grands systèmes de mise en page, abordés dans les chapitres 6 et 7.</li></ul>
+        <h2>4. Décoration de la boîte</h2>
+        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>.carte {
+  max-width: 280px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid #d6e2dc;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.carte h3 { margin-top: 0; color: #1d6e52; }
+.bouton {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: #2aa379;
+  color: #fff;
+  border-radius: 999px;
+  text-decoration: none;
+}</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;div class="carte"&gt;
+  &lt;h3&gt;Carte centrée&lt;/h3&gt;
+  &lt;p&gt;Largeur maximale, marges automatiques, coins arrondis et ombre portée.&lt;/p&gt;
+  &lt;a class="bouton" href="#"&gt;Un bouton&lt;/a&gt;
+&lt;/div&gt;</code></pre></div>
+        <div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" title="Résultat de l'exemple" style="height:209px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
+.carte {
+  max-width: 280px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid #d6e2dc;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.carte h3 { margin-top: 0; color: #1d6e52; }
+.bouton {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: #2aa379;
+  color: #fff;
+  border-radius: 999px;
+  text-decoration: none;
+}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;carte&quot;&gt;
+  &lt;h3&gt;Carte centrée&lt;/h3&gt;
+  &lt;p&gt;Largeur maximale, marges automatiques, coins arrondis et ombre portée.&lt;/p&gt;
+  &lt;a class=&quot;bouton&quot; href=&quot;#&quot;&gt;Un bouton&lt;/a&gt;
+&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+        <div class="callout"><strong>À savoir.</strong> Les dimensions <code>min-width</code>, <code>max-width</code> et <code>min-height</code> sont vos amies : une image avec <code>max-width: 100%</code> ne dépasse jamais son conteneur, un texte avec <code>max-width: 65ch</code> reste lisible.</div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Dans la première démonstration, les deux boîtes ont la même définition de <code>width</code>, mais la seconde est visiblement plus étroite. La carte est centrée, arrondie, avec une ombre douce.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Sans toucher au HTML, transformez une liste de liens <code>&lt;a&gt;</code> en boutons rectangulaires alignés avec <code>display: inline-block</code>, du padding et une bordure arrondie. Que se passe-t-il si vous repassez en <code>display: inline</code> ?</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="03-unites-couleurs-typographie.html">&larr; Chapitre 3</a><a class="btn btn-primary" href="05-positionnement.html">Chapitre 5 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

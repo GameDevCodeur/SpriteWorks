@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 9 — Variables, transitions et animations · CSS — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 9 sur 10 · 35 min</span><h1>Variables, transitions et animations</h1><p class="section-subtitle">Responsive, variables et animations</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Centraliser ses valeurs avec les variables CSS</li><li>Animer un changement d'état avec <code>transition</code></li><li>Créer des animations avec <code>@keyframes</code></li></ul></div>
+        <h2>1. Les variables CSS (propriétés personnalisées)</h2>
+        <p>Une variable CSS se déclare avec deux tirets (<code>--accent</code>) et se lit avec <code>var(--accent)</code>. Déclarée dans <code>:root</code>, elle est disponible partout. Changer une couleur de marque dans <em>un seul endroit</em> la modifie sur tout le site, et un thème sombre se limite à redéfinir quelques variables. Contrairement aux variables des préprocesseurs, elles sont <strong>vivantes</strong> : on peut les modifier selon le contexte (media query, classe...).</p>
+        <div class="code-block"><div class="code-head"><span>exemple</span><span class="code-tag">CSS</span></div><pre><code>:root {
+  --accent: #2aa379;
+  --rayon: 12px;
+}
+
+.bouton {
+  background: var(--accent);
+  border-radius: var(--rayon);
+  padding: calc(var(--rayon) / 2) var(--rayon);
+}
+
+/* Thème alternatif : on redéfinit juste les variables */
+.theme-sombre {
+  --accent: #56b6c2;
+}</code></pre></div>
+        <h2>2. Les transitions</h2>
+        <p>Par défaut, un changement de style (au survol, par exemple) est instantané. <code>transition</code> le rend progressif : on indique <em>quelle propriété</em>, <em>quelle durée</em> et éventuellement la <em>courbe d'accélération</em> (<code>ease</code>, <code>ease-in-out</code>, <code>linear</code>...). On la place sur l'état de <em>départ</em> de l'élément.</p>
+        <h2>3. Les transformations</h2>
+        <p><code>transform</code> déplace, tourne ou déforme un élément <em>sans perturber la mise en page</em> : <code>translate(x, y)</code>, <code>scale(1.1)</code>, <code>rotate(5deg)</code>. Ce sont, avec <code>opacity</code>, les propriétés les plus fluides à animer, car le navigateur les traite directement par la carte graphique.</p>
+        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>.carte {
+  display: inline-block;
+  width: 130px;
+  padding: 1rem;
+  margin: 0.5rem;
+  text-align: center;
+  background: var(--accent, #2aa379);
+  color: #fff;
+  border-radius: 12px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s;
+}
+.carte:hover {
+  transform: translateY(-8px) rotate(-3deg) scale(1.05);
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.25);
+  background: #1d6e52;
+}</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;div class="carte"&gt;Survolez-moi&lt;/div&gt;
+&lt;div class="carte"&gt;Moi aussi&lt;/div&gt;
+&lt;div class="carte"&gt;Et moi !&lt;/div&gt;</code></pre></div>
+        <div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" title="Résultat de l'exemple" style="height:94px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
+.carte {
+  display: inline-block;
+  width: 130px;
+  padding: 1rem;
+  margin: 0.5rem;
+  text-align: center;
+  background: var(--accent, #2aa379);
+  color: #fff;
+  border-radius: 12px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s;
+}
+.carte:hover {
+  transform: translateY(-8px) rotate(-3deg) scale(1.05);
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.25);
+  background: #1d6e52;
+}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;carte&quot;&gt;Survolez-moi&lt;/div&gt;
+&lt;div class=&quot;carte&quot;&gt;Moi aussi&lt;/div&gt;
+&lt;div class=&quot;carte&quot;&gt;Et moi !&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+        <h2>4. Les animations avec @keyframes</h2>
+        <p>Une transition va d'un état A à un état B sur déclenchement. Une <strong>animation</strong> peut enchaîner plusieurs étapes et se répéter toute seule. On décrit les étapes avec <code>@keyframes</code> (de <code>0%</code> à <code>100%</code>, ou <code>from</code> et <code>to</code>), puis on l'applique avec la propriété <code>animation</code> : nom, durée, courbe, répétitions (<code>infinite</code>).</p>
+        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>@keyframes rebond {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-30px); }
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1);   opacity: 1; }
+  50%      { transform: scale(1.3); opacity: 0.6; }
+}
+
+.balle {
+  width: 50px;
+  height: 50px;
+  margin: 40px 30px 10px;
+  display: inline-block;
+  border-radius: 50%;
+  background: #e06c75;
+  animation: rebond 0.9s ease-in-out infinite;
+}
+.pulse {
+  background: #2aa379;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .balle { animation: none; }
+}</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;div class="balle"&gt;&lt;/div&gt;
+&lt;div class="balle pulse"&gt;&lt;/div&gt;</code></pre></div>
+        <div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" title="Résultat de l'exemple" style="height:126px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
+@keyframes rebond {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-30px); }
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1);   opacity: 1; }
+  50%      { transform: scale(1.3); opacity: 0.6; }
+}
+
+.balle {
+  width: 50px;
+  height: 50px;
+  margin: 40px 30px 10px;
+  display: inline-block;
+  border-radius: 50%;
+  background: #e06c75;
+  animation: rebond 0.9s ease-in-out infinite;
+}
+.pulse {
+  background: #2aa379;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .balle { animation: none; }
+}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;balle&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;balle pulse&quot;&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+        <div class="callout"><strong>À savoir.</strong> Animez de préférence <code>transform</code> et <code>opacity</code>. Animer <code>width</code>, <code>height</code> ou <code>margin</code> force le navigateur à recalculer la mise en page à chaque image : l'animation saccade. Et pensez toujours à <code>prefers-reduced-motion</code> pour les personnes sensibles aux mouvements.</div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Les cartes se soulèvent, penchent et grossissent en douceur au survol. La balle rouge rebondit sans fin, et la balle verte pulse.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Créez un bouton qui change de couleur de fond au survol en 0,3 seconde, avec une variable <code>--accent</code> déclarée dans <code>:root</code>. Puis faites-le « respirer » avec une animation de <code>scale</code> légère.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="08-responsive-design.html">&larr; Chapitre 8</a><a class="btn btn-primary" href="10-projet-final.html">Chapitre 10 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

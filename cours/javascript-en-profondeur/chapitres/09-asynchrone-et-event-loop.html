@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 9 — L'asynchrone : event loop, promesses et async/await · JavaScript — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../playground.css" />
+  <script src="../playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 9 sur 12 · 40 min</span><h1>L'asynchrone : event loop, promesses et async/await</h1><p class="section-subtitle">Erreurs et programmation asynchrone</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Comprendre l'event loop et l'ordre d'exécution</li><li>Utiliser promesses et <code>async/await</code></li><li>Lancer des opérations en parallèle</li></ul></div>
+        <p>JavaScript n'a <strong>qu'un seul fil d'exécution</strong> : il fait une chose à la fois. Pourtant, une page reste fluide pendant qu'elle attend une réponse réseau ou un minuteur. Le secret, c'est la programmation <strong>asynchrone</strong> et l'<strong>event loop</strong>.</p>
+        <h2>1. L'event loop</h2>
+        <p>Le moteur exécute le code synchrone dans la <em>pile d'appels</em>. Les opérations longues (minuteurs, réseau, clics) sont confiées à l'environnement ; quand elles se terminent, leur callback est mis en file d'attente. L'event loop reprend un callback <strong>uniquement quand la pile est vide</strong>. Il existe deux files : les <strong>microtâches</strong> (promesses, prioritaires) et les <strong>tâches</strong> (<code>setTimeout</code>, événements). Toutes les microtâches s'exécutent avant la tâche suivante.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="7" aria-label="Code JavaScript modifiable">console.log("1 : début du script");
+
+setTimeout(() =&gt; console.log("4 : setTimeout (tâche)"), 0);
+
+Promise.resolve().then(() =&gt; console.log("3 : promesse (microtâche)"));
+
+console.log("2 : fin du script");</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout"><strong>À savoir.</strong> Même avec un délai de <code>0</code>, <code>setTimeout</code> passe <em>après</em> tout le code synchrone et toutes les microtâches. Et pendant un calcul long, <strong>rien d'autre ne peut s'exécuter</strong> : la page se fige. Les tâches lourdes doivent être découpées ou confiées à un Web Worker.</div>
+        <h2>2. Callbacks et leurs limites</h2>
+        <p>Historiquement, on enchaînait les opérations asynchrones avec des callbacks imbriqués, ce qui donnait la célèbre « pyramide de l'enfer » (<em>callback hell</em>), difficile à lire et à gérer en cas d'erreur. Les promesses ont été inventées pour y remédier.</p>
+        <h2>3. Les promesses</h2>
+        <p>Une <strong>promesse</strong> (<code>Promise</code>) représente une valeur qui n'est pas encore disponible. Elle est dans l'un de trois états : <em>pending</em> (en attente), <em>fulfilled</em> (réussie) ou <em>rejected</em> (échouée), et ne change plus ensuite. On enchaîne les traitements avec <code>.then()</code>, on gère les erreurs avec <code>.catch()</code>, et <code>.finally()</code> s'exécute dans tous les cas.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">// Une petite fonction utilitaire qu'on réutilisera : attendre N millisecondes
+const attendre = (ms) =&gt; new Promise((resolve) =&gt; setTimeout(resolve, ms));
+
+function chargerUtilisateur(id) {
+  return new Promise((resolve, reject) =&gt; {
+    setTimeout(() =&gt; {
+      if (id &gt; 0) resolve({ id, nom: "Utilisateur " + id });
+      else reject(new Error("identifiant invalide"));
+    }, 200);
+  });
+}
+
+console.log("Chargement...");
+chargerUtilisateur(1)
+  .then((u) =&gt; {
+    console.log("Reçu :", u.nom);
+    return chargerUtilisateur(-1);      // renvoyer une promesse : la chaîne attend
+  })
+  .then(() =&gt; console.log("jamais affiché"))
+  .catch((e) =&gt; console.log("Erreur :", e.message))
+  .finally(() =&gt; console.log("Terminé"));
+console.log("(cette ligne s'affiche avant le résultat)");</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>4. async / await</h2>
+        <p><code>async/await</code> permet d'écrire du code asynchrone qui se lit comme du code synchrone. Une fonction <code>async</code> renvoie toujours une promesse ; <code>await</code> met la fonction en pause jusqu'à ce que la promesse soit réglée, <em>sans bloquer le reste du programme</em>. Les erreurs se gèrent avec un simple <code>try/catch</code>.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">const attendre = (ms) =&gt; new Promise((resolve) =&gt; setTimeout(resolve, ms));
+
+async function chargerUtilisateur(id) {
+  await attendre(100);
+  if (id &lt; 0) throw new Error("identifiant invalide");
+  return { id, nom: "Utilisateur " + id };
+}
+
+async function principal() {
+  try {
+    const u = await chargerUtilisateur(7);
+    console.log("Reçu :", u.nom);
+    await chargerUtilisateur(-1);
+  } catch (e) {
+    console.log("Erreur attrapée :", e.message);
+  } finally {
+    console.log("Fin");
+  }
+}
+
+principal();
+console.log("principal() est lancée, le script continue");</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>5. En parallèle : Promise.all, allSettled et race</h2>
+        <p>Un <code>await</code> après l'autre exécute les opérations <strong>l'une après l'autre</strong>. Si elles sont indépendantes, lancez-les toutes ensemble puis attendez-les avec <code>Promise.all</code> : le temps total est celui de la plus longue, non la somme.</p>
+        <ul class="plain"><li><code>Promise.all([...])</code> : réussit quand toutes réussissent, échoue dès qu'une échoue.</li><li><code>Promise.allSettled([...])</code> : attend toutes les promesses et décrit le résultat de chacune (sans jamais échouer).</li><li><code>Promise.race([...])</code> : la première promesse réglée l'emporte (utile pour un délai maximal).</li></ul>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">const attendre = (ms, valeur) =&gt; new Promise((resolve) =&gt; setTimeout(() =&gt; resolve(valeur), ms));
+const arrondi = (ms) =&gt; Math.round(ms / 100) * 100;    // pour un affichage stable
+
+async function sequentiel() {
+  const debut = performance.now();
+  const a = await attendre(300, "A");
+  const b = await attendre(300, "B");
+  return [a, b, arrondi(performance.now() - debut)];
+}
+
+async function parallele() {
+  const debut = performance.now();
+  const resultats = await Promise.all([attendre(300, "A"), attendre(300, "B")]);
+  return [...resultats, arrondi(performance.now() - debut)];
+}
+
+console.log("séquentiel :", await sequentiel(), "ms");
+console.log("parallèle  :", await parallele(), "ms");
+
+const bilan = await Promise.allSettled([
+  attendre(50, "ok"),
+  Promise.reject(new Error("échec")),
+]);
+console.log(bilan.map((r) =&gt; r.status));
+
+const rapide = await Promise.race([attendre(500, "lent"), attendre(100, "rapide")]);
+console.log(rapide);</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>6. fetch : interroger un serveur</h2>
+        <p>La fonction <code>fetch()</code> renvoie une promesse de réponse. Attention : elle ne rejette <strong>que sur une panne réseau</strong> ; un statut 404 ou 500 est une réponse « réussie » dont il faut vérifier <code>response.ok</code>. Les exemples ci-dessous ne sont pas exécutés ici (ils nécessitent un serveur), mais vous pouvez les tester dans la console de n'importe quelle page.</p>
+        <div class="code-block"><div class="code-head"><span>exemple</span><span class="code-tag">JS</span></div><pre><code>async function chargerJSON(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Erreur HTTP ${response.status}`);
+  }
+  return response.json();            // lit le corps et le convertit : c'est aussi une promesse
+}
+
+try {
+  const donnees = await chargerJSON("https://api.example.com/utilisateurs");
+  console.log(donnees);
+} catch (erreur) {
+  console.error("Impossible de charger :", erreur.message);
+}</code></pre></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Le premier exemple affiche 1, 2, 3, 4 dans cet ordre précis : les microtâches passent avant les tâches. La version parallèle prend environ 300 ms contre 600 ms pour la version séquentielle.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Écrivez <code>avecDelai(promesse, ms)</code> qui rejette avec une erreur « délai dépassé » si la promesse n'est pas réglée au bout de <code>ms</code> millisecondes, en combinant <code>Promise.race</code> et la fonction <code>attendre</code>.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="08-erreurs-et-debogage.html">&larr; Chapitre 8</a><a class="btn btn-primary" href="10-le-dom.html">Chapitre 10 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Créer un Tetris en HTML5, CSS et JavaScript — SpriteWorks</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../index.html">Accueil</a></li>
+          <li><a href="../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../parcours.html">Parcours</a></li>
+          <li><a href="../../projets.html">Projets</a></li>
+          <li><a href="../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../connexion.html">Connexion</a></li>
+          <li><a href="../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../../catalogue.html">&larr; Retour au catalogue</a>
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Cours · Débutant</span>
+            <h1>Créer un Tetris en HTML5, CSS et JavaScript</h1>
+            <p class="section-subtitle">Reconstruisez le puzzle culte pas à pas : grille, tétrominos, rotations, suppression de lignes et score, directement dans votre navigateur.</p>
+          </div>
+        </div>
+
+        <div class="course-top">
+          <span class="course-badge level-beginner">Débutant</span>
+          <span class="free-pill">Gratuit</span>
+        </div>
+        <div class="course-meta">
+          <span>10 chapitres + prologue</span>
+          <span>4h 00</span>
+          <span>HTML5 / CSS / JS</span>
+        </div>
+
+        <h2 class="course-subtitle">Ce que vous allez construire</h2>
+        <p>Un Tetris complet qui tourne dans le navigateur : sept pièces, rotations avec « wall kick », chute directe, lignes, score, niveaux, pièce suivante, pause et game over. Trois fichiers, aucune bibliothèque, aucune installation.</p>
+        <div class="cta-group">
+          <a href="jeu/index.html" class="btn btn-primary">Essayer le jeu terminé</a>
+          <a href="chapitres/00-bases-javascript.html" class="btn btn-outline">Commencer par les bases de JavaScript &rarr;</a>
+        </div>
+
+        <h2 class="course-subtitle">Avant de commencer</h2>
+        <ul class="plain">
+          <li>Un navigateur récent (Chrome, Firefox, Edge ou Safari).</li>
+          <li>Un éditeur de texte : VS Code, Notepad++ ou tout autre éditeur.</li>
+          <li>Aucune expérience requise : le chapitre 0 présente les bases de JavaScript (variables, boucles, fonctions, tableaux, objets) avec des exemples à essayer dans la page, puis chaque notion est reprise au fil du jeu.</li>
+        </ul>
+
+        <h2 class="course-subtitle">Programme</h2>
+        <div class="module"><h3>Prologue · Bases de JavaScript</h3><ol class="chapter-list"><li><a href="chapitres/00-bases-javascript.html"><span class="chap-title">Bases de JavaScript pour ce cours</span><span class="chap-time">30 min</span></a></li></ol></div>
+        <div class="module"><h3>Module 1 · Grille de jeu, canvas et dessin des cellules</h3><ol class="chapter-list"><li><a href="chapitres/01-mise-en-place.html"><span class="chap-title">Mise en place : HTML, CSS et canvas</span><span class="chap-time">15 min</span></a></li><li><a href="chapitres/02-grille-et-cellules.html"><span class="chap-title">La grille et le dessin des cellules</span><span class="chap-time">25 min</span></a></li></ol></div>
+        <div class="module"><h3>Module 2 · Tétrominos, rotations et déplacement clavier</h3><ol class="chapter-list"><li><a href="chapitres/03-les-tetrominos.html"><span class="chap-title">Les sept tétrominos</span><span class="chap-time">20 min</span></a></li><li><a href="chapitres/04-deplacements-clavier.html"><span class="chap-title">Déplacer la pièce au clavier</span><span class="chap-time">20 min</span></a></li><li><a href="chapitres/05-rotation.html"><span class="chap-title">Faire tourner la pièce</span><span class="chap-time">20 min</span></a></li></ol></div>
+        <div class="module"><h3>Module 3 · Chute automatique, collisions et verrouillage des pièces</h3><ol class="chapter-list"><li><a href="chapitres/06-boucle-de-jeu.html"><span class="chap-title">La boucle de jeu et la chute automatique</span><span class="chap-time">20 min</span></a></li><li><a href="chapitres/07-collisions.html"><span class="chap-title">Les collisions</span><span class="chap-time">25 min</span></a></li><li><a href="chapitres/08-verrouillage.html"><span class="chap-title">Verrouiller la pièce et enchaîner</span><span class="chap-time">20 min</span></a></li></ol></div>
+        <div class="module"><h3>Module 4 · Lignes complètes, score, niveaux et game over</h3><ol class="chapter-list"><li><a href="chapitres/09-lignes-score-niveaux.html"><span class="chap-title">Lignes complètes, score et niveaux</span><span class="chap-time">25 min</span></a></li><li><a href="chapitres/10-game-over-et-finitions.html"><span class="chap-title">Game over, pause et finitions</span><span class="chap-time">20 min</span></a></li></ol></div>
+
+        <div class="cta-group">
+          <a href="../../projets.html" class="btn btn-outline">Voir les projets</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../catalogue.html">Formations</a></li><li><a href="../../parcours.html">Parcours</a></li><li><a href="../../activites.html">Quiz et exercices</a></li><li><a href="../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../blog.html">Blog &amp; astuces</a></li><li><a href="../../faq.html">FAQ</a></li><li><a href="../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../inscription.html">Créer un compte</a></li><li><a href="../../mon-espace.html">Mon espace</a></li><li><a href="../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../js/course-progress-v23.js" defer></script>
+<script src="../../js/nav-auth.js" defer></script>
+</body>
+</html>

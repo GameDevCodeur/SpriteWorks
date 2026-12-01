@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Composition plutôt qu'héritage, Strategy & Observer · POO JavaScript en profondeur — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../poo-playground.css" />
+  <script src="../poo-playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 5 sur 6 · 40 min</span><h1>Composition plutôt qu'héritage, Strategy & Observer</h1><p class="section-subtitle">Composition, patterns et application interactive</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Comprendre pourquoi l'héritage profond devient rigide et comment la composition le remplace</li><li>Implémenter le pattern <strong>Strategy</strong> (stratégie de remise interchangeable)</li><li>Implémenter le pattern <strong>Observer</strong> (abonnement et notification d'événements)</li></ul></div>
+
+        <div class="design-diagram">
+          <h3>Schéma de conception étape par étape</h3>
+          <div class="uml-grid"><div class="uml-box"><div class="uml-box-title">Panier (Contexte)</div><ul><li>- strategieRemise</li><li>- observateurs : Set</li><li>+ appliquerRemise(total)</li><li>+ abonner(fn)</li></ul></div><div class="uml-box"><div class="uml-box-title">Stratégies</div><ul><li>+ calculer(total) : AucuneRemise</li><li>+ calculer(total) : RemiseFidélité</li></ul></div></div>
+          <ol class="step-list"><li><strong>Étape 1 — Isoler la variation (Strategy) :</strong> chaque règle de calcul de prix est un objet/classe exposant <code>calculer(montant)</code>.</li>
+    <li><strong>Étape 2 — Composer le Panier :</strong> le panier reçoit sa stratégie et peut en changer à chaud sans recréer l'objet.</li>
+    <li><strong>Étape 3 — Notifier les abonnés (Observer) :</strong> à chaque changement, le panier prévient les écouteurs inscrits.</li></ol>
+        </div>
+
+        <div class="code-explain">
+          <h3>Explication du code</h3>
+          <ul><li>La composition évite l'explosion de sous-classes (ex. <code>PanierVipEtudiantPromoNoel</code>).</li>
+    <li>Changer de stratégie modifie le comportement instantanément : c'est un polymorphisme par délégation.</li>
+    <li>Le pattern Observer découple l'objet métier de l'affichage ou du journal d'événements.</li></ul>
+        </div>
+
+        <div class="pg-poo">
+          <div class="pg-head">
+            <span>Étape exécutable &amp; modifiable <span class="pg-badge-sec">· Sandbox isolé &amp; Watchdog actif</span></span>
+            <span class="pg-buttons">
+              <button type="button" class="pg-run">&#9654; Exécuter</button>
+              <button type="button" class="pg-stop">&#9632; Arrêter</button>
+              <button type="button" class="pg-reset">Réinitialiser</button>
+            </span>
+          </div>
+          <div class="pg-design-bar">
+            <span class="pg-design-title">Fil de conception de l'étape :</span>
+            <div class="pg-steps-flow"><span class="pg-step-pill">1. Stratégies interchangeables</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">2. Composition dans Panier</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">3. Abonnés Observer</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">4. Changement à chaud</span></div>
+          </div>
+          <div class="pg-workspace">
+            <textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript POO modifiable">class SansRemise {
+  calculer(total) { return total; }
+}
+
+class RemisePourcentage {
+  constructor(taux) { this.taux = taux; }
+  calculer(total) { return total * (1 - this.taux); }
+}
+
+class Panier {
+  constructor(total, strategie = new SansRemise()) {
+    this.total = total;
+    this.strategie = strategie;
+    this.observateurs = new Set();
+  }
+
+  abonner(fn) {
+    this.observateurs.add(fn);
+  }
+
+  definirStrategie(strategie) {
+    this.strategie = strategie;
+    this.notifier();
+  }
+
+  totalFinal() {
+    return this.strategie.calculer(this.total);
+  }
+
+  notifier() {
+    const val = this.totalFinal().toFixed(2);
+    for (const fn of this.observateurs) fn(val);
+  }
+}
+
+const panier = new Panier(120, new SansRemise());
+document.getElementById('app').innerHTML = `
+  <div class="card">
+    <h4>Panier initial : ${panier.total} €</h4>
+    <p>Total calculé : <strong id="prix">${panier.totalFinal().toFixed(2)} €</strong></p>
+    <div class="row">
+      <button id="s0" type="button">Aucune remise</button>
+      <button id="s15" type="button">-15 %</button>
+      <button id="s30" type="button">-30 % VIP</button>
+    </div>
+  </div>
+`;
+
+panier.abonner((val) => {
+  document.getElementById('prix').textContent = val + ' €';
+  console.log('Observateur notifié -> nouveau total :', val + ' €');
+});
+
+document.getElementById('s0').onclick = () => panier.definirStrategie(new SansRemise());
+document.getElementById('s15').onclick = () => panier.definirStrategie(new RemisePourcentage(0.15));
+document.getElementById('s30').onclick = () => panier.definirStrategie(new RemisePourcentage(0.30));</textarea>
+            <div class="pg-stage"></div>
+          </div>
+          <div class="pg-out" aria-live="polite"></div>
+        </div>
+
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Cliquer sur les boutons de remise met à jour le total en direct et notifie l'observateur dans le journal.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Ajoutez un second observateur via <code>panier.abonner(...)</code> qui affiche l'économie réalisée (<code>panier.total - Number(val)</code>).</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="04-heritage-et-polymorphisme.html">&larr; Chapitre 4</a><a class="btn btn-primary" href="06-application-poo-html5-css-js.html">Chapitre 6 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+  <script src="../../../js/course-progress-v23.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

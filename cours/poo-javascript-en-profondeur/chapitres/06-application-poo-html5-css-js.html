@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Projet guidé : gestionnaire de missions en POO (HTML5 + CSS + JS) · POO JavaScript en profondeur — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../poo-playground.css" />
+  <script src="../poo-playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 6 sur 6 · 40 min</span><h1>Projet guidé : gestionnaire de missions en POO (HTML5 + CSS + JS)</h1><p class="section-subtitle">Composition, patterns et application interactive</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Modéliser une entité <code>Mission</code> encapsulée et une collection <code>GestionnaireMissions</code></li><li>Relier proprement les classes JS à un rendu HTML5/CSS réactif</li><li>Assembler une mini-application complète modifiable en direct</li></ul></div>
+
+        <div class="design-diagram">
+          <h3>Schéma de conception étape par étape</h3>
+          <div class="uml-grid"><div class="uml-box"><div class="uml-box-title">Mission</div><ul><li>#id</li><li>#titre</li><li>#terminee : boolean</li><li>+ basculer()</li><li>+ resume()</li></ul></div><div class="uml-box"><div class="uml-box-title">GestionnaireMissions</div><ul><li>#missions : Mission[]</li><li>+ ajouter(titre)</li><li>+ basculerParId(id)</li><li>+ render(conteneur)</li></ul></div></div>
+          <ol class="step-list"><li><strong>Étape 1 — Modéliser <code>Mission</code> :</strong> encapsule l'identifiant, le titre et l'état <code>#terminee</code> avec une méthode <code>basculer()</code>.</li>
+    <li><strong>Étape 2 — Gérer la collection :</strong> <code>GestionnaireMissions</code> centralise l'ajout, la bascule d'état et le comptage des missions restantes.</li>
+    <li><strong>Étape 3 — Rendre dans le conteneur :</strong> <code>render()</code> génère le balisage HTML et branche les événements de clic sur chaque mission.</li></ol>
+        </div>
+
+        <div class="code-explain">
+          <h3>Explication du code</h3>
+          <ul><li>Chaque mission gère son propre état interne et expose <code>basculer()</code> plutôt que de laisser le DOM muter ses champs privés.</li>
+    <li><code>GestionnaireMissions</code> agit comme unique source de vérité : toute action met à jour l'état puis appelle <code>render()</code>.</li>
+    <li>Ce découpage facilite l'évolution vers la version complète du dossier <code>exemple/</code>.</li></ul>
+        </div>
+
+        <div class="pg-poo">
+          <div class="pg-head">
+            <span>Étape exécutable &amp; modifiable <span class="pg-badge-sec">· Sandbox isolé &amp; Watchdog actif</span></span>
+            <span class="pg-buttons">
+              <button type="button" class="pg-run">&#9654; Exécuter</button>
+              <button type="button" class="pg-stop">&#9632; Arrêter</button>
+              <button type="button" class="pg-reset">Réinitialiser</button>
+            </span>
+          </div>
+          <div class="pg-design-bar">
+            <span class="pg-design-title">Fil de conception de l'étape :</span>
+            <div class="pg-steps-flow"><span class="pg-step-pill">1. Classe Mission</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">2. GestionnaireMissions</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">3. État & événements</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">4. Rendu HTML5/CSS</span></div>
+          </div>
+          <div class="pg-workspace">
+            <textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript POO modifiable">class Mission {
+  #id;
+  #titre;
+  #terminee;
+
+  constructor(id, titre) {
+    this.#id = id;
+    this.#titre = titre;
+    this.#terminee = false;
+  }
+
+  get id() { return this.#id; }
+  get titre() { return this.#titre; }
+  get terminee() { return this.#terminee; }
+
+  basculer() {
+    this.#terminee = !this.#terminee;
+  }
+}
+
+class GestionnaireMissions {
+  #missions = [];
+  #nextId = 1;
+
+  ajouter(titre) {
+    const propre = String(titre || '').trim();
+    if (!propre) return;
+    this.#missions.push(new Mission(this.#nextId++, propre));
+    console.log('Mission ajoutée :', propre);
+  }
+
+  basculer(id) {
+    const m = this.#missions.find(item => item.id === id);
+    if (m) {
+      m.basculer();
+      console.log(`Mission #${m.id} -> ${m.terminee ? 'terminée' : 'active'}`);
+    }
+  }
+
+  render(root) {
+    const restantes = this.#missions.filter(m => !m.terminee).length;
+    const items = this.#missions.map(m => `
+      <div class="row" style="justify-content:space-between;margin:0.25rem 0;">
+        <span style="${m.terminee ? 'text-decoration:line-through;opacity:0.65;' : ''}">${m.titre}</span>
+        <button type="button" data-id="${m.id}">${m.terminee ? 'Réouvrir' : 'Valider'}</button>
+      </div>
+    `).join('');
+
+    root.innerHTML = `
+      <div class="card">
+        <h4>Missions POO (${restantes} restante(s))</h4>
+        ${items}
+      </div>
+    `;
+
+    root.querySelectorAll('button[data-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.basculer(Number(btn.dataset.id));
+        this.render(root);
+      });
+    });
+  }
+}
+
+const appEl = document.getElementById('app');
+const mgr = new GestionnaireMissions();
+mgr.ajouter('Modéliser les classes');
+mgr.ajouter('Protéger les champs privés (#)');
+mgr.ajouter('Tester le polymorphisme');
+mgr.render(appEl);</textarea>
+            <div class="pg-stage"></div>
+          </div>
+          <div class="pg-out" aria-live="polite"></div>
+        </div>
+
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Trois missions apparaissent avec un bouton Valider/Réouvrir ; cliquer met à jour l'état et le compteur de missions restantes.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Ajoutez un appel <code>mgr.ajouter('Écrire les tests')</code> et ouvrez le dossier <code>exemple/</code> pour explorer l'application POO complète avec filtres et priorités.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="05-composition-vs-heritage-et-patterns.html">&larr; Chapitre 5</a><a class="btn btn-primary" href="../exemple/index.html">Voir le projet POO complet &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+  <script src="../../../js/course-progress-v23.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

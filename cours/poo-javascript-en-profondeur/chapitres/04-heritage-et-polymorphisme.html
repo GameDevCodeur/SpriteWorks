@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Héritage (extends, super) et polymorphisme d'exécution · POO JavaScript en profondeur — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../poo-playground.css" />
+  <script src="../poo-playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 4 sur 6 · 40 min</span><h1>Héritage (extends, super) et polymorphisme d'exécution</h1><p class="section-subtitle">Encapsulation, héritage et polymorphisme</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Étendre une classe de base avec <code>extends</code> et appeler <code>super(...)</code> dans le constructeur enfant</li><li>Redéfinir une méthode (<code>override</code>) tout en réutilisant le comportement parent via <code>super.methode()</code></li><li>Appliquer le polymorphisme en traitant plusieurs types d'objets via une interface commune</li></ul></div>
+
+        <div class="design-diagram">
+          <h3>Schéma de conception étape par étape</h3>
+          <div class="uml-grid"><div class="uml-box"><div class="uml-box-title">Forme (Classe mère)</div><ul><li>+ nom : string</li><li>+ aire() : number</li><li>+ decrire() : string</li></ul></div><div class="uml-box"><div class="uml-box-title">Rectangle extends Forme</div><ul><li>+ largeur</li><li>+ hauteur</li><li>+ aire()</li></ul></div><div class="uml-box"><div class="uml-box-title">Cercle extends Forme</div><ul><li>+ rayon</li><li>+ aire()</li></ul></div></div>
+          <ol class="step-list"><li><strong>Étape 1 — Définir la classe mère :</strong> <code>Forme</code> porte la propriété commune <code>nom</code> et la méthode <code>decrire()</code>.</li>
+    <li><strong>Étape 2 — Spécialiser avec <code>extends</code> :</strong> <code>Rectangle</code> et <code>Cercle</code> appellent <code>super(nom)</code> avant d'utiliser <code>this</code>.</li>
+    <li><strong>Étape 3 — Polymorphisme :</strong> une boucle parcourt un tableau mixte de formes et appelle <code>forme.aire()</code> sans condition <code>if/else</code> par type.</li></ol>
+        </div>
+
+        <div class="code-explain">
+          <h3>Explication du code</h3>
+          <ul><li>Dans une sous-classe, appeler <code>super()</code> est obligatoire avant d'accéder à <code>this</code> dans le <code>constructor</code>.</li>
+    <li>Chaque sous-classe fournit sa propre formule de <code>aire()</code>, mais <code>decrire()</code> appelle dynamiquement la bonne implémentation.</li>
+    <li>Le polymorphisme permet d'ajouter une nouvelle forme (ex. <code>Triangle</code>) sans modifier la boucle de calcul.</li></ul>
+        </div>
+
+        <div class="pg-poo">
+          <div class="pg-head">
+            <span>Étape exécutable &amp; modifiable <span class="pg-badge-sec">· Sandbox isolé &amp; Watchdog actif</span></span>
+            <span class="pg-buttons">
+              <button type="button" class="pg-run">&#9654; Exécuter</button>
+              <button type="button" class="pg-stop">&#9632; Arrêter</button>
+              <button type="button" class="pg-reset">Réinitialiser</button>
+            </span>
+          </div>
+          <div class="pg-design-bar">
+            <span class="pg-design-title">Fil de conception de l'étape :</span>
+            <div class="pg-steps-flow"><span class="pg-step-pill">1. Classe de base Forme</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">2. extends & super()</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">3. Redéfinition aire()</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">4. Boucle polymorphe</span></div>
+          </div>
+          <div class="pg-workspace">
+            <textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript POO modifiable">class Forme {
+  constructor(nom) {
+    this.nom = nom;
+  }
+
+  aire() {
+    return 0;
+  }
+
+  decrire() {
+    return `${this.nom} — aire : ${this.aire().toFixed(2)}`;
+  }
+}
+
+class Rectangle extends Forme {
+  constructor(largeur, hauteur) {
+    super('Rectangle');
+    this.largeur = largeur;
+    this.hauteur = hauteur;
+  }
+
+  aire() {
+    return this.largeur * this.hauteur;
+  }
+}
+
+class Cercle extends Forme {
+  constructor(rayon) {
+    super('Cercle');
+    this.rayon = rayon;
+  }
+
+  aire() {
+    return Math.PI * this.rayon * this.rayon;
+  }
+}
+
+const formes = [new Rectangle(12, 6), new Cercle(5), new Rectangle(4, 4)];
+const lignes = formes.map(f => {
+  console.log(f.decrire());
+  return `<li>${f.decrire()}</li>`;
+}).join('');
+
+document.getElementById('app').innerHTML = `
+  <div class="card">
+    <h4>Polymorphisme sur collection hétérogène</h4>
+    <ul>${lignes}</ul>
+  </div>
+`;</textarea>
+            <div class="pg-stage"></div>
+          </div>
+          <div class="pg-out" aria-live="polite"></div>
+        </div>
+
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> La liste affiche l'aire calculée pour chaque rectangle et cercle via le même appel f.decrire().</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Créez une classe <code>Triangle extends Forme</code> prenant <code>(base, hauteur)</code> avec une méthode <code>aire()</code> retournant <code>0.5 * base * hauteur</code> et ajoutez-la au tableau <code>formes</code>.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="03-encapsulation-champs-prives-et-getters.html">&larr; Chapitre 3</a><a class="btn btn-primary" href="05-composition-vs-heritage-et-patterns.html">Chapitre 5 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+  <script src="../../../js/course-progress-v23.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

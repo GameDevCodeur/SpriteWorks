@@ -1,0 +1,95 @@
+/* Tetris — mise en page et apparence */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #131615;
+  color: #ffffff;
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+#board {
+  border: 3px solid #2aa379;
+  border-radius: 4px;
+  background: #101417;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.panel {
+  width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.panel h1 {
+  font-size: 1.8rem;
+  color: #2aa379;
+  letter-spacing: 0.05em;
+}
+
+.stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.5rem 0.75rem;
+  background: #1c2120;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+}
+
+.stat span {
+  color: #8f9995;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.stat strong {
+  font-size: 1.2rem;
+}
+
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: #8f9995;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+#next {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+}
+
+.help {
+  list-style: none;
+  color: #c7cecb;
+  font-size: 0.8rem;
+  line-height: 1.9;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6rem;
+  padding: 0 0.35rem;
+  text-align: center;
+  background: #222827;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  font-family: Consolas, monospace;
+}

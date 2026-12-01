@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 3 — Les sept tétrominos · Tetris — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 3 sur 10 · 20 min</span><h1>Les sept tétrominos</h1><p class="section-subtitle">Tétrominos, rotations et déplacement clavier</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Décrire chaque pièce par une petite matrice</li><li>Savoir pourquoi les pièces sont des matrices carrées</li><li>Afficher une pièce à une position donnée</li></ul></div>
+        <p>Un <strong>tétromino</strong> est une pièce faite de quatre carrés. Il en existe sept, nommées d'après leur forme : I, O, T, S, Z, J et L. Chacune se décrit avec la même idée que la grille : un petit tableau où <code>0</code> est vide et un nombre colore la case.</p>
+        <p>Les matrices sont <strong>carrées</strong> (4×4 pour le I, 2×2 pour le O, 3×3 pour les autres). Ce choix paraît étrange, mais il rendra la rotation très simple au chapitre 5 : on fera pivoter le carré autour de son centre.</p>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">à ajouter</span></div><pre><code>// Les 7 tétrominos. Chaque nombre correspond à une couleur de COLORS.
+const PIECES = {
+  I: [[0, 0, 0, 0],
+      [1, 1, 1, 1],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0]],
+  O: [[2, 2],
+      [2, 2]],
+  T: [[0, 3, 0],
+      [3, 3, 3],
+      [0, 0, 0]],
+  S: [[0, 4, 4],
+      [4, 4, 0],
+      [0, 0, 0]],
+  Z: [[5, 5, 0],
+      [0, 5, 5],
+      [0, 0, 0]],
+  J: [[6, 0, 0],
+      [6, 6, 6],
+      [0, 0, 0]],
+  L: [[0, 0, 7],
+      [7, 7, 7],
+      [0, 0, 0]],
+};</code></pre></div>
+        <p>Il faut aussi retenir la pièce que le joueur contrôle : sa forme (<code>matrix</code>) et sa position dans la grille (<code>x</code>, <code>y</code>). On utilise <code>let</code> car cet objet sera remplacé à chaque nouvelle pièce.</p>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag code-replace">(remplace la version précédente)</span></div><pre><code>const board = createMatrix(COLS, ROWS);
+
+// La pièce que le joueur contrôle : sa forme et sa position dans la grille
+let piece = {
+  matrix: PIECES.T,
+  x: 3,
+  y: 0,
+};</code></pre></div>
+        <p>Dans <code>draw()</code>, une ligne de plus suffit : <code>drawMatrix</code> accepte déjà un décalage, c'est ici qu'il sert.</p>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag code-replace">(remplace la version précédente)</span></div><pre><code>function draw() {
+  ctx.fillStyle = '#101417';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  drawGrid();
+  drawMatrix(ctx, board);
+  drawMatrix(ctx, piece.matrix, piece.x, piece.y);   // la pièce en cours
+}</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag code-replace">(remplace la version précédente)</span></div><pre><code>draw();</code></pre></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Un T violet apparaît en haut du plateau, légèrement à gauche du centre. (Le test du chapitre 2 a été retiré.)</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Remplacez <code>PIECES.T</code> par <code>PIECES.I</code>, puis par <code>PIECES.L</code>. Remarquez que la ligne du I est sur la <em>deuxième</em> ligne de sa matrice : c'est ce qui lui permet de tourner correctement plus tard.</div>
+        <details class="full-code"><summary>Voir le code complet de <code>tetris.js</code> à la fin de ce chapitre</summary><div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">fin du chapitre 3</span></div><pre><code>'use strict';
+
+// --- Réglages de base ---
+const COLS = 10;   // nombre de colonnes de la grille
+const ROWS = 20;   // nombre de lignes de la grille
+const CELL = 30;   // taille d'une cellule, en pixels
+
+const canvas = document.getElementById('board');
+const ctx = canvas.getContext('2d');
+
+canvas.width = COLS * CELL;    // 10 x 30 = 300 px
+canvas.height = ROWS * CELL;   // 20 x 30 = 600 px
+
+// Index 0 = case vide, 1 à 7 = couleur d'une pièce
+const COLORS = [
+  null,
+  '#56b6c2',   // 1 : cyan
+  '#e5c07b',   // 2 : jaune
+  '#c678dd',   // 3 : violet
+  '#98c379',   // 4 : vert
+  '#e06c75',   // 5 : rouge
+  '#61afef',   // 6 : bleu
+  '#d19a66',   // 7 : orange
+];
+
+// Les 7 tétrominos. Chaque nombre correspond à une couleur de COLORS.
+const PIECES = {
+  I: [[0, 0, 0, 0],
+      [1, 1, 1, 1],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0]],
+  O: [[2, 2],
+      [2, 2]],
+  T: [[0, 3, 0],
+      [3, 3, 3],
+      [0, 0, 0]],
+  S: [[0, 4, 4],
+      [4, 4, 0],
+      [0, 0, 0]],
+  Z: [[5, 5, 0],
+      [0, 5, 5],
+      [0, 0, 0]],
+  J: [[6, 0, 0],
+      [6, 6, 6],
+      [0, 0, 0]],
+  L: [[0, 0, 7],
+      [7, 7, 7],
+      [0, 0, 0]],
+};
+
+// Crée un tableau de tableaux (width colonnes x height lignes) rempli de 0
+function createMatrix(width, height) {
+  const matrix = [];
+  for (let y = 0; y &lt; height; y++) {
+    matrix.push(new Array(width).fill(0));
+  }
+  return matrix;
+}
+
+const board = createMatrix(COLS, ROWS);
+
+// La pièce que le joueur contrôle : sa forme et sa position dans la grille
+let piece = {
+  matrix: PIECES.T,
+  x: 3,
+  y: 0,
+};
+
+// Dessine UNE cellule colorée à la position (x, y) de la grille
+function drawCell(context, x, y, value, size = CELL) {
+  const px = x * size;
+  const py = y * size;
+
+  context.fillStyle = COLORS[value];
+  context.fillRect(px, py, size, size);
+
+  context.fillStyle = 'rgba(255, 255, 255, 0.22)';   // petit reflet en haut
+  context.fillRect(px, py, size, size / 6);
+
+  context.strokeStyle = 'rgba(0, 0, 0, 0.45)';       // contour sombre
+  context.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
+}
+
+// Dessine toutes les cellules non vides d'une matrice, décalée de (offsetX, offsetY)
+function drawMatrix(context, matrix, offsetX = 0, offsetY = 0, size = CELL) {
+  for (let y = 0; y &lt; matrix.length; y++) {
+    for (let x = 0; x &lt; matrix[y].length; x++) {
+      if (matrix[y][x] !== 0) {
+        drawCell(context, x + offsetX, y + offsetY, matrix[y][x], size);
+      }
+    }
+  }
+}
+
+// Quadrillage discret pour mieux voir les cellules
+function drawGrid() {
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 1; x &lt; COLS; x++) {
+    ctx.moveTo(x * CELL + 0.5, 0);
+    ctx.lineTo(x * CELL + 0.5, canvas.height);
+  }
+  for (let y = 1; y &lt; ROWS; y++) {
+    ctx.moveTo(0, y * CELL + 0.5);
+    ctx.lineTo(canvas.width, y * CELL + 0.5);
+  }
+  ctx.stroke();
+}
+
+function draw() {
+  ctx.fillStyle = '#101417';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  drawGrid();
+  drawMatrix(ctx, board);
+  drawMatrix(ctx, piece.matrix, piece.x, piece.y);   // la pièce en cours
+}
+
+draw();
+</code></pre></div></details>
+        <div class="lesson-nav"><a class="btn btn-outline" href="02-grille-et-cellules.html">&larr; Chapitre 2</a><a class="btn btn-primary" href="04-deplacements-clavier.html">Chapitre 4 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

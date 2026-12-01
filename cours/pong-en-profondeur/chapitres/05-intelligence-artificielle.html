@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Intelligence artificielle : suivi et marge d'erreur · Pong en profondeur — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../pong-playground.css" />
+  <script src="../pong-playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 5 sur 6 · 35 min</span><h1>Intelligence artificielle : suivi et marge d'erreur</h1><p class="section-subtitle">Physique, collisions et IA</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Concevoir une IA battable en limitant sa vitesse maximale et sa zone de réaction</li><li>Éliminer le tremblement de la raquette IA avec une zone morte (<code>deadZone</code>)</li><li>Faire revenir l'IA vers le centre du terrain lorsque la balle s'éloigne</li></ul></div>
+        <p>Une IA qui copierait simplement <code>ai.y = ball.y</code> serait imbattable et robotique. Pour créer un adversaire crédible, on lui impose trois contraintes humaines : une <strong>vitesse maximale</strong>, un <strong>seuil de déclenchement</strong> (elle ne réagit que lorsque la balle franchit une certaine abscisse) et une <strong>zone morte</strong> pour stabiliser son arrêt.</p>
+        <div class="pg-game">
+          <div class="pg-head">
+            <span>Étape exécutable &amp; modifiable <span class="pg-badge-sec">· Sandbox isolé &amp; Watchdog actif</span></span>
+            <span class="pg-buttons">
+              <button type="button" class="pg-run">&#9654; Exécuter</button>
+              <button type="button" class="pg-stop">&#9632; Arrêter</button>
+              <button type="button" class="pg-reset">Réinitialiser</button>
+            </span>
+          </div>
+          <div class="pg-workspace">
+            <textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript du jeu modifiable">const canvas = document.getElementById('pong');
+const ctx = canvas.getContext('2d');
+
+const keys = {};
+const player = { x: 20, y: canvas.height / 2 - 40, w: 12, h: 80, speed: 360 };
+const ai = { x: canvas.width - 32, y: canvas.height / 2 - 40, w: 12, h: 80, speed: 270, deadZone: 14 };
+const ball = { x: canvas.width / 2, y: canvas.height / 2, r: 8, vx: 280, vy: 140, speed: 340 };
+
+window.addEventListener('keydown', (e) => { keys[e.code] = true; });
+window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+function collideAABB(b, p) {
+  return b.x - b.r < p.x + p.w && b.x + b.r > p.x && b.y - b.r < p.y + p.h && b.y + b.r > p.y;
+}
+
+let lastTime = 0;
+
+function update(dt) {
+  if (keys['ArrowUp'] || keys['KeyZ']) player.y -= player.speed * dt;
+  if (keys['ArrowDown'] || keys['KeyS']) player.y += player.speed * dt;
+  player.y = Math.max(0, Math.min(canvas.height - player.h, player.y));
+
+  // Logique de l'IA : suit la balle si elle approche, sinon revient au centre
+  const targetY = (ball.vx > 0 && ball.x > canvas.width * 0.25) ? ball.y : canvas.height / 2;
+  const aiCenter = ai.y + ai.h / 2;
+  const diff = targetY - aiCenter;
+
+  if (Math.abs(diff) > ai.deadZone) {
+    ai.y += Math.sign(diff) * ai.speed * dt;
+  }
+  ai.y = Math.max(0, Math.min(canvas.height - ai.h, ai.y));
+
+  ball.x += ball.vx * dt;
+  ball.y += ball.vy * dt;
+
+  if (ball.y - ball.r <= 0 || ball.y + ball.r >= canvas.height) ball.vy = -ball.vy;
+
+  for (const p of [player, ai]) {
+    if (collideAABB(ball, p)) {
+      const impact = (ball.y - (p.y + p.h / 2)) / (p.h / 2);
+      const angle = Math.max(-1, Math.min(1, impact)) * (Math.PI / 3);
+      const dir = p === player ? 1 : -1;
+      ball.speed = Math.min(ball.speed * 1.04, 620);
+      ball.vx = Math.cos(angle) * ball.speed * dir;
+      ball.vy = Math.sin(angle) * ball.speed;
+    }
+  }
+
+  if (ball.x < 0 || ball.x > canvas.width) {
+    ball.x = canvas.width / 2;
+    ball.y = canvas.height / 2;
+    ball.speed = 340;
+    ball.vx = (ball.x < 0 ? 1 : -1) * 300;
+    ball.vy = (Math.random() - 0.5) * 200;
+  }
+}
+
+function render() {
+  ctx.fillStyle = '#0f161c';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = '#2aa379';
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+  ctx.fillStyle = '#e6edf3';
+  ctx.fillRect(ai.x, ai.y, ai.w, ai.h);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function loop(timestamp) {
+  if (!lastTime) lastTime = timestamp;
+  const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+  lastTime = timestamp;
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);</textarea>
+            <div class="pg-stage"></div>
+          </div>
+          <div class="pg-out" aria-live="polite"></div>
+        </div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> La raquette de droite réagit dès que la balle dépasse le premier quart du terrain et se replace au centre lorsqu'elle la renvoie.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Testez différentes valeurs de <code>ai.speed</code> (ex. 180 vs 420) et <code>ai.deadZone</code> (ex. 2 vs 30) pour observer l'impact sur la difficulté et la stabilité de la raquette.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="04-collisions-et-angles-de-rebond.html">&larr; Chapitre 4</a><a class="btn btn-primary" href="06-scores-audio-et-game-feel.html">Chapitre 6 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

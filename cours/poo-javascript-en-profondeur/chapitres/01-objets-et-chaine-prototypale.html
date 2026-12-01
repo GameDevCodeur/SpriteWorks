@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Objets, fonctions constructrices et chaîne prototypale · POO JavaScript en profondeur — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../poo-playground.css" />
+  <script src="../poo-playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 1 sur 6 · 40 min</span><h1>Objets, fonctions constructrices et chaîne prototypale</h1><p class="section-subtitle">Fondations objets, prototypes et classes</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Comprendre le lien entre une instance, son <code>[[Prototype]]</code> et <code>Constructeur.prototype</code></li><li>Éviter la duplication de fonctions en plaçant les méthodes partagées sur le prototype</li><li>Vérifier la chaîne prototypale avec <code>Object.getPrototypeOf</code> et <code>instanceof</code></li></ul></div>
+
+        <div class="design-diagram">
+          <h3>Schéma de conception étape par étape</h3>
+          <div class="uml-grid"><div class="uml-box"><div class="uml-box-title">Joueur (Instance)</div><ul><li>+ nom : string</li><li>+ niveau : number</li><li>+ pv : number</li></ul></div><div class="uml-box"><div class="uml-box-title">Joueur.prototype</div><ul><li>+ attaquer(cible)</li><li>+ recevoirDegats(qte)</li><li>[[Prototype]] -> Object.prototype</li></ul></div></div>
+          <ol class="step-list"><li><strong>Étape 1 — Créer la fonction constructrice :</strong> <code>Joueur(nom, niveau)</code> initialise uniquement les propriétés propres à chaque instance via <code>this</code>.</li>
+    <li><strong>Étape 2 — Attacher les méthodes au prototype :</strong> <code>Joueur.prototype.attaquer</code> est définie une seule fois en mémoire et partagée par toutes les instances.</li>
+    <li><strong>Étape 3 — Résolution sur la chaîne :</strong> quand JS cherche <code>j1.attaquer</code>, il regarde d'abord <code>j1</code>, puis <code>Joueur.prototype</code>, puis <code>Object.prototype</code>, puis <code>null</code>.</li></ol>
+        </div>
+
+        <div class="code-explain">
+          <h3>Explication du code</h3>
+          <ul><li><code>this.nom = nom</code> et <code>this.pv = 100</code> créent des propriétés <em>propres</em> à l'instance fabriquée avec <code>new</code>.</li>
+    <li><code>Joueur.prototype.attaquer</code> évite de recréer une nouvelle fonction à chaque appel de <code>new Joueur()</code>.</li>
+    <li><code>Object.getPrototypeOf(j1) === Joueur.prototype</code> vaut <code>true</code> : c'est le mécanisme réel de délégation en JavaScript.</li></ul>
+        </div>
+
+        <div class="pg-poo">
+          <div class="pg-head">
+            <span>Étape exécutable &amp; modifiable <span class="pg-badge-sec">· Sandbox isolé &amp; Watchdog actif</span></span>
+            <span class="pg-buttons">
+              <button type="button" class="pg-run">&#9654; Exécuter</button>
+              <button type="button" class="pg-stop">&#9632; Arrêter</button>
+              <button type="button" class="pg-reset">Réinitialiser</button>
+            </span>
+          </div>
+          <div class="pg-design-bar">
+            <span class="pg-design-title">Fil de conception de l'étape :</span>
+            <div class="pg-steps-flow"><span class="pg-step-pill">1. Constructeur (this)</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">2. Méthodes sur .prototype</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">3. Chaîne [[Prototype]]</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">4. Rendu isolé</span></div>
+          </div>
+          <div class="pg-workspace">
+            <textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript POO modifiable">function Joueur(nom, niveau = 1) {
+  this.nom = nom;
+  this.niveau = niveau;
+  this.pv = 100;
+}
+
+Joueur.prototype.attaquer = function(cible) {
+  const degats = 10 * this.niveau;
+  cible.recevoirDegats(degats);
+  return `${this.nom} inflige ${degats} dégâts à ${cible.nom}`;
+};
+
+Joueur.prototype.recevoirDegats = function(quantite) {
+  this.pv = Math.max(0, this.pv - quantite);
+};
+
+const elara = new Joueur('Elara', 2);
+const kael = new Joueur('Kael', 1);
+const msg = elara.attaquer(kael);
+
+console.log('Meme methode en memoire ?', elara.attaquer === kael.attaquer);
+console.log('elara instanceof Joueur :', elara instanceof Joueur);
+
+document.getElementById('app').innerHTML = `
+  <div class="card">
+    <h4>Chaîne prototypale en action</h4>
+    <p>${msg}</p>
+    <p class="muted">Elara PV : ${elara.pv} · Kael PV : ${kael.pv}</p>
+    <span class="badge">Partage prototype actif</span>
+  </div>
+`;</textarea>
+            <div class="pg-stage"></div>
+          </div>
+          <div class="pg-out" aria-live="polite"></div>
+        </div>
+
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Une carte s'affiche dans l'aperçu avec l'attaque d'Elara sur Kael et le journal confirme que la méthode est partagée en mémoire.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Ajoutez une méthode <code>Joueur.prototype.soigner(montant)</code> qui augmente <code>this.pv</code> sans dépasser 100, puis appelez-la sur <code>kael</code>.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="../index.html">&larr; Sommaire</a><a class="btn btn-primary" href="02-classes-es6-et-this.html">Chapitre 2 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+  <script src="../../../js/course-progress-v23.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

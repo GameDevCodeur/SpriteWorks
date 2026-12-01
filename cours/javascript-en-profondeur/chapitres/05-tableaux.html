@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 5 — Les tableaux en profondeur · JavaScript — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../playground.css" />
+  <script src="../playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 5 sur 12 · 30 min</span><h1>Les tableaux en profondeur</h1><p class="section-subtitle">Les données et les objets</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Manipuler un tableau avec ses méthodes essentielles</li><li>Distinguer méthodes qui modifient et méthodes qui copient</li><li>Éviter le piège du tri par défaut</li></ul></div>
+        <p>Un tableau (<em>array</em>) est une liste ordonnée de valeurs, indexée à partir de 0. C'est techniquement un objet spécialisé : il peut mélanger tous les types et sa taille évolue.</p>
+        <h2>1. Ajouter, retirer, copier</h2>
+        <ul class="plain"><li><code>push</code> / <code>pop</code> : ajoute / retire à la <em>fin</em>. <code>unshift</code> / <code>shift</code> : au <em>début</em>. Ces méthodes <strong>modifient</strong> le tableau.</li><li><code>slice(début, fin)</code> : <em>copie</em> une portion, sans modifier l'original. <code>splice(début, nb, ...ajouts)</code> : retire/insère sur place (modifie).</li><li><code>concat</code> et le spread <code>[...a, ...b]</code> : assemblent sans modifier.</li></ul>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="15" aria-label="Code JavaScript modifiable">const fruits = ["pomme", "poire"];
+fruits.push("banane");        // fin
+fruits.unshift("kiwi");       // début
+console.log(fruits, fruits.length);
+
+console.log(fruits.pop());    // retire et renvoie "banane"
+console.log(fruits.slice(1, 3));   // copie : ["pomme", "poire"]
+console.log(fruits);               // inchangé
+
+fruits.splice(1, 1, "mangue", "ananas");   // à l'index 1, retire 1 élément, insère 2
+console.log(fruits);
+
+const copie = [...fruits];    // copie superficielle
+copie.push("cerise");
+console.log(fruits.length, copie.length);</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>2. Chercher et tester</h2>
+        <ul class="plain"><li><code>includes(x)</code> : booléen. <code>indexOf(x)</code> : position ou <code>-1</code>.</li><li><code>find(fn)</code> : le <em>premier</em> élément qui vérifie <code>fn</code> (ou <code>undefined</code>). <code>findIndex(fn)</code> : sa position.</li><li><code>some(fn)</code> : au moins un élément vérifie-t-il <code>fn</code> ? <code>every(fn)</code> : tous ?</li></ul>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="11" aria-label="Code JavaScript modifiable">const utilisateurs = [
+  { nom: "Ana", age: 17 },
+  { nom: "Ben", age: 25 },
+  { nom: "Cléo", age: 31 },
+];
+
+console.log(utilisateurs.find((u) =&gt; u.age &gt; 18));         // Ben
+console.log(utilisateurs.findIndex((u) =&gt; u.nom === "Cléo")); // 2
+console.log(utilisateurs.some((u) =&gt; u.age &lt; 18));         // true
+console.log(utilisateurs.every((u) =&gt; u.age &gt;= 18));       // false
+console.log([1, 2, 3].includes(2), [1, 2, 3].indexOf(9));</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>3. Trier : le piège du tri par défaut</h2>
+        <p><code>sort()</code> trie <em>sur place</em> et, par défaut, <strong>en convertissant tout en chaînes</strong> : « 10 » vient avant « 9 » ! Pour trier des nombres, il faut fournir une fonction de comparaison <code>(a, b) =&gt; a - b</code> (négatif : a avant b ; positif : b avant a). Les méthodes récentes <code>toSorted()</code> et <code>toReversed()</code> font la même chose <em>sans modifier</em> l'original.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="12" aria-label="Code JavaScript modifiable">const nombres = [10, 9, 1, 100, 25];
+console.log([...nombres].sort());                 // [1, 10, 100, 25, 9] : tri alphabétique !
+console.log([...nombres].sort((a, b) =&gt; a - b));  // [1, 9, 10, 25, 100]
+console.log([...nombres].sort((a, b) =&gt; b - a));  // décroissant
+
+const mots = ["été", "Zèbre", "abricot", "écran"];
+console.log([...mots].sort());                    // majuscules et accents posent problème
+console.log([...mots].sort((a, b) =&gt; a.localeCompare(b, "fr")));   // tri linguistique
+
+const original = [3, 1, 2];
+const trie = original.toSorted((a, b) =&gt; a - b);  // original intact
+console.log(original, trie);</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>4. Aplatir, générer, transformer</h2>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="20" aria-label="Code JavaScript modifiable">console.log([1, [2, [3, [4]]]].flat(Infinity));        // [1, 2, 3, 4]
+console.log(["a b", "c d"].flatMap((s) =&gt; s.split(" ")));   // map puis flat
+
+console.log(Array.from({ length: 5 }, (_, i) =&gt; i * i));    // [0, 1, 4, 9, 16]
+console.log(Array.from("abc"));                              // ["a", "b", "c"]
+console.log(new Array(3).fill(0));                           // [0, 0, 0]
+console.log(["a", "b", "c"].join(" - "));
+
+// Déstructuration de tableau
+const [premier, deuxieme, ...reste] = [10, 20, 30, 40];
+console.log(premier, deuxieme, reste);
+
+let u = 1, v = 2;
+[u, v] = [v, u];       // échange sans variable temporaire
+console.log(u, v);
+
+// entries() : index et valeur
+for (const [index, lettre] of ["x", "y"].entries()) {
+  console.log(index, lettre);
+}</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout"><strong>À savoir.</strong> <strong>Règle d'or de l'immutabilité.</strong> Préférez les méthodes qui <em>renvoient un nouveau tableau</em> (<code>map</code>, <code>filter</code>, <code>slice</code>, spread, <code>toSorted</code>) à celles qui modifient sur place (<code>push</code>, <code>splice</code>, <code>sort</code>). Le code est plus prévisible : une fonction ne change pas ses arguments par surprise.</div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Le tri par défaut place 100 avant 25 ; la version avec comparateur trie bien les nombres. <code>toSorted</code> laisse le tableau d'origine intact.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Écrivez une fonction <code>sansDoublons(tableau)</code> renvoyant un nouveau tableau sans répétitions (de deux façons : avec <code>filter</code> + <code>indexOf</code>, puis avec un <code>Set</code> au chapitre suivant). Puis triez un tableau d'objets <code>{ nom, age }</code> par âge décroissant.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="04-closures-et-ordre-superieur.html">&larr; Chapitre 4</a><a class="btn btn-primary" href="06-objets-json-map-set.html">Chapitre 6 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

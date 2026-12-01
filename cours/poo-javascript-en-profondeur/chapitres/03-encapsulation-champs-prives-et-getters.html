@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Encapsulation : champs privés (#), validation et getters/setters · POO JavaScript en profondeur — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../poo-playground.css" />
+  <script src="../poo-playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 3 sur 6 · 40 min</span><h1>Encapsulation : champs privés (#), validation et getters/setters</h1><p class="section-subtitle">Encapsulation, héritage et polymorphisme</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Protéger l'état interne d'un objet avec les champs privés natifs <code>#solde</code></li><li>Exposer des accès contrôlés via <code>get solde()</code> et des méthodes métier (<code>deposer</code>, <code>retirer</code>)</li><li>Empêcher les états invalides (montant négatif ou découvert non autorisé)</li></ul></div>
+
+        <div class="design-diagram">
+          <h3>Schéma de conception étape par étape</h3>
+          <div class="uml-grid"><div class="uml-box"><div class="uml-box-title">CompteBancaire</div><ul><li>#titulaire : string</li><li>#solde : number</li><li>+ deposer(montant)</li><li>+ retirer(montant)</li><li>+ get solde()</li></ul></div></div>
+          <ol class="step-list"><li><strong>Étape 1 — Masquer l'état sensible :</strong> préfixer les propriétés par <code>#</code> interdit tout accès ou modification directe depuis l'extérieur.</li>
+    <li><strong>Étape 2 — Valider les opérations :</strong> <code>deposer()</code> et <code>retirer()</code> vérifient que le montant est strictement positif et que les fonds suffisent.</li>
+    <li><strong>Étape 3 — Exposer en lecture contrôlée :</strong> le getter <code>get solde()</code> retourne le solde courant sans permettre d'écrire <code>compte.solde = -999999</code>.</li></ol>
+        </div>
+
+        <div class="code-explain">
+          <h3>Explication du code</h3>
+          <ul><li><code>#solde</code> est un véritable champ privé au niveau du langage : tenter <code>compte.#solde</code> lève une <code>SyntaxError</code>.</li>
+    <li>Les opérations métier (<code>deposer</code>, <code>retirer</code>) centralisent les règles de validation en un seul endroit.</li>
+    <li>Le getter <code>get solde()</code> permet de lire <code>compte.solde</code> comme une propriété tout en gardant la maîtrise de l'état interne.</li></ul>
+        </div>
+
+        <div class="pg-poo">
+          <div class="pg-head">
+            <span>Étape exécutable &amp; modifiable <span class="pg-badge-sec">· Sandbox isolé &amp; Watchdog actif</span></span>
+            <span class="pg-buttons">
+              <button type="button" class="pg-run">&#9654; Exécuter</button>
+              <button type="button" class="pg-stop">&#9632; Arrêter</button>
+              <button type="button" class="pg-reset">Réinitialiser</button>
+            </span>
+          </div>
+          <div class="pg-design-bar">
+            <span class="pg-design-title">Fil de conception de l'étape :</span>
+            <div class="pg-steps-flow"><span class="pg-step-pill">1. Champs privés #</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">2. Méthodes métier</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">3. Getter get solde()</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">4. Tests de garde-fous</span></div>
+          </div>
+          <div class="pg-workspace">
+            <textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript POO modifiable">class CompteBancaire {
+  #titulaire;
+  #solde;
+
+  constructor(titulaire, soldeInitial = 0) {
+    this.#titulaire = titulaire;
+    this.#solde = soldeInitial >= 0 ? soldeInitial : 0;
+  }
+
+  get titulaire() {
+    return this.#titulaire;
+  }
+
+  get solde() {
+    return this.#solde;
+  }
+
+  deposer(montant) {
+    if (typeof montant !== 'number' || montant <= 0) {
+      return { ok: false, message: 'Montant de dépôt invalide.' };
+    }
+    this.#solde += montant;
+    return { ok: true, message: `Dépôt de ${montant} € accepté.` };
+  }
+
+  retirer(montant) {
+    if (typeof montant !== 'number' || montant <= 0) {
+      return { ok: false, message: 'Montant de retrait invalide.' };
+    }
+    if (montant > this.#solde) {
+      return { ok: false, message: 'Solde insuffisant.' };
+    }
+    this.#solde -= montant;
+    return { ok: true, message: `Retrait de ${montant} € effectué.` };
+  }
+}
+
+const compte = new CompteBancaire('Lina', 150);
+function rafraichir(info = '') {
+  document.getElementById('app').innerHTML = `
+    <div class="card">
+      <h4>Compte de ${compte.titulaire}</h4>
+      <p>Solde protégé : <strong>${compte.solde} €</strong></p>
+      <div class="row">
+        <button id="bDep" type="button">+50 €</button>
+        <button id="bRet" type="button">-80 €</button>
+        <button id="bBad" type="button">Test retrait -500 €</button>
+      </div>
+      <p class="muted" id="msg">${info}</p>
+    </div>
+  `;
+  document.getElementById('bDep').onclick = () => { const r = compte.deposer(50); console.log(r.message); rafraichir(r.message); };
+  document.getElementById('bRet').onclick = () => { const r = compte.retirer(80); console.log(r.message); rafraichir(r.message); };
+  document.getElementById('bBad').onclick = () => { const r = compte.retirer(500); console.log(r.message); rafraichir(r.message); };
+}
+rafraichir('Prêt.');</textarea>
+            <div class="pg-stage"></div>
+          </div>
+          <div class="pg-out" aria-live="polite"></div>
+        </div>
+
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Le solde s'affiche et les boutons déclenchent des dépôts/retraits validés ; le test de retrait de 500 € est refusé proprement.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Ajoutez un setter <code>set titulaire(nouveauNom)</code> qui ignore les chaînes vides (<code>nouveauNom.trim().length &gt; 0</code>).</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="02-classes-es6-et-this.html">&larr; Chapitre 2</a><a class="btn btn-primary" href="04-heritage-et-polymorphisme.html">Chapitre 4 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+  <script src="../../../js/course-progress-v23.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

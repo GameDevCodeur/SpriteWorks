@@ -1,0 +1,85 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 2.5rem 1rem;
+  background: #0b0f13;
+  color: #e6edf3;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.poo-app {
+  width: 100%;
+  max-width: 680px;
+  background: #131a22;
+  border: 1px solid #253240;
+  border-radius: 10px;
+  padding: 1.5rem;
+}
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+.kicker { font-size: 0.75rem; color: #2aa379; font-weight: 700; letter-spacing: 0.05em; }
+h1 { margin: 0.2rem 0 0; font-size: 1.35rem; }
+.stats-pill {
+  background: #1b2632;
+  border: 1px solid #2e4052;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  color: #6fd3e0;
+}
+.add-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.add-form input {
+  flex: 1 1 240px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #2d3c4b;
+  background: #0d1217;
+  color: #e6edf3;
+  font: inherit;
+}
+select, button {
+  padding: 0.55rem 0.85rem;
+  border-radius: 6px;
+  border: 1px solid #2d3c4b;
+  background: #1c2733;
+  color: #e6edf3;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover, select:hover { border-color: #2aa379; }
+button.active { background: #2aa379; border-color: #2aa379; color: #07110d; font-weight: 700; }
+.filters { display: flex; gap: 0.45rem; margin-bottom: 1rem; }
+.mission-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; }
+.mission-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  background: #0e141a;
+  border: 1px solid #22303d;
+  border-radius: 6px;
+}
+.mission-item.done .mission-title { text-decoration: line-through; opacity: 0.55; }
+.tag-haute {
+  font-size: 0.72rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 4px;
+  background: rgba(255, 139, 149, 0.16);
+  color: #ff8b95;
+  margin-left: 0.4rem;
+}
+.actions { display: flex; gap: 0.4rem; }

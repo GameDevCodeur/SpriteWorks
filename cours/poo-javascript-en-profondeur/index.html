@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>POO en JavaScript en profondeur — SpriteWorks</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="poo-playground.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header>
+    <div class="nav-container">
+      <a href="../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../index.html">Accueil</a></li>
+          <li><a href="../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../parcours.html">Parcours</a></li>
+          <li><a href="../../projets.html">Projets</a></li>
+          <li><a href="../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../connexion.html">Connexion</a></li>
+          <li><a href="../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../../catalogue.html">&larr; Retour au catalogue</a>
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Cours · Intermédiaire</span>
+            <h1>POO en JavaScript en profondeur : classes, prototypes, encapsulation et architecture</h1>
+            <p class="section-subtitle">Maîtrisez la Programmation Orientée Objet en JavaScript moderne (ES6+) et sur les prototypes : constructeurs, prototypes, classes, champs privés (#), héritage, polymorphisme, composition et design patterns appliqués à HTML5/CSS/JS.</p>
+          </div>
+        </div>
+
+        <div class="course-top">
+          <span class="course-badge level-intermediate">Intermédiaire</span>
+          <span class="free-pill">Gratuit</span>
+        </div>
+        <div class="course-meta">
+          <span>6 chapitres</span><span>4h 00</span><span>HTML5 · CSS3 · JS ES6+ POO</span>
+        </div>
+
+        <h2 class="course-subtitle">Pourquoi le niveau « Intermédiaire » ?</h2>
+        <p>Ce cours prolonge <a href="../javascript-en-profondeur/index.html">JavaScript en profondeur</a> (même niveau <code>intermediate</code>) en passant de scripts procéduraux à des modèles d'objets structurés. Chaque chapitre combine un <strong>schéma de conception étape par étape</strong>, une <strong>explication détaillée du code</strong> et un <strong>bac à sable exécutable et modifiable</strong> protégé contre les boucles infinies.</p>
+
+        <h2 class="course-subtitle">Schéma global de conception du cours</h2>
+        <div class="design-diagram">
+          <h3>Architecture étape par étape (Du modèle objet au rendu HTML5/CSS/JS)</h3>
+          <ol class="step-list">
+            <li><strong>Étape 1 — Identifier les entités &amp; responsabilités :</strong> isoler l'état (données) et le comportement (méthodes) de chaque objet métier.</li>
+            <li><strong>Étape 2 — Définir le contrat &amp; le prototype :</strong> partager les méthodes sur le prototype/la classe plutôt que de les dupliquer par instance.</li>
+            <li><strong>Étape 3 — Protéger les invariants (Encapsulation) :</strong> utiliser les champs privés <code>#</code> et les accesseurs <code>get</code>/<code>set</code> pour valider les mutations.</li>
+            <li><strong>Étape 4 — Spécialiser ou composer :</strong> choisir <code>extends</code>/<code>super</code> pour une relation « est un » ou l'injection/composition pour une relation « a un ».</li>
+            <li><strong>Étape 5 — Connecter au DOM &amp; CSS de façon découplée :</strong> exposer un état ou une méthode <code>render()</code> qui met à jour l'interface HTML/CSS sans polluer la logique métier.</li>
+          </ol>
+        </div>
+
+        <div class="cta-group">
+          <a href="chapitres/01-objets-et-chaine-prototypale.html" class="btn btn-primary">Commencer le chapitre 1 &rarr;</a>
+          <a href="exemple/index.html" class="btn btn-outline">Voir le projet POO complet</a>
+        </div>
+
+        <h2 class="course-subtitle">Programme</h2>
+        <div class="module">
+          <h3>Module 1 · Fondations objets, prototypes et classes</h3>
+          <ol class="chapter-list">
+            <li><a href="chapitres/01-objets-et-chaine-prototypale.html"><span class="chap-title">Objets, fonctions constructrices et chaîne prototypale (<code>[[Prototype]]</code>)</span><span class="chap-time">40 min</span></a></li>
+            <li><a href="chapitres/02-classes-es6-et-this.html"><span class="chap-title">Classes ES6, méthodes d'instance, méthodes <code>static</code> et liaison de <code>this</code></span><span class="chap-time">40 min</span></a></li>
+          </ol>
+        </div>
+        <div class="module">
+          <h3>Module 2 · Encapsulation, héritage et polymorphisme</h3>
+          <ol class="chapter-list">
+            <li><a href="chapitres/03-encapsulation-champs-prives-et-getters.html"><span class="chap-title">Encapsulation : champs privés (<code>#</code>), validation et <code>get</code> / <code>set</code></span><span class="chap-time">40 min</span></a></li>
+            <li><a href="chapitres/04-heritage-et-polymorphisme.html"><span class="chap-title">Héritage (<code>extends</code>, <code>super</code>) et polymorphisme d'exécution</span><span class="chap-time">40 min</span></a></li>
+          </ol>
+        </div>
+        <div class="module">
+          <h3>Module 3 · Composition, patterns et application interactive</h3>
+          <ol class="chapter-list">
+            <li><a href="chapitres/05-composition-vs-heritage-et-patterns.html"><span class="chap-title">Composition plutôt qu'héritage, Strategy &amp; Observer</span><span class="chap-time">40 min</span></a></li>
+            <li><a href="chapitres/06-application-poo-html5-css-js.html"><span class="chap-title">Projet guidé : gestionnaire de tâches &amp; missions en POO (HTML5 + CSS + JS)</span><span class="chap-time">40 min</span></a></li>
+          </ol>
+        </div>
+
+        <div class="cta-group">
+          <a href="../../catalogue.html" class="btn btn-outline">&larr; Retour au catalogue</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../catalogue.html">Formations</a></li><li><a href="../../parcours.html">Parcours</a></li><li><a href="../../activites.html">Quiz et exercices</a></li><li><a href="../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../blog.html">Blog &amp; astuces</a></li><li><a href="../../faq.html">FAQ</a></li><li><a href="../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../inscription.html">Créer un compte</a></li><li><a href="../../mon-espace.html">Mon espace</a></li><li><a href="../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+  <script src="../../js/course-progress-v23.js" defer></script>
+<script src="../../js/nav-auth.js" defer></script>
+</body>
+</html>

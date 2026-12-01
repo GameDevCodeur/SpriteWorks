@@ -1,0 +1,16 @@
+{
+  "title": "CSS en profondeur : maîtriser la mise en page et le design",
+  "level": "intermediate",
+  "description": "Allez au-delà des bases : cascade et spécificité, sélecteurs avancés, modèle de boîte, positionnement, Flexbox, Grid, responsive design, variables, transitions et animations.",
+  "meta": [
+    "10 chapitres",
+    "4h 50",
+    "CSS3 / Flexbox / Grid"
+  ],
+  "syllabus": [
+    "Module 1 : Les fondations : cascade, sélecteurs et typographie",
+    "Module 2 : La mise en page : boîtes, positionnement, Flexbox et Grid",
+    "Module 3 : Responsive, variables et animations",
+    "Module 4 : Projet final et bonnes pratiques"
+  ]
+}

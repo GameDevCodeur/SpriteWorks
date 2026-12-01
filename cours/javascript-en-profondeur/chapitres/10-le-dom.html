@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 10 — Le DOM : lire et modifier la page · JavaScript — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../playground.css" />
+  <script src="../playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 10 sur 12 · 35 min</span><h1>Le DOM : lire et modifier la page</h1><p class="section-subtitle">JavaScript dans le navigateur</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Comprendre l'arbre DOM</li><li>Sélectionner, modifier, créer et supprimer des éléments</li><li>Éviter les failles d'injection avec <code>innerHTML</code></li></ul></div>
+        <p>Quand le navigateur charge une page HTML, il construit en mémoire un <strong>arbre d'objets</strong> : le <strong>DOM</strong> (Document Object Model). Chaque balise devient un nœud que JavaScript peut lire et modifier ; le navigateur redessine la page en conséquence. Le point d'entrée est l'objet global <code>document</code>.</p>
+        <div class="callout"><strong>À savoir.</strong> Les exemples de ce chapitre et du suivant s'exécutent dans de petites pages isolées (cadre « Résultat »). Le code JavaScript est placé dans une balise <code>&lt;script&gt;</code> en <strong>fin de <code>&lt;body&gt;</code></strong> pour que les éléments existent déjà quand il s'exécute, ou dans un fichier avec l'attribut <code>defer</code>.</div>
+        <h2>1. Sélectionner des éléments</h2>
+        <ul class="plain"><li><code>document.getElementById("id")</code> : un élément par son identifiant.</li><li><code>document.querySelector("sélecteur CSS")</code> : le <em>premier</em> élément correspondant (ou <code>null</code>).</li><li><code>document.querySelectorAll("sélecteur CSS")</code> : <em>tous</em> les éléments, dans une <code>NodeList</code> (itérable avec <code>for...of</code> et <code>forEach</code> ; pour <code>map</code> et <code>filter</code>, convertissez avec <code>Array.from</code>).</li><li><code>element.closest("sélecteur")</code> : l'ancêtre le plus proche correspondant. <code>element.parentElement</code>, <code>children</code>, <code>nextElementSibling</code> : navigation dans l'arbre.</li></ul>
+        <h2>2. Lire et modifier</h2>
+        <ul class="plain"><li><code>textContent</code> : le texte brut. <strong>Sûr</strong> : le contenu n'est jamais interprété comme du HTML.</li><li><code>innerHTML</code> : le HTML interne, interprété. <strong>Dangereux</strong> avec des données venant de l'utilisateur (faille XSS : un script injecté s'exécute).</li><li><code>classList.add / remove / toggle / contains</code> : manipuler les classes CSS. C'est la bonne façon de changer l'apparence.</li><li><code>element.style.couleur = ...</code> : style en ligne (réservé aux valeurs calculées). <code>setAttribute</code>, <code>getAttribute</code>, <code>dataset.nom</code> pour les attributs <code>data-nom</code>.</li></ul>
+        <div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">HTML + JS</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; padding: 12px; }
+    .carte { padding: 12px; border: 2px solid #2aa379; border-radius: 8px; max-width: 320px; }
+    .carte.active { background: #eef6f2; border-color: #1d6e52; }
+    .valide { color: #1d6e52; font-weight: bold; }
+    button { margin-top: 8px; padding: 6px 12px; cursor: pointer; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="carte" id="carte"&gt;
+    &lt;h3 id="titre"&gt;Titre d'origine&lt;/h3&gt;
+    &lt;p id="infos" data-niveau="debutant"&gt;Texte d'origine.&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;button id="modifier"&gt;Modifier la carte&lt;/button&gt;
+
+  &lt;script&gt;
+    const carte = document.querySelector("#carte");
+    const titre = document.getElementById("titre");
+    const infos = document.querySelector("#infos");
+
+    document.getElementById("modifier").addEventListener("click", () =&gt; {
+      titre.textContent = "Titre modifié par JavaScript";
+      infos.textContent = "Niveau : " + infos.dataset.niveau;   // lecture d'un attribut data-
+      carte.classList.toggle("active");                          // ajoute/retire la classe
+      infos.classList.add("valide");
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+        <div class="demo"><div class="demo-head">Résultat dans le navigateur · interactif</div><iframe sandbox="allow-scripts allow-forms" title="Résultat de l'exemple" style="height:208px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; padding: 12px; }
+    .carte { padding: 12px; border: 2px solid #2aa379; border-radius: 8px; max-width: 320px; }
+    .carte.active { background: #eef6f2; border-color: #1d6e52; }
+    .valide { color: #1d6e52; font-weight: bold; }
+    button { margin-top: 8px; padding: 6px 12px; cursor: pointer; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class=&quot;carte&quot; id=&quot;carte&quot;&gt;
+    &lt;h3 id=&quot;titre&quot;&gt;Titre d&#x27;origine&lt;/h3&gt;
+    &lt;p id=&quot;infos&quot; data-niveau=&quot;debutant&quot;&gt;Texte d&#x27;origine.&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;button id=&quot;modifier&quot;&gt;Modifier la carte&lt;/button&gt;
+
+  &lt;script&gt;
+    const carte = document.querySelector(&quot;#carte&quot;);
+    const titre = document.getElementById(&quot;titre&quot;);
+    const infos = document.querySelector(&quot;#infos&quot;);
+
+    document.getElementById(&quot;modifier&quot;).addEventListener(&quot;click&quot;, () =&gt; {
+      titre.textContent = &quot;Titre modifié par JavaScript&quot;;
+      infos.textContent = &quot;Niveau : &quot; + infos.dataset.niveau;   // lecture d&#x27;un attribut data-
+      carte.classList.toggle(&quot;active&quot;);                          // ajoute/retire la classe
+      infos.classList.add(&quot;valide&quot;);
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div>
+        <h2>3. Créer, insérer, supprimer</h2>
+        <p>Pour fabriquer du contenu : <code>document.createElement("li")</code> crée un élément (hors de la page), on règle son contenu, puis on l'insère avec <code>parent.append(enfant)</code>, <code>prepend</code>, <code>before</code>, <code>after</code> ou <code>replaceWith</code>. <code>element.remove()</code> le supprime. Pour afficher une liste, partez d'un tableau de données et construisez les éléments dedans.</p>
+        <div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">HTML + JS</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; padding: 12px; }
+    li { margin: 4px 0; }
+    button { margin-left: 8px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h3&gt;Mes jeux préférés&lt;/h3&gt;
+  &lt;ul id="liste"&gt;&lt;/ul&gt;
+  &lt;button id="ajouter"&gt;Ajouter un jeu&lt;/button&gt;
+  &lt;button id="vider"&gt;Tout supprimer&lt;/button&gt;
+
+  &lt;script&gt;
+    const jeux = ["Tetris", "Zelda", "Celeste"];
+    const liste = document.getElementById("liste");
+
+    function afficher() {
+      liste.textContent = "";                    // on vide la liste
+      for (const jeu of jeux) {
+        const li = document.createElement("li");
+        li.textContent = jeu;                    // textContent : sûr
+        liste.append(li);
+      }
+    }
+
+    document.getElementById("ajouter").addEventListener("click", () =&gt; {
+      jeux.push("Jeu n°" + (jeux.length + 1));
+      afficher();
+    });
+    document.getElementById("vider").addEventListener("click", () =&gt; {
+      jeux.length = 0;
+      afficher();
+    });
+
+    afficher();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+        <div class="demo"><div class="demo-head">Résultat dans le navigateur · interactif</div><iframe sandbox="allow-scripts allow-forms" title="Résultat de l'exemple" style="height:206px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; padding: 12px; }
+    li { margin: 4px 0; }
+    button { margin-left: 8px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h3&gt;Mes jeux préférés&lt;/h3&gt;
+  &lt;ul id=&quot;liste&quot;&gt;&lt;/ul&gt;
+  &lt;button id=&quot;ajouter&quot;&gt;Ajouter un jeu&lt;/button&gt;
+  &lt;button id=&quot;vider&quot;&gt;Tout supprimer&lt;/button&gt;
+
+  &lt;script&gt;
+    const jeux = [&quot;Tetris&quot;, &quot;Zelda&quot;, &quot;Celeste&quot;];
+    const liste = document.getElementById(&quot;liste&quot;);
+
+    function afficher() {
+      liste.textContent = &quot;&quot;;                    // on vide la liste
+      for (const jeu of jeux) {
+        const li = document.createElement(&quot;li&quot;);
+        li.textContent = jeu;                    // textContent : sûr
+        liste.append(li);
+      }
+    }
+
+    document.getElementById(&quot;ajouter&quot;).addEventListener(&quot;click&quot;, () =&gt; {
+      jeux.push(&quot;Jeu n°&quot; + (jeux.length + 1));
+      afficher();
+    });
+    document.getElementById(&quot;vider&quot;).addEventListener(&quot;click&quot;, () =&gt; {
+      jeux.length = 0;
+      afficher();
+    });
+
+    afficher();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div>
+        <h2>4. innerHTML : pratique mais risqué</h2>
+        <div class="code-block"><div class="code-head"><span>exemple</span><span class="code-tag">JS</span></div><pre><code>const saisie = '&lt;img src="x" onerror="alert(\'piratage !\')"&gt;';
+
+// ❌ DANGEREUX : le HTML de l'utilisateur est interprété et son script s'exécute
+element.innerHTML = saisie;
+
+// ✅ SÛR : le texte est affiché tel quel
+element.textContent = saisie;</code></pre></div>
+        <div class="callout"><strong>À savoir.</strong> <strong>Règle de sécurité :</strong> n'utilisez <code>innerHTML</code> qu'avec du HTML que <em>vous</em> avez écrit. Dès qu'une donnée vient d'un utilisateur ou d'un serveur, préférez <code>textContent</code> ou <code>createElement</code>.</div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Le bouton « Modifier la carte » change le titre, le texte, la couleur de fond et une classe. Dans le second exemple, chaque clic reconstruit la liste à partir du tableau <code>jeux</code>.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Dans le second exemple, ajoutez un bouton « Trier » qui trie le tableau par ordre alphabétique et réaffiche la liste, puis une petite croix à côté de chaque jeu qui le supprime du tableau.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="09-asynchrone-et-event-loop.html">&larr; Chapitre 9</a><a class="btn btn-primary" href="11-evenements.html">Chapitre 11 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

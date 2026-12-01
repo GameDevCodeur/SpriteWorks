@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 1 — Mise en place : HTML, CSS et canvas · Tetris — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 1 sur 10 · 15 min</span><h1>Mise en place : HTML, CSS et canvas</h1><p class="section-subtitle">Grille de jeu, canvas et dessin des cellules</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Créer les trois fichiers du projet</li><li>Comprendre le rôle de l'élément <code>&lt;canvas&gt;</code></li><li>Dessiner un fond avec JavaScript</li></ul></div>
+        <p>Un jeu dans le navigateur repose sur trois langages qui travaillent ensemble : le <strong>HTML</strong> décrit la page, le <strong>CSS</strong> règle son apparence et <strong>JavaScript</strong> fait vivre le jeu. Pour Tetris, JavaScript fera presque tout le travail : il mémorise la grille, déplace les pièces et dessine le résultat.</p>
+        <h2>1. Créer le dossier du projet</h2>
+        <p>Créez un dossier <code>tetris/</code> avec trois fichiers vides : <code>index.html</code>, <code>style.css</code> et <code>tetris.js</code>. Il suffit d'un éditeur de texte (par exemple VS Code) et d'un navigateur. Aucune installation n'est nécessaire.</p>
+        <h2>2. La page HTML</h2>
+        <p>Copiez ce code dans <code>index.html</code>. La balise <code>&lt;canvas&gt;</code> est une zone de dessin : c'est sur elle que JavaScript affichera la grille et les pièces. Le panneau de droite (score, niveau, pièce suivante) restera inerte jusqu'au chapitre 9. Le script est chargé en dernier pour que la page existe déjà quand il démarre.</p>
+        <div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">nouveau fichier</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+  &lt;title&gt;Tetris — HTML5, CSS et JavaScript&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css" /&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main class="game"&gt;
+    &lt;canvas id="board"&gt;&lt;/canvas&gt;
+
+    &lt;aside class="panel"&gt;
+      &lt;h1&gt;Tetris&lt;/h1&gt;
+
+      &lt;div class="stat"&gt;&lt;span&gt;Score&lt;/span&gt;&lt;strong id="score"&gt;0&lt;/strong&gt;&lt;/div&gt;
+      &lt;div class="stat"&gt;&lt;span&gt;Lignes&lt;/span&gt;&lt;strong id="lines"&gt;0&lt;/strong&gt;&lt;/div&gt;
+      &lt;div class="stat"&gt;&lt;span&gt;Niveau&lt;/span&gt;&lt;strong id="level"&gt;1&lt;/strong&gt;&lt;/div&gt;
+
+      &lt;div class="next"&gt;
+        &lt;span&gt;Suivante&lt;/span&gt;
+        &lt;canvas id="next" width="120" height="120"&gt;&lt;/canvas&gt;
+      &lt;/div&gt;
+
+      &lt;ul class="help"&gt;
+        &lt;li&gt;&lt;kbd&gt;&amp;larr;&lt;/kbd&gt; &lt;kbd&gt;&amp;rarr;&lt;/kbd&gt; déplacer&lt;/li&gt;
+        &lt;li&gt;&lt;kbd&gt;&amp;darr;&lt;/kbd&gt; descendre&lt;/li&gt;
+        &lt;li&gt;&lt;kbd&gt;&amp;uarr;&lt;/kbd&gt; / &lt;kbd&gt;X&lt;/kbd&gt; tourner&lt;/li&gt;
+        &lt;li&gt;&lt;kbd&gt;Z&lt;/kbd&gt; tourner (inverse)&lt;/li&gt;
+        &lt;li&gt;&lt;kbd&gt;Espace&lt;/kbd&gt; chute directe&lt;/li&gt;
+        &lt;li&gt;&lt;kbd&gt;P&lt;/kbd&gt; pause&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/aside&gt;
+  &lt;/main&gt;
+
+  &lt;script src="tetris.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre></div>
+        <h2>3. La feuille de style</h2>
+        <p>Copiez ceci dans <code>style.css</code>. Il centre le jeu, applique la palette sombre de SpriteWorks et met en forme le panneau latéral. Vous pouvez le lire rapidement : rien d'important n'y est lié à la logique du jeu.</p>
+        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">nouveau fichier</span></div><pre><code>/* Tetris — mise en page et apparence */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #131615;
+  color: #ffffff;
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+#board {
+  border: 3px solid #2aa379;
+  border-radius: 4px;
+  background: #101417;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.panel {
+  width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.panel h1 {
+  font-size: 1.8rem;
+  color: #2aa379;
+  letter-spacing: 0.05em;
+}
+
+.stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.5rem 0.75rem;
+  background: #1c2120;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+}
+
+.stat span {
+  color: #8f9995;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.stat strong {
+  font-size: 1.2rem;
+}
+
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: #8f9995;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+#next {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+}
+
+.help {
+  list-style: none;
+  color: #c7cecb;
+  font-size: 0.8rem;
+  line-height: 1.9;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6rem;
+  padding: 0 0.35rem;
+  text-align: center;
+  background: #222827;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  font-family: Consolas, monospace;
+}
+</code></pre></div>
+        <h2>4. Premier code JavaScript</h2>
+        <p>Dans <code>tetris.js</code>, on commence par fixer les dimensions. Une grille de Tetris classique fait <strong>10 colonnes sur 20 lignes</strong>. Chaque cellule mesure 30 pixels, donc le canvas fait 300 × 600 pixels. Changer <code>CELL</code> suffira plus tard pour agrandir ou réduire tout le jeu.</p>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">à ajouter</span></div><pre><code>'use strict';
+
+// --- Réglages de base ---
+const COLS = 10;   // nombre de colonnes de la grille
+const ROWS = 20;   // nombre de lignes de la grille
+const CELL = 30;   // taille d'une cellule, en pixels
+
+const canvas = document.getElementById('board');
+const ctx = canvas.getContext('2d');
+
+canvas.width = COLS * CELL;    // 10 x 30 = 300 px
+canvas.height = ROWS * CELL;   // 20 x 30 = 600 px</code></pre></div>
+        <p>Ensuite, une première fonction <code>draw()</code> remplit le fond du canvas. <code>fillStyle</code> choisit la couleur, <code>fillRect(x, y, largeur, hauteur)</code> colorie un rectangle. Toutes nos fonctions de dessin suivront ce modèle.</p>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">à ajouter</span></div><pre><code>function draw() {
+  ctx.fillStyle = '#101417';                          // couleur du fond
+  ctx.fillRect(0, 0, canvas.width, canvas.height);    // on remplit tout le canvas
+}</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">à ajouter</span></div><pre><code>draw();</code></pre></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Ouvrez <code>index.html</code> dans votre navigateur (double-clic). Vous devez voir un rectangle sombre bordé de vert, avec le panneau à droite. Si la page est blanche, ouvrez la console (touche F12) pour lire le message d'erreur.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Passez <code>CELL</code> à 24 et rechargez la page : tout le plateau rétrécit. Remettez ensuite 30.</div>
+        <details class="full-code"><summary>Voir le code complet de <code>tetris.js</code> à la fin de ce chapitre</summary><div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">fin du chapitre 1</span></div><pre><code>'use strict';
+
+// --- Réglages de base ---
+const COLS = 10;   // nombre de colonnes de la grille
+const ROWS = 20;   // nombre de lignes de la grille
+const CELL = 30;   // taille d'une cellule, en pixels
+
+const canvas = document.getElementById('board');
+const ctx = canvas.getContext('2d');
+
+canvas.width = COLS * CELL;    // 10 x 30 = 300 px
+canvas.height = ROWS * CELL;   // 20 x 30 = 600 px
+
+function draw() {
+  ctx.fillStyle = '#101417';                          // couleur du fond
+  ctx.fillRect(0, 0, canvas.width, canvas.height);    // on remplit tout le canvas
+}
+
+draw();
+</code></pre></div></details>
+        <div class="lesson-nav"><a class="btn btn-outline" href="00-bases-javascript.html">&larr; Chapitre 0</a><a class="btn btn-primary" href="02-grille-et-cellules.html">Chapitre 2 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

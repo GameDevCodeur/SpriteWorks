@@ -1,0 +1,15 @@
+{
+  "title": "Pong en profondeur : boucle de jeu, physique et IA en HTML5",
+  "level": "intermediate",
+  "description": "Construisez un Pong complet de zéro sans moteur externe : rendu Canvas 2D, boucle requestAnimationFrame et deltaTime, physique vectorielle, collisions AABB, IA prédictive et synthèse audio Web Audio API.",
+  "meta": [
+    "6 chapitres",
+    "3h 30",
+    "HTML5 · CSS3 · JS ES6+"
+  ],
+  "syllabus": [
+    "Module 1 : Rendu Canvas et mouvements",
+    "Module 2 : Physique, collisions et IA",
+    "Module 3 : Finitions et Game Feel"
+  ]
+}

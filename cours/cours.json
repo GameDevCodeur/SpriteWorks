@@ -1,0 +1,25 @@
+{
+  "cours": [
+    "css-en-profondeur",
+    "fondamentaux-jeux-2d",
+    "game-feel-physique-unity",
+    "html5-pour-debutants",
+    "ia-pathfinding-a-star-fsm",
+    "javascript-en-profondeur",
+    "maths-3d-raycasting",
+    "moteur-sprites-cpp-sdl2",
+    "pong-en-profondeur",
+    "poo-javascript-en-profondeur",
+    "rpg-2d-godot-4",
+    "tetris-en-profondeur",
+    "tetris-html5-css-js"
+  ],
+  "bientot": [
+    "fondamentaux-jeux-2d",
+    "game-feel-physique-unity",
+    "ia-pathfinding-a-star-fsm",
+    "maths-3d-raycasting",
+    "moteur-sprites-cpp-sdl2",
+    "rpg-2d-godot-4"
+  ]
+}

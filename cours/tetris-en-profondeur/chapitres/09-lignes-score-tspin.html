@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 9 — Lignes, score, niveaux et T-spins · Tetris — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <script>window.SW_MODULE = 4; window.SW_MODULE_TITLE = "Règles, finitions et projet final";</script>
+  <script src="../gate.js" defer></script>
+  <link rel="stylesheet" href="../playground.css" />
+  <link rel="stylesheet" href="../live.css" />
+  <script src="../playground.js" defer></script>
+  <script src="../quiz.js" defer></script>
+  <script src="../live.js" defer></script>
+  <script src="../progress.js" defer></script>
+  <script src="../autosave.js" defer></script>
+  <script src="../stepper.js" defer></script>
+  <script src="../sandbox.js" defer></script>
+  <script src="../classdiag.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 9 sur 20 · 53 min</span><h1>Lignes, score, niveaux et T-spins</h1><p class="section-subtitle">Règles, finitions et projet final</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Supprimer les lignes pleines sans bug de décalage</li><li>Appliquer le barème officiel : combos, back-to-back, niveaux</li><li>Détecter un T-spin avec la règle des 3 coins</li></ul></div>
+        <h2>1. Supprimer les lignes pleines</h2>
+        <p>Après chaque verrouillage, on cherche les lignes entièrement remplies : on les retire du tableau (<code>splice</code>) et on insère une ligne vide au sommet (<code>unshift</code>) : tout ce qui est au-dessus descend naturellement. Le piège classique : après avoir retiré la ligne <code>y</code>, c'est <em>une autre ligne</em> qui occupe maintenant l'indice <code>y</code> ; il faut donc la <strong>revérifier</strong> (le <code>y++</code> de la boucle). Sans cela, deux lignes pleines consécutives (un double) laissent la deuxième intacte.</p>
+        <figure class="diagram"><svg viewBox="0 0 760 300" role="img" aria-label="Suppression de lignes : retirer (splice) puis ajouter une ligne vide en haut (unshift)" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs><marker id="a22m2aa379" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2aa379"/></marker></defs><rect width="760" height="300" rx="10" fill="#0f1411"/><text x="150" y="30" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Avant : 2 lignes pleines (en jaune)</text><rect x="30" y="50" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="54" y="50" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="78" y="50" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="102" y="50" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="126" y="50" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="150" y="50" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="174" y="50" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="198" y="50" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="222" y="50" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="246" y="50" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="30" y="74" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="54" y="74" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="78" y="74" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="102" y="74" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="126" y="74" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="150" y="74" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="174" y="74" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="198" y="74" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="222" y="74" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="246" y="74" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="30" y="98" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="54" y="98" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="78" y="98" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="102" y="98" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="126" y="98" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="150" y="98" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="174" y="98" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="198" y="98" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="222" y="98" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="246" y="98" width="24" height="24" rx="2" fill="#e5c07b" stroke="#2f3d36" stroke-width="1"/><rect x="30" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="54" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="78" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="102" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="126" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="150" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="174" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="198" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="222" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="246" y="122" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><text x="610" y="30" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Après</text><rect x="490" y="50" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="514" y="50" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="538" y="50" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="562" y="50" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="586" y="50" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="610" y="50" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="634" y="50" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="658" y="50" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="682" y="50" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="706" y="50" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="490" y="74" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="514" y="74" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="538" y="74" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="562" y="74" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="586" y="74" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="610" y="74" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="634" y="74" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="658" y="74" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="682" y="74" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="706" y="74" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="490" y="98" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="514" y="98" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="538" y="98" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="562" y="98" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="586" y="98" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="610" y="98" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="634" y="98" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="658" y="98" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="682" y="98" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="706" y="98" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="490" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="514" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="538" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="562" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="586" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="610" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="634" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="658" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="682" y="122" width="24" height="24" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="706" y="122" width="24" height="24" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><line x1="290" y1="98" x2="480" y2="98" stroke="#2aa379" stroke-width="2" marker-end="url(#a22m2aa379)"/><text x="385" y="86" font-size="12.5" fill="#2aa379" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">clearLines</text><text x="380" y="190" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Piège : après avoir retiré la ligne y, une AUTRE ligne occupe l'indice y.</text><text x="380" y="214" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Il faut la revérifier (y++ dans la boucle), sinon la 2e ligne pleine d'un double reste en place.</text><text x="380" y="250" font-size="12.5" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">board.splice(y, 1);  board.unshift(Array(COLS).fill(null));  cleared++;  y++;</text></svg><figcaption><strong>Schéma.</strong> Deux lignes pleines consécutives (en jaune) sont supprimées et remplacées par des lignes vides au sommet. Il faut revérifier l'indice après chaque suppression.</figcaption></figure>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">// ── Code des chapitres précédents (inchangé) ──
+const COLS = 10, ROWS = 8;       // plateau réduit pour l'affichage
+
+// Une matrice ROWS x COLS : null = case vide, sinon la lettre de la pièce.
+function createBoard() {
+  return Array.from({ length: ROWS }, () =&gt; Array(COLS).fill(null));
+}
+
+const LINE_POINTS = [0, 100, 300, 500, 800];      // 0 à 4 lignes
+const TSPIN_POINTS = [400, 800, 1200, 1600];       // T-spin complet, 0 à 3 lignes
+const MINI_POINTS = [100, 200, 400];               // mini T-spin, 0 à 2 lignes
+const NAMES = ['', 'SIMPLE', 'DOUBLE', 'TRIPLE', 'TETRIS'];
+
+// Supprime les lignes pleines (en place) et renvoie leur nombre.
+function clearLines(board) {
+  let cleared = 0;
+  for (let y = ROWS - 1; y &gt;= 0; y--) {
+    if (board[y].every(Boolean)) {
+      board.splice(y, 1);
+      board.unshift(Array(COLS).fill(null));
+      cleared++;
+      y++;                                          // la ligne descendue doit être revérifiée
+    }
+  }
+  return cleared;
+}
+
+// Règle des 3 coins : un T verrouillé après une rotation, avec au moins 3 des 4 coins
+// de sa boîte 3x3 occupés, est un T-spin. « mini » si les 2 coins avant ne sont pas
+// tous deux occupés (sauf si le dernier décalage de rotation a été utilisé).
+function detectTSpin(board, piece, lastKick) {
+  if (piece.type !== 'T') return null;
+  const cx = piece.x + 1, cy = piece.y + 1;
+  const filled = (x, y) =&gt; x &lt; 0 || x &gt;= COLS || y &gt;= ROWS || (y &gt;= 0 &amp;&amp; board[y][x] !== null);
+  const corners = { a: [cx - 1, cy - 1], b: [cx + 1, cy - 1], c: [cx + 1, cy + 1], d: [cx - 1, cy + 1] };
+  const total = Object.values(corners).filter(([x, y]) =&gt; filled(x, y)).length;
+  if (total &lt; 3) return null;
+  const front = [['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'a']][piece.rotation];
+  const frontCount = front.filter((k) =&gt; filled(...corners[k])).length;
+  return frontCount === 2 || lastKick === 4 ? 'full' : 'mini';
+}
+
+// Calcule les points d'un verrouillage et met à jour combo et back-to-back dans `state`.
+function scoreLockEvent(state, lines, spin) {
+  let base;
+  if (spin === 'full') base = TSPIN_POINTS[lines];
+  else if (spin === 'mini') base = MINI_POINTS[Math.min(lines, 2)];
+  else base = LINE_POINTS[lines];
+
+  let points = base * state.level;
+  let label = '';
+  if (spin) label = (spin === 'mini' ? 'T-SPIN MINI' : 'T-SPIN') + (lines ? ' ' + NAMES[lines] : '');
+  else label = NAMES[lines];
+
+  if (lines &gt; 0) {
+    const difficult = lines === 4 || spin !== null;
+    if (difficult &amp;&amp; state.b2b) { points = Math.floor(points * 1.5); label += ' · B2B'; }
+    state.b2b = difficult;                          // une clear « simple » casse la série
+    state.combo++;
+    if (state.combo &gt; 0) { points += 50 * state.combo * state.level; label += ' · COMBO x' + state.combo; }
+  } else {
+    state.combo = -1;                               // pas de ligne : le combo retombe
+  }
+  state.score += points;
+  return { points, label };
+}
+
+function toAscii(board, piece) {
+  const rows = board.map((row) =&gt; row.map((cell) =&gt; cell ?? '.'));
+  if (piece) piece.matrix.forEach((row, r) =&gt; row.forEach((v, c) =&gt; {
+    const y = piece.y + r, x = piece.x + c;
+    if (v &amp;&amp; y &gt;= 0 &amp;&amp; y &lt; ROWS &amp;&amp; x &gt;= 0 &amp;&amp; x &lt; COLS) rows[y][x] = piece.type.toLowerCase();
+  }));
+  return rows.map((row) =&gt; row.join('')).join('\n');
+}
+
+function assertEqual(actual, expected, name) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  console.log((ok ? '✔ ' : '✘ ') + name + (ok ? '' : ' — obtenu ' + JSON.stringify(actual) + ', attendu ' + JSON.stringify(expected)));
+}
+
+// ── Nouveau : à vous de jouer ──
+const board = createBoard();
+const make = (s) =&gt; [...s].map((ch) =&gt; (ch === 'X' ? 'G' : null));
+board[4] = make('X.XXXXXXXX');       // non pleine
+board[5] = make('XXXXXXXXXX');       // pleine
+board[6] = make('XXXXXXXXXX');       // pleine, juste dessous : le piège !
+board[7] = make('XXXXXXXXX.');       // non pleine
+
+console.log(toAscii(board));
+const cleared = clearLines(board);
+console.log(cleared, 'lignes supprimées');
+console.log(toAscii(board));
+
+assertEqual(cleared, 2, 'deux lignes consécutives supprimées');
+assertEqual(toAscii(board).split('\n')[6], 'G.GGGGGGGG', 'la ligne non pleine est descendue de 2 rangs');
+assertEqual(toAscii(board).split('\n')[7], 'GGGGGGGGG.', 'la ligne du bas est restée en place');</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <figure class="stp" data-frames="[{&quot;grid&quot;: [&quot;#........#&quot;, &quot;#........#&quot;, &quot;#..S.....#&quot;, &quot;#SSIIIIII#&quot;, &quot;#LLLLLLLL#&quot;, &quot;#JJJJJJJJ#&quot;, &quot;##########&quot;], &quot;caption&quot;: &quot;Trois lignes pleines d&#x27;affilée (les trois du bas). La boucle part du bas : y = 5.&quot;}, {&quot;grid&quot;: [&quot;#........#&quot;, &quot;#........#&quot;, &quot;#..S.....#&quot;, &quot;#SSIIIIII#&quot;, &quot;#LLLLLLLL#&quot;, &quot;#JJJJJJJJ#&quot;, &quot;##########&quot;], &quot;caption&quot;: &quot;y = 5 : ligne pleine (en surbrillance) → on la retire avec splice.&quot;}, {&quot;grid&quot;: [&quot;#........#&quot;, &quot;#........#&quot;, &quot;#........#&quot;, &quot;#..S.....#&quot;, &quot;#SSIIIIII#&quot;, &quot;#LLLLLLLL#&quot;, &quot;##########&quot;], &quot;caption&quot;: &quot;Les lignes du dessus descendent d&#x27;un cran : l&#x27;ancienne ligne 4 est maintenant à l&#x27;indice 5. Avec « y++ », la boucle revérifie y = 5 (puis y-- la ramène à 5, la même ligne).&quot;}, {&quot;grid&quot;: [&quot;#........#&quot;, &quot;#........#&quot;, &quot;#........#&quot;, &quot;#..S.....#&quot;, &quot;#SSIIIIII#&quot;, &quot;#LLLLLLLL#&quot;, &quot;##########&quot;], &quot;caption&quot;: &quot;y = 5 : ligne pleine (en surbrillance) → on la retire avec splice.&quot;}, {&quot;grid&quot;: [&quot;#........#&quot;, &quot;#........#&quot;, &quot;#........#&quot;, &quot;#........#&quot;, &quot;#..S.....#&quot;, &quot;#SSIIIIII#&quot;, &quot;##########&quot;], &quot;caption&quot;: &quot;Les lignes du dessus descendent d&#x27;un cran : l&#x27;ancienne ligne 4 est maintenant à l&#x27;indice 5. Avec « y++ », la boucle revérifie y = 5 (puis y-- la ramène à 5, la même ligne).&quot;}, {&quot;grid&quot;: [&quot;#........#&quot;, &quot;#........#&quot;, &quot;#........#&quot;, &quot;#........#&quot;, &quot;#..S.....#&quot;, &quot;#SSIIIIII#&quot;, &quot;##########&quot;], &quot;caption&quot;: &quot;y = 5 : ligne pleine (en surbrillance) → on la retire avec splice.&quot;}, {&quot;grid&quot;: [&quot;#........#&quot;, &quot;#........#&quot;, &quot;#........#&quot;, &quot;#........#&quot;, &quot;#........#&quot;, &quot;#..S.....#&quot;, &quot;##########&quot;], &quot;caption&quot;: &quot;Les lignes du dessus descendent d&#x27;un cran : l&#x27;ancienne ligne 4 est maintenant à l&#x27;indice 5. Avec « y++ », la boucle revérifie y = 5 (puis y-- la ramène à 5, la même ligne).&quot;}, {&quot;grid&quot;: [&quot;#........#&quot;, &quot;#........#&quot;, &quot;#........#&quot;, &quot;#........#&quot;, &quot;#........#&quot;, &quot;#..S.....#&quot;, &quot;##########&quot;], &quot;caption&quot;: &quot;Fin : 3 lignes supprimées. Sans le « y++ », la boucle ne revérifierait jamais la ligne descendue à l&#x27;indice 5 : une ligne pleine resterait en place (le bug du chapitre 17).&quot;}]"><figcaption class="stp-title">Pas à pas : suppression de trois lignes d&#x27;affilée</figcaption><div class="stp-view" aria-live="polite"><canvas class="stp-canvas" width="300" height="300"></canvas><p class="stp-cap"></p></div><div class="stp-ctl"><button type="button" class="stp-prev">&larr; Précédent</button><span class="stp-count"></span><button type="button" class="stp-next">Suivant &rarr;</button><button type="button" class="stp-play">▶ Lecture</button></div></figure>
+        <h2>2. Le barème officiel</h2>
+        <ul class="plain"><li><strong>Lignes</strong> : simple 100, double 300, triple 500, <strong>Tetris</strong> (4 lignes) 800, multipliés par le <strong>niveau</strong>.</li><li><strong>T-spin</strong> : 400 / 800 / 1200 / 1600 pour 0 à 3 lignes ; <strong>mini T-spin</strong> : 100 / 200 / 400.</li><li><strong>Back-to-back</strong> : deux clears « difficiles » consécutifs (Tetris ou T-spin avec lignes), sans clear simple entre, rapportent <strong>×1,5</strong>. Un T-spin sans ligne ne casse pas la série.</li><li><strong>Combo</strong> : lignes consécutives à chaque pièce : +50 × (combo) × niveau à partir de la 2<sup>e</sup>. Une pièce sans ligne le remet à zéro.</li><li><strong>Chute</strong> : 1 point par ligne en chute douce, 2 en chute directe.</li><li><strong>Niveau</strong> : <code>1 + lignes / 10</code> (division entière).</li></ul>
+        <figure class="diagram"><svg viewBox="0 0 760 270" role="img" aria-label="Barème officiel (multiplié par le niveau)" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs></defs><rect width="760" height="270" rx="10" fill="#0f1411"/><rect x="30" y="20" width="190" height="36" rx="4" fill="#1d2a24" stroke="#2f3d36" stroke-width="1.5"/><text x="125" y="43" font-size="13" fill="#2aa379" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre"></text><rect x="230" y="20" width="100" height="36" rx="4" fill="#1d2a24" stroke="#2f3d36" stroke-width="1.5"/><text x="280" y="43" font-size="13" fill="#2aa379" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">0 ligne</text><rect x="330" y="20" width="100" height="36" rx="4" fill="#1d2a24" stroke="#2f3d36" stroke-width="1.5"/><text x="380" y="43" font-size="13" fill="#2aa379" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">1</text><rect x="430" y="20" width="100" height="36" rx="4" fill="#1d2a24" stroke="#2f3d36" stroke-width="1.5"/><text x="480" y="43" font-size="13" fill="#2aa379" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">2</text><rect x="530" y="20" width="100" height="36" rx="4" fill="#1d2a24" stroke="#2f3d36" stroke-width="1.5"/><text x="580" y="43" font-size="13" fill="#2aa379" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">3</text><rect x="630" y="20" width="100" height="36" rx="4" fill="#1d2a24" stroke="#2f3d36" stroke-width="1.5"/><text x="680" y="43" font-size="13" fill="#2aa379" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">4</text><rect x="30" y="62" width="190" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="125" y="87" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Lignes seules</text><rect x="230" y="62" width="100" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="280" y="88" font-size="14" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">—</text><rect x="330" y="62" width="100" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="380" y="88" font-size="14" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">100</text><rect x="430" y="62" width="100" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="480" y="88" font-size="14" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">300</text><rect x="530" y="62" width="100" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="580" y="88" font-size="14" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">500</text><rect x="630" y="62" width="100" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="680" y="88" font-size="14" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">800</text><rect x="30" y="108" width="190" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="125" y="133" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">T-spin</text><rect x="230" y="108" width="100" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="280" y="134" font-size="14" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">400</text><rect x="330" y="108" width="100" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="380" y="134" font-size="14" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">800</text><rect x="430" y="108" width="100" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="480" y="134" font-size="14" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">1200</text><rect x="530" y="108" width="100" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="580" y="134" font-size="14" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">1600</text><rect x="630" y="108" width="100" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="680" y="134" font-size="14" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">—</text><rect x="30" y="154" width="190" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="125" y="179" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Mini T-spin</text><rect x="230" y="154" width="100" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="280" y="180" font-size="14" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">100</text><rect x="330" y="154" width="100" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="380" y="180" font-size="14" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">200</text><rect x="430" y="154" width="100" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="480" y="180" font-size="14" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">400</text><rect x="530" y="154" width="100" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="580" y="180" font-size="14" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">—</text><rect x="630" y="154" width="100" height="40" rx="4" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="680" y="180" font-size="14" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">—</text><text x="380" y="215" font-size="12.5" fill="#d8e6df" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Back-to-back : × 1,5 pour deux clears difficiles consécutifs (Tetris, T-spin avec lignes).</text><text x="380" y="238" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Combo : + 50 × combo × niveau.   Chute douce : 1 point par ligne.   Chute directe : 2 points par ligne.</text></svg><figcaption><strong>Schéma.</strong> Le barème de base : il est multiplié par le niveau, puis modifié par le back-to-back et le combo.</figcaption></figure>
+        <p>Toute cette logique est dans <code>scoreLockEvent(state, lines, spin)</code>, une fonction <em>pure</em> qui modifie seulement l'objet qu'on lui donne : elle se teste donc sans aucun jeu autour. Un détail d'ordre : les points se calculent avec le niveau <em>d'avant</em> la suppression, avant de recalculer le niveau.</p>
+        <figure class="diagram"><svg viewBox="0 0 760 270" role="img" aria-label="Ce qui se passe à chaque verrouillage de pièce" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs><marker id="a24m8aa096" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8aa096"/></marker></defs><rect width="760" height="270" rx="10" fill="#0f1411"/><rect x="14" y="30" width="132" height="70" rx="6" fill="#161d19" stroke="#61afef" stroke-width="1.5"/><text x="80.0" y="61.0" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">1. T-spin ?</text><text x="80.0" y="79.0" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">detectTSpin()</text><line x1="146" y1="65" x2="162" y2="65" stroke="#8aa096" stroke-width="2" marker-end="url(#a24m8aa096)"/><rect x="162" y="30" width="132" height="70" rx="6" fill="#161d19" stroke="#8aa096" stroke-width="1.5"/><text x="228.0" y="61.0" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">2. Fusion</text><text x="228.0" y="79.0" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">merge()</text><line x1="294" y1="65" x2="310" y2="65" stroke="#8aa096" stroke-width="2" marker-end="url(#a24m8aa096)"/><rect x="310" y="30" width="132" height="70" rx="6" fill="#161d19" stroke="#2aa379" stroke-width="1.5"/><text x="376.0" y="61.0" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">3. Lignes</text><text x="376.0" y="79.0" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">clearLines()</text><line x1="442" y1="65" x2="458" y2="65" stroke="#8aa096" stroke-width="2" marker-end="url(#a24m8aa096)"/><rect x="458" y="30" width="132" height="70" rx="6" fill="#161d19" stroke="#e5c07b" stroke-width="1.5"/><text x="524.0" y="61.0" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">4. Points</text><text x="524.0" y="79.0" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">scoreLockEvent()</text><line x1="590" y1="65" x2="606" y2="65" stroke="#8aa096" stroke-width="2" marker-end="url(#a24m8aa096)"/><rect x="606" y="30" width="132" height="70" rx="6" fill="#161d19" stroke="#ba68c8" stroke-width="1.5"/><text x="672.0" y="61.0" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">5. Niveau</text><text x="672.0" y="79.0" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">1 + lignes / 10</text><rect x="14" y="130" width="732" height="120" rx="8" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="380" y="154" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Dans scoreLockEvent(state, lines, spin)</text><text x="30" y="182" font-size="12.5" fill="#d8e6df" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">base = barème (lignes / T-spin / mini)      points = base × niveau</text><text x="30" y="204" font-size="12.5" fill="#8aa096" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">si clear « difficile » (Tetris ou T-spin) après une autre : points × 1,5   (back-to-back)</text><text x="30" y="224" font-size="12.5" fill="#8aa096" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">si lignes : combo++ ; si combo &gt; 0 : + 50 × combo × niveau     sinon : combo = −1</text></svg><figcaption><strong>Schéma.</strong> Les étapes d'un verrouillage, dans l'ordre, et le détail du calcul des points.</figcaption></figure>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">// ── Code des chapitres précédents (inchangé) ──
+const COLS = 10, ROWS = 8;       // plateau réduit pour l'affichage
+
+const LINE_POINTS = [0, 100, 300, 500, 800];      // 0 à 4 lignes
+const TSPIN_POINTS = [400, 800, 1200, 1600];       // T-spin complet, 0 à 3 lignes
+const MINI_POINTS = [100, 200, 400];               // mini T-spin, 0 à 2 lignes
+const NAMES = ['', 'SIMPLE', 'DOUBLE', 'TRIPLE', 'TETRIS'];
+
+// Supprime les lignes pleines (en place) et renvoie leur nombre.
+function clearLines(board) {
+  let cleared = 0;
+  for (let y = ROWS - 1; y &gt;= 0; y--) {
+    if (board[y].every(Boolean)) {
+      board.splice(y, 1);
+      board.unshift(Array(COLS).fill(null));
+      cleared++;
+      y++;                                          // la ligne descendue doit être revérifiée
+    }
+  }
+  return cleared;
+}
+
+// Règle des 3 coins : un T verrouillé après une rotation, avec au moins 3 des 4 coins
+// de sa boîte 3x3 occupés, est un T-spin. « mini » si les 2 coins avant ne sont pas
+// tous deux occupés (sauf si le dernier décalage de rotation a été utilisé).
+function detectTSpin(board, piece, lastKick) {
+  if (piece.type !== 'T') return null;
+  const cx = piece.x + 1, cy = piece.y + 1;
+  const filled = (x, y) =&gt; x &lt; 0 || x &gt;= COLS || y &gt;= ROWS || (y &gt;= 0 &amp;&amp; board[y][x] !== null);
+  const corners = { a: [cx - 1, cy - 1], b: [cx + 1, cy - 1], c: [cx + 1, cy + 1], d: [cx - 1, cy + 1] };
+  const total = Object.values(corners).filter(([x, y]) =&gt; filled(x, y)).length;
+  if (total &lt; 3) return null;
+  const front = [['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'a']][piece.rotation];
+  const frontCount = front.filter((k) =&gt; filled(...corners[k])).length;
+  return frontCount === 2 || lastKick === 4 ? 'full' : 'mini';
+}
+
+// Calcule les points d'un verrouillage et met à jour combo et back-to-back dans `state`.
+function scoreLockEvent(state, lines, spin) {
+  let base;
+  if (spin === 'full') base = TSPIN_POINTS[lines];
+  else if (spin === 'mini') base = MINI_POINTS[Math.min(lines, 2)];
+  else base = LINE_POINTS[lines];
+
+  let points = base * state.level;
+  let label = '';
+  if (spin) label = (spin === 'mini' ? 'T-SPIN MINI' : 'T-SPIN') + (lines ? ' ' + NAMES[lines] : '');
+  else label = NAMES[lines];
+
+  if (lines &gt; 0) {
+    const difficult = lines === 4 || spin !== null;
+    if (difficult &amp;&amp; state.b2b) { points = Math.floor(points * 1.5); label += ' · B2B'; }
+    state.b2b = difficult;                          // une clear « simple » casse la série
+    state.combo++;
+    if (state.combo &gt; 0) { points += 50 * state.combo * state.level; label += ' · COMBO x' + state.combo; }
+  } else {
+    state.combo = -1;                               // pas de ligne : le combo retombe
+  }
+  state.score += points;
+  return { points, label };
+}
+
+function toAscii(board, piece) {
+  const rows = board.map((row) =&gt; row.map((cell) =&gt; cell ?? '.'));
+  if (piece) piece.matrix.forEach((row, r) =&gt; row.forEach((v, c) =&gt; {
+    const y = piece.y + r, x = piece.x + c;
+    if (v &amp;&amp; y &gt;= 0 &amp;&amp; y &lt; ROWS &amp;&amp; x &gt;= 0 &amp;&amp; x &lt; COLS) rows[y][x] = piece.type.toLowerCase();
+  }));
+  return rows.map((row) =&gt; row.join('')).join('\n');
+}
+
+function assertEqual(actual, expected, name) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  console.log((ok ? '✔ ' : '✘ ') + name + (ok ? '' : ' — obtenu ' + JSON.stringify(actual) + ', attendu ' + JSON.stringify(expected)));
+}
+
+// ── Nouveau : à vous de jouer ──
+const state = { score: 0, level: 1, combo: -1, b2b: false };
+
+function event(lines, spin = null) {
+  const { points, label } = scoreLockEvent(state, lines, spin);
+  console.log((label || '(aucune ligne)').padEnd(30), ('+' + points).padStart(6), '   total', state.score);
+}
+
+event(4);              // 800
+event(4);              // 800 × 1,5 (back-to-back) + 50 de combo
+event(1);              // une clear simple : combo ×2, back-to-back brisé
+event(0);              // pas de ligne : le combo retombe
+event(2, 'full');      // T-spin double : 1200
+event(2, 'full');      // T-spin double encore : ×1,5 + combo
+state.level = 5;
+event(4);              // les niveaux multiplient tout</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>3. Détecter un T-spin : la règle des 3 coins</h2>
+        <p>Le jeu ne « voit » pas un T-spin : il applique une règle. Si la <strong>dernière action</strong> avant le verrouillage est une <em>rotation</em> et que le T a <strong>au moins 3 de ses 4 coins</strong> occupés (mur et sol comptent comme occupés), c'est un T-spin. Il est « complet » si les <em>deux coins avant</em> (du côté vers lequel pointe le T) sont occupés, sinon c'est un <em>mini</em> ; un mini devient complet si la rotation a utilisé le dernier décalage (n° 4). D'où les champs <code>lastRotation</code> et <code>lastKick</code> de l'état, remis à zéro par tout déplacement ou toute chute.</p>
+        <figure class="diagram"><svg viewBox="0 0 760 290" role="img" aria-label="Règle des 3 coins : un T-spin demande au moins 3 coins occupés après une rotation" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs></defs><rect width="760" height="290" rx="10" fill="#0f1411"/><rect x="60" y="50" width="44" height="44" rx="3" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="104" y="50" width="44" height="44" rx="3" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="148" y="50" width="44" height="44" rx="3" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="60" y="94" width="44" height="44" rx="3" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="104" y="94" width="44" height="44" rx="3" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="148" y="94" width="44" height="44" rx="3" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="60" y="138" width="44" height="44" rx="3" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="104" y="138" width="44" height="44" rx="3" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="148" y="138" width="44" height="44" rx="3" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="104" y="50" width="44" height="44" rx="3" fill="#ba68c8" stroke="#d8e6df" stroke-width="1.5"/><rect x="60" y="94" width="44" height="44" rx="3" fill="#ba68c8" stroke="#d8e6df" stroke-width="1.5"/><rect x="104" y="94" width="44" height="44" rx="3" fill="#ba68c8" stroke="#d8e6df" stroke-width="1.5"/><rect x="148" y="94" width="44" height="44" rx="3" fill="#ba68c8" stroke="#d8e6df" stroke-width="1.5"/><rect x="64" y="54" width="36" height="36" rx="3" fill="none" stroke="#e5c07b" stroke-width="2" stroke-dasharray="3 2"/><text x="82.0" y="77.0" font-size="15" fill="#e5c07b" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">A</text><rect x="152" y="54" width="36" height="36" rx="3" fill="none" stroke="#e5c07b" stroke-width="2" stroke-dasharray="3 2"/><text x="170.0" y="77.0" font-size="15" fill="#e5c07b" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">B</text><rect x="152" y="142" width="36" height="36" rx="3" fill="none" stroke="#61afef" stroke-width="2" stroke-dasharray="3 2"/><text x="170.0" y="165.0" font-size="15" fill="#61afef" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">C</text><rect x="64" y="142" width="36" height="36" rx="3" fill="none" stroke="#61afef" stroke-width="2" stroke-dasharray="3 2"/><text x="82.0" y="165.0" font-size="15" fill="#61afef" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">D</text><text x="126.0" y="36" font-size="12" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">T orienté vers le haut (orientation 0)</text><text x="20" y="206" font-size="11.5" fill="#8aa096" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">A, B = coins « avant »</text><text x="20" y="224" font-size="11.5" fill="#8aa096" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">C, D = coins « arrière »</text><text x="280" y="60" font-size="13" fill="#d8e6df" text-anchor="start" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Conditions</text><text x="280" y="86" font-size="12.5" fill="#d8e6df" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">1. la dernière action du joueur est une rotation (lastRotation)</text><text x="280" y="108" font-size="12.5" fill="#d8e6df" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">2. au moins 3 coins occupés (bloc, mur ou sol)</text><text x="280" y="140" font-size="13" fill="#d8e6df" text-anchor="start" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Résultat</text><text x="280" y="166" font-size="12.5" fill="#2aa379" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">● les 2 coins avant occupés  →  T-spin complet</text><text x="280" y="188" font-size="12.5" fill="#e5c07b" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">● un seul coin avant occupé  →  mini T-spin</text><text x="280" y="210" font-size="12.5" fill="#61afef" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">● décalage n° 4 utilisé (dernier test SRS)  →  complet</text><text x="280" y="245" font-size="12.5" fill="#8aa096" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Le front dépend de l'orientation : [A,B], [B,C], [C,D], [D,A].</text></svg><figcaption><strong>Schéma.</strong> La règle des 3 coins : les coins A à D de la boîte du T. Après une rotation, au moins 3 coins occupés font un T-spin ; deux coins « avant » occupés le rendent complet.</figcaption></figure>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">// ── Code des chapitres précédents (inchangé) ──
+const COLS = 10, ROWS = 8;       // plateau réduit pour l'affichage
+
+// Une matrice ROWS x COLS : null = case vide, sinon la lettre de la pièce.
+function createBoard() {
+  return Array.from({ length: ROWS }, () =&gt; Array(COLS).fill(null));
+}
+
+const SHAPES = {
+  I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+  O: [[1, 1], [1, 1]],
+  T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+  S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+  Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+  J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+  L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+};
+const TYPES = Object.keys(SHAPES);
+
+// Rotation horaire : transposer, puis inverser chaque ligne.
+function rotateCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse()); }
+function rotateCCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[row.length - 1 - c])); }
+
+function createPiece(type) {
+  const matrix = SHAPES[type].map((row) =&gt; [...row]);
+  const firstRow = matrix.findIndex((row) =&gt; row.some(Boolean));
+  return {
+    type, matrix, rotation: 0,
+    x: Math.floor((COLS - matrix[0].length) / 2),   // centrée
+    y: -firstRow,                                    // la première ligne pleine est sur la ligne 0
+  };
+}
+
+// La pièce, décalée de (dx, dy), touche-t-elle un mur, le sol ou une case occupée ?
+function collides(board, piece, dx = 0, dy = 0, matrix = piece.matrix) {
+  for (let r = 0; r &lt; matrix.length; r++) {
+    for (let c = 0; c &lt; matrix[r].length; c++) {
+      if (!matrix[r][c]) continue;
+      const x = piece.x + c + dx;
+      const y = piece.y + r + dy;
+      if (x &lt; 0 || x &gt;= COLS || y &gt;= ROWS) return true;   // murs et sol
+      if (y &gt;= 0 &amp;&amp; board[y][x]) return true;             // (au-dessus du plateau : libre)
+    }
+  }
+  return false;
+}
+
+// Écrit les cases de la pièce dans le plateau.
+function merge(board, piece) {
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    const y = piece.y + r;
+    if (value &amp;&amp; y &gt;= 0) board[y][piece.x + c] = piece.type;
+  }));
+}
+
+const LINE_POINTS = [0, 100, 300, 500, 800];      // 0 à 4 lignes
+const TSPIN_POINTS = [400, 800, 1200, 1600];       // T-spin complet, 0 à 3 lignes
+const MINI_POINTS = [100, 200, 400];               // mini T-spin, 0 à 2 lignes
+const NAMES = ['', 'SIMPLE', 'DOUBLE', 'TRIPLE', 'TETRIS'];
+
+// Supprime les lignes pleines (en place) et renvoie leur nombre.
+function clearLines(board) {
+  let cleared = 0;
+  for (let y = ROWS - 1; y &gt;= 0; y--) {
+    if (board[y].every(Boolean)) {
+      board.splice(y, 1);
+      board.unshift(Array(COLS).fill(null));
+      cleared++;
+      y++;                                          // la ligne descendue doit être revérifiée
+    }
+  }
+  return cleared;
+}
+
+// Règle des 3 coins : un T verrouillé après une rotation, avec au moins 3 des 4 coins
+// de sa boîte 3x3 occupés, est un T-spin. « mini » si les 2 coins avant ne sont pas
+// tous deux occupés (sauf si le dernier décalage de rotation a été utilisé).
+function detectTSpin(board, piece, lastKick) {
+  if (piece.type !== 'T') return null;
+  const cx = piece.x + 1, cy = piece.y + 1;
+  const filled = (x, y) =&gt; x &lt; 0 || x &gt;= COLS || y &gt;= ROWS || (y &gt;= 0 &amp;&amp; board[y][x] !== null);
+  const corners = { a: [cx - 1, cy - 1], b: [cx + 1, cy - 1], c: [cx + 1, cy + 1], d: [cx - 1, cy + 1] };
+  const total = Object.values(corners).filter(([x, y]) =&gt; filled(x, y)).length;
+  if (total &lt; 3) return null;
+  const front = [['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'a']][piece.rotation];
+  const frontCount = front.filter((k) =&gt; filled(...corners[k])).length;
+  return frontCount === 2 || lastKick === 4 ? 'full' : 'mini';
+}
+
+// Calcule les points d'un verrouillage et met à jour combo et back-to-back dans `state`.
+function scoreLockEvent(state, lines, spin) {
+  let base;
+  if (spin === 'full') base = TSPIN_POINTS[lines];
+  else if (spin === 'mini') base = MINI_POINTS[Math.min(lines, 2)];
+  else base = LINE_POINTS[lines];
+
+  let points = base * state.level;
+  let label = '';
+  if (spin) label = (spin === 'mini' ? 'T-SPIN MINI' : 'T-SPIN') + (lines ? ' ' + NAMES[lines] : '');
+  else label = NAMES[lines];
+
+  if (lines &gt; 0) {
+    const difficult = lines === 4 || spin !== null;
+    if (difficult &amp;&amp; state.b2b) { points = Math.floor(points * 1.5); label += ' · B2B'; }
+    state.b2b = difficult;                          // une clear « simple » casse la série
+    state.combo++;
+    if (state.combo &gt; 0) { points += 50 * state.combo * state.level; label += ' · COMBO x' + state.combo; }
+  } else {
+    state.combo = -1;                               // pas de ligne : le combo retombe
+  }
+  state.score += points;
+  return { points, label };
+}
+
+function toAscii(board, piece) {
+  const rows = board.map((row) =&gt; row.map((cell) =&gt; cell ?? '.'));
+  if (piece) piece.matrix.forEach((row, r) =&gt; row.forEach((v, c) =&gt; {
+    const y = piece.y + r, x = piece.x + c;
+    if (v &amp;&amp; y &gt;= 0 &amp;&amp; y &lt; ROWS &amp;&amp; x &gt;= 0 &amp;&amp; x &lt; COLS) rows[y][x] = piece.type.toLowerCase();
+  }));
+  return rows.map((row) =&gt; row.join('')).join('\n');
+}
+
+function assertEqual(actual, expected, name) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  console.log((ok ? '✔ ' : '✘ ') + name + (ok ? '' : ' — obtenu ' + JSON.stringify(actual) + ', attendu ' + JSON.stringify(expected)));
+}
+
+// ── Nouveau : à vous de jouer ──
+function tspinCase(name, cells, rotation, x, y) {
+  const board = createBoard();
+  for (const [cx, cy] of cells) board[cy][cx] = 'G';
+  const piece = createPiece('T');
+  for (let i = 0; i &lt; rotation; i++) piece.matrix = rotateCW(piece.matrix);
+  piece.rotation = rotation; piece.x = x; piece.y = y;
+  console.log(name.padEnd(26), '→', detectTSpin(board, piece, 0));
+}
+
+//  T orienté vers le haut, posé en (x=3, y=5) : cases de la boîte 3×3 de (3,5) à (5,7)
+tspinCase('aucun coin occupé', [], 0, 3, 5);
+tspinCase('3 coins dont un « avant »', [[3, 5], [3, 7], [5, 7]], 0, 3, 5);
+tspinCase('3 coins, 2 « avant »', [[3, 5], [5, 5], [3, 7]], 0, 3, 5);
+tspinCase('seulement 2 coins', [[3, 5], [5, 7]], 0, 3, 5);</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>4. À vous : le jeu complet de points</h2>
+        <p>Le jeu supprime désormais les lignes, calcule le score, le niveau et affiche des messages (« DOUBLE », « T-SPIN DOUBLE · B2B »...). Pour provoquer un T-spin, imitez le terrain du chapitre 5 : un T orienté vers un creux, tourné à la dernière seconde grâce au délai de verrouillage.</p>
+        <div class="lv" data-shell="full" data-stage="9"><div class="lv-head"><span>Essayez : modifiez le code puis exécutez (Ctrl + Entrée)</span><span class="lv-buttons"><button type="button" class="lv-run">&#9654; Exécuter</button><button type="button" class="lv-stop">&#9632; Arrêter</button><button type="button" class="lv-reset">Réinitialiser</button></span></div><textarea class="lv-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="24" aria-label="Code JavaScript modifiable">// ── Configuration ──
+const COLS = 10;       // colonnes du plateau
+const ROWS = 20;       // lignes visibles
+const CELL = 24;       // taille d'une case en pixels
+
+const COLORS = {
+  I: '#4dd0e1', O: '#ffd54f', T: '#ba68c8', S: '#81c784',
+  Z: '#e57373', J: '#64b5f6', L: '#ffb74d',
+};
+
+// ── Le canvas ──
+const $ = (id) =&gt; document.getElementById(id);
+
+// Prépare un canvas net sur les écrans haute densité : la taille interne est
+// multipliée par devicePixelRatio, la taille affichée (CSS) ne change pas.
+function setupCanvas(canvas, cols, rows, cell) {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = cols * cell * dpr;
+  canvas.height = rows * cell * dpr;
+  canvas.style.width = cols * cell + 'px';
+  canvas.style.height = rows * cell + 'px';
+  const context = canvas.getContext('2d');
+  context.scale(dpr, dpr);
+  return context;
+}
+
+const canvas = $('board');
+const ctx = setupCanvas(canvas, COLS, ROWS, CELL);
+
+// ── Le plateau ──
+// Une matrice ROWS x COLS : null = case vide, sinon la lettre de la pièce.
+function createBoard() {
+  return Array.from({ length: ROWS }, () =&gt; Array(COLS).fill(null));
+}
+
+// ── Dessin du plateau ──
+function drawCell(context, x, y, color, size = CELL) {
+  const px = x * size, py = y * size;
+  context.fillStyle = color;
+  context.fillRect(px, py, size, size);
+  context.fillStyle = 'rgba(255, 255, 255, 0.3)';          // reflet en haut
+  context.fillRect(px, py, size, 3);
+  context.fillStyle = 'rgba(0, 0, 0, 0.3)';                // ombre en bas
+  context.fillRect(px, py + size - 3, size, 3);
+}
+
+function drawBoard(board) {
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';           // la grille
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 1; x &lt; COLS; x++) { ctx.moveTo(x * CELL + 0.5, 0); ctx.lineTo(x * CELL + 0.5, ROWS * CELL); }
+  for (let y = 1; y &lt; ROWS; y++) { ctx.moveTo(0, y * CELL + 0.5); ctx.lineTo(COLS * CELL, y * CELL + 0.5); }
+  ctx.stroke();
+
+  for (let y = 0; y &lt; ROWS; y++)
+    for (let x = 0; x &lt; COLS; x++)
+      if (board[y][x]) drawCell(ctx, x, y, COLORS[board[y][x]]);
+}
+
+// ── Les tétrominos ──
+const SHAPES = {
+  I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+  O: [[1, 1], [1, 1]],
+  T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+  S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+  Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+  J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+  L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+};
+const TYPES = Object.keys(SHAPES);
+
+// Rotation horaire : transposer, puis inverser chaque ligne.
+function rotateCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse()); }
+function rotateCCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[row.length - 1 - c])); }
+
+function createPiece(type) {
+  const matrix = SHAPES[type].map((row) =&gt; [...row]);
+  const firstRow = matrix.findIndex((row) =&gt; row.some(Boolean));
+  return {
+    type, matrix, rotation: 0,
+    x: Math.floor((COLS - matrix[0].length) / 2),   // centrée
+    y: -firstRow,                                    // la première ligne pleine est sur la ligne 0
+  };
+}
+
+// ── Dessin d'une pièce ──
+function drawPiece(piece, context = ctx, size = CELL, offsetX = 0, offsetY = 0, alpha = 1) {
+  context.globalAlpha = alpha;
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    if (value) drawCell(context, piece.x + c + offsetX, piece.y + r + offsetY, COLORS[piece.type], size);
+  }));
+  context.globalAlpha = 1;
+}
+
+// ── Collisions et fusion ──
+// La pièce, décalée de (dx, dy), touche-t-elle un mur, le sol ou une case occupée ?
+function collides(board, piece, dx = 0, dy = 0, matrix = piece.matrix) {
+  for (let r = 0; r &lt; matrix.length; r++) {
+    for (let c = 0; c &lt; matrix[r].length; c++) {
+      if (!matrix[r][c]) continue;
+      const x = piece.x + c + dx;
+      const y = piece.y + r + dy;
+      if (x &lt; 0 || x &gt;= COLS || y &gt;= ROWS) return true;   // murs et sol
+      if (y &gt;= 0 &amp;&amp; board[y][x]) return true;             // (au-dessus du plateau : libre)
+    }
+  }
+  return false;
+}
+
+// Écrit les cases de la pièce dans le plateau.
+function merge(board, piece) {
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    const y = piece.y + r;
+    if (value &amp;&amp; y &gt;= 0) board[y][piece.x + c] = piece.type;
+  }));
+}
+
+// ── Rotation SRS et wall kicks ──
+// Tests de décalage SRS : [dx, dy] avec dy POSITIF VERS LE HAUT (convention de la doc SRS).
+// Clé « a&gt;b » : de l'orientation a à b (0 = initiale, 1 = droite, 2 = inversée, 3 = gauche).
+const KICKS_JLSTZ = {
+  '0&gt;1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '1&gt;0': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '1&gt;2': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '2&gt;1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '2&gt;3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+  '3&gt;2': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '3&gt;0': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '0&gt;3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+};
+const KICKS_I = {
+  '0&gt;1': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '1&gt;0': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '1&gt;2': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+  '2&gt;1': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '2&gt;3': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '3&gt;2': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '3&gt;0': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '0&gt;3': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+};
+
+// Tente la rotation (dir = 1 horaire, -1 anti-horaire) en essayant chaque décalage.
+// Renvoie le numéro du test réussi (0 à 4), ou -1 si la rotation est impossible.
+function rotatePiece(board, piece, dir) {
+  if (piece.type === 'O') return 0;                        // le carré ne change pas
+  const from = piece.rotation;
+  const to = (from + dir + 4) % 4;
+  const matrix = dir === 1 ? rotateCW(piece.matrix) : rotateCCW(piece.matrix);
+  const tests = (piece.type === 'I' ? KICKS_I : KICKS_JLSTZ)[from + '&gt;' + to];
+  for (let i = 0; i &lt; tests.length; i++) {
+    const [dx, dy] = tests[i];
+    if (!collides(board, piece, dx, -dy, matrix)) {        // -dy : notre axe y va vers le bas
+      piece.matrix = matrix;
+      piece.rotation = to;
+      piece.x += dx;
+      piece.y -= dy;
+      return i;
+    }
+  }
+  return -1;
+}
+
+// ── Hasard reproductible et sac de 7 ──
+// Générateur pseudo-aléatoire à graine (mulberry32) : même graine, même suite.
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed &gt;&gt;&gt; 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t &gt;&gt;&gt; 7), 61 | t)) ^ t;
+    return ((t ^ (t &gt;&gt;&gt; 14)) &gt;&gt;&gt; 0) / 4294967296;
+  };
+}
+
+// Le « 7-bag » : on mélange les 7 pièces (Fisher-Yates) et on les distribue une à une.
+function createBag(random) {
+  let bag = [];
+  return {
+    next() {
+      if (bag.length === 0) {
+        bag = [...TYPES];
+        for (let i = bag.length - 1; i &gt; 0; i--) {
+          const j = Math.floor(random() * (i + 1));
+          [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+      }
+      return bag.pop();
+    },
+  };
+}
+
+// ── Aperçus (pièces suivantes) ──
+const PREVIEW = 20;                       // taille des cases des aperçus
+const nextCanvas = $('next');
+const nextCtx = nextCanvas &amp;&amp; setupCanvas(nextCanvas, 4, 15, PREVIEW);
+
+// Dessine une pièce centrée dans un emplacement de 4 x 3 cases.
+function drawPreview(context, type, slotY) {
+  const matrix = SHAPES[type];
+  const rows = [], cols = [];
+  matrix.forEach((row, r) =&gt; row.forEach((v, c) =&gt; { if (v) { rows.push(r); cols.push(c); } }));
+  const w = Math.max(...cols) - Math.min(...cols) + 1;
+  const h = Math.max(...rows) - Math.min(...rows) + 1;
+  const ox = (4 - w) / 2 - Math.min(...cols);
+  const oy = slotY + (3 - h) / 2 - Math.min(...rows);
+  matrix.forEach((row, r) =&gt; row.forEach((v, c) =&gt; {
+    if (v) drawCell(context, c + ox, r + oy, COLORS[type], PREVIEW);
+  }));
+}
+
+function renderQueue(queue) {
+  if (!nextCtx) return;
+  nextCtx.clearRect(0, 0, 4 * PREVIEW, 15 * PREVIEW);
+  queue.slice(0, 5).forEach((type, i) =&gt; drawPreview(nextCtx, type, i * 3));
+}
+
+// ▼▼ MODIFIÉ : État du jeu (remplace la version précédente) ▼▼
+const LOCK_DELAY = 500;        // ms avant verrouillage une fois la pièce posée
+const MAX_LOCK_RESETS = 15;    // nombre maximal de réinitialisations du délai
+
+function newGame(seed = Date.now()) {
+  return {
+    board: createBoard(), piece: null, queue: [], bag: createBag(mulberry32(seed)),
+    dropTimer: 0, lockTimer: 0, lockResets: 0,
+    score: 0, level: 1, lines: 0, combo: -1, b2b: false,
+    lastRotation: false, lastKick: -1,                   // pour détecter les T-spins
+    over: false,
+  };
+}
+let game = newGame();
+
+const active = () =&gt; !game.over;
+
+function spawn(type) {
+  while (game.queue.length &lt; 6) game.queue.push(game.bag.next());
+  game.piece = createPiece(type ?? game.queue.shift());
+  game.dropTimer = 0;
+  game.lockTimer = 0;
+  game.lockResets = 0;
+  game.lastRotation = false;
+  if (collides(game.board, game.piece)) endGame();
+}
+
+function gravityMs(level) {
+  return Math.pow(0.8 - (level - 1) * 0.007, level - 1) * 1000;
+}
+
+// ▼▼ MODIFIÉ : Actions du joueur (remplace la version précédente) ▼▼
+function onGround() { return collides(game.board, game.piece, 0, 1); }
+
+// Un déplacement réussi redonne un peu de temps à une pièce posée (limité à 15 fois).
+function resetLock() {
+  if (game.lockTimer &gt; 0 &amp;&amp; game.lockResets &lt; MAX_LOCK_RESETS) {
+    game.lockTimer = 0;
+    game.lockResets++;
+  }
+}
+
+function move(dx) {
+  if (!active() || collides(game.board, game.piece, dx, 0)) return false;
+  game.piece.x += dx;
+  game.lastRotation = false;
+  resetLock();
+  return true;
+}
+
+function rotate(dir) {
+  if (!active()) return false;
+  const kick = rotatePiece(game.board, game.piece, dir);
+  if (kick &lt; 0) return false;
+  game.lastRotation = true;                              // la dernière action est une rotation
+  game.lastKick = kick;
+  resetLock();
+  return true;
+}
+
+function hardDrop() {
+  if (!active()) return;
+  let rows = 0;
+  while (!onGround()) { game.piece.y++; rows++; }
+  if (rows &gt; 0) game.lastRotation = false;
+  game.score += rows * 2;
+  lockPiece();
+}
+
+// ▼▼ NOUVEAU : Lignes, score et T-spins (logique pure) ▼▼
+const LINE_POINTS = [0, 100, 300, 500, 800];      // 0 à 4 lignes
+const TSPIN_POINTS = [400, 800, 1200, 1600];       // T-spin complet, 0 à 3 lignes
+const MINI_POINTS = [100, 200, 400];               // mini T-spin, 0 à 2 lignes
+const NAMES = ['', 'SIMPLE', 'DOUBLE', 'TRIPLE', 'TETRIS'];
+
+// Supprime les lignes pleines (en place) et renvoie leur nombre.
+function clearLines(board) {
+  let cleared = 0;
+  for (let y = ROWS - 1; y &gt;= 0; y--) {
+    if (board[y].every(Boolean)) {
+      board.splice(y, 1);
+      board.unshift(Array(COLS).fill(null));
+      cleared++;
+      y++;                                          // la ligne descendue doit être revérifiée
+    }
+  }
+  return cleared;
+}
+
+// Règle des 3 coins : un T verrouillé après une rotation, avec au moins 3 des 4 coins
+// de sa boîte 3x3 occupés, est un T-spin. « mini » si les 2 coins avant ne sont pas
+// tous deux occupés (sauf si le dernier décalage de rotation a été utilisé).
+function detectTSpin(board, piece, lastKick) {
+  if (piece.type !== 'T') return null;
+  const cx = piece.x + 1, cy = piece.y + 1;
+  const filled = (x, y) =&gt; x &lt; 0 || x &gt;= COLS || y &gt;= ROWS || (y &gt;= 0 &amp;&amp; board[y][x] !== null);
+  const corners = { a: [cx - 1, cy - 1], b: [cx + 1, cy - 1], c: [cx + 1, cy + 1], d: [cx - 1, cy + 1] };
+  const total = Object.values(corners).filter(([x, y]) =&gt; filled(x, y)).length;
+  if (total &lt; 3) return null;
+  const front = [['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'a']][piece.rotation];
+  const frontCount = front.filter((k) =&gt; filled(...corners[k])).length;
+  return frontCount === 2 || lastKick === 4 ? 'full' : 'mini';
+}
+
+// Calcule les points d'un verrouillage et met à jour combo et back-to-back dans `state`.
+function scoreLockEvent(state, lines, spin) {
+  let base;
+  if (spin === 'full') base = TSPIN_POINTS[lines];
+  else if (spin === 'mini') base = MINI_POINTS[Math.min(lines, 2)];
+  else base = LINE_POINTS[lines];
+
+  let points = base * state.level;
+  let label = '';
+  if (spin) label = (spin === 'mini' ? 'T-SPIN MINI' : 'T-SPIN') + (lines ? ' ' + NAMES[lines] : '');
+  else label = NAMES[lines];
+
+  if (lines &gt; 0) {
+    const difficult = lines === 4 || spin !== null;
+    if (difficult &amp;&amp; state.b2b) { points = Math.floor(points * 1.5); label += ' · B2B'; }
+    state.b2b = difficult;                          // une clear « simple » casse la série
+    state.combo++;
+    if (state.combo &gt; 0) { points += 50 * state.combo * state.level; label += ' · COMBO x' + state.combo; }
+  } else {
+    state.combo = -1;                               // pas de ligne : le combo retombe
+  }
+  state.score += points;
+  return { points, label };
+}
+
+// ▼▼ MODIFIÉ : Verrouillage (remplace la version précédente) ▼▼
+function showMessage(text) {
+  if (text) $('msg').textContent = text;
+}
+
+function lockPiece() {
+  const spin = game.lastRotation ? detectTSpin(game.board, game.piece, game.lastKick) : null;
+  merge(game.board, game.piece);
+  const cleared = clearLines(game.board);
+  const result = scoreLockEvent(game, cleared, spin);     // avec le niveau d'avant la clear
+  game.lines += cleared;
+  game.level = 1 + Math.floor(game.lines / 10);
+  showMessage(result.label);
+  spawn();
+}
+
+function endGame() { game.over = true; }
+
+// ▼▼ MODIFIÉ : Mise à jour (un pas de simulation) (remplace la version précédente) ▼▼
+function update(dt) {
+  if (!active()) return;
+  updateInput(dt);
+  if (!onGround()) {
+    game.lockTimer = 0;
+    game.dropTimer += dt;
+    const interval = Math.max(gravityMs(game.level) / (input.soft ? 20 : 1), 1);
+    while (game.dropTimer &gt;= interval &amp;&amp; !onGround()) {
+      game.piece.y++;
+      game.lastRotation = false;                          // une chute annule le « spin »
+      game.dropTimer -= interval;
+      if (input.soft) game.score++;
+    }
+  } else {
+    game.lockTimer += dt;
+    if (game.lockTimer &gt;= LOCK_DELAY) lockPiece();
+  }
+}
+
+// ── Clavier avec DAS et ARR ──
+const DAS = 160;     // ms de maintien avant la répétition automatique
+const ARR = 40;      // ms entre deux répétitions ensuite
+const input = { dir: 0, das: 0, arr: 0, soft: false };
+const held = [];     // directions maintenues : la dernière pressée gagne
+const DIRS = { ArrowLeft: -1, ArrowRight: 1 };
+
+function updateDirection() {
+  const dir = held.length ? held[held.length - 1] : 0;
+  if (dir === input.dir) return;
+  input.dir = dir;
+  input.das = 0;
+  input.arr = 0;
+  if (dir) move(dir);                                     // un premier pas immédiat
+}
+
+function updateInput(dt) {
+  if (!input.dir) return;
+  input.das += dt;
+  if (input.das &lt; DAS) return;
+  input.arr += dt;
+  while (input.arr &gt;= ARR) {
+    input.arr -= ARR;
+    if (!move(input.dir)) break;
+  }
+}
+
+const KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'KeyX', 'KeyZ', 'Space']);
+
+document.addEventListener('keydown', (e) =&gt; {
+  if (!KEYS.has(e.code)) return;
+  e.preventDefault();
+  if (e.code in DIRS) {
+    if (!held.includes(DIRS[e.code])) held.push(DIRS[e.code]);
+    updateDirection();
+  } else if (!e.repeat) {                                 // on ignore la répétition de l'OS
+    switch (e.code) {
+      case 'ArrowDown': input.soft = true; break;
+      case 'ArrowUp': case 'KeyX': rotate(1); break;
+      case 'KeyZ': rotate(-1); break;
+      case 'Space': hardDrop(); break;
+    }
+  }
+});
+
+document.addEventListener('keyup', (e) =&gt; {
+  if (e.code in DIRS) {
+    const i = held.indexOf(DIRS[e.code]);
+    if (i &gt;= 0) held.splice(i, 1);
+    updateDirection();
+  } else if (e.code === 'ArrowDown') {
+    input.soft = false;
+  }
+});
+
+window.addEventListener('blur', () =&gt; {                   // focus perdu : on lâche tout
+  held.length = 0;
+  input.soft = false;
+  updateDirection();
+});
+
+// ▼▼ MODIFIÉ : Rendu (remplace la version précédente) ▼▼
+const scoreEl = $('score'), linesEl = $('lines'), levelEl = $('level');
+
+function drawOverlay(lines) {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+  ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 20px system-ui, sans-serif';
+  lines.forEach((text, i) =&gt; ctx.fillText(text, COLS * CELL / 2, ROWS * CELL / 2 + i * 28));
+}
+
+function render() {
+  drawBoard(game.board);
+  if (!game.over) drawPiece(game.piece);
+  renderQueue(game.queue);
+  scoreEl.textContent = game.score;
+  linesEl.textContent = game.lines;
+  levelEl.textContent = game.level;
+  if (game.over) drawOverlay(['GAME OVER']);
+}
+
+// ── Boucle de jeu à pas fixe ──
+const STEP = 1000 / 60;          // un pas de simulation = 1/60 s
+let last = performance.now();
+let accumulator = 0;
+
+function frame(now) {
+  // Le plafond évite l'« avalanche » de pas après un onglet resté en veille.
+  accumulator += Math.min(now - last, 250);
+  last = now;
+  while (accumulator &gt;= STEP) {
+    update(STEP);
+    accumulator -= STEP;
+  }
+  render();
+  requestAnimationFrame(frame);
+}
+
+spawn();
+requestAnimationFrame(frame);
+</textarea><div class="lv-stage"></div><div class="lv-status" role="status"></div></div>
+        <div class="walk"><h3>Le code expliqué</h3><p class="walk-intro">Parcourez, section par section, les parties apparues ou modifiées dans ce chapitre (elles sont signalées par un commentaire dans l'éditeur ci-dessus). Chaque extrait est suivi de son explication.</p><details class="walk-sec" open><summary><span class="walk-tag walk-mod">MODIFIÉ</span> État du jeu</summary><div class="walk-step"><pre><code>    score: 0, level: 1, lines: 0, combo: -1, b2b: false,</code></pre><p>Nouveaux champs : nombre de lignes, <code>combo</code> (−1 = aucun combo en cours) et <code>b2b</code> (le dernier clear était-il « difficile » ?).</p></div><div class="walk-step"><pre><code>    lastRotation: false, lastKick: -1,                   // pour détecter les T-spins</code></pre><p>Mémoire de la dernière action : était-ce une rotation, et quel décalage a-t-elle utilisé ? Ces deux informations suffisent à détecter un T-spin.</p></div><div class="walk-step"><pre><code>  game.lastRotation = false;</code></pre><p>Une nouvelle pièce repart sans « rotation en cours ».</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-mod">MODIFIÉ</span> Actions du joueur</summary><div class="walk-step"><pre><code>function move(dx) {
+  if (!active() || collides(game.board, game.piece, dx, 0)) return false;
+  game.piece.x += dx;
+  game.lastRotation = false;
+  resetLock();
+  return true;
+}</code></pre><p>Tout déplacement latéral réussi remet <code>lastRotation</code> à faux : un T-spin exige que la <strong>dernière</strong> action soit une rotation.</p></div><div class="walk-step"><pre><code>function rotate(dir) {
+  if (!active()) return false;
+  const kick = rotatePiece(game.board, game.piece, dir);
+  if (kick &lt; 0) return false;
+  game.lastRotation = true;                              // la dernière action est une rotation
+  game.lastKick = kick;
+  resetLock();
+  return true;
+}</code></pre><p>Après une rotation réussie, on mémorise le fait et le numéro du décalage utilisé (<code>lastKick</code>).</p></div><div class="walk-step"><pre><code>  if (rows &gt; 0) game.lastRotation = false;</code></pre><p>Une chute directe d'au moins une ligne annule aussi le « spin ».</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Lignes, score et T-spins (logique pure)</summary><div class="walk-step"><pre><code>const LINE_POINTS = [0, 100, 300, 500, 800];      // 0 à 4 lignes
+const TSPIN_POINTS = [400, 800, 1200, 1600];       // T-spin complet, 0 à 3 lignes
+const MINI_POINTS = [100, 200, 400];               // mini T-spin, 0 à 2 lignes
+const NAMES = ['', 'SIMPLE', 'DOUBLE', 'TRIPLE', 'TETRIS'];</code></pre><p>Les barèmes sous forme de tableaux : l'index est le nombre de lignes. <code>LINE_POINTS[4]</code> vaut 800 (Tetris).</p></div><div class="walk-step"><pre><code>function clearLines(board) {
+  let cleared = 0;
+  for (let y = ROWS - 1; y &gt;= 0; y--) {
+    if (board[y].every(Boolean)) {
+      board.splice(y, 1);
+      board.unshift(Array(COLS).fill(null));
+      cleared++;
+      y++;                                          // la ligne descendue doit être revérifiée
+    }
+  }
+  return cleared;</code></pre><p>On parcourt de bas en haut. Pour une ligne pleine (<code>every(Boolean)</code>), on la retire avec <code>splice</code> et on insère une ligne vide au sommet avec <code>unshift</code>. Le <code>y++</code> force à revérifier l'indice <code>y</code> : une autre ligne vient d'y descendre.</p></div><div class="walk-step"><pre><code>function detectTSpin(board, piece, lastKick) {
+  if (piece.type !== 'T') return null;</code></pre><p>Seul le T peut faire un T-spin. La fonction est pure : elle lit le plateau et la pièce, sans rien modifier.</p></div><div class="walk-step"><pre><code>  const cx = piece.x + 1, cy = piece.y + 1;
+  const filled = (x, y) =&gt; x &lt; 0 || x &gt;= COLS || y &gt;= ROWS || (y &gt;= 0 &amp;&amp; board[y][x] !== null);
+  const corners = { a: [cx - 1, cy - 1], b: [cx + 1, cy - 1], c: [cx + 1, cy + 1], d: [cx - 1, cy + 1] };
+  const total = Object.values(corners).filter(([x, y]) =&gt; filled(x, y)).length;</code></pre><p>Le centre de la boîte 3×3 est en <code>(x+1, y+1)</code>. <code>filled</code> considère les murs et le sol comme occupés. Les quatre coins sont nommés a, b, c, d dans le sens horaire depuis en haut à gauche.</p></div><div class="walk-step"><pre><code>  if (total &lt; 3) return null;
+  const front = [['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'a']][piece.rotation];
+  const frontCount = front.filter((k) =&gt; filled(...corners[k])).length;
+  return frontCount === 2 || lastKick === 4 ? 'full' : 'mini';</code></pre><p>Moins de 3 coins occupés : pas de T-spin. Sinon on regarde les deux coins « avant » (ceux du côté vers lequel pointe le T, selon son orientation) : s'ils sont tous deux pris, ou si le dernier décalage SRS a été utilisé, c'est un T-spin complet, sinon un mini.</p></div><div class="walk-step"><pre><code>function scoreLockEvent(state, lines, spin) {
+  let base;
+  if (spin === 'full') base = TSPIN_POINTS[lines];
+  else if (spin === 'mini') base = MINI_POINTS[Math.min(lines, 2)];
+  else base = LINE_POINTS[lines];
+
+  let points = base * state.level;</code></pre><p>On choisit le barème (T-spin, mini ou lignes simples) selon le cas, puis on le multiplie par le niveau.</p></div><div class="walk-step"><pre><code>  if (lines &gt; 0) {
+    const difficult = lines === 4 || spin !== null;
+    if (difficult &amp;&amp; state.b2b) { points = Math.floor(points * 1.5); label += ' · B2B'; }
+    state.b2b = difficult;                          // une clear « simple » casse la série</code></pre><p>Un clear est « difficile » s'il s'agit d'un Tetris ou d'un T-spin avec lignes : s'il suit un autre clear difficile, les points sont multipliés par 1,5 (back-to-back). La série est ensuite mise à jour : un clear simple la brise.</p></div><div class="walk-step"><pre><code>    state.combo++;
+    if (state.combo &gt; 0) { points += 50 * state.combo * state.level; label += ' · COMBO x' + state.combo; }</code></pre><p>Le combo grandit à chaque pose qui supprime des lignes ; à partir du deuxième, il rapporte un bonus de 50 × combo × niveau. Une pose sans ligne le remet à −1.</p></div><div class="walk-step"><pre><code>  state.score += points;</code></pre><p>On met à jour le score et on renvoie les points et un texte descriptif (« TETRIS · B2B »...) pour l'affichage.</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-mod">MODIFIÉ</span> Verrouillage</summary><div class="walk-step"><pre><code>function showMessage(text) {
+  if (text) $('msg').textContent = text;
+}</code></pre><p>Affiche le message du dernier coup dans la zone <code>#msg</code> (un lecteur d'écran l'annonce grâce à <code>aria-live</code>). Un texte vide ne change rien.</p></div><div class="walk-step"><pre><code>  const spin = game.lastRotation ? detectTSpin(game.board, game.piece, game.lastKick) : null;</code></pre><p>Avant de fusionner la pièce (sinon elle occuperait ses propres coins), on détecte l'éventuel T-spin.</p></div><div class="walk-step"><pre><code>  merge(game.board, game.piece);
+  const cleared = clearLines(game.board);
+  const result = scoreLockEvent(game, cleared, spin);     // avec le niveau d'avant la clear</code></pre><p>Ordre important : on fusionne, puis on supprime les lignes pleines et on calcule les points avec le niveau <em>d'avant</em>.</p></div><div class="walk-step"><pre><code>  game.lines += cleared;
+  game.level = 1 + Math.floor(game.lines / 10);
+  showMessage(result.label);</code></pre><p>Seulement ensuite, on met à jour le total de lignes, le niveau (un de plus tous les 10 lignes) et le message affiché.</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-mod">MODIFIÉ</span> Mise à jour (un pas de simulation)</summary><div class="walk-step"><pre><code>      game.lastRotation = false;                          // une chute annule le « spin »</code></pre><p>Quand la gravité fait descendre la pièce, le dernier mouvement n'est plus une rotation : la règle du T-spin l'exige.</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-mod">MODIFIÉ</span> Rendu</summary><div class="walk-step"><pre><code>const scoreEl = $('score'), linesEl = $('lines'), levelEl = $('level');</code></pre><p>On récupère aussi les éléments « lignes » et « niveau ».</p></div><div class="walk-step"><pre><code>  linesEl.textContent = game.lines;
+  levelEl.textContent = game.level;</code></pre><p>Ces deux lignes recopient simplement l'état vers le HTML : <code>textContent</code> est sûr et rapide.</p></div></details></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Les lignes complètes disparaissent, le tableau de gauche affiche score, lignes et niveau (qui augmente tous les 10 lignes, la vitesse aussi), et un message résume chaque coup. Un Tetris suivi d'un autre affiche « TETRIS · B2B · COMBO x1 ».</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Ajoutez le bonus de <strong>« perfect clear »</strong> (plateau entièrement vide après une suppression) : +3000 × niveau. Il suffit de tester <code>game.board.every(row =&gt; row.every(c =&gt; c === null))</code> après <code>clearLines</code> ; écrivez d'abord un test dans le premier exemple de ce chapitre.</div>
+        <h2>Exercice corrigé</h2>
+        <div class="exo"><p class="exo-title">Le bonus de « perfect clear »</p><p>Écrivez <code>isPerfectClear(board)</code> (plateau entièrement vide) et <code>perfectClearBonus(board, level)</code> : 3000 × niveau si le plateau est vide, sinon 0. C'est le défi proposé plus haut.</p><div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">// ── Code des chapitres précédents (inchangé) ──
+const COLS = 10, ROWS = 8;       // plateau réduit pour l'affichage
+
+// Une matrice ROWS x COLS : null = case vide, sinon la lettre de la pièce.
+function createBoard() {
+  return Array.from({ length: ROWS }, () =&gt; Array(COLS).fill(null));
+}
+
+const LINE_POINTS = [0, 100, 300, 500, 800];      // 0 à 4 lignes
+const TSPIN_POINTS = [400, 800, 1200, 1600];       // T-spin complet, 0 à 3 lignes
+const MINI_POINTS = [100, 200, 400];               // mini T-spin, 0 à 2 lignes
+const NAMES = ['', 'SIMPLE', 'DOUBLE', 'TRIPLE', 'TETRIS'];
+
+// Supprime les lignes pleines (en place) et renvoie leur nombre.
+function clearLines(board) {
+  let cleared = 0;
+  for (let y = ROWS - 1; y &gt;= 0; y--) {
+    if (board[y].every(Boolean)) {
+      board.splice(y, 1);
+      board.unshift(Array(COLS).fill(null));
+      cleared++;
+      y++;                                          // la ligne descendue doit être revérifiée
+    }
+  }
+  return cleared;
+}
+
+// Règle des 3 coins : un T verrouillé après une rotation, avec au moins 3 des 4 coins
+// de sa boîte 3x3 occupés, est un T-spin. « mini » si les 2 coins avant ne sont pas
+// tous deux occupés (sauf si le dernier décalage de rotation a été utilisé).
+function detectTSpin(board, piece, lastKick) {
+  if (piece.type !== 'T') return null;
+  const cx = piece.x + 1, cy = piece.y + 1;
+  const filled = (x, y) =&gt; x &lt; 0 || x &gt;= COLS || y &gt;= ROWS || (y &gt;= 0 &amp;&amp; board[y][x] !== null);
+  const corners = { a: [cx - 1, cy - 1], b: [cx + 1, cy - 1], c: [cx + 1, cy + 1], d: [cx - 1, cy + 1] };
+  const total = Object.values(corners).filter(([x, y]) =&gt; filled(x, y)).length;
+  if (total &lt; 3) return null;
+  const front = [['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'a']][piece.rotation];
+  const frontCount = front.filter((k) =&gt; filled(...corners[k])).length;
+  return frontCount === 2 || lastKick === 4 ? 'full' : 'mini';
+}
+
+// Calcule les points d'un verrouillage et met à jour combo et back-to-back dans `state`.
+function scoreLockEvent(state, lines, spin) {
+  let base;
+  if (spin === 'full') base = TSPIN_POINTS[lines];
+  else if (spin === 'mini') base = MINI_POINTS[Math.min(lines, 2)];
+  else base = LINE_POINTS[lines];
+
+  let points = base * state.level;
+  let label = '';
+  if (spin) label = (spin === 'mini' ? 'T-SPIN MINI' : 'T-SPIN') + (lines ? ' ' + NAMES[lines] : '');
+  else label = NAMES[lines];
+
+  if (lines &gt; 0) {
+    const difficult = lines === 4 || spin !== null;
+    if (difficult &amp;&amp; state.b2b) { points = Math.floor(points * 1.5); label += ' · B2B'; }
+    state.b2b = difficult;                          // une clear « simple » casse la série
+    state.combo++;
+    if (state.combo &gt; 0) { points += 50 * state.combo * state.level; label += ' · COMBO x' + state.combo; }
+  } else {
+    state.combo = -1;                               // pas de ligne : le combo retombe
+  }
+  state.score += points;
+  return { points, label };
+}
+
+function assertEqual(actual, expected, name) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  console.log((ok ? '✔ ' : '✘ ') + name + (ok ? '' : ' — obtenu ' + JSON.stringify(actual) + ', attendu ' + JSON.stringify(expected)));
+}
+
+// ── À vous : complétez la fonction ──
+function isPerfectClear(board) {
+  // TODO
+}
+
+function perfectClearBonus(board, level) {
+  // TODO
+}
+
+// ── Tests (ne pas modifier) ──
+const board = createBoard();
+assertEqual(isPerfectClear(board), true, 'un plateau neuf est vide');
+assertEqual(perfectClearBonus(board, 2), 6000, 'niveau 2 : 3000 × 2');
+board[7][3] = 'T';
+assertEqual(isPerfectClear(board), false, 'une case occupée suffit à l\'empêcher');
+assertEqual(perfectClearBonus(board, 2), 0, 'pas de bonus');
+
+// Le cas réel : deux lignes pleines qui disparaissent et laissent un plateau vide.
+const full = createBoard();
+full[6] = Array(COLS).fill('G');
+full[7] = Array(COLS).fill('G');
+assertEqual(clearLines(full), 2, 'deux lignes supprimées');
+assertEqual(perfectClearBonus(full, 1), 3000, 'et le plateau est vide : bonus de 3000');</textarea><div class="pg-out" aria-live="polite"></div></div><p>Complétez le code, puis exécutez : chaque test affiche ✔ ou ✘. Les indices et la solution sont repliés ci-dessous.</p><details class="exo-hint"><summary>Indice 1</summary><p>Un plateau est vide si <strong>toutes</strong> les cases de <strong>toutes</strong> les lignes sont <code>null</code>. Deux <code>every</code> imbriqués.</p></details><details class="exo-hint"><summary>Indice 2</summary><p>Le bonus se calcule seulement après <code>clearLines</code> : l'appel se fait dans <code>lockPiece</code>, avant d'ajouter les points au score.</p></details><details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution</span><span class="code-tag">corrigé</span></div><pre><code>function isPerfectClear(board) {
+  return board.every((row) =&gt; row.every((cell) =&gt; cell === null));
+}
+
+function perfectClearBonus(board, level) {
+  return isPerfectClear(board) ? 3000 * level : 0;
+}</code></pre></div><p>Il faut tester le plateau <em>après</em> la suppression des lignes, jamais avant. Dans <code>lockPiece</code>, on ajouterait <code>perfectClearBonus(game.board, game.level)</code> aux points du verrouillage.</p></details></div>
+        <h2>Quiz de compréhension</h2>
+        <div class="qz"><fieldset class="qz-q"><legend>1. Après avoir retiré une ligne pleine avec <code>splice</code>, pourquoi faire <code>y++</code> ?</legend><button type="button" class="qz-opt" data-ok="0">Pour compter les lignes</button><button type="button" class="qz-opt" data-ok="0">Pour passer à la ligne suivante</button><button type="button" class="qz-opt" data-ok="0">Pour animer la suppression</button><button type="button" class="qz-opt" data-ok="1">Parce qu'une autre ligne occupe maintenant l'indice <code>y</code> et doit être revérifiée</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Sans cela, le deuxième rang d'un double reste en place.</p></fieldset><fieldset class="qz-q"><legend>2. Un Tetris (4 lignes) au niveau 3, sans combo ni back-to-back, rapporte…</legend><button type="button" class="qz-opt" data-ok="0">800</button><button type="button" class="qz-opt" data-ok="0">1600</button><button type="button" class="qz-opt" data-ok="1">2400</button><button type="button" class="qz-opt" data-ok="0">3200</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>800 points de base × niveau 3 = 2400.</p></fieldset><fieldset class="qz-q"><legend>3. Quelle condition faut-il pour un T-spin ?</legend><button type="button" class="qz-opt" data-ok="0">Que la pièce soit un T posé vite</button><button type="button" class="qz-opt" data-ok="1">Dernière action = rotation, et au moins 3 des 4 coins de sa boîte 3 × 3 occupés</button><button type="button" class="qz-opt" data-ok="0">Que le niveau dépasse 5</button><button type="button" class="qz-opt" data-ok="0">Que deux lignes soient supprimées</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Les murs et le sol comptent comme occupés ; les deux coins « avant » distinguent T-spin complet et mini.</p></fieldset><fieldset class="qz-q"><legend>4. Quel multiplicateur apporte le back-to-back ?</legend><button type="button" class="qz-opt" data-ok="1">× 1,5</button><button type="button" class="qz-opt" data-ok="0">+ 100</button><button type="button" class="qz-opt" data-ok="0">× 2</button><button type="button" class="qz-opt" data-ok="0">× 1,25</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Deux clears « difficiles » (Tetris ou T-spin avec lignes) consécutifs : points × 1,5.</p></fieldset><p class="qz-score" role="status" aria-live="polite" hidden></p><button type="button" class="qz-retry" hidden>Recommencer le quiz</button></div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="08-entrees-das-arr.html">&larr; Chapitre 8</a><a class="btn btn-primary" href="10-reserve-fantome-finitions.html">Chapitre 10 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

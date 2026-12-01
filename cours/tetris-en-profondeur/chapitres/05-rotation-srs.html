@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 5 — Rotation SRS et wall kicks · Tetris — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <script>window.SW_MODULE = 2; window.SW_MODULE_TITLE = "Pièces, collisions et rotations";</script>
+  <script src="../gate.js" defer></script>
+  <link rel="stylesheet" href="../playground.css" />
+  <link rel="stylesheet" href="../live.css" />
+  <script src="../playground.js" defer></script>
+  <script src="../quiz.js" defer></script>
+  <script src="../live.js" defer></script>
+  <script src="../progress.js" defer></script>
+  <script src="../autosave.js" defer></script>
+  <script src="../stepper.js" defer></script>
+  <script src="../sandbox.js" defer></script>
+  <script src="../classdiag.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 5 sur 20 · 56 min</span><h1>Rotation SRS et wall kicks</h1><p class="section-subtitle">Pièces, collisions et rotations</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Comprendre pourquoi une rotation « simple » ne suffit pas</li><li>Appliquer les tables de décalage SRS</li><li>Reproduire le geste d'un T-spin double</li></ul></div>
+        <p>Faire pivoter la matrice, c'est bien ; mais que se passe-t-il si la pièce tournée touche un mur ou un bloc ? Une règle naïve (« la rotation échoue ») rend le jeu frustrant : une pièce collée au mur ne pourrait plus tourner. Le <strong>Super Rotation System</strong> (SRS) résout cela avec les <strong>wall kicks</strong> : si la rotation échoue, on essaie jusqu'à <strong>quatre autres positions</strong> décalées, dans un ordre précis, et on garde la première qui rentre.</p>
+        <h2>1. Les tables de décalage</h2>
+        <p>Il y a une table par <em>transition</em> d'orientation (0→1, 1→0, 1→2...), soit 8 transitions, avec deux jeux de tables : une pour <strong>J, L, S, T, Z</strong> et une, plus large, pour le <strong>I</strong> (dont la boîte 4×4 est asymétrique). Le <strong>O</strong> ne subit aucun décalage. Chaque table contient 5 tests ; le premier, <code>(0, 0)</code>, est la rotation « sur place ».</p>
+        <figure class="diagram"><svg viewBox="0 0 760 258" role="img" aria-label="Les quatre orientations SRS : 0, R (droite), 2, L (gauche)" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs><marker id="a11me5c07b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e5c07b"/></marker><marker id="a11m2aa379" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2aa379"/></marker></defs><rect width="760" height="258" rx="10" fill="#0f1411"/><text x="69" y="28" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">0 : initiale</text><rect x="30" y="42" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="56" y="42" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="82" y="42" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="30" y="68" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="56" y="68" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="82" y="68" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="30" y="94" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="56" y="94" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="82" y="94" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><line x1="120" y1="80" x2="198" y2="80" stroke="#2aa379" stroke-width="2" marker-end="url(#a11m2aa379)"/><text x="249" y="28" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">1 = R : droite</text><rect x="210" y="42" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="236" y="42" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="262" y="42" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="210" y="68" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="236" y="68" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="262" y="68" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="210" y="94" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="236" y="94" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="262" y="94" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><line x1="300" y1="80" x2="378" y2="80" stroke="#2aa379" stroke-width="2" marker-end="url(#a11m2aa379)"/><text x="429" y="28" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">2 : inversée</text><rect x="390" y="42" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="416" y="42" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="442" y="42" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="390" y="68" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="416" y="68" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="442" y="68" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="390" y="94" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="416" y="94" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="442" y="94" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><line x1="480" y1="80" x2="558" y2="80" stroke="#2aa379" stroke-width="2" marker-end="url(#a11m2aa379)"/><text x="609" y="28" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">3 = L : gauche</text><rect x="570" y="42" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="596" y="42" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="622" y="42" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="570" y="68" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="596" y="68" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="622" y="68" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="570" y="94" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="596" y="94" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><rect x="622" y="94" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><path d="M690,125 Q690,160 120,160 Q120,145 120,128" stroke="#e5c07b" stroke-width="1.8" fill="none" marker-end="url(#a11me5c07b)"/><text x="380" y="188" font-size="12" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">rotation horaire (+1) : 0 → 1 → 2 → 3 → 0</text><text x="380" y="212" font-size="12" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">rotation anti-horaire (−1) : l'inverse (3 → 2 → 1 → 0 → 3)</text><text x="380" y="238" font-size="12" fill="#d8e6df" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">Clé des tables de décalage : « de&gt;vers », par exemple '3&gt;2'</text></svg><figcaption><strong>Schéma.</strong> Les quatre orientations d'une pièce et leur numérotation. Les tables de décalage sont indexées par la transition (<code>'3&gt;2'</code> = de gauche à inversée).</figcaption></figure>
+        <div class="callout"><strong>À savoir.</strong> <strong>Attention à l'axe y.</strong> La documentation SRS exprime les décalages avec un axe <code>y</code> <em>vers le haut</em>, l'inverse du nôtre (le canvas descend). C'est la source n°1 d'erreurs : dans <code>rotatePiece</code> on applique donc <code>-dy</code> (<code>collides(board, piece, dx, -dy, matrix)</code>), puis <code>piece.y -= dy</code>. Les tables, elles, restent recopiées <em>telles quelles</em> de la référence, ce qui permet de les vérifier une à une.</div>
+        <figure class="diagram"><svg viewBox="0 0 760 230" role="img" aria-label="Deux axes y opposés : la table SRS et notre canvas" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs><marker id="a12me5c07b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e5c07b"/></marker></defs><rect width="760" height="230" rx="10" fill="#0f1411"/><rect x="30" y="30" width="330" height="90" rx="6" fill="#161d19" stroke="#61afef" stroke-width="1.5"/><text x="195.0" y="71.0" font-size="14" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Table SRS (documentation)</text><text x="195.0" y="89.0" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">y vers le HAUT</text><text x="195.0" y="104.525" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">décalage (−1, +1) = gauche et haut</text><rect x="400" y="30" width="330" height="90" rx="6" fill="#161d19" stroke="#2aa379" stroke-width="1.5"/><text x="565.0" y="71.0" font-size="14" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Notre plateau (canvas)</text><text x="565.0" y="89.0" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">y vers le BAS</text><text x="565.0" y="104.525" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">décalage à l'écran = (−1, −1)</text><line x1="360" y1="75" x2="400" y2="75" stroke="#e5c07b" stroke-width="2" marker-end="url(#a12me5c07b)"/><text x="380" y="62" font-size="14" fill="#e5c07b" text-anchor="middle" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">−dy</text><rect x="30" y="145" width="700" height="60" rx="8" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="380" y="170" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">collides(board, piece, dx, -dy, matrix)     piece.x += dx;   piece.y -= dy;</text><text x="380" y="192" font-size="12" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Les tables restent recopiées telles quelles de la référence : on ne corrige qu'à l'application.</text></svg><figcaption><strong>Schéma.</strong> La table SRS compte les décalages vers le haut, notre plateau vers le bas : on inverse le signe au moment d'appliquer le décalage, et nulle part ailleurs.</figcaption></figure>
+        <h2>2. Un T-spin double en situation</h2>
+        <p>Voici le geste emblématique. Le T, orienté vers la gauche, ne peut pas pivoter directement vers le bas (un bloc le gêne). Le SRS essaie les décalages un par un jusqu'au <strong>test n° 2</strong>, qui glisse la pièce d'une case vers la gauche et d'une case vers le bas, pile dans l'encoche. Les deux lignes se complètent : c'est un <strong>T-spin double</strong>.</p>
+        <figure class="diagram"><svg viewBox="0 0 760 330" role="img" aria-label="Wall kick : le T tourne en échouant sur place puis en réussissant au test n° 2" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs><marker id="a13m2aa379" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2aa379"/></marker><marker id="a13m8aa096" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8aa096"/></marker></defs><rect width="760" height="330" rx="10" fill="#0f1411"/><text x="130" y="24" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Avant : T orienté à gauche (x=4, y=4)</text><rect x="20" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="42" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="64" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="86" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="108" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="130" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="152" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="174" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="196" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="218" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="20" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="42" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="64" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="86" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="108" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="130" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="152" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="174" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="196" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="218" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="20" y="80" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="42" y="80" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="64" y="80" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="86" y="80" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="108" y="80" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="130" y="80" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="152" y="80" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="174" y="80" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="196" y="80" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="218" y="80" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="20" y="102" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="42" y="102" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="64" y="102" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="86" y="102" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="108" y="102" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="130" y="102" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="152" y="102" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="174" y="102" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="196" y="102" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="218" y="102" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="20" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="42" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="64" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="86" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="108" y="124" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="130" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="152" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="174" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="196" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="218" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="130" y="58" width="22" height="22" rx="2" fill="#ba68c8" stroke="#d8e6df" stroke-width="1.5"/><rect x="108" y="80" width="22" height="22" rx="2" fill="#ba68c8" stroke="#d8e6df" stroke-width="1.5"/><rect x="130" y="80" width="22" height="22" rx="2" fill="#ba68c8" stroke="#d8e6df" stroke-width="1.5"/><rect x="130" y="102" width="22" height="22" rx="2" fill="#ba68c8" stroke="#d8e6df" stroke-width="1.5"/><text x="630" y="24" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Après : orientation 2 (x=3, y=5)</text><rect x="520" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="542" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="564" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="586" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="608" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="630" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="652" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="674" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="696" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="718" y="36" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="520" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="542" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="564" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="586" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="608" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="630" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="652" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="674" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="696" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="718" y="58" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="520" y="80" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="542" y="80" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="564" y="80" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="586" y="80" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="608" y="80" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="630" y="80" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="652" y="80" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="674" y="80" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="696" y="80" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="718" y="80" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="520" y="102" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="542" y="102" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="564" y="102" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="586" y="102" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="608" y="102" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="630" y="102" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="652" y="102" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="674" y="102" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="696" y="102" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="718" y="102" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="520" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="542" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="564" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="586" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="608" y="124" width="22" height="22" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="630" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="652" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="674" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="696" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="718" y="124" width="22" height="22" rx="2" fill="#546e7a" stroke="#2f3d36" stroke-width="1"/><rect x="586" y="102" width="22" height="22" rx="2" fill="#ba68c8" stroke="#d8e6df" stroke-width="1.5"/><rect x="608" y="102" width="22" height="22" rx="2" fill="#ba68c8" stroke="#d8e6df" stroke-width="1.5"/><rect x="630" y="102" width="22" height="22" rx="2" fill="#ba68c8" stroke="#d8e6df" stroke-width="1.5"/><rect x="608" y="124" width="22" height="22" rx="2" fill="#ba68c8" stroke="#d8e6df" stroke-width="1.5"/><rect x="262" y="60" width="232" height="46" rx="8" fill="#161d19" stroke="#e57373" stroke-width="1.5"/><text x="378" y="79" font-size="12.5" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">test 0 : (0, 0)</text><text x="378" y="97" font-size="11.5" fill="#e57373" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">✗ une case est déjà occupée</text><rect x="262" y="118" width="232" height="46" rx="8" fill="#161d19" stroke="#e57373" stroke-width="1.5"/><text x="378" y="137" font-size="12.5" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">test 1 : (−1, 0)</text><text x="378" y="155" font-size="11.5" fill="#e57373" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">✗ encore un bloc</text><rect x="262" y="176" width="232" height="46" rx="8" fill="#161d19" stroke="#2aa379" stroke-width="1.5"/><text x="378" y="195" font-size="12.5" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">test 2 : (−1, −1)</text><text x="378" y="213" font-size="11.5" fill="#2aa379" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">✓ rentre dans l'encoche</text><line x1="245" y1="100" x2="262" y2="100" stroke="#8aa096" stroke-width="2" marker-end="url(#a13m8aa096)"/><line x1="494" y1="100" x2="515" y2="100" stroke="#2aa379" stroke-width="2" marker-end="url(#a13m2aa379)"/><text x="380" y="250" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Dans la table, dy = −1 signifie « vers le bas » (axe y vers le haut).</text><text x="380" y="272" font-size="12.5" fill="#d8e6df" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">À l'écran (y vers le bas) : x −= 1 et y += 1.</text><text x="380" y="305" font-size="12.5" fill="#e5c07b" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Les deux lignes du bas sont alors complètes : T-spin double.</text></svg><figcaption><strong>Schéma.</strong> Le T orienté à gauche ne peut pas pivoter sur place. Les tests 0 et 1 échouent, le test 2 le glisse dans l'encoche : c'est un T-spin double.</figcaption></figure>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">// ── Code des chapitres précédents (inchangé) ──
+const COLS = 10, ROWS = 8;       // plateau réduit pour l'affichage
+
+// Une matrice ROWS x COLS : null = case vide, sinon la lettre de la pièce.
+function createBoard() {
+  return Array.from({ length: ROWS }, () =&gt; Array(COLS).fill(null));
+}
+
+const SHAPES = {
+  I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+  O: [[1, 1], [1, 1]],
+  T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+  S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+  Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+  J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+  L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+};
+const TYPES = Object.keys(SHAPES);
+
+// Rotation horaire : transposer, puis inverser chaque ligne.
+function rotateCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse()); }
+function rotateCCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[row.length - 1 - c])); }
+
+function createPiece(type) {
+  const matrix = SHAPES[type].map((row) =&gt; [...row]);
+  const firstRow = matrix.findIndex((row) =&gt; row.some(Boolean));
+  return {
+    type, matrix, rotation: 0,
+    x: Math.floor((COLS - matrix[0].length) / 2),   // centrée
+    y: -firstRow,                                    // la première ligne pleine est sur la ligne 0
+  };
+}
+
+// La pièce, décalée de (dx, dy), touche-t-elle un mur, le sol ou une case occupée ?
+function collides(board, piece, dx = 0, dy = 0, matrix = piece.matrix) {
+  for (let r = 0; r &lt; matrix.length; r++) {
+    for (let c = 0; c &lt; matrix[r].length; c++) {
+      if (!matrix[r][c]) continue;
+      const x = piece.x + c + dx;
+      const y = piece.y + r + dy;
+      if (x &lt; 0 || x &gt;= COLS || y &gt;= ROWS) return true;   // murs et sol
+      if (y &gt;= 0 &amp;&amp; board[y][x]) return true;             // (au-dessus du plateau : libre)
+    }
+  }
+  return false;
+}
+
+// Écrit les cases de la pièce dans le plateau.
+function merge(board, piece) {
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    const y = piece.y + r;
+    if (value &amp;&amp; y &gt;= 0) board[y][piece.x + c] = piece.type;
+  }));
+}
+
+// Tests de décalage SRS : [dx, dy] avec dy POSITIF VERS LE HAUT (convention de la doc SRS).
+// Clé « a&gt;b » : de l'orientation a à b (0 = initiale, 1 = droite, 2 = inversée, 3 = gauche).
+const KICKS_JLSTZ = {
+  '0&gt;1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '1&gt;0': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '1&gt;2': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '2&gt;1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '2&gt;3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+  '3&gt;2': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '3&gt;0': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '0&gt;3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+};
+const KICKS_I = {
+  '0&gt;1': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '1&gt;0': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '1&gt;2': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+  '2&gt;1': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '2&gt;3': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '3&gt;2': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '3&gt;0': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '0&gt;3': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+};
+
+// Tente la rotation (dir = 1 horaire, -1 anti-horaire) en essayant chaque décalage.
+// Renvoie le numéro du test réussi (0 à 4), ou -1 si la rotation est impossible.
+function rotatePiece(board, piece, dir) {
+  if (piece.type === 'O') return 0;                        // le carré ne change pas
+  const from = piece.rotation;
+  const to = (from + dir + 4) % 4;
+  const matrix = dir === 1 ? rotateCW(piece.matrix) : rotateCCW(piece.matrix);
+  const tests = (piece.type === 'I' ? KICKS_I : KICKS_JLSTZ)[from + '&gt;' + to];
+  for (let i = 0; i &lt; tests.length; i++) {
+    const [dx, dy] = tests[i];
+    if (!collides(board, piece, dx, -dy, matrix)) {        // -dy : notre axe y va vers le bas
+      piece.matrix = matrix;
+      piece.rotation = to;
+      piece.x += dx;
+      piece.y -= dy;
+      return i;
+    }
+  }
+  return -1;
+}
+
+const LINE_POINTS = [0, 100, 300, 500, 800];      // 0 à 4 lignes
+const TSPIN_POINTS = [400, 800, 1200, 1600];       // T-spin complet, 0 à 3 lignes
+const MINI_POINTS = [100, 200, 400];               // mini T-spin, 0 à 2 lignes
+const NAMES = ['', 'SIMPLE', 'DOUBLE', 'TRIPLE', 'TETRIS'];
+
+// Supprime les lignes pleines (en place) et renvoie leur nombre.
+function clearLines(board) {
+  let cleared = 0;
+  for (let y = ROWS - 1; y &gt;= 0; y--) {
+    if (board[y].every(Boolean)) {
+      board.splice(y, 1);
+      board.unshift(Array(COLS).fill(null));
+      cleared++;
+      y++;                                          // la ligne descendue doit être revérifiée
+    }
+  }
+  return cleared;
+}
+
+// Règle des 3 coins : un T verrouillé après une rotation, avec au moins 3 des 4 coins
+// de sa boîte 3x3 occupés, est un T-spin. « mini » si les 2 coins avant ne sont pas
+// tous deux occupés (sauf si le dernier décalage de rotation a été utilisé).
+function detectTSpin(board, piece, lastKick) {
+  if (piece.type !== 'T') return null;
+  const cx = piece.x + 1, cy = piece.y + 1;
+  const filled = (x, y) =&gt; x &lt; 0 || x &gt;= COLS || y &gt;= ROWS || (y &gt;= 0 &amp;&amp; board[y][x] !== null);
+  const corners = { a: [cx - 1, cy - 1], b: [cx + 1, cy - 1], c: [cx + 1, cy + 1], d: [cx - 1, cy + 1] };
+  const total = Object.values(corners).filter(([x, y]) =&gt; filled(x, y)).length;
+  if (total &lt; 3) return null;
+  const front = [['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'a']][piece.rotation];
+  const frontCount = front.filter((k) =&gt; filled(...corners[k])).length;
+  return frontCount === 2 || lastKick === 4 ? 'full' : 'mini';
+}
+
+// Calcule les points d'un verrouillage et met à jour combo et back-to-back dans `state`.
+function scoreLockEvent(state, lines, spin) {
+  let base;
+  if (spin === 'full') base = TSPIN_POINTS[lines];
+  else if (spin === 'mini') base = MINI_POINTS[Math.min(lines, 2)];
+  else base = LINE_POINTS[lines];
+
+  let points = base * state.level;
+  let label = '';
+  if (spin) label = (spin === 'mini' ? 'T-SPIN MINI' : 'T-SPIN') + (lines ? ' ' + NAMES[lines] : '');
+  else label = NAMES[lines];
+
+  if (lines &gt; 0) {
+    const difficult = lines === 4 || spin !== null;
+    if (difficult &amp;&amp; state.b2b) { points = Math.floor(points * 1.5); label += ' · B2B'; }
+    state.b2b = difficult;                          // une clear « simple » casse la série
+    state.combo++;
+    if (state.combo &gt; 0) { points += 50 * state.combo * state.level; label += ' · COMBO x' + state.combo; }
+  } else {
+    state.combo = -1;                               // pas de ligne : le combo retombe
+  }
+  state.score += points;
+  return { points, label };
+}
+
+function toAscii(board, piece) {
+  const rows = board.map((row) =&gt; row.map((cell) =&gt; cell ?? '.'));
+  if (piece) piece.matrix.forEach((row, r) =&gt; row.forEach((v, c) =&gt; {
+    const y = piece.y + r, x = piece.x + c;
+    if (v &amp;&amp; y &gt;= 0 &amp;&amp; y &lt; ROWS &amp;&amp; x &gt;= 0 &amp;&amp; x &lt; COLS) rows[y][x] = piece.type.toLowerCase();
+  }));
+  return rows.map((row) =&gt; row.join('')).join('\n');
+}
+
+function assertEqual(actual, expected, name) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  console.log((ok ? '✔ ' : '✘ ') + name + (ok ? '' : ' — obtenu ' + JSON.stringify(actual) + ', attendu ' + JSON.stringify(expected)));
+}
+
+// ── Nouveau : à vous de jouer ──
+const board = createBoard();
+const rows = { 5: '...X..X...', 6: 'XXX...XXXX', 7: 'XXXX.XXXXX' };
+for (const [y, row] of Object.entries(rows)) {
+  board[y] = [...row].map((ch) =&gt; (ch === 'X' ? 'G' : null));
+}
+
+const piece = createPiece('T');
+piece.matrix = rotateCCW(piece.matrix);       // orientation 3 : le T pointe vers la gauche
+piece.rotation = 3;
+piece.x = 4;
+piece.y = 4;
+console.log('Avant la rotation (le T est en minuscules) :');
+console.log(toAscii(board, piece));
+
+// Sans décalage, la rotation sur place échoue :
+const turned = rotateCCW(piece.matrix);
+console.log('rotation sur place possible ?', !collides(board, piece, 0, 0, turned));
+
+// Avec le SRS :
+const kick = rotatePiece(board, piece, -1);
+console.log('test de décalage retenu :', kick);
+console.log('nouvelle position :', 'x =', piece.x, ', y =', piece.y, ', orientation', piece.rotation);
+console.log(toAscii(board, piece));
+
+console.log('T-spin ?', detectTSpin(board, piece, kick));
+merge(board, piece);
+console.log(clearLines(board), 'lignes complétées');</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> La rotation sur place est impossible, mais <code>rotatePiece</code> renvoie 2 : le T se retrouve dans l'encoche (<code>x = 3</code>, <code>y = 5</code>), détecté comme T-spin, et les deux lignes du bas sont complétées.</div>
+        <figure class="stp" data-frames="[{&quot;grid&quot;: [&quot;#.......#&quot;, &quot;#...T...#&quot;, &quot;#..TTT..#&quot;, &quot;#G.GG.GG#&quot;, &quot;#....GG.#&quot;, &quot;#....G..#&quot;, &quot;#########&quot;], &quot;caption&quot;: &quot;Un T en orientation 0 veut tourner d&#x27;un quart de tour vers la droite (0 → 1). On va essayer jusqu&#x27;à cinq décalages.&quot;}, {&quot;grid&quot;: [&quot;#.......#&quot;, &quot;#...T...#&quot;, &quot;#...TT..#&quot;, &quot;#G.Gx.GG#&quot;, &quot;#....GG.#&quot;, &quot;#....G..#&quot;, &quot;#########&quot;], &quot;caption&quot;: &quot;Test 1 sur 5 : décalage (0, 0) → collision (cases rouges). On essaie le suivant.&quot;}, {&quot;grid&quot;: [&quot;#.......#&quot;, &quot;#..T....#&quot;, &quot;#..TT...#&quot;, &quot;#G.xG.GG#&quot;, &quot;#....GG.#&quot;, &quot;#....G..#&quot;, &quot;#########&quot;], &quot;caption&quot;: &quot;Test 2 sur 5 : décalage (-1, 0) → collision (cases rouges). On essaie le suivant.&quot;}, {&quot;grid&quot;: [&quot;#..T....#&quot;, &quot;#..TT...#&quot;, &quot;#..T....#&quot;, &quot;#G.GG.GG#&quot;, &quot;#....GG.#&quot;, &quot;#....G..#&quot;, &quot;#########&quot;], &quot;caption&quot;: &quot;Test 3 sur 5 : décalage (-1, 1) → libre ! La rotation est acceptée avec ce décalage (le « wall kick »).&quot;}]"><figcaption class="stp-title">Pas à pas : une rotation, cinq décalages possibles</figcaption><div class="stp-view" aria-live="polite"><canvas class="stp-canvas" width="300" height="300"></canvas><p class="stp-cap"></p></div><div class="stp-ctl"><button type="button" class="stp-prev">&larr; Précédent</button><span class="stp-count"></span><button type="button" class="stp-next">Suivant &rarr;</button><button type="button" class="stp-play">▶ Lecture</button></div></figure>
+        <figure class="sbx" data-mode="srs"><figcaption class="sbx-title">Terrain interactif : essayez les décalages SRS</figcaption><div class="sbx-body"><canvas class="sbx-canvas" tabindex="0" aria-label="Terrain interactif : flèches pour déplacer, X et Z pour tourner, espace pour verrouiller"></canvas><div class="sbx-side"><div class="sbx-row" role="group" aria-label="Choisir la pièce"><button type="button" data-piece="T">T</button><button type="button" data-piece="I">I</button><button type="button" data-piece="J">J</button><button type="button" data-piece="L">L</button><button type="button" data-piece="S">S</button><button type="button" data-piece="Z">Z</button><button type="button" data-piece="O">O</button></div><div class="sbx-row"><button type="button" data-act="left">&larr;</button><button type="button" data-act="right">&rarr;</button><button type="button" data-act="down">&darr;</button><button type="button" data-act="ccw">&#8634; Z</button><button type="button" data-act="cw">&#8635; X</button></div><div class="sbx-row"><button type="button" data-act="lock">Verrouiller (espace)</button><button type="button" data-act="ghost" aria-pressed="true">Fantôme</button><button type="button" data-act="reset">Réinitialiser</button></div><p class="sbx-status" role="status" aria-live="polite"></p></div></div></figure>
+        <h2>3. À vous : essayer toutes les rotations</h2>
+        <p>Le terrain ci-dessous contient quelques obstacles. Tournez une pièce contre un mur ou dans un creux : le message indique <strong>quel test de décalage</strong> a réussi (0 = sur place). Essayez surtout le I contre un bord, ses décalages sont plus larges.</p>
+        <div class="lv" data-shell="board" data-stage="5"><div class="lv-head"><span>Essayez : modifiez le code puis exécutez (Ctrl + Entrée)</span><span class="lv-buttons"><button type="button" class="lv-run">&#9654; Exécuter</button><button type="button" class="lv-stop">&#9632; Arrêter</button><button type="button" class="lv-reset">Réinitialiser</button></span></div><textarea class="lv-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="24" aria-label="Code JavaScript modifiable">// ── Configuration ──
+const COLS = 10;       // colonnes du plateau
+const ROWS = 20;       // lignes visibles
+const CELL = 24;       // taille d'une case en pixels
+
+const COLORS = {
+  I: '#4dd0e1', O: '#ffd54f', T: '#ba68c8', S: '#81c784',
+  Z: '#e57373', J: '#64b5f6', L: '#ffb74d',
+};
+
+// ── Le canvas ──
+const $ = (id) =&gt; document.getElementById(id);
+
+// Prépare un canvas net sur les écrans haute densité : la taille interne est
+// multipliée par devicePixelRatio, la taille affichée (CSS) ne change pas.
+function setupCanvas(canvas, cols, rows, cell) {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = cols * cell * dpr;
+  canvas.height = rows * cell * dpr;
+  canvas.style.width = cols * cell + 'px';
+  canvas.style.height = rows * cell + 'px';
+  const context = canvas.getContext('2d');
+  context.scale(dpr, dpr);
+  return context;
+}
+
+const canvas = $('board');
+const ctx = setupCanvas(canvas, COLS, ROWS, CELL);
+
+// ── Le plateau ──
+// Une matrice ROWS x COLS : null = case vide, sinon la lettre de la pièce.
+function createBoard() {
+  return Array.from({ length: ROWS }, () =&gt; Array(COLS).fill(null));
+}
+
+// ── Dessin du plateau ──
+function drawCell(context, x, y, color, size = CELL) {
+  const px = x * size, py = y * size;
+  context.fillStyle = color;
+  context.fillRect(px, py, size, size);
+  context.fillStyle = 'rgba(255, 255, 255, 0.3)';          // reflet en haut
+  context.fillRect(px, py, size, 3);
+  context.fillStyle = 'rgba(0, 0, 0, 0.3)';                // ombre en bas
+  context.fillRect(px, py + size - 3, size, 3);
+}
+
+function drawBoard(board) {
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';           // la grille
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 1; x &lt; COLS; x++) { ctx.moveTo(x * CELL + 0.5, 0); ctx.lineTo(x * CELL + 0.5, ROWS * CELL); }
+  for (let y = 1; y &lt; ROWS; y++) { ctx.moveTo(0, y * CELL + 0.5); ctx.lineTo(COLS * CELL, y * CELL + 0.5); }
+  ctx.stroke();
+
+  for (let y = 0; y &lt; ROWS; y++)
+    for (let x = 0; x &lt; COLS; x++)
+      if (board[y][x]) drawCell(ctx, x, y, COLORS[board[y][x]]);
+}
+
+// ── Les tétrominos ──
+const SHAPES = {
+  I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+  O: [[1, 1], [1, 1]],
+  T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+  S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+  Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+  J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+  L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+};
+const TYPES = Object.keys(SHAPES);
+
+// Rotation horaire : transposer, puis inverser chaque ligne.
+function rotateCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse()); }
+function rotateCCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[row.length - 1 - c])); }
+
+function createPiece(type) {
+  const matrix = SHAPES[type].map((row) =&gt; [...row]);
+  const firstRow = matrix.findIndex((row) =&gt; row.some(Boolean));
+  return {
+    type, matrix, rotation: 0,
+    x: Math.floor((COLS - matrix[0].length) / 2),   // centrée
+    y: -firstRow,                                    // la première ligne pleine est sur la ligne 0
+  };
+}
+
+// ── Dessin d'une pièce ──
+function drawPiece(piece, context = ctx, size = CELL, offsetX = 0, offsetY = 0, alpha = 1) {
+  context.globalAlpha = alpha;
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    if (value) drawCell(context, piece.x + c + offsetX, piece.y + r + offsetY, COLORS[piece.type], size);
+  }));
+  context.globalAlpha = 1;
+}
+
+// ── Collisions et fusion ──
+// La pièce, décalée de (dx, dy), touche-t-elle un mur, le sol ou une case occupée ?
+function collides(board, piece, dx = 0, dy = 0, matrix = piece.matrix) {
+  for (let r = 0; r &lt; matrix.length; r++) {
+    for (let c = 0; c &lt; matrix[r].length; c++) {
+      if (!matrix[r][c]) continue;
+      const x = piece.x + c + dx;
+      const y = piece.y + r + dy;
+      if (x &lt; 0 || x &gt;= COLS || y &gt;= ROWS) return true;   // murs et sol
+      if (y &gt;= 0 &amp;&amp; board[y][x]) return true;             // (au-dessus du plateau : libre)
+    }
+  }
+  return false;
+}
+
+// Écrit les cases de la pièce dans le plateau.
+function merge(board, piece) {
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    const y = piece.y + r;
+    if (value &amp;&amp; y &gt;= 0) board[y][piece.x + c] = piece.type;
+  }));
+}
+
+// ▼▼ NOUVEAU : Rotation SRS et wall kicks ▼▼
+// Tests de décalage SRS : [dx, dy] avec dy POSITIF VERS LE HAUT (convention de la doc SRS).
+// Clé « a&gt;b » : de l'orientation a à b (0 = initiale, 1 = droite, 2 = inversée, 3 = gauche).
+const KICKS_JLSTZ = {
+  '0&gt;1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '1&gt;0': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '1&gt;2': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '2&gt;1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '2&gt;3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+  '3&gt;2': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '3&gt;0': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '0&gt;3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+};
+const KICKS_I = {
+  '0&gt;1': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '1&gt;0': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '1&gt;2': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+  '2&gt;1': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '2&gt;3': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '3&gt;2': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '3&gt;0': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '0&gt;3': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+};
+
+// Tente la rotation (dir = 1 horaire, -1 anti-horaire) en essayant chaque décalage.
+// Renvoie le numéro du test réussi (0 à 4), ou -1 si la rotation est impossible.
+function rotatePiece(board, piece, dir) {
+  if (piece.type === 'O') return 0;                        // le carré ne change pas
+  const from = piece.rotation;
+  const to = (from + dir + 4) % 4;
+  const matrix = dir === 1 ? rotateCW(piece.matrix) : rotateCCW(piece.matrix);
+  const tests = (piece.type === 'I' ? KICKS_I : KICKS_JLSTZ)[from + '&gt;' + to];
+  for (let i = 0; i &lt; tests.length; i++) {
+    const [dx, dy] = tests[i];
+    if (!collides(board, piece, dx, -dy, matrix)) {        // -dy : notre axe y va vers le bas
+      piece.matrix = matrix;
+      piece.rotation = to;
+      piece.x += dx;
+      piece.y -= dy;
+      return i;
+    }
+  }
+  return -1;
+}
+
+// ▼▼ MODIFIÉ : Programme de démonstration (remplace la version précédente) ▼▼
+let board = createBoard();
+// Un peu de terrain pour éprouver les rotations (lignes 17 à 19)
+['XXX....XXX', 'XXXX..XXXX', 'XXX.XXXXXX'].forEach((row, i) =&gt; {
+  board[17 + i] = [...row].map((ch) =&gt; (ch === 'X' ? 'G' : null));
+});
+COLORS.G = '#546e7a';
+
+const randomType = () =&gt; TYPES[Math.floor(Math.random() * TYPES.length)];
+let piece = createPiece(randomType());
+
+function nextPiece() {
+  piece = createPiece(randomType());
+  if (collides(board, piece)) board = createBoard();
+}
+
+function step() {
+  if (!collides(board, piece, 0, 1)) piece.y++;
+  else { merge(board, piece); nextPiece(); }
+}
+
+function render() { drawBoard(board); drawPiece(piece); }
+
+setInterval(() =&gt; { step(); render(); }, 700);
+
+document.addEventListener('keydown', (e) =&gt; {
+  if (e.code === 'ArrowLeft' &amp;&amp; !collides(board, piece, -1, 0)) piece.x--;
+  else if (e.code === 'ArrowRight' &amp;&amp; !collides(board, piece, 1, 0)) piece.x++;
+  else if (e.code === 'ArrowDown' &amp;&amp; !collides(board, piece, 0, 1)) piece.y++;
+  else if (e.code === 'ArrowUp' || e.code === 'KeyX' || e.code === 'KeyZ') {
+    const kick = rotatePiece(board, piece, e.code === 'KeyZ' ? -1 : 1);
+    $('msg').textContent = kick &lt; 0 ? 'rotation impossible' : 'test de décalage n° ' + kick;
+  } else return;
+  e.preventDefault();
+  render();
+});
+render();
+</textarea><div class="lv-stage"></div><div class="lv-status" role="status"></div></div>
+        <div class="walk"><h3>Le code expliqué</h3><p class="walk-intro">Parcourez, section par section, les parties apparues ou modifiées dans ce chapitre (elles sont signalées par un commentaire dans l'éditeur ci-dessus). Chaque extrait est suivi de son explication.</p><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Rotation SRS et wall kicks</summary><div class="walk-step"><pre><code>const KICKS_JLSTZ = {
+  '0&gt;1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '1&gt;0': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '1&gt;2': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '2&gt;1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '2&gt;3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+  '3&gt;2': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '3&gt;0': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '0&gt;3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+};</code></pre><p>Une table de décalages par transition d'orientation (clé <code>'3&gt;2'</code> = de gauche à inversée). Chaque ligne contient 5 essais <code>[dx, dy]</code>, du plus naturel (<code>[0, 0]</code>) au plus audacieux. Elles sont recopiées de la référence SRS.</p></div><div class="walk-step"><pre><code>const KICKS_I = {
+  '0&gt;1': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '1&gt;0': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '1&gt;2': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+  '2&gt;1': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '2&gt;3': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '3&gt;2': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '3&gt;0': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '0&gt;3': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+};</code></pre><p>Le I, dont la boîte 4×4 est asymétrique, a ses propres décalages, plus larges (jusqu'à 2 cases).</p></div><div class="walk-step"><pre><code>function rotatePiece(board, piece, dir) {
+  if (piece.type === 'O') return 0;                        // le carré ne change pas
+  const from = piece.rotation;
+  const to = (from + dir + 4) % 4;</code></pre><p><code>dir</code> vaut 1 (horaire) ou −1 (anti-horaire). Le <code>+ 4</code> évite un résultat négatif avant le modulo : <code>(0 - 1 + 4) % 4 = 3</code>. Le carré O ne change jamais.</p></div><div class="walk-step"><pre><code>  const matrix = dir === 1 ? rotateCW(piece.matrix) : rotateCCW(piece.matrix);
+  const tests = (piece.type === 'I' ? KICKS_I : KICKS_JLSTZ)[from + '&gt;' + to];</code></pre><p>On prépare la matrice tournée <strong>sans toucher à la pièce</strong> ; puis on choisit la bonne table et la bonne transition (<code>from + '&gt;' + to</code>).</p></div><div class="walk-step"><pre><code>  for (let i = 0; i &lt; tests.length; i++) {
+    const [dx, dy] = tests[i];
+    if (!collides(board, piece, dx, -dy, matrix)) {        // -dy : notre axe y va vers le bas
+      piece.matrix = matrix;
+      piece.rotation = to;
+      piece.x += dx;
+      piece.y -= dy;
+      return i;</code></pre><p>On essaie les décalages dans l'ordre. Pour chacun, <code>collides</code> teste la matrice tournée à la position décalée ; le premier qui convient est appliqué et son numéro est renvoyé. Notre axe y descend alors que celui de la table monte : d'où le <code>-dy</code> et le <code>piece.y -= dy</code>.</p></div><div class="walk-step"><pre><code>  return -1;</code></pre><p>Aucun des 5 essais ne rentre : la rotation est impossible et la pièce n'a pas bougé.</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-mod">MODIFIÉ</span> Programme de démonstration</summary><div class="walk-step"><pre><code>['XXX....XXX', 'XXXX..XXXX', 'XXX.XXXXXX'].forEach((row, i) =&gt; {
+  board[17 + i] = [...row].map((ch) =&gt; (ch === 'X' ? 'G' : null));
+});
+COLORS.G = '#546e7a';</code></pre><p>On construit un petit terrain de test (lignes 17 à 19) à partir de chaînes de caractères : <code>X</code> devient une case grise <code>'G'</code>, le reste <code>null</code>. Lisible et facile à modifier.</p></div><div class="walk-step"><pre><code>    const kick = rotatePiece(board, piece, e.code === 'KeyZ' ? -1 : 1);
+    $('msg').textContent = kick &lt; 0 ? 'rotation impossible' : 'test de décalage n° ' + kick;</code></pre><p>Z tourne dans un sens, X ou la flèche haut dans l'autre. Le numéro du décalage retenu s'affiche : 0 = rotation sur place, 1 à 4 = la pièce a « glissé ».</p></div></details></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Au milieu du plateau, la rotation réussit toujours au test 0. Contre un mur ou près des blocs, un numéro 1 à 4 apparaît : la pièce a « glissé » pour pouvoir tourner. Si aucun test ne convient, le message indique « rotation impossible » et la pièce ne bouge pas.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Désactivez les wall kicks en remplaçant <code>tests</code> par <code>[[0, 0]]</code> dans <code>rotatePiece</code> : vous obtenez un Tetris « naïf », où les rotations contre un mur échouent. La différence de confort est immédiate !</div>
+        <h2>Exercice corrigé</h2>
+        <div class="exo"><p class="exo-title">Savoir si une rotation est possible</p><p>Écrivez <code>canRotate(board, piece, dir)</code> qui répond <code>true</code> ou <code>false</code> <strong>sans modifier la pièce</strong> (utile pour un bot ou une aide à l'écran). Indice de conception : travaillez sur une copie.</p><div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">// ── Code des chapitres précédents (inchangé) ──
+const COLS = 10, ROWS = 8;       // plateau réduit pour l'affichage
+
+// Une matrice ROWS x COLS : null = case vide, sinon la lettre de la pièce.
+function createBoard() {
+  return Array.from({ length: ROWS }, () =&gt; Array(COLS).fill(null));
+}
+
+const SHAPES = {
+  I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+  O: [[1, 1], [1, 1]],
+  T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+  S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+  Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+  J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+  L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+};
+const TYPES = Object.keys(SHAPES);
+
+// Rotation horaire : transposer, puis inverser chaque ligne.
+function rotateCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse()); }
+function rotateCCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[row.length - 1 - c])); }
+
+function createPiece(type) {
+  const matrix = SHAPES[type].map((row) =&gt; [...row]);
+  const firstRow = matrix.findIndex((row) =&gt; row.some(Boolean));
+  return {
+    type, matrix, rotation: 0,
+    x: Math.floor((COLS - matrix[0].length) / 2),   // centrée
+    y: -firstRow,                                    // la première ligne pleine est sur la ligne 0
+  };
+}
+
+// La pièce, décalée de (dx, dy), touche-t-elle un mur, le sol ou une case occupée ?
+function collides(board, piece, dx = 0, dy = 0, matrix = piece.matrix) {
+  for (let r = 0; r &lt; matrix.length; r++) {
+    for (let c = 0; c &lt; matrix[r].length; c++) {
+      if (!matrix[r][c]) continue;
+      const x = piece.x + c + dx;
+      const y = piece.y + r + dy;
+      if (x &lt; 0 || x &gt;= COLS || y &gt;= ROWS) return true;   // murs et sol
+      if (y &gt;= 0 &amp;&amp; board[y][x]) return true;             // (au-dessus du plateau : libre)
+    }
+  }
+  return false;
+}
+
+// Écrit les cases de la pièce dans le plateau.
+function merge(board, piece) {
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    const y = piece.y + r;
+    if (value &amp;&amp; y &gt;= 0) board[y][piece.x + c] = piece.type;
+  }));
+}
+
+// Tests de décalage SRS : [dx, dy] avec dy POSITIF VERS LE HAUT (convention de la doc SRS).
+// Clé « a&gt;b » : de l'orientation a à b (0 = initiale, 1 = droite, 2 = inversée, 3 = gauche).
+const KICKS_JLSTZ = {
+  '0&gt;1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '1&gt;0': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '1&gt;2': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '2&gt;1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '2&gt;3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+  '3&gt;2': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '3&gt;0': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '0&gt;3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+};
+const KICKS_I = {
+  '0&gt;1': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '1&gt;0': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '1&gt;2': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+  '2&gt;1': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '2&gt;3': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '3&gt;2': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '3&gt;0': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '0&gt;3': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+};
+
+// Tente la rotation (dir = 1 horaire, -1 anti-horaire) en essayant chaque décalage.
+// Renvoie le numéro du test réussi (0 à 4), ou -1 si la rotation est impossible.
+function rotatePiece(board, piece, dir) {
+  if (piece.type === 'O') return 0;                        // le carré ne change pas
+  const from = piece.rotation;
+  const to = (from + dir + 4) % 4;
+  const matrix = dir === 1 ? rotateCW(piece.matrix) : rotateCCW(piece.matrix);
+  const tests = (piece.type === 'I' ? KICKS_I : KICKS_JLSTZ)[from + '&gt;' + to];
+  for (let i = 0; i &lt; tests.length; i++) {
+    const [dx, dy] = tests[i];
+    if (!collides(board, piece, dx, -dy, matrix)) {        // -dy : notre axe y va vers le bas
+      piece.matrix = matrix;
+      piece.rotation = to;
+      piece.x += dx;
+      piece.y -= dy;
+      return i;
+    }
+  }
+  return -1;
+}
+
+function assertEqual(actual, expected, name) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  console.log((ok ? '✔ ' : '✘ ') + name + (ok ? '' : ' — obtenu ' + JSON.stringify(actual) + ', attendu ' + JSON.stringify(expected)));
+}
+
+// ── À vous : complétez la fonction ──
+function canRotate(board, piece, dir) {
+  // TODO
+}
+
+// ── Tests (ne pas modifier) ──
+const board = createBoard();
+const t = createPiece('T');
+t.y = 3;
+assertEqual(canRotate(board, t, 1), true, 'en terrain dégagé, la rotation est possible');
+assertEqual([t.rotation, t.x, t.y], [0, 3, 3], 'la pièce d\'origine n\'a pas bougé');
+
+// Une poche exactement à la taille du T : tout le reste est plein.
+const pocket = new Set(['4,3', '3,4', '4,4', '5,4']);
+for (let y = 0; y &lt; ROWS; y++) {
+  for (let x = 0; x &lt; COLS; x++) if (!pocket.has(x + ',' + y)) board[y][x] = 'G';
+}
+assertEqual(canRotate(board, t, 1), false, 'coincé dans la poche : aucune rotation, même avec les décalages');
+assertEqual(t.matrix.map((row) =&gt; row.join('')), ['010', '111', '000'], 'et la matrice n\'a pas changé');</textarea><div class="pg-out" aria-live="polite"></div></div><p>Complétez le code, puis exécutez : chaque test affiche ✔ ou ✘. Les indices et la solution sont repliés ci-dessous.</p><details class="exo-hint"><summary>Indice 1</summary><p><code>rotatePiece</code> modifie la pièce qu'on lui donne. Que lui donner à la place de la vraie pièce ?</p></details><details class="exo-hint"><summary>Indice 2</summary><p>Une copie : <code>{ ...piece }</code> ne suffit pas, car la matrice est un tableau partagé. Recopiez-la aussi avec <code>map</code>.</p></details><details class="exo-hint"><summary>Indice 3</summary><p><code>rotatePiece</code> renvoie le numéro du décalage réussi, ou −1.</p></details><details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution</span><span class="code-tag">corrigé</span></div><pre><code>function canRotate(board, piece, dir) {
+  const copy = { ...piece, matrix: piece.matrix.map((row) =&gt; [...row]) };
+  return rotatePiece(board, copy, dir) &gt;= 0;
+}</code></pre></div><p>La copie doit être <em>profonde</em> sur la matrice : sinon <code>rotatePiece</code> remplace <code>copy.matrix</code> mais, sur d'autres variantes du code, une écriture dans le tableau partagé fausserait la vraie pièce. C'est l'origine de la méthode <code>clone()</code> de la classe <code>Piece</code> au chapitre 12.</p></details></div>
+        <h2>Quiz de compréhension</h2>
+        <div class="qz"><fieldset class="qz-q"><legend>1. Combien de tests de décalage (wall kicks) SRS essaie-t-on par rotation ?</legend><button type="button" class="qz-opt" data-ok="0">1</button><button type="button" class="qz-opt" data-ok="0">3</button><button type="button" class="qz-opt" data-ok="1">5</button><button type="button" class="qz-opt" data-ok="0">8</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le test 0 est la rotation sur place, suivi de 4 décalages : soit 5 tests au total.</p></fieldset><fieldset class="qz-q"><legend>2. Pourquoi écrit-on <code>-dy</code> en appliquant un décalage SRS ?</legend><button type="button" class="qz-opt" data-ok="0">C'est une erreur de la documentation</button><button type="button" class="qz-opt" data-ok="1">Les tables comptent <code>dy</code> vers le haut alors que l'axe <code>y</code> du plateau descend</button><button type="button" class="qz-opt" data-ok="0">Pour accélérer la rotation</button><button type="button" class="qz-opt" data-ok="0">Pour compenser la gravité</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>La conversion de signe se fait une fois, au moment d'appliquer le décalage.</p></fieldset><fieldset class="qz-q"><legend>3. Que renvoie <code>rotatePiece</code> ?</legend><button type="button" class="qz-opt" data-ok="0">Rien</button><button type="button" class="qz-opt" data-ok="1">Le numéro du test réussi (0 à 4), ou −1 si la rotation est impossible</button><button type="button" class="qz-opt" data-ok="0">Un booléen</button><button type="button" class="qz-opt" data-ok="0">La nouvelle matrice</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le numéro du décalage servira à distinguer un T-spin complet d'un mini T-spin au chapitre 9.</p></fieldset><fieldset class="qz-q"><legend>4. Pourquoi <code>rotatePiece</code> renvoie-t-elle immédiatement 0 pour le O ?</legend><button type="button" class="qz-opt" data-ok="0">Pour gagner du temps de calcul seulement</button><button type="button" class="qz-opt" data-ok="0">Le O n'a pas de matrice</button><button type="button" class="qz-opt" data-ok="0">Elle ne sait pas le tourner</button><button type="button" class="qz-opt" data-ok="1">Le carré est identique dans toutes ses orientations</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Tourner un carré ne change rien : inutile de tester des décalages.</p></fieldset><p class="qz-score" role="status" aria-live="polite" hidden></p><button type="button" class="qz-retry" hidden>Recommencer le quiz</button></div>
+        <div class="callout"><strong>À savoir.</strong> <strong>Point d'étape du module 2.</strong> Si vous avez décroché, ou si votre propre code ne fonctionne plus, repartez de <a href="../points-etape/point-etape-module-2.html" download>ce fichier complet</a> : il contient les pièces, leurs rotations et la détection des collisions (fin du chapitre 5). Enregistrez-le, ouvrez-le dans votre navigateur (un double-clic suffit), puis continuez le cours depuis ce code. Astuce : comparez-le avec le vôtre dans un outil de différences (<em>diff</em>) pour repérer l'erreur.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="04-collisions-et-verrouillage.html">&larr; Chapitre 4</a><a class="btn btn-primary" href="06-generateur-7-bag.html">Chapitre 6 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

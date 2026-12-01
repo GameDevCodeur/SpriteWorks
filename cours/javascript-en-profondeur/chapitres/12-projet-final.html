@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 12 — Projet final : une application de tâches · JavaScript — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../playground.css" />
+  <script src="../playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 12 sur 12 · 45 min</span><h1>Projet final : une application de tâches</h1><p class="section-subtitle">JavaScript dans le navigateur</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Assembler DOM, événements, JSON et stockage dans une vraie application</li><li>Organiser son code (modules, fonctions, état)</li><li>Adopter les bonnes pratiques et poursuivre son apprentissage</li></ul></div>
+        <p>Pour finir, vous réalisez une <strong>application de liste de tâches</strong> complète : ajout, cochage, suppression, compteur et sauvegarde dans le navigateur. Elle réunit tout le cours : closures et tableaux (<code>filter</code>, <code>find</code>, <code>some</code>), objets et JSON, gestion d'erreurs, DOM, événements (avec délégation) et <code>localStorage</code>.</p>
+        <h2>1. L'architecture</h2>
+        <ul class="plain"><li><strong>Un état unique</strong> : le tableau <code>tasks</code>. Il est la seule source de vérité.</li><li><strong>Une fonction <code>render()</code></strong> qui dessine la page <em>à partir de l'état</em>. On ne modifie jamais le DOM « à la main » ailleurs.</li><li><strong>Des actions</strong> (ajouter, cocher, supprimer) qui modifient l'état puis appellent <code>save()</code> et <code>render()</code>.</li><li><strong>Un stockage sécurisé</strong> : <code>load()</code> et <code>save()</code>, avec repli si <code>localStorage</code> est indisponible.</li></ul>
+        <p>Créez un dossier avec trois fichiers : <code>index.html</code>, <code>style.css</code> et <code>app.js</code>. Essayez d'écrire votre propre version avant de comparer. Voici d'abord le HTML : il ne contient <strong>aucune tâche</strong>, la liste est vide et JavaScript la remplit.</p>
+        <div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">HTML</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Ma liste de tâches&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main class="app"&gt;
+    &lt;h1&gt;Ma liste de tâches&lt;/h1&gt;
+
+    &lt;form id="form" class="form"&gt;
+      &lt;input id="input" type="text" placeholder="Nouvelle tâche…" autocomplete="off" required aria-label="Nouvelle tâche"&gt;
+      &lt;button type="submit"&gt;Ajouter&lt;/button&gt;
+    &lt;/form&gt;
+
+    &lt;ul id="list" class="list"&gt;&lt;/ul&gt;
+    &lt;p id="count" class="count"&gt;&lt;/p&gt;
+    &lt;button id="clear" class="clear" type="button"&gt;Supprimer les tâches terminées&lt;/button&gt;
+  &lt;/main&gt;
+
+  &lt;script src="app.js" defer&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f1f5f3;
+  color: #1d201f;
+}
+
+.app {
+  max-width: 480px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+h1 { margin-top: 0; color: #1d6e52; font-size: 1.5rem; }
+
+.form { display: flex; gap: 0.5rem; }
+.form input { flex: 1; padding: 0.6rem 0.8rem; border: 1px solid #c9d6d0; border-radius: 8px; font: inherit; }
+.form button { padding: 0.6rem 1rem; border: 0; border-radius: 8px; background: #2aa379; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.form button:hover { background: #1d6e52; }
+
+.list { list-style: none; padding: 0; margin: 1rem 0; }
+.item { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0; border-bottom: 1px solid #e4ece8; }
+.item span { flex: 1; }
+.item--done span { text-decoration: line-through; color: #8a9591; }
+.remove { border: 0; background: transparent; color: #c0392b; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+
+.count { color: #5b6662; font-size: 0.9rem; margin: 0 0 0.75rem; }
+.clear { border: 1px solid #c9d6d0; background: transparent; border-radius: 8px; padding: 0.4rem 0.8rem; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.clear[hidden] { display: none; }
+</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>app.js</span><span class="code-tag">JS</span></div><pre><code>'use strict';
+
+const STORAGE_KEY = 'taches-v1';
+
+// localStorage peut être indisponible (navigation privée, cadre isolé...) :
+// on prévoit alors un repli en mémoire.
+const storage = (() =&gt; {
+  try {
+    localStorage.setItem('__test', '1');
+    localStorage.removeItem('__test');
+    return localStorage;
+  } catch (error) {
+    const memory = {};
+    return {
+      getItem: (key) =&gt; (key in memory ? memory[key] : null),
+      setItem: (key, value) =&gt; { memory[key] = String(value); },
+    };
+  }
+})();
+
+const form = document.getElementById('form');
+const input = document.getElementById('input');
+const list = document.getElementById('list');
+const count = document.getElementById('count');
+const clearButton = document.getElementById('clear');
+
+let tasks = load();
+
+function load() {
+  try {
+    return JSON.parse(storage.getItem(STORAGE_KEY)) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+function save() {
+  storage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+}
+
+function render() {
+  list.textContent = '';
+
+  for (const task of tasks) {
+    const li = document.createElement('li');
+    li.className = 'item' + (task.done ? ' item--done' : '');
+    li.dataset.id = task.id;
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = task.done;
+    checkbox.setAttribute('aria-label', 'Terminée : ' + task.text);
+
+    const label = document.createElement('span');
+    label.textContent = task.text;   // textContent : le texte saisi n'est jamais interprété comme du HTML
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'remove';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', 'Supprimer : ' + task.text);
+
+    li.append(checkbox, label, remove);
+    list.append(li);
+  }
+
+  const left = tasks.filter((task) =&gt; !task.done).length;
+  if (left === 0) {
+    count.textContent = 'Rien à faire !';
+  } else {
+    count.textContent = left + (left &gt; 1 ? ' tâches restantes' : ' tâche restante');
+  }
+  clearButton.hidden = !tasks.some((task) =&gt; task.done);
+}
+
+form.addEventListener('submit', (event) =&gt; {
+  event.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+
+  tasks.push({ id: Date.now(), text, done: false });
+  input.value = '';
+  save();
+  render();
+});
+
+// Délégation d'événements : un seul écouteur pour toute la liste
+list.addEventListener('click', (event) =&gt; {
+  const li = event.target.closest('.item');
+  if (!li) return;
+  const id = Number(li.dataset.id);
+
+  if (event.target.matches('.remove')) {
+    tasks = tasks.filter((task) =&gt; task.id !== id);
+  } else if (event.target.matches('input[type="checkbox"]')) {
+    const task = tasks.find((task) =&gt; task.id === id);
+    task.done = event.target.checked;
+  } else {
+    return;
+  }
+  save();
+  render();
+});
+
+clearButton.addEventListener('click', () =&gt; {
+  tasks = tasks.filter((task) =&gt; !task.done);
+  save();
+  render();
+});
+
+render();
+</code></pre></div>
+        <div class="demo"><div class="demo-head">Résultat dans le navigateur · interactif</div><iframe sandbox="allow-scripts allow-forms" title="Résultat de l'exemple" style="height:488px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+  &lt;title&gt;Ma liste de tâches&lt;/title&gt;
+  &lt;style&gt;
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f1f5f3;
+  color: #1d201f;
+}
+
+.app {
+  max-width: 480px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+h1 { margin-top: 0; color: #1d6e52; font-size: 1.5rem; }
+
+.form { display: flex; gap: 0.5rem; }
+.form input { flex: 1; padding: 0.6rem 0.8rem; border: 1px solid #c9d6d0; border-radius: 8px; font: inherit; }
+.form button { padding: 0.6rem 1rem; border: 0; border-radius: 8px; background: #2aa379; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.form button:hover { background: #1d6e52; }
+
+.list { list-style: none; padding: 0; margin: 1rem 0; }
+.item { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0; border-bottom: 1px solid #e4ece8; }
+.item span { flex: 1; }
+.item--done span { text-decoration: line-through; color: #8a9591; }
+.remove { border: 0; background: transparent; color: #c0392b; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+
+.count { color: #5b6662; font-size: 0.9rem; margin: 0 0 0.75rem; }
+.clear { border: 1px solid #c9d6d0; background: transparent; border-radius: 8px; padding: 0.4rem 0.8rem; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.clear[hidden] { display: none; }
+
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main class=&quot;app&quot;&gt;
+    &lt;h1&gt;Ma liste de tâches&lt;/h1&gt;
+
+    &lt;form id=&quot;form&quot; class=&quot;form&quot;&gt;
+      &lt;input id=&quot;input&quot; type=&quot;text&quot; placeholder=&quot;Nouvelle tâche…&quot; autocomplete=&quot;off&quot; required aria-label=&quot;Nouvelle tâche&quot;&gt;
+      &lt;button type=&quot;submit&quot;&gt;Ajouter&lt;/button&gt;
+    &lt;/form&gt;
+
+    &lt;ul id=&quot;list&quot; class=&quot;list&quot;&gt;&lt;/ul&gt;
+    &lt;p id=&quot;count&quot; class=&quot;count&quot;&gt;&lt;/p&gt;
+    &lt;button id=&quot;clear&quot; class=&quot;clear&quot; type=&quot;button&quot;&gt;Supprimer les tâches terminées&lt;/button&gt;
+  &lt;/main&gt;
+
+  &lt;script&gt;
+&#x27;use strict&#x27;;
+
+const STORAGE_KEY = &#x27;taches-v1&#x27;;
+
+// localStorage peut être indisponible (navigation privée, cadre isolé...) :
+// on prévoit alors un repli en mémoire.
+const storage = (() =&gt; {
+  try {
+    localStorage.setItem(&#x27;__test&#x27;, &#x27;1&#x27;);
+    localStorage.removeItem(&#x27;__test&#x27;);
+    return localStorage;
+  } catch (error) {
+    const memory = {};
+    return {
+      getItem: (key) =&gt; (key in memory ? memory[key] : null),
+      setItem: (key, value) =&gt; { memory[key] = String(value); },
+    };
+  }
+})();
+
+const form = document.getElementById(&#x27;form&#x27;);
+const input = document.getElementById(&#x27;input&#x27;);
+const list = document.getElementById(&#x27;list&#x27;);
+const count = document.getElementById(&#x27;count&#x27;);
+const clearButton = document.getElementById(&#x27;clear&#x27;);
+
+let tasks = load();
+
+function load() {
+  try {
+    return JSON.parse(storage.getItem(STORAGE_KEY)) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+function save() {
+  storage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+}
+
+function render() {
+  list.textContent = &#x27;&#x27;;
+
+  for (const task of tasks) {
+    const li = document.createElement(&#x27;li&#x27;);
+    li.className = &#x27;item&#x27; + (task.done ? &#x27; item--done&#x27; : &#x27;&#x27;);
+    li.dataset.id = task.id;
+
+    const checkbox = document.createElement(&#x27;input&#x27;);
+    checkbox.type = &#x27;checkbox&#x27;;
+    checkbox.checked = task.done;
+    checkbox.setAttribute(&#x27;aria-label&#x27;, &#x27;Terminée : &#x27; + task.text);
+
+    const label = document.createElement(&#x27;span&#x27;);
+    label.textContent = task.text;   // textContent : le texte saisi n&#x27;est jamais interprété comme du HTML
+
+    const remove = document.createElement(&#x27;button&#x27;);
+    remove.type = &#x27;button&#x27;;
+    remove.className = &#x27;remove&#x27;;
+    remove.textContent = &#x27;×&#x27;;
+    remove.setAttribute(&#x27;aria-label&#x27;, &#x27;Supprimer : &#x27; + task.text);
+
+    li.append(checkbox, label, remove);
+    list.append(li);
+  }
+
+  const left = tasks.filter((task) =&gt; !task.done).length;
+  if (left === 0) {
+    count.textContent = &#x27;Rien à faire !&#x27;;
+  } else {
+    count.textContent = left + (left &gt; 1 ? &#x27; tâches restantes&#x27; : &#x27; tâche restante&#x27;);
+  }
+  clearButton.hidden = !tasks.some((task) =&gt; task.done);
+}
+
+form.addEventListener(&#x27;submit&#x27;, (event) =&gt; {
+  event.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+
+  tasks.push({ id: Date.now(), text, done: false });
+  input.value = &#x27;&#x27;;
+  save();
+  render();
+});
+
+// Délégation d&#x27;événements : un seul écouteur pour toute la liste
+list.addEventListener(&#x27;click&#x27;, (event) =&gt; {
+  const li = event.target.closest(&#x27;.item&#x27;);
+  if (!li) return;
+  const id = Number(li.dataset.id);
+
+  if (event.target.matches(&#x27;.remove&#x27;)) {
+    tasks = tasks.filter((task) =&gt; task.id !== id);
+  } else if (event.target.matches(&#x27;input[type=&quot;checkbox&quot;]&#x27;)) {
+    const task = tasks.find((task) =&gt; task.id === id);
+    task.done = event.target.checked;
+  } else {
+    return;
+  }
+  save();
+  render();
+});
+
+clearButton.addEventListener(&#x27;click&#x27;, () =&gt; {
+  tasks = tasks.filter((task) =&gt; !task.done);
+  save();
+  render();
+});
+
+render();
+
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div>
+        <h2>2. Les points clés du code</h2>
+        <ul class="plain"><li><strong><code>textContent</code> partout</strong> : le texte saisi par l'utilisateur n'est jamais interprété comme du HTML (pas de faille XSS).</li><li><strong>Délégation d'événements</strong> : un unique écouteur sur la liste gère les cases à cocher et les boutons de suppression, même ceux créés plus tard.</li><li><strong>Immutabilité</strong> : <code>filter</code> crée un nouveau tableau pour supprimer ; l'identifiant vient de <code>Date.now()</code>.</li><li><strong>Défensif</strong> : <code>try/catch</code> autour de <code>JSON.parse</code> (données corrompues) et <code>??</code> pour une valeur par défaut.</li><li><strong>Accessibilité</strong> : un <code>aria-label</code> sur les contrôles sans texte visible, un champ <code>required</code>.</li></ul>
+        <h2>3. Aller plus loin : les modules ES</h2>
+        <p>Quand un projet grandit, on découpe le code en <strong>modules</strong> : chaque fichier expose ce qu'il veut avec <code>export</code> et importe ce dont il a besoin avec <code>import</code>. Les modules ont leur propre portée (plus de variables globales accidentelles) et s'exécutent en mode strict. On les charge avec <code>&lt;script type="module"&gt;</code> ; ils nécessitent d'être servis par un serveur (pas un simple double-clic sur le fichier).</p>
+        <div class="code-block"><div class="code-head"><span>exemple</span><span class="code-tag">JS</span></div><pre><code>// stockage.js
+const CLE = "taches-v1";
+
+export function charger() {
+  try {
+    return JSON.parse(localStorage.getItem(CLE)) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export function sauvegarder(taches) {
+  localStorage.setItem(CLE, JSON.stringify(taches));
+}
+
+// app.js
+import { charger, sauvegarder } from "./stockage.js";
+
+let tasks = charger();
+// ... le reste de l'application ...</code></pre></div>
+        <h2>4. Les bonnes pratiques à retenir</h2>
+        <ul class="plain"><li><code>const</code> par défaut, <code>let</code> si nécessaire, jamais <code>var</code>. Toujours <code>===</code>.</li><li>De petites fonctions qui font <em>une</em> chose, avec des noms explicites (<code>calculerTotal</code>, pas <code>calc</code>).</li><li>Retours anticipés (<em>early return</em>) plutôt que des <code>if</code> imbriqués sur cinq niveaux.</li><li>Évitez les variables globales ; ne modifiez pas les arguments reçus ; préférez les fonctions pures.</li><li>Gérez les erreurs au bon endroit ; ne laissez jamais un <code>catch</code> vide.</li><li>Testez dans les DevTools : points d'arrêt, onglet « Réseau », onglet « Performance ».</li></ul>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Une application fonctionnelle : on ajoute des tâches, on les coche (elles se barrent), on les supprime, le compteur se met à jour. Dans votre propre dossier, rechargez la page : les tâches sont <strong>toujours là</strong> grâce à <code>localStorage</code>.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Ajoutez trois fonctionnalités : (1) un bouton pour <strong>modifier</strong> le texte d'une tâche (double-clic), (2) un filtre « Toutes / À faire / Terminées », (3) la <strong>sauvegarde de l'ordre</strong> avec un déplacement vers le haut / le bas.</div>
+        <h2>Pour aller plus loin</h2>
+        <ul class="plain"><li><strong>Créer un Tetris en HTML5, CSS et JavaScript</strong> : un projet de jeu complet, parfait pour mettre en pratique ce cours.</li><li><strong>TypeScript</strong> : JavaScript avec des types, pour les projets qui grandissent.</li><li><strong>Node.js</strong> : exécuter JavaScript côté serveur, créer des outils et des API.</li><li><strong>Les frameworks</strong> (React, Vue, Svelte) : ils reposent exactement sur les notions de ce cours, désormais vous les comprendrez de l'intérieur.</li><li><strong>Les tests automatisés</strong> et les <strong>API du navigateur</strong> (Canvas, Web Storage, Fetch, IndexedDB).</li></ul>
+        <div class="lesson-nav"><a class="btn btn-outline" href="11-evenements.html">&larr; Chapitre 11</a><a class="btn btn-primary" href="../exemple/index.html">Voir le projet terminé &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

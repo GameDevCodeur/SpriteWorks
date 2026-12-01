@@ -1,0 +1,103 @@
+/* Bacs à sable visuels HTML5 Canvas avec protection */
+.pg-game {
+  margin: 1.25rem 0 2rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #101417;
+}
+.pg-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.45rem 0.75rem;
+  background: #1a2026;
+  border-bottom: 1px solid #262e36;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.pg-badge-sec {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #6fd3e0;
+  font-size: 0.72rem;
+}
+.pg-buttons { display: flex; gap: 0.5rem; }
+.pg-buttons button {
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border-radius: 3px;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: transparent;
+  color: var(--text-main);
+}
+.pg-buttons .pg-run { background: var(--accent); border-color: var(--accent); }
+.pg-buttons .pg-run:hover { background: var(--accent-hover); }
+.pg-buttons .pg-stop:hover { border-color: #ff8b95; color: #ff8b95; }
+.pg-buttons .pg-reset:hover { border-color: var(--text-main); }
+
+.pg-workspace {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid #262e36;
+}
+@media (max-width: 860px) {
+  .pg-workspace { grid-template-columns: 1fr; }
+}
+
+.pg-code {
+  display: block;
+  width: 100%;
+  min-height: 300px;
+  resize: vertical;
+  padding: 0.9rem 1rem;
+  border: 0;
+  border-right: 1px solid #262e36;
+  outline: none;
+  background: #101417;
+  color: #b8c7d4;
+  font-family: "Fira Code", Consolas, Monaco, monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+.pg-code:focus { background: #12181c; }
+
+.pg-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #070a0c;
+  padding: 0.5rem;
+  min-height: 300px;
+}
+.pg-stage iframe {
+  width: 100%;
+  height: 280px;
+  border: 1px solid #262e36;
+  border-radius: 4px;
+  background: #000;
+}
+.pg-out {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  min-height: 2.2rem;
+  background: #0a0e0d;
+  font-family: "Fira Code", Consolas, Monaco, monospace;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: #d6dcd9;
+}
+.pg-out:empty::before { content: "Journal d'exécution : prêt (cliquez dans le jeu pour activer le clavier)"; color: var(--text-dim); }
+.pg-error { color: #ff8b95; }
+.pg-system { color: #ecc984; font-style: italic; }
+.pg-log { color: #6fd3e0; }

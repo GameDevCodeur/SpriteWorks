@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Classes ES6, méthodes statiques et liaison de this · POO JavaScript en profondeur — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../poo-playground.css" />
+  <script src="../poo-playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 2 sur 6 · 40 min</span><h1>Classes ES6, méthodes statiques et liaison de this</h1><p class="section-subtitle">Fondations objets, prototypes et classes</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Écrire une syntaxe de <code>class</code> claire tout en comprenant qu'elle repose sur les prototypes</li><li>Distinguer les méthodes d'instance et les méthodes <code>static</code> (fabriques / utilitaires)</li><li>Maîtriser la perte de <code>this</code> lors d'un callback ou d'un événement DOM et la corriger</li></ul></div>
+
+        <div class="design-diagram">
+          <h3>Schéma de conception étape par étape</h3>
+          <div class="uml-grid"><div class="uml-box"><div class="uml-box-title">class Compteur</div><ul><li>- valeur : number</li><li>+ incrementer()</li><li>+ reset()</li><li>+ {static} depuisZero()</li></ul></div><div class="uml-box"><div class="uml-box-title">Contrôleur UI</div><ul><li>+ lierBoutons()</li><li>=> arrow function garde this</li></ul></div></div>
+          <ol class="step-list"><li><strong>Étape 1 — Déclarer la classe :</strong> <code>constructor(initial)</code> prépare l'état initial de chaque objet instancié.</li>
+    <li><strong>Étape 2 — Ajouter une méthode static :</strong> <code>Compteur.depuisZero()</code> s'appelle sur la classe elle-même, pas sur une instance.</li>
+    <li><strong>Étape 3 — Sécuriser <code>this</code> :</strong> lors d'un clic sur un bouton, une fonction fléchée ou <code>.bind(this)</code> conserve la référence à l'instance.</li></ol>
+        </div>
+
+        <div class="code-explain">
+          <h3>Explication du code</h3>
+          <ul><li>En JavaScript, les méthodes d'une <code>class</code> sont placées automatiquement sur <code>Compteur.prototype</code>.</li>
+    <li>Une méthode <code>static</code> vit sur la fonction constructeur <code>Compteur</code> elle-même (utile pour des méthodes fabriques).</li>
+    <li>Passer <code>compteur.incrementer</code> sans wrapper ferait perdre <code>this</code> ; l'utiliser dans <code>() =&gt; compteur.incrementer()</code> garantit le bon contexte.</li></ul>
+        </div>
+
+        <div class="pg-poo">
+          <div class="pg-head">
+            <span>Étape exécutable &amp; modifiable <span class="pg-badge-sec">· Sandbox isolé &amp; Watchdog actif</span></span>
+            <span class="pg-buttons">
+              <button type="button" class="pg-run">&#9654; Exécuter</button>
+              <button type="button" class="pg-stop">&#9632; Arrêter</button>
+              <button type="button" class="pg-reset">Réinitialiser</button>
+            </span>
+          </div>
+          <div class="pg-design-bar">
+            <span class="pg-design-title">Fil de conception de l'étape :</span>
+            <div class="pg-steps-flow"><span class="pg-step-pill">1. constructor()</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">2. Méthodes d'instance</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">3. Méthode static</span><span class="pg-step-arrow">&rarr;</span><span class="pg-step-pill">4. Liaison de this</span></div>
+          </div>
+          <div class="pg-workspace">
+            <textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript POO modifiable">class Compteur {
+  constructor(valeurInitiale = 0) {
+    this.valeur = valeurInitiale;
+  }
+
+  static depuisZero() {
+    return new Compteur(0);
+  }
+
+  incrementer() {
+    this.valeur += 1;
+    this.render();
+  }
+
+  reinitialiser() {
+    this.valeur = 0;
+    this.render();
+  }
+
+  render() {
+    const el = document.getElementById('val');
+    if (el) el.textContent = String(this.valeur);
+  }
+}
+
+const c = Compteur.depuisZero();
+document.getElementById('app').innerHTML = `
+  <div class="card">
+    <h4>Compteur POO : <span id="val">${c.valeur}</span></h4>
+    <div class="row">
+      <button id="btnPlus" type="button">+1</button>
+      <button id="btnReset" type="button">Reset</button>
+    </div>
+  </div>
+`;
+
+document.getElementById('btnPlus').addEventListener('click', () => c.incrementer());
+document.getElementById('btnReset').addEventListener('click', () => c.reinitialiser());
+console.log('Compteur créé via static depuisZero()');</textarea>
+            <div class="pg-stage"></div>
+          </div>
+          <div class="pg-out" aria-live="polite"></div>
+        </div>
+
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Un compteur à 0 apparaît avec les boutons +1 et Reset : cliquer met à jour la valeur sans erreur de contexte this.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Ajoutez un bouton <code>-1</code> qui appelle une méthode <code>decrementer()</code> sur la classe <code>Compteur</code>.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="01-objets-et-chaine-prototypale.html">&larr; Chapitre 1</a><a class="btn btn-primary" href="03-encapsulation-champs-prives-et-getters.html">Chapitre 3 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+  <script src="../../../js/course-progress-v23.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

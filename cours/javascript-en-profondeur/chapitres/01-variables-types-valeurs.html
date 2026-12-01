@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 1 — Premiers pas : variables, types et valeurs · JavaScript — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../playground.css" />
+  <script src="../playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 1 sur 12 · 25 min</span><h1>Premiers pas : variables, types et valeurs</h1><p class="section-subtitle">Les fondations du langage</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Exécuter du JavaScript et afficher des résultats</li><li>Choisir entre <code>let</code>, <code>const</code> et <code>var</code></li><li>Connaître les types de données et les pièges de la coercition</li></ul></div>
+        <p>JavaScript est le langage de programmation du web : il s'exécute dans le navigateur (et, avec Node.js, sur un serveur). Dans ce cours, nous allons au-delà de la syntaxe : comprendre <em>pourquoi</em> le langage se comporte comme il le fait, y compris ses surprises célèbres.</p>
+        <div class="callout"><strong>À savoir.</strong> <strong>Comment utiliser les exemples.</strong> Chaque encadré « Essayez » contient du code <strong>modifiable et exécutable</strong> directement dans la page. Cliquez sur « Exécuter » (ou Ctrl + Entrée) pour le lancer ; la sortie s'affiche dessous. Modifiez, cassez, recommencez : c'est la meilleure façon d'apprendre. Le bouton « Réinitialiser » rétablit le code d'origine.</div>
+        <h2>1. Afficher des valeurs avec console.log</h2>
+        <p><code>console.log()</code> écrit une valeur dans la <em>console</em> du navigateur (touche F12, onglet « Console »). C'est votre outil de base pour observer ce que fait le code. Ici, la sortie apparaît sous chaque exemple.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="5" aria-label="Code JavaScript modifiable">console.log("Bonjour JavaScript !");
+console.log(2 + 3 * 4);
+
+let prenom = "Camille";
+console.log(`Salut ${prenom} !`);</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>2. Variables : let, const et var</h2>
+        <p>Une variable est un nom associé à une valeur. Il existe trois mots-clés pour la déclarer :</p>
+        <ul class="plain"><li><strong><code>const</code></strong> : la variable ne peut pas être <em>réaffectée</em>. C'est le choix par défaut.</li><li><strong><code>let</code></strong> : réaffectable. À utiliser quand la valeur doit changer (compteur, score...).</li><li><strong><code>var</code></strong> : l'ancienne syntaxe. Sa portée est celle de la fonction (et non du bloc) et elle est « remontée » (hoisting) : à éviter dans le code moderne.</li></ul>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="9" aria-label="Code JavaScript modifiable">let score = 0;
+score = score + 10;
+console.log(score);
+
+const PI = 3.14159;
+console.log(PI);
+
+PI = 3;   // ← provoque une erreur : on ne réaffecte pas une constante
+console.log("jamais atteint");</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout"><strong>À savoir.</strong> Attention : <code>const</code> empêche de <em>réaffecter</em> la variable, pas de <em>modifier</em> son contenu. Une constante contenant un tableau ou un objet peut voir ce tableau ou cet objet changer (nous y reviendrons aux chapitres 5 et 6).</div>
+        <h2>3. Les types de données</h2>
+        <p>JavaScript est un langage à <strong>typage dynamique</strong> : une variable peut contenir n'importe quel type, et le type appartient à la <em>valeur</em>, pas à la variable. Il existe sept types primitifs (<code>string</code>, <code>number</code>, <code>boolean</code>, <code>undefined</code>, <code>null</code>, <code>bigint</code>, <code>symbol</code>) et un type structuré, les <strong>objets</strong> (qui incluent tableaux et fonctions). L'opérateur <code>typeof</code> donne le type d'une valeur.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="8" aria-label="Code JavaScript modifiable">console.log(typeof "texte");        // string
+console.log(typeof 42);            // number
+console.log(typeof true);          // boolean
+console.log(typeof undefined);     // undefined
+console.log(typeof null);          // object  ← erreur historique du langage !
+console.log(typeof 10n);           // bigint
+console.log(typeof [1, 2, 3]);     // object (un tableau est un objet)
+console.log(typeof function () {}); // function</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>4. Les nombres : un seul type, des surprises</h2>
+        <p>Tous les nombres sont des flottants 64 bits. Conséquences : des erreurs d'arrondi (comme dans la plupart des langages), des valeurs spéciales <code>NaN</code> (« Not a Number ») et <code>Infinity</code>, et une limite d'entiers sûrs. Pour des entiers énormes, utilisez <code>BigInt</code>.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="11" aria-label="Code JavaScript modifiable">console.log(0.1 + 0.2);                   // 0.30000000000000004
+console.log((0.1 + 0.2).toFixed(2));      // "0.30"
+console.log(0.1 + 0.2 === 0.3);           // false !
+
+console.log(1 / 0);                       // Infinity
+console.log("abc" * 2);                   // NaN
+console.log(NaN === NaN);                 // false (NaN n'est égal à rien)
+console.log(Number.isNaN("abc" * 2));     // true : la bonne façon de tester
+
+console.log(Number.MAX_SAFE_INTEGER);     // 9007199254740991
+console.log(2n ** 100n);                  // BigInt : aucune limite</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>5. Les chaînes de caractères</h2>
+        <p>On écrit une chaîne entre guillemets simples ou doubles, ou entre <strong>accents graves</strong> pour obtenir un <em>gabarit</em> (template literal) : on y insère des expressions avec <code>${...}</code>, et on peut écrire sur plusieurs lignes. Les chaînes sont <strong>immuables</strong> : leurs méthodes renvoient une nouvelle chaîne.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="10" aria-label="Code JavaScript modifiable">const titre = "  JavaScript en profondeur  ";
+console.log(titre.length);
+console.log(titre.trim().toUpperCase());
+console.log(titre.includes("profondeur"));
+console.log(titre.trim().slice(0, 10));
+console.log("a,b,c".split(","));
+console.log("7".padStart(3, "0"));
+
+const prix = 12.5;
+console.log(`Total : ${prix * 2} €`);</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>6. Coercition et égalité</h2>
+        <p>Quand on combine des types différents, JavaScript convertit automatiquement : c'est la <strong>coercition</strong>. L'opérateur <code>==</code> compare <em>après</em> conversion, ce qui donne des résultats déroutants ; l'opérateur <code>===</code> compare valeur <em>et</em> type, sans conversion. <strong>Utilisez toujours <code>===</code> et <code>!==</code></strong>.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="9" aria-label="Code JavaScript modifiable">console.log("5" + 3);       // "53" : + concatène dès qu'il y a une chaîne
+console.log("5" - 3);       // 2       : - convertit en nombre
+console.log(5 == "5");      // true
+console.log(5 === "5");     // false
+console.log(0 == false);    // true
+console.log(null == undefined);   // true
+console.log(null === undefined);  // false
+console.log(Number("12px"));      // NaN
+console.log(parseInt("12px"));    // 12 : parseInt lit jusqu'au premier caractère invalide</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Chaque exemple affiche ses résultats : notez en particulier <code>typeof null</code> qui renvoie « object », <code>0.1 + 0.2</code> qui ne fait pas exactement 0,3 et <code>"5" + 3</code> qui donne « 53 ».</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Dans le dernier exemple, prédisez avant d'exécuter le résultat de <code>[] + {}</code> puis de <code>true + true</code>, puis vérifiez. Ajoutez ensuite une constante <code>const age = "17"</code> et écrivez une condition qui compare <code>age</code> à 18 <em>sans</em> convertir à la main : que se passe-t-il avec <code>&gt;=</code> ?</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="../index.html">&larr; Sommaire</a><a class="btn btn-primary" href="02-conditions-et-boucles.html">Chapitre 2 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

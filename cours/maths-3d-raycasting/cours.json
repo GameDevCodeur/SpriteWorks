@@ -1,0 +1,18 @@
+{
+  "slug": "maths-3d-raycasting",
+  "title": "Mathématiques 3D & Raycasting",
+  "level": "advanced",
+  "description": "Maîtrisez les vecteurs, matrices et projections en recréant un moteur de rendu 3D rétro façon Wolfenstein 3D.",
+  "meta": [
+    "15 chapitres",
+    "7h 45",
+    "Maths / C++"
+  ],
+  "syllabus": [
+    "Module 1 : Vecteurs, matrices et trigonométrie appliquée",
+    "Module 2 : Algorithme DDA et projection de murs",
+    "Module 3 : Mapping de textures et profondeur (Z-Buffer)",
+    "Module 4 : Sprites dans l'espace 3D"
+  ],
+  "status": "coming-soon"
+}

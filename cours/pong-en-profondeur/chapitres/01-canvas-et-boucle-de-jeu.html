@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Le Canvas 2D et la boucle de jeu · Pong en profondeur — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../pong-playground.css" />
+  <script src="../pong-playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 1 sur 6 · 30 min</span><h1>Le Canvas 2D et la boucle de jeu</h1><p class="section-subtitle">Rendu Canvas et mouvements</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Initialiser un contexte graphique 2D avec <code>getContext('2d')</code></li><li>Structurer une boucle de jeu avec <code>requestAnimationFrame</code></li><li>Rendre la vitesse indépendante de la fréquence d'images grâce à <code>deltaTime</code></li></ul></div>
+        <p>Contrairement au DOM classique où l'on manipule des balises HTML, un jeu 2D redessine l'intégralité de l'écran 60 à 144 fois par seconde sur une surface de pixels : la balise <code>&lt;canvas&gt;</code>.</p>
+    <h2>1. Séparer update(dt) et render()</h2>
+    <p>Une boucle de jeu professionnelle repose sur deux phases distinctes à chaque image : <code>update(dt)</code> calcule les nouvelles positions selon le temps écoulé <code>dt</code> (en secondes), et <code>render()</code> efface puis redessine la scène. On borne <code>dt</code> avec <code>Math.min(..., 0.05)</code> pour éviter qu'un changement d'onglet ne provoque un saut temporel brutal.</p>
+        <div class="pg-game">
+          <div class="pg-head">
+            <span>Étape exécutable &amp; modifiable <span class="pg-badge-sec">· Sandbox isolé &amp; Watchdog actif</span></span>
+            <span class="pg-buttons">
+              <button type="button" class="pg-run">&#9654; Exécuter</button>
+              <button type="button" class="pg-stop">&#9632; Arrêter</button>
+              <button type="button" class="pg-reset">Réinitialiser</button>
+            </span>
+          </div>
+          <div class="pg-workspace">
+            <textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript du jeu modifiable">const canvas = document.getElementById('pong');
+const ctx = canvas.getContext('2d');
+
+let lastTime = 0;
+let pulse = 0;
+
+function update(dt) {
+  // dt est en secondes : l'animation tourne à la même vitesse sur 60 Hz et 144 Hz
+  pulse += dt * 3;
+}
+
+function render() {
+  // 1. Effacer l'image précédente
+  ctx.fillStyle = '#0f161c';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // 2. Dessiner le filet central en pointillés
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+  ctx.lineWidth = 4;
+  ctx.setLineDash([12, 10]);
+  ctx.beginPath();
+  ctx.moveTo(canvas.width / 2, 0);
+  ctx.lineTo(canvas.width / 2, canvas.height);
+  ctx.stroke();
+  ctx.restore();
+
+  // 3. Témoin visuel de la boucle active
+  const radius = 8 + Math.sin(pulse) * 3;
+  ctx.fillStyle = '#2aa379';
+  ctx.beginPath();
+  ctx.arc(canvas.width / 2, canvas.height / 2, radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function loop(timestamp) {
+  if (!lastTime) lastTime = timestamp;
+  const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+  lastTime = timestamp;
+
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);</textarea>
+            <div class="pg-stage"></div>
+          </div>
+          <div class="pg-out" aria-live="polite"></div>
+        </div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Le terrain sombre apparaît avec son filet central en pointillés et un point vert pulsant au centre.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Modifiez les valeurs de <code>setLineDash([12, 10])</code> et changez la couleur de fond du terrain. Essayez d'écrire une boucle <code>while (true) {}</code> pour vérifier que la protection interrompt l'exécution sans bloquer votre navigateur.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="../index.html">&larr; Sommaire</a><a class="btn btn-primary" href="02-raquettes-et-controles.html">Chapitre 2 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

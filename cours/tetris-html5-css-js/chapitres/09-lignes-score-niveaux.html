@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 9 — Lignes complètes, score et niveaux · Tetris — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 9 sur 10 · 25 min</span><h1>Lignes complètes, score et niveaux</h1><p class="section-subtitle">Lignes complètes, score, niveaux et game over</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Détecter et supprimer les lignes pleines</li><li>Calculer le score et le niveau</li><li>Afficher le panneau d'information et la pièce suivante</li></ul></div>
+        <p>Voici le cœur du jeu : quand une ligne est entièrement remplie, elle disparaît et tout ce qui est au-dessus descend d'un cran. Avec nos tableaux, c'est très court : <code>splice</code> retire la ligne pleine, <code>unshift</code> ajoute une ligne vide tout en haut.</p>
+        <p>Un détail important : après avoir retiré une ligne, on ne remonte pas d'un cran. La ligne qui vient de descendre à cet emplacement peut être pleine à son tour.</p>
+        <p>Le score suit un barème classique : plus on supprime de lignes d'un coup, plus c'est rentable (100, 300, 500 puis 800 points, multipliés par le niveau). On gagne un niveau toutes les 10 lignes, et la chute s'accélère.</p>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag code-replace">(remplace la version précédente)</span></div><pre><code>const LINE_POINTS = [0, 100, 300, 500, 800];   // points selon le nombre de lignes d'un coup
+
+function clearLines() {
+  let cleared = 0;
+
+  for (let y = ROWS - 1; y &gt;= 0; ) {
+    if (board[y].every(value =&gt; value !== 0)) {
+      board.splice(y, 1);                        // on retire la ligne pleine...
+      board.unshift(new Array(COLS).fill(0));    // ...et on ajoute une ligne vide en haut
+      cleared++;                                 // on ne change pas y : la ligne du dessus a glissé ici
+    } else {
+      y--;                                       // sinon on remonte d'une ligne
+    }
+  }
+
+  if (cleared &gt; 0) {
+    lines += cleared;
+    addScore(LINE_POINTS[cleared] * level);
+    level = Math.floor(lines / 10) + 1;                       // +1 niveau toutes les 10 lignes
+    dropInterval = Math.max(100, 1000 - (level - 1) * 80);    // la chute accélère
+    updateHud();
+  }
+}
+
+function lockPiece() {
+  merge(board, piece);
+  clearLines();
+  spawnPiece();
+}</code></pre></div>
+        <p>Pour afficher tout cela, on garde le score, les lignes et le niveau dans des variables, et on met à jour les éléments HTML du panneau. La pièce suivante est dessinée dans son petit canvas avec des cellules plus petites.</p>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag code-replace">(remplace la version précédente)</span></div><pre><code>const board = createMatrix(COLS, ROWS);
+
+let piece = null;       // la pièce en cours (créée par spawnPiece)
+let nextKey = null;     // le type de la pièce suivante : 'I', 'O', 'T'...
+
+let score = 0;
+let lines = 0;
+let level = 1;
+
+let dropCounter = 0;
+let dropInterval = 1000;
+let lastTime = 0;</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">à ajouter</span></div><pre><code>// --- Panneau d'information (score, lignes, niveau, pièce suivante) ---
+const scoreEl = document.getElementById('score');
+const linesEl = document.getElementById('lines');
+const levelEl = document.getElementById('level');
+const nextCanvas = document.getElementById('next');
+const nextCtx = nextCanvas.getContext('2d');
+
+function updateHud() {
+  scoreEl.textContent = score;
+  linesEl.textContent = lines;
+  levelEl.textContent = level;
+}
+
+function addScore(points) {
+  score += points;
+  updateHud();
+}
+
+// Dessine l'aperçu de la prochaine pièce dans son petit canvas
+function drawNext() {
+  nextCtx.fillStyle = '#101417';
+  nextCtx.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+
+  const matrix = PIECES[nextKey];
+  const size = 24;
+  const offsetX = (nextCanvas.width / size - matrix.length) / 2;    // centrage
+  const offsetY = (nextCanvas.height / size - matrix.length) / 2;
+  drawMatrix(nextCtx, matrix, offsetX, offsetY, size);
+}</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag code-replace">(remplace la version précédente)</span></div><pre><code>function spawnPiece() {
+  const type = nextKey;      // la pièce annoncée devient la pièce en cours...
+  nextKey = nextType();      // ...et on tire la suivante
+  piece = {
+    matrix: PIECES[type].map(row =&gt; [...row]),
+    x: 0,
+    y: 0,
+  };
+  piece.x = Math.floor((COLS - piece.matrix.length) / 2);
+  drawNext();
+}</code></pre></div>
+        <p>Deux petits bonus de score : 1 point par descente volontaire (flèche bas) et 2 points par ligne en chute directe.</p>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag code-replace">(remplace la version précédente)</span></div><pre><code>function movePiece(dir) {
+  piece.x += dir;
+  if (collide(board, piece)) {
+    piece.x -= dir;
+  }
+}
+
+function moveDown() {
+  piece.y++;
+  dropCounter = 0;
+  if (collide(board, piece)) {
+    piece.y--;
+    lockPiece();
+    return false;
+  }
+  return true;
+}
+
+function hardDrop() {
+  let rows = 0;
+  while (moveDown()) rows++;   // on compte les lignes parcourues
+  addScore(rows * 2);          // 2 points par ligne de chute directe
+}</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag code-replace">(remplace la version précédente)</span></div><pre><code>document.addEventListener('keydown', (event) =&gt; {
+  switch (event.code) {
+    case 'ArrowLeft':  movePiece(-1);   break;
+    case 'ArrowRight': movePiece(1);    break;
+    case 'ArrowDown':  if (moveDown()) addScore(1); break;   // 1 point par descente volontaire
+    case 'ArrowUp':
+    case 'KeyX':       rotatePiece(1);  break;
+    case 'KeyZ':       rotatePiece(-1); break;
+    case 'Space':      hardDrop();      break;
+    default: return;
+  }
+  event.preventDefault();
+});</code></pre></div>
+        <p>Au démarrage, on tire d'abord la pièce « suivante » : elle sera aussitôt promue pièce en cours.</p>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag code-replace">(remplace la version précédente)</span></div><pre><code>function update(time = 0) {
+  const delta = Math.min(time - lastTime, 100);
+  lastTime = time;
+
+  dropCounter += delta;
+  if (dropCounter &gt; dropInterval) {
+    moveDown();
+  }
+
+  draw();
+  requestAnimationFrame(update);
+}
+
+nextKey = nextType();   // on tire d'abord la pièce « suivante »...
+spawnPiece();           // ...qui devient aussitôt la pièce en cours
+update();</code></pre></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Le panneau de droite affiche l'aperçu de la prochaine pièce. Quand vous complétez une ou plusieurs lignes, elles disparaissent, le score augmente et la chute accélère tous les 10 lignes.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Changez <code>LINE_POINTS</code> pour récompenser davantage les Tetris (4 lignes d'un coup). Puis modifiez la formule de <code>dropInterval</code> pour que le jeu accélère plus vite.</div>
+        <details class="full-code"><summary>Voir le code complet de <code>tetris.js</code> à la fin de ce chapitre</summary><div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">fin du chapitre 9</span></div><pre><code>'use strict';
+
+// --- Réglages de base ---
+const COLS = 10;   // nombre de colonnes de la grille
+const ROWS = 20;   // nombre de lignes de la grille
+const CELL = 30;   // taille d'une cellule, en pixels
+
+const canvas = document.getElementById('board');
+const ctx = canvas.getContext('2d');
+
+canvas.width = COLS * CELL;    // 10 x 30 = 300 px
+canvas.height = ROWS * CELL;   // 20 x 30 = 600 px
+
+// Index 0 = case vide, 1 à 7 = couleur d'une pièce
+const COLORS = [
+  null,
+  '#56b6c2',   // 1 : cyan
+  '#e5c07b',   // 2 : jaune
+  '#c678dd',   // 3 : violet
+  '#98c379',   // 4 : vert
+  '#e06c75',   // 5 : rouge
+  '#61afef',   // 6 : bleu
+  '#d19a66',   // 7 : orange
+];
+
+// Les 7 tétrominos. Chaque nombre correspond à une couleur de COLORS.
+const PIECES = {
+  I: [[0, 0, 0, 0],
+      [1, 1, 1, 1],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0]],
+  O: [[2, 2],
+      [2, 2]],
+  T: [[0, 3, 0],
+      [3, 3, 3],
+      [0, 0, 0]],
+  S: [[0, 4, 4],
+      [4, 4, 0],
+      [0, 0, 0]],
+  Z: [[5, 5, 0],
+      [0, 5, 5],
+      [0, 0, 0]],
+  J: [[6, 0, 0],
+      [6, 6, 6],
+      [0, 0, 0]],
+  L: [[0, 0, 7],
+      [7, 7, 7],
+      [0, 0, 0]],
+};
+
+// Crée un tableau de tableaux (width colonnes x height lignes) rempli de 0
+function createMatrix(width, height) {
+  const matrix = [];
+  for (let y = 0; y &lt; height; y++) {
+    matrix.push(new Array(width).fill(0));
+  }
+  return matrix;
+}
+
+const board = createMatrix(COLS, ROWS);
+
+let piece = null;       // la pièce en cours (créée par spawnPiece)
+let nextKey = null;     // le type de la pièce suivante : 'I', 'O', 'T'...
+
+let score = 0;
+let lines = 0;
+let level = 1;
+
+let dropCounter = 0;
+let dropInterval = 1000;
+let lastTime = 0;
+
+// --- Panneau d'information (score, lignes, niveau, pièce suivante) ---
+const scoreEl = document.getElementById('score');
+const linesEl = document.getElementById('lines');
+const levelEl = document.getElementById('level');
+const nextCanvas = document.getElementById('next');
+const nextCtx = nextCanvas.getContext('2d');
+
+function updateHud() {
+  scoreEl.textContent = score;
+  linesEl.textContent = lines;
+  levelEl.textContent = level;
+}
+
+function addScore(points) {
+  score += points;
+  updateHud();
+}
+
+// Dessine l'aperçu de la prochaine pièce dans son petit canvas
+function drawNext() {
+  nextCtx.fillStyle = '#101417';
+  nextCtx.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+
+  const matrix = PIECES[nextKey];
+  const size = 24;
+  const offsetX = (nextCanvas.width / size - matrix.length) / 2;    // centrage
+  const offsetY = (nextCanvas.height / size - matrix.length) / 2;
+  drawMatrix(nextCtx, matrix, offsetX, offsetY, size);
+}
+
+// Renvoie true si la pièce p touche un mur, le sol ou un bloc déjà posé dans grid
+function collide(grid, p) {
+  for (let y = 0; y &lt; p.matrix.length; y++) {
+    for (let x = 0; x &lt; p.matrix[y].length; x++) {
+      if (p.matrix[y][x] === 0) continue;          // case vide de la pièce : rien à tester
+
+      const gx = x + p.x;                          // position de la cellule dans la grille
+      const gy = y + p.y;
+
+      if (gx &lt; 0 || gx &gt;= COLS || gy &gt;= ROWS) return true;   // mur gauche, mur droit ou sol
+      if (gy &gt;= 0 &amp;&amp; grid[gy][gx] !== 0) return true;        // un bloc est déjà là
+    }
+  }
+  return false;
+}
+
+// Recopie la pièce p dans la grille : elle devient définitivement part du décor
+function merge(grid, p) {
+  for (let y = 0; y &lt; p.matrix.length; y++) {
+    for (let x = 0; x &lt; p.matrix[y].length; x++) {
+      if (p.matrix[y][x] !== 0) {
+        grid[y + p.y][x + p.x] = p.matrix[y][x];
+      }
+    }
+  }
+}
+
+// Fait pivoter une matrice carrée. dir = 1 (sens horaire) ou -1 (anti-horaire)
+function rotate(matrix, dir) {
+  const n = matrix.length;
+  const result = createMatrix(n, n);
+  for (let y = 0; y &lt; n; y++) {
+    for (let x = 0; x &lt; n; x++) {
+      if (dir &gt; 0) {
+        result[x][n - 1 - y] = matrix[y][x];
+      } else {
+        result[n - 1 - x][y] = matrix[y][x];
+      }
+    }
+  }
+  return result;
+}
+
+// « Sac de 7 » : chaque pièce sort une fois avant que le sac soit remélangé
+let bag = [];
+
+function nextType() {
+  if (bag.length === 0) {
+    bag = Object.keys(PIECES);                         // ['I', 'O', 'T', 'S', 'Z', 'J', 'L']
+    for (let i = bag.length - 1; i &gt; 0; i--) {         // mélange de Fisher-Yates
+      const j = Math.floor(Math.random() * (i + 1));
+      [bag[i], bag[j]] = [bag[j], bag[i]];
+    }
+  }
+  return bag.pop();
+}
+
+function spawnPiece() {
+  const type = nextKey;      // la pièce annoncée devient la pièce en cours...
+  nextKey = nextType();      // ...et on tire la suivante
+  piece = {
+    matrix: PIECES[type].map(row =&gt; [...row]),
+    x: 0,
+    y: 0,
+  };
+  piece.x = Math.floor((COLS - piece.matrix.length) / 2);
+  drawNext();
+}
+
+function movePiece(dir) {
+  piece.x += dir;
+  if (collide(board, piece)) {
+    piece.x -= dir;
+  }
+}
+
+function moveDown() {
+  piece.y++;
+  dropCounter = 0;
+  if (collide(board, piece)) {
+    piece.y--;
+    lockPiece();
+    return false;
+  }
+  return true;
+}
+
+function hardDrop() {
+  let rows = 0;
+  while (moveDown()) rows++;   // on compte les lignes parcourues
+  addScore(rows * 2);          // 2 points par ligne de chute directe
+}
+
+function rotatePiece(dir) {
+  const originalMatrix = piece.matrix;
+  const originalX = piece.x;
+
+  piece.matrix = rotate(piece.matrix, dir);
+
+  // « Wall kick » : si la rotation heurte un mur, on essaie de décaler la pièce
+  for (const offset of [0, -1, 1, -2, 2]) {
+    piece.x = originalX + offset;
+    if (!collide(board, piece)) return;   // une position libre est trouvée
+  }
+
+  piece.matrix = originalMatrix;          // aucune place : on annule la rotation
+  piece.x = originalX;
+}
+
+const LINE_POINTS = [0, 100, 300, 500, 800];   // points selon le nombre de lignes d'un coup
+
+function clearLines() {
+  let cleared = 0;
+
+  for (let y = ROWS - 1; y &gt;= 0; ) {
+    if (board[y].every(value =&gt; value !== 0)) {
+      board.splice(y, 1);                        // on retire la ligne pleine...
+      board.unshift(new Array(COLS).fill(0));    // ...et on ajoute une ligne vide en haut
+      cleared++;                                 // on ne change pas y : la ligne du dessus a glissé ici
+    } else {
+      y--;                                       // sinon on remonte d'une ligne
+    }
+  }
+
+  if (cleared &gt; 0) {
+    lines += cleared;
+    addScore(LINE_POINTS[cleared] * level);
+    level = Math.floor(lines / 10) + 1;                       // +1 niveau toutes les 10 lignes
+    dropInterval = Math.max(100, 1000 - (level - 1) * 80);    // la chute accélère
+    updateHud();
+  }
+}
+
+function lockPiece() {
+  merge(board, piece);
+  clearLines();
+  spawnPiece();
+}
+
+// Dessine UNE cellule colorée à la position (x, y) de la grille
+function drawCell(context, x, y, value, size = CELL) {
+  const px = x * size;
+  const py = y * size;
+
+  context.fillStyle = COLORS[value];
+  context.fillRect(px, py, size, size);
+
+  context.fillStyle = 'rgba(255, 255, 255, 0.22)';   // petit reflet en haut
+  context.fillRect(px, py, size, size / 6);
+
+  context.strokeStyle = 'rgba(0, 0, 0, 0.45)';       // contour sombre
+  context.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
+}
+
+// Dessine toutes les cellules non vides d'une matrice, décalée de (offsetX, offsetY)
+function drawMatrix(context, matrix, offsetX = 0, offsetY = 0, size = CELL) {
+  for (let y = 0; y &lt; matrix.length; y++) {
+    for (let x = 0; x &lt; matrix[y].length; x++) {
+      if (matrix[y][x] !== 0) {
+        drawCell(context, x + offsetX, y + offsetY, matrix[y][x], size);
+      }
+    }
+  }
+}
+
+// Quadrillage discret pour mieux voir les cellules
+function drawGrid() {
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 1; x &lt; COLS; x++) {
+    ctx.moveTo(x * CELL + 0.5, 0);
+    ctx.lineTo(x * CELL + 0.5, canvas.height);
+  }
+  for (let y = 1; y &lt; ROWS; y++) {
+    ctx.moveTo(0, y * CELL + 0.5);
+    ctx.lineTo(canvas.width, y * CELL + 0.5);
+  }
+  ctx.stroke();
+}
+
+function draw() {
+  ctx.fillStyle = '#101417';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  drawGrid();
+  drawMatrix(ctx, board);
+  drawMatrix(ctx, piece.matrix, piece.x, piece.y);   // la pièce en cours
+}
+
+document.addEventListener('keydown', (event) =&gt; {
+  switch (event.code) {
+    case 'ArrowLeft':  movePiece(-1);   break;
+    case 'ArrowRight': movePiece(1);    break;
+    case 'ArrowDown':  if (moveDown()) addScore(1); break;   // 1 point par descente volontaire
+    case 'ArrowUp':
+    case 'KeyX':       rotatePiece(1);  break;
+    case 'KeyZ':       rotatePiece(-1); break;
+    case 'Space':      hardDrop();      break;
+    default: return;
+  }
+  event.preventDefault();
+});
+
+function update(time = 0) {
+  const delta = Math.min(time - lastTime, 100);
+  lastTime = time;
+
+  dropCounter += delta;
+  if (dropCounter &gt; dropInterval) {
+    moveDown();
+  }
+
+  draw();
+  requestAnimationFrame(update);
+}
+
+nextKey = nextType();   // on tire d'abord la pièce « suivante »...
+spawnPiece();           // ...qui devient aussitôt la pièce en cours
+update();
+</code></pre></div></details>
+        <div class="lesson-nav"><a class="btn btn-outline" href="08-verrouillage.html">&larr; Chapitre 8</a><a class="btn btn-primary" href="10-game-over-et-finitions.html">Chapitre 10 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

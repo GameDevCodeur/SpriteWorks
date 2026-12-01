@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 2 — Conditions, opérateurs logiques et boucles · JavaScript — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../playground.css" />
+  <script src="../playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 2 sur 12 · 25 min</span><h1>Conditions, opérateurs logiques et boucles</h1><p class="section-subtitle">Les fondations du langage</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Comprendre les valeurs « truthy » et « falsy »</li><li>Maîtriser <code>&&</code>, <code>||</code>, <code>??</code> et <code>?.</code></li><li>Choisir la bonne boucle</li></ul></div>
+        <h2>1. Vrai ou faux : truthy et falsy</h2>
+        <p>Dans une condition, JavaScript convertit n'importe quelle valeur en booléen. Il n'y a que <strong>huit valeurs « falsy »</strong> : <code>false</code>, <code>0</code>, <code>-0</code>, <code>0n</code>, <code>""</code> (chaîne vide), <code>null</code>, <code>undefined</code> et <code>NaN</code>. Tout le reste est « truthy » : y compris <code>"0"</code>, <code>[]</code> et <code>{}</code>.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="9" aria-label="Code JavaScript modifiable">console.log(Boolean(0), Boolean(""), Boolean(null), Boolean(undefined), Boolean(NaN));
+console.log(Boolean("0"), Boolean([]), Boolean({}), Boolean(-1), Boolean("faux"));
+
+const pseudo = "";
+if (pseudo) {
+  console.log("Bonjour " + pseudo);
+} else {
+  console.log("Pseudo vide : valeur falsy");
+}</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>2. Opérateurs logiques et court-circuit</h2>
+        <p>Les opérateurs <code>&&</code> (et), <code>||</code> (ou) et <code>!</code> (non) <strong>renvoient l'une de leurs opérandes</strong>, pas forcément un booléen, et s'arrêtent dès que le résultat est connu (« court-circuit »). Cela permet des idiomes très concis. Deux opérateurs récents sont devenus incontournables :</p>
+        <ul class="plain"><li><code>??</code> (coalescence des nuls) : renvoie la valeur de droite <em>uniquement</em> si la gauche est <code>null</code> ou <code>undefined</code>. Contrairement à <code>||</code>, il respecte les valeurs <code>0</code>, <code>""</code> et <code>false</code>.</li><li><code>?.</code> (chaînage optionnel) : s'arrête et renvoie <code>undefined</code> si on tente de lire une propriété sur <code>null</code> ou <code>undefined</code>, au lieu de planter.</li></ul>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="12" aria-label="Code JavaScript modifiable">const options = { volume: 0, nom: "" };
+
+console.log(options.volume || 50);       // 50  : 0 est falsy, on perd la valeur voulue !
+console.log(options.volume ?? 50);       // 0   : seul null/undefined déclenchent le repli
+console.log(options.nom ?? "inconnu");   // ""  (chaîne vide conservée)
+console.log(options.couleur ?? "bleu");  // bleu : propriété absente
+
+console.log(options.audio?.actif);       // undefined (pas d'erreur)
+// console.log(options.audio.actif);     // TypeError sans le « ?. »
+
+const connecte = true;
+connecte &amp;&amp; console.log("Bienvenue !");  // court-circuit : n'affiche que si connecte</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>3. Choisir : if, ternaire, switch</h2>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">const note = 14;
+
+if (note &gt;= 16) {
+  console.log("Très bien");
+} else if (note &gt;= 12) {
+  console.log("Bien");
+} else {
+  console.log("À revoir");
+}
+
+// Opérateur ternaire : une condition qui produit une valeur
+const mention = note &gt;= 10 ? "admis" : "refusé";
+console.log(mention);
+
+// switch : comparaisons strictes (===) avec une valeur
+const jour = 3;
+switch (jour) {
+  case 1:
+    console.log("Lundi");
+    break;
+  case 3:
+    console.log("Mercredi");
+    break;   // sans break, l'exécution « tombe » dans le cas suivant !
+  default:
+    console.log("Autre jour");
+}</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>4. Les boucles</h2>
+        <ul class="plain"><li><code>for</code> : quand on connaît le nombre de tours (compteur).</li><li><code>while</code> / <code>do...while</code> : tant qu'une condition est vraie (le second s'exécute au moins une fois).</li><li><code>for...of</code> : parcourt les <em>valeurs</em> d'un itérable (tableau, chaîne, Map, Set). C'est la boucle moderne par défaut.</li><li><code>for...in</code> : parcourt les <em>clés</em> d'un objet (à utiliser avec prudence : préférez <code>Object.keys</code> ou <code>Object.entries</code>).</li><li><code>break</code> sort de la boucle ; <code>continue</code> passe au tour suivant.</li></ul>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="19" aria-label="Code JavaScript modifiable">for (let i = 1; i &lt;= 3; i++) {
+  console.log("Tour", i);
+}
+
+let n = 10;
+while (n &gt; 1) {
+  n = n % 2 === 0 ? n / 2 : n * 3 + 1;   // suite de Syracuse
+  console.log(n);
+}
+
+for (const lettre of "JS!") {
+  console.log(lettre);
+}
+
+for (const nombre of [5, 8, 12, 15, 20]) {
+  if (nombre % 2 !== 0) continue;   // on saute les impairs
+  if (nombre &gt; 15) break;           // on s'arrête après 15
+  console.log("pair :", nombre);
+}</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Les valeurs <code>0</code> et chaîne vide sont bien conservées par <code>??</code> mais perdues par <code>||</code>. Les boucles affichent leurs tours, la suite de Syracuse converge vers 1, et la dernière boucle n'affiche que les nombres pairs jusqu'à 15.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Écrivez un FizzBuzz : pour les nombres de 1 à 30, affichez « Fizz » si le nombre est divisible par 3, « Buzz » s'il l'est par 5, « FizzBuzz » par les deux, sinon le nombre lui-même. (Indice : testez d'abord la divisibilité par 15.)</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="01-variables-types-valeurs.html">&larr; Chapitre 1</a><a class="btn btn-primary" href="03-fonctions-et-portee.html">Chapitre 3 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

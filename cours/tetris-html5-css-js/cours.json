@@ -1,0 +1,18 @@
+{
+  "slug": "tetris-html5-css-js",
+  "title": "Créer un Tetris en HTML5, CSS et JavaScript",
+  "level": "beginner",
+  "description": "Reconstruisez le puzzle culte pas à pas : grille, tétrominos, rotations, suppression de lignes et score, directement dans votre navigateur.",
+  "meta": [
+    "10 chapitres + prologue",
+    "4h 00",
+    "HTML5 / CSS / JS"
+  ],
+  "syllabus": [
+    "Prologue : Bases de JavaScript (variables, boucles, fonctions, tableaux, objets)",
+    "Module 1 : Grille de jeu, canvas et dessin des cellules",
+    "Module 2 : Tétrominos, rotations et déplacement clavier",
+    "Module 3 : Chute automatique, collisions et verrouillage des pièces",
+    "Module 4 : Lignes complètes, score, niveaux et game over"
+  ]
+}

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Machine à états, synthèse audio et projet final · Pong en profondeur — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../pong-playground.css" />
+  <script src="../pong-playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 6 sur 6 · 40 min</span><h1>Machine à états, synthèse audio et projet final</h1><p class="section-subtitle">Finitions et Game Feel</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Gérer les écrans du jeu avec une machine à états (<code>MENU</code>, <code>PLAYING</code>, <code>GAMEOVER</code>)</li><li>Générer des bruitages rétro sans fichier MP3 avec l'API <code>AudioContext</code></li><li>Assembler l'architecture complète du jeu Pong</li></ul></div>
+        <p>Pour transformer un prototype jouable en un vrai jeu, il manque une structure d'états (écran titre, partie en cours, fin de match) et des retours sensoriels immédiats. L'API <strong>Web Audio</strong> permet de synthétiser des ondes sonores directement en JavaScript.</p>
+        <div class="pg-game">
+          <div class="pg-head">
+            <span>Étape exécutable &amp; modifiable <span class="pg-badge-sec">· Sandbox isolé &amp; Watchdog actif</span></span>
+            <span class="pg-buttons">
+              <button type="button" class="pg-run">&#9654; Exécuter</button>
+              <button type="button" class="pg-stop">&#9632; Arrêter</button>
+              <button type="button" class="pg-reset">Réinitialiser</button>
+            </span>
+          </div>
+          <div class="pg-workspace">
+            <textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript du jeu modifiable">const canvas = document.getElementById('pong');
+const ctx = canvas.getContext('2d');
+
+let audioCtx = null;
+function playBeep(freq, duration = 0.05) {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  if (!audioCtx) audioCtx = new Ctx();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'square';
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+const state = {
+  mode: 'MENU',
+  keys: {},
+  player: { x: 20, y: 120, w: 12, h: 80, speed: 360, score: 0 },
+  ai: { x: canvas.width - 32, y: 120, w: 12, h: 80, speed: 280, score: 0 },
+  ball: { x: 300, y: 160, r: 8, vx: 300, vy: 120, speed: 340 }
+};
+
+window.addEventListener('keydown', (e) => {
+  state.keys[e.code] = true;
+  if (e.code === 'Space' && state.mode !== 'PLAYING') {
+    state.player.score = 0;
+    state.ai.score = 0;
+    state.mode = 'PLAYING';
+    playBeep(520, 0.08);
+  }
+});
+window.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
+
+function collide(b, p) {
+  return b.x - b.r < p.x + p.w && b.x + b.r > p.x && b.y - b.r < p.y + p.h && b.y + b.r > p.y;
+}
+
+let lastTime = 0;
+function update(dt) {
+  if (state.mode !== 'PLAYING') return;
+  const { player, ai, ball, keys } = state;
+
+  if (keys['ArrowUp'] || keys['KeyZ']) player.y -= player.speed * dt;
+  if (keys['ArrowDown'] || keys['KeyS']) player.y += player.speed * dt;
+  player.y = Math.max(0, Math.min(canvas.height - player.h, player.y));
+
+  const diff = ball.y - (ai.y + ai.h / 2);
+  if (Math.abs(diff) > 12) ai.y += Math.sign(diff) * ai.speed * dt;
+  ai.y = Math.max(0, Math.min(canvas.height - ai.h, ai.y));
+
+  ball.x += ball.vx * dt;
+  ball.y += ball.vy * dt;
+
+  if (ball.y - ball.r <= 0 || ball.y + ball.r >= canvas.height) {
+    ball.vy = -ball.vy;
+    playBeep(320, 0.04);
+  }
+
+  for (const p of [player, ai]) {
+    if (collide(ball, p)) {
+      const impact = (ball.y - (p.y + p.h / 2)) / (p.h / 2);
+      const angle = Math.max(-1, Math.min(1, impact)) * (Math.PI / 3);
+      const dir = p === player ? 1 : -1;
+      ball.speed = Math.min(ball.speed * 1.04, 620);
+      ball.vx = Math.cos(angle) * ball.speed * dir;
+      ball.vy = Math.sin(angle) * ball.speed;
+      playBeep(640, 0.05);
+    }
+  }
+
+  if (ball.x < 0 || ball.x > canvas.width) {
+    if (ball.x < 0) ai.score++; else player.score++;
+    playBeep(160, 0.2);
+    ball.x = canvas.width / 2;
+    ball.y = canvas.height / 2;
+    ball.speed = 340;
+    ball.vx = (ball.vx > 0 ? -1 : 1) * 320;
+    ball.vy = (Math.random() - 0.5) * 180;
+    if (player.score >= 5 || ai.score >= 5) state.mode = 'GAMEOVER';
+  }
+}
+
+function render() {
+  ctx.fillStyle = '#0f161c';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.font = 'bold 42px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(state.player.score, canvas.width * 0.25, 55);
+  ctx.fillText(state.ai.score, canvas.width * 0.75, 55);
+
+  ctx.fillStyle = '#2aa379';
+  ctx.fillRect(state.player.x, state.player.y, state.player.w, state.player.h);
+  ctx.fillStyle = '#e6edf3';
+  ctx.fillRect(state.ai.x, state.ai.y, state.ai.w, state.ai.h);
+
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(state.ball.x, state.ball.y, state.ball.r, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (state.mode !== 'PLAYING') {
+    ctx.fillStyle = 'rgba(10, 14, 18, 0.75)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#2aa379';
+    ctx.font = 'bold 20px system-ui, sans-serif';
+    const msg = state.mode === 'MENU' ? 'Cliquez ici puis appuyez sur ESPACE' : 'Fin du match ! ESPACE pour rejouer';
+    ctx.fillText(msg, canvas.width / 2, canvas.height / 2);
+  }
+}
+
+function loop(ts) {
+  if (!lastTime) lastTime = ts;
+  const dt = Math.min((ts - lastTime) / 1000, 0.05);
+  lastTime = ts;
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);</textarea>
+            <div class="pg-stage"></div>
+          </div>
+          <div class="pg-out" aria-live="polite"></div>
+        </div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Cliquez dans le cadre, appuyez sur la barre Espace pour lancer la partie (5 points gagnants) et entendez les bruitages synthétisés à chaque impact.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Ouvrez le dossier <code>exemple/</code> du cours pour explorer la version complète avec sélecteur de difficulté, bouton Muet, pause et traînée lumineuse.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="05-intelligence-artificielle.html">&larr; Chapitre 5</a><a class="btn btn-primary" href="../exemple/index.html">Jouer au projet terminé &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

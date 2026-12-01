@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 3 — Les fonctions et la portée des variables · JavaScript — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../playground.css" />
+  <script src="../playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 3 sur 12 · 30 min</span><h1>Les fonctions et la portée des variables</h1><p class="section-subtitle">Les fondations du langage</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Écrire des fonctions de plusieurs manières</li><li>Utiliser paramètres par défaut, rest et spread</li><li>Comprendre la portée (scope) et le hoisting</li></ul></div>
+        <p>En JavaScript, les fonctions sont des <strong>valeurs comme les autres</strong> : on peut les stocker dans une variable, les passer en argument, les renvoyer. C'est la base de tout le langage moderne.</p>
+        <h2>1. Trois façons d'écrire une fonction</h2>
+        <ul class="plain"><li><strong>Déclaration</strong> : <code>function addition(a, b) { ... }</code>. Elle est « remontée » : utilisable avant sa ligne de définition.</li><li><strong>Expression</strong> : <code>const addition = function (a, b) { ... };</code>. Une valeur affectée à une variable ; utilisable seulement après.</li><li><strong>Fonction fléchée</strong> : <code>const addition = (a, b) =&gt; a + b;</code>. Plus concise ; sans <code>this</code> propre (chapitre 7). Si le corps tient en une expression, le <code>return</code> est implicite.</li></ul>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="20" aria-label="Code JavaScript modifiable">function carre(x) {
+  return x * x;
+}
+
+const cube = function (x) {
+  return x * x * x;
+};
+
+const double = (x) =&gt; x * 2;                 // return implicite
+const somme = (a, b) =&gt; {                    // accolades : return explicite
+  const total = a + b;
+  return total;
+};
+
+console.log(carre(4), cube(3), double(21), somme(2, 3));
+console.log(typeof carre, carre.name, carre.length);   // length = nombre de paramètres
+
+// Une fonction sans return renvoie undefined
+function silence() {}
+console.log(silence());</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>2. Paramètres : valeurs par défaut, rest et spread</h2>
+        <p>On peut donner une <strong>valeur par défaut</strong> à un paramètre (<code>function f(a, b = 10)</code>). Le <strong>paramètre rest</strong> (<code>...reste</code>) récupère tous les arguments restants dans un vrai tableau. Le <strong>spread</strong> (<code>...tableau</code>) fait l'inverse : il « déplie » un tableau en arguments.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="15" aria-label="Code JavaScript modifiable">function saluer(nom = "inconnu", salutation = "Bonjour") {
+  return `${salutation}, ${nom} !`;
+}
+console.log(saluer());
+console.log(saluer("Zoé"));
+console.log(saluer("Zoé", "Salut"));
+
+function somme(...nombres) {          // rest : un tableau de tous les arguments
+  return nombres.reduce((total, n) =&gt; total + n, 0);
+}
+console.log(somme(1, 2, 3, 4));
+
+const notes = [12, 18, 9, 15];
+console.log(Math.max(...notes));      // spread : Math.max(12, 18, 9, 15)
+console.log([...notes, 20]);          // copie + ajout</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>3. La portée (scope)</h2>
+        <p>La <strong>portée</strong> d'une variable est la zone du code où elle est visible. <code>let</code> et <code>const</code> ont une portée de <strong>bloc</strong> (les accolades <code>{ }</code>), <code>var</code> une portée de <strong>fonction</strong>. Une variable déclarée dans un bloc intérieur peut « masquer » (shadowing) une variable du même nom d'un bloc extérieur. Quand JavaScript cherche une variable, il remonte de portée en portée vers l'extérieur : c'est la <em>chaîne de portées</em>.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="20" aria-label="Code JavaScript modifiable">let x = "global";
+
+function test() {
+  let x = "fonction";
+  if (true) {
+    let x = "bloc";
+    console.log(x);       // bloc
+  }
+  console.log(x);         // fonction
+}
+
+test();
+console.log(x);           // global
+
+if (true) {
+  var vieux = "var ignore les blocs";
+  let moderne = "let les respecte";
+}
+console.log(vieux);
+console.log(typeof moderne);   // undefined : moderne n'existe plus ici</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>4. Le hoisting et la zone morte temporelle</h2>
+        <p>Avant d'exécuter le code, JavaScript « remonte » les déclarations en haut de leur portée. Pour <code>var</code>, la variable existe dès le début avec la valeur <code>undefined</code>. Pour <code>let</code> et <code>const</code>, elle existe aussi mais reste inaccessible jusqu'à sa déclaration : c'est la <strong>zone morte temporelle</strong> (TDZ), qui provoque une erreur plutôt qu'un <code>undefined</code> silencieux. C'est un des avantages de <code>let</code>/<code>const</code>.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="10" aria-label="Code JavaScript modifiable">console.log(bonjour("Léa"));     // une déclaration de fonction est utilisable avant sa définition
+function bonjour(nom) {
+  return "Bonjour " + nom;
+}
+
+console.log(ancien);              // undefined : var est remontée, sans sa valeur
+var ancien = "valeur";
+
+console.log(moderne);             // ReferenceError : zone morte temporelle
+let moderne = "valeur";</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout"><strong>À savoir.</strong> <strong>Fonctions pures.</strong> Une fonction est dite <em>pure</em> si son résultat ne dépend que de ses arguments et si elle ne modifie rien d'extérieur. Elles sont faciles à tester, à comprendre et à réutiliser : visez-les autant que possible.</div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Les trois écritures donnent les mêmes résultats ; la portée de bloc cache bien les variables intérieures ; la dernière erreur est une <em>ReferenceError</em> et non un <code>undefined</code> silencieux.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Écrivez une fonction <code>moyenne(...notes)</code> qui renvoie la moyenne de n'importe quel nombre de notes, ou <code>0</code> si aucune note n'est donnée. Puis réécrivez-la en fonction fléchée.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="02-conditions-et-boucles.html">&larr; Chapitre 2</a><a class="btn btn-primary" href="04-closures-et-ordre-superieur.html">Chapitre 4 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 6 — Le hasard : 7-bag, graines et pièces suivantes · Tetris — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <script>window.SW_MODULE = 3; window.SW_MODULE_TITLE = "Hasard, temps et entrées";</script>
+  <script src="../gate.js" defer></script>
+  <link rel="stylesheet" href="../playground.css" />
+  <link rel="stylesheet" href="../live.css" />
+  <script src="../playground.js" defer></script>
+  <script src="../quiz.js" defer></script>
+  <script src="../live.js" defer></script>
+  <script src="../progress.js" defer></script>
+  <script src="../autosave.js" defer></script>
+  <script src="../stepper.js" defer></script>
+  <script src="../sandbox.js" defer></script>
+  <script src="../classdiag.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 6 sur 20 · 40 min</span><h1>Le hasard : 7-bag, graines et pièces suivantes</h1><p class="section-subtitle">Hasard, temps et entrées</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Comprendre pourquoi le hasard pur est injuste</li><li>Implémenter le sac de 7 avec un mélange de Fisher-Yates</li><li>Rendre les parties reproductibles avec un générateur à graine</li></ul></div>
+        <p>Si l'on tire chaque pièce au hasard (<code>Math.random</code>), on peut attendre 30 pièces sans voir un seul I : frustrant, et pas du tout comme dans le vrai jeu. Les Tetris modernes utilisent le <strong>7-bag</strong> : on met les 7 pièces dans un sac, on les mélange, on les distribue, puis on recommence avec un nouveau sac. Conséquence : jamais plus de <strong>12 pièces</strong> sans I, jamais plus de 2 pièces identiques d'affilée.</p>
+        <h2>1. Mesurer l'injustice du hasard pur</h2>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">// ── Code des chapitres précédents (inchangé) ──
+const COLS = 10, ROWS = 8;       // plateau réduit pour l'affichage
+
+const SHAPES = {
+  I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+  O: [[1, 1], [1, 1]],
+  T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+  S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+  Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+  J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+  L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+};
+const TYPES = Object.keys(SHAPES);
+
+// Rotation horaire : transposer, puis inverser chaque ligne.
+function rotateCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse()); }
+function rotateCCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[row.length - 1 - c])); }
+
+function createPiece(type) {
+  const matrix = SHAPES[type].map((row) =&gt; [...row]);
+  const firstRow = matrix.findIndex((row) =&gt; row.some(Boolean));
+  return {
+    type, matrix, rotation: 0,
+    x: Math.floor((COLS - matrix[0].length) / 2),   // centrée
+    y: -firstRow,                                    // la première ligne pleine est sur la ligne 0
+  };
+}
+
+// Générateur pseudo-aléatoire à graine (mulberry32) : même graine, même suite.
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed &gt;&gt;&gt; 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t &gt;&gt;&gt; 7), 61 | t)) ^ t;
+    return ((t ^ (t &gt;&gt;&gt; 14)) &gt;&gt;&gt; 0) / 4294967296;
+  };
+}
+
+// Le « 7-bag » : on mélange les 7 pièces (Fisher-Yates) et on les distribue une à une.
+function createBag(random) {
+  let bag = [];
+  return {
+    next() {
+      if (bag.length === 0) {
+        bag = [...TYPES];
+        for (let i = bag.length - 1; i &gt; 0; i--) {
+          const j = Math.floor(random() * (i + 1));
+          [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+      }
+      return bag.pop();
+    },
+  };
+}
+
+function toAscii(board, piece) {
+  const rows = board.map((row) =&gt; row.map((cell) =&gt; cell ?? '.'));
+  if (piece) piece.matrix.forEach((row, r) =&gt; row.forEach((v, c) =&gt; {
+    const y = piece.y + r, x = piece.x + c;
+    if (v &amp;&amp; y &gt;= 0 &amp;&amp; y &lt; ROWS &amp;&amp; x &gt;= 0 &amp;&amp; x &lt; COLS) rows[y][x] = piece.type.toLowerCase();
+  }));
+  return rows.map((row) =&gt; row.join('')).join('\n');
+}
+
+function assertEqual(actual, expected, name) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  console.log((ok ? '✔ ' : '✘ ') + name + (ok ? '' : ' — obtenu ' + JSON.stringify(actual) + ', attendu ' + JSON.stringify(expected)));
+}
+
+// ── Nouveau : à vous de jouer ──
+const longestDrought = (draw, count, target = 'I') =&gt; {
+  let since = 0, longest = 0;
+  for (let i = 0; i &lt; count; i++) {
+    if (draw() === target) since = 0;
+    else { since++; longest = Math.max(longest, since); }
+  }
+  return longest;
+};
+
+const random = mulberry32(42);
+const uniform = () =&gt; TYPES[Math.floor(random() * TYPES.length)];
+const bag = createBag(mulberry32(42));
+const fromBag = () =&gt; bag.next();
+
+const pure = longestDrought(uniform, 100000);
+const sack = longestDrought(fromBag, 100000);
+console.log('hasard pur : plus longue pénurie de I =', pure, 'pièces');
+console.log('7-bag      : plus longue pénurie de I =', sack, 'pièces');
+console.log('7-bag respecte la borne théorique (12) :', sack &lt;= 12);
+
+// Reproductibilité : même graine, même partie
+const a = createBag(mulberry32(7)), b = createBag(mulberry32(7));
+const seqA = Array.from({ length: 14 }, () =&gt; a.next()).join('');
+const seqB = Array.from({ length: 14 }, () =&gt; b.next()).join('');
+console.log(seqA, '/', seqB);
+console.log('même graine → même suite :', seqA === seqB);</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <p>Sur 100 000 pièces, le hasard pur laisse parfois passer des dizaines de pièces sans I ; le sac ne dépasse jamais 12. Notez aussi l'autre bénéfice : <code>mulberry32</code> est un <strong>générateur à graine</strong> : la même graine donne exactement la même suite. C'est ce qui permet les <em>replays</em>, le mode « défi du jour » et les tests reproductibles (chapitre 11). <code>Math.random</code> ne permet rien de tout cela.</p>
+        <figure class="diagram"><svg viewBox="0 0 760 232" role="img" aria-label="Le 7-bag : chaque sac contient les 7 pièces exactement une fois" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs><marker id="a14me5c07b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e5c07b"/></marker></defs><rect width="760" height="232" rx="10" fill="#0f1411"/><rect x="22" y="40" width="226" height="46" rx="8" fill="none" stroke="#2aa379" stroke-width="1.5" stroke-dasharray="5 4"/><text x="135.0" y="30" font-size="12" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">sac 1</text><rect x="30" y="48" width="27" height="27" rx="3" fill="#4dd0e1" stroke="#2f3d36" stroke-width="1"/><text x="43" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">I</text><rect x="60" y="48" width="27" height="27" rx="3" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><text x="73" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">T</text><rect x="90" y="48" width="27" height="27" rx="3" fill="#ffd54f" stroke="#2f3d36" stroke-width="1"/><text x="103" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">O</text><rect x="120" y="48" width="27" height="27" rx="3" fill="#81c784" stroke="#2f3d36" stroke-width="1"/><text x="133" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">S</text><rect x="150" y="48" width="27" height="27" rx="3" fill="#e57373" stroke="#2f3d36" stroke-width="1"/><text x="163" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Z</text><rect x="180" y="48" width="27" height="27" rx="3" fill="#64b5f6" stroke="#2f3d36" stroke-width="1"/><text x="193" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">J</text><rect x="210" y="48" width="27" height="27" rx="3" fill="#ffb74d" stroke="#2f3d36" stroke-width="1"/><text x="223" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">L</text><rect x="262" y="40" width="226" height="46" rx="8" fill="none" stroke="#2aa379" stroke-width="1.5" stroke-dasharray="5 4"/><text x="375.0" y="30" font-size="12" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">sac 2</text><rect x="270" y="48" width="27" height="27" rx="3" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><text x="283" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">T</text><rect x="300" y="48" width="27" height="27" rx="3" fill="#ffd54f" stroke="#2f3d36" stroke-width="1"/><text x="313" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">O</text><rect x="330" y="48" width="27" height="27" rx="3" fill="#81c784" stroke="#2f3d36" stroke-width="1"/><text x="343" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">S</text><rect x="360" y="48" width="27" height="27" rx="3" fill="#e57373" stroke="#2f3d36" stroke-width="1"/><text x="373" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Z</text><rect x="390" y="48" width="27" height="27" rx="3" fill="#64b5f6" stroke="#2f3d36" stroke-width="1"/><text x="403" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">J</text><rect x="420" y="48" width="27" height="27" rx="3" fill="#ffb74d" stroke="#2f3d36" stroke-width="1"/><text x="433" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">L</text><rect x="450" y="48" width="27" height="27" rx="3" fill="#4dd0e1" stroke="#2f3d36" stroke-width="1"/><text x="463" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">I</text><rect x="502" y="40" width="226" height="46" rx="8" fill="none" stroke="#2aa379" stroke-width="1.5" stroke-dasharray="5 4"/><text x="615.0" y="30" font-size="12" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">sac 3</text><rect x="510" y="48" width="27" height="27" rx="3" fill="#e57373" stroke="#2f3d36" stroke-width="1"/><text x="523" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Z</text><rect x="540" y="48" width="27" height="27" rx="3" fill="#ffb74d" stroke="#2f3d36" stroke-width="1"/><text x="553" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">L</text><rect x="570" y="48" width="27" height="27" rx="3" fill="#64b5f6" stroke="#2f3d36" stroke-width="1"/><text x="583" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">J</text><rect x="600" y="48" width="27" height="27" rx="3" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><text x="613" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">T</text><rect x="630" y="48" width="27" height="27" rx="3" fill="#81c784" stroke="#2f3d36" stroke-width="1"/><text x="643" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">S</text><rect x="660" y="48" width="27" height="27" rx="3" fill="#ffd54f" stroke="#2f3d36" stroke-width="1"/><text x="673" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">O</text><rect x="690" y="48" width="27" height="27" rx="3" fill="#4dd0e1" stroke="#2f3d36" stroke-width="1"/><text x="703" y="67" font-size="13" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">I</text><path d="M52,100 Q267,170 482,100" stroke="#e5c07b" stroke-width="1.8" fill="none" marker-end="url(#a14me5c07b)"/><text x="267" y="148" font-size="13" fill="#e5c07b" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">6 + 6 = 12 pièces sans I au maximum</text><text x="380" y="182" font-size="12.5" fill="#d8e6df" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Pire cas : le I est en 1re position d'un sac et en dernière position du suivant</text><text x="380" y="210" font-size="12" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Hasard pur (Math.random) : aucune borne. Dans notre mesure : 121 pièces d'affilée sans I.</text></svg><figcaption><strong>Schéma.</strong> Trois sacs consécutifs. Dans le pire cas, un I est en tête d'un sac et en queue du suivant : jamais plus de 12 pièces sans I.</figcaption></figure>
+        <h2>2. Mélanger correctement : Fisher-Yates</h2>
+        <p>Pour mélanger le sac, beaucoup écrivent <code>tableau.sort(() =&gt; Math.random() - 0.5)</code>. C'est <strong>faux</strong> : l'algorithme de tri n'est pas conçu pour cela et certains ordres sortent plus souvent que d'autres. L'algorithme correct est celui de <strong>Fisher-Yates</strong> : on parcourt le tableau à l'envers et on échange chaque élément avec un autre pris au hasard parmi ceux qui précèdent (lui compris). Comparons, sur un petit tableau, la fréquence de chaque élément en première position.</p>
+        <figure class="diagram"><svg viewBox="0 0 760 290" role="img" aria-label="Fisher-Yates : on fixe les éléments de la fin, un par un" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs></defs><rect width="760" height="290" rx="10" fill="#0f1411"/><text x="24" y="61" font-size="13" fill="#e5c07b" text-anchor="start" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">i = 3</text><text x="24" y="81" font-size="13" fill="#61afef" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">j = 1</text><rect x="130" y="35" width="40" height="40" rx="6" fill="#161d19" stroke="#2f3d36" stroke-width="1.2"/><text x="150.0" y="61" font-size="15" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">A</text><rect x="176" y="35" width="40" height="40" rx="6" fill="#161d19" stroke="#61afef" stroke-width="2.5"/><text x="196.0" y="61" font-size="15" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">B</text><rect x="222" y="35" width="40" height="40" rx="6" fill="#161d19" stroke="#2f3d36" stroke-width="1.2"/><text x="242.0" y="61" font-size="15" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">C</text><rect x="268" y="35" width="40" height="40" rx="6" fill="#161d19" stroke="#e5c07b" stroke-width="2.5"/><text x="288.0" y="61" font-size="15" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">D</text><text x="420" y="55" font-size="12.5" fill="#d8e6df" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">on échange l'élément 3 avec l'élément 1</text><text x="420" y="75" font-size="11.5" fill="#8aa096" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">(j est tiré entre 0 et i, i compris)</text><text x="24" y="141" font-size="13" fill="#e5c07b" text-anchor="start" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">i = 2</text><text x="24" y="161" font-size="13" fill="#61afef" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">j = 0</text><rect x="130" y="115" width="40" height="40" rx="6" fill="#161d19" stroke="#61afef" stroke-width="2.5"/><text x="150.0" y="141" font-size="15" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">A</text><rect x="176" y="115" width="40" height="40" rx="6" fill="#161d19" stroke="#2f3d36" stroke-width="1.2"/><text x="196.0" y="141" font-size="15" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">D</text><rect x="222" y="115" width="40" height="40" rx="6" fill="#161d19" stroke="#e5c07b" stroke-width="2.5"/><text x="242.0" y="141" font-size="15" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">C</text><rect x="268" y="115" width="40" height="40" rx="6" fill="#546e7a" stroke="#2f3d36" stroke-width="1.2"/><text x="288.0" y="141" font-size="15" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">B</text><text x="420" y="135" font-size="12.5" fill="#d8e6df" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">on échange l'élément 2 avec l'élément 0</text><text x="420" y="155" font-size="11.5" fill="#8aa096" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">(j est tiré entre 0 et i, i compris)</text><text x="24" y="221" font-size="13" fill="#e5c07b" text-anchor="start" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">i = 1</text><text x="24" y="241" font-size="13" fill="#61afef" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">j = 1</text><rect x="130" y="195" width="40" height="40" rx="6" fill="#161d19" stroke="#2f3d36" stroke-width="1.2"/><text x="150.0" y="221" font-size="15" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">C</text><rect x="176" y="195" width="40" height="40" rx="6" fill="#161d19" stroke="#e5c07b" stroke-width="2.5"/><text x="196.0" y="221" font-size="15" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">D</text><rect x="222" y="195" width="40" height="40" rx="6" fill="#546e7a" stroke="#2f3d36" stroke-width="1.2"/><text x="242.0" y="221" font-size="15" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">A</text><rect x="268" y="195" width="40" height="40" rx="6" fill="#546e7a" stroke="#2f3d36" stroke-width="1.2"/><text x="288.0" y="221" font-size="15" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">B</text><text x="420" y="215" font-size="12.5" fill="#d8e6df" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">on échange l'élément 1 avec l'élément 1</text><text x="420" y="235" font-size="11.5" fill="#8aa096" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">(j est tiré entre 0 et i, i compris)</text><text x="380" y="275" font-size="12" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Gris : éléments définitivement placés. Chaque permutation a la même probabilité.</text></svg><figcaption><strong>Schéma.</strong> Fisher-Yates : à chaque étape on échange l'élément <code>i</code> avec un élément choisi entre 0 et <code>i</code>, puis on ne le touche plus (en gris). Chaque ordre est équiprobable.</figcaption></figure>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed &gt;&gt;&gt; 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t &gt;&gt;&gt; 7), 61 | t)) ^ t;
+    return ((t ^ (t &gt;&gt;&gt; 14)) &gt;&gt;&gt; 0) / 4294967296;
+  };
+}
+
+const sortShuffle = (array, random) =&gt; [...array].sort(() =&gt; random() - 0.5);
+
+function fisherYates(array, random) {
+  const a = [...array];
+  for (let i = a.length - 1; i &gt; 0; i--) {
+    const j = Math.floor(random() * (i + 1));     // j entre 0 et i INCLUS
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function firstPlaceShare(shuffle, trials = 60000) {
+  const random = mulberry32(5);
+  const counts = { A: 0, B: 0, C: 0 };
+  for (let i = 0; i &lt; trials; i++) counts[shuffle(['A', 'B', 'C'], random)[0]]++;
+  return Object.entries(counts).map(([k, n]) =&gt; k + ' ' + (100 * n / trials).toFixed(1) + ' %').join('   ');
+}
+
+console.log('tri aléatoire :', firstPlaceShare(sortShuffle));
+console.log('Fisher-Yates  :', firstPlaceShare(fisherYates));
+console.log('(un mélange équitable donne 33,3 % chacun)');</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Avec le tri aléatoire, les pourcentages s'écartent nettement de 33,3 % (le premier élément reste souvent en tête) ; avec Fisher-Yates, ils sont tous proches de 33,3 %.</div>
+        <h2>3. La file des pièces suivantes</h2>
+        <p>Le jeu garde une <strong>file</strong> (<em>queue</em>) de 6 pièces à l'avance : la première apparaît, les 5 suivantes sont affichées dans le panneau de droite. Dès qu'on retire une pièce, on complète la file depuis le sac. Dans la démo, Espace tire la pièce suivante ; la graine est fixe, vous reverrez donc toujours la même suite, et l'historique affiché montre que le sac respecte sa règle.</p>
+        <figure class="diagram"><svg viewBox="0 0 760 210" role="img" aria-label="Une graine, une suite : la même partie à chaque fois" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs><marker id="a16m2aa379" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2aa379"/></marker></defs><rect width="760" height="210" rx="10" fill="#0f1411"/><rect x="30" y="40" width="130" height="60" rx="6" fill="#161d19" stroke="#e5c07b" stroke-width="1.5"/><text x="95.0" y="75.0" font-size="14" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">graine 7</text><rect x="200" y="40" width="170" height="60" rx="6" fill="#161d19" stroke="#2aa379" stroke-width="1.5"/><text x="285.0" y="66.0" font-size="14" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">mulberry32</text><text x="285.0" y="84.0" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">générateur à graine</text><line x1="160" y1="70" x2="200" y2="70" stroke="#2aa379" stroke-width="2" marker-end="url(#a16m2aa379)"/><line x1="370" y1="70" x2="410" y2="70" stroke="#2aa379" stroke-width="2" marker-end="url(#a16m2aa379)"/><rect x="410" y="38" width="40" height="32" rx="4" fill="#4dd0e1" stroke="#2f3d36" stroke-width="1"/><text x="430" y="60" font-size="14" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">I</text><rect x="454" y="38" width="40" height="32" rx="4" fill="#ffb74d" stroke="#2f3d36" stroke-width="1"/><text x="474" y="60" font-size="14" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">L</text><rect x="498" y="38" width="40" height="32" rx="4" fill="#e57373" stroke="#2f3d36" stroke-width="1"/><text x="518" y="60" font-size="14" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Z</text><rect x="542" y="38" width="40" height="32" rx="4" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><text x="562" y="60" font-size="14" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">T</text><rect x="586" y="38" width="40" height="32" rx="4" fill="#ffd54f" stroke="#2f3d36" stroke-width="1"/><text x="606" y="60" font-size="14" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">O</text><rect x="630" y="38" width="40" height="32" rx="4" fill="#64b5f6" stroke="#2f3d36" stroke-width="1"/><text x="650" y="60" font-size="14" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">J</text><rect x="674" y="38" width="40" height="32" rx="4" fill="#81c784" stroke="#2f3d36" stroke-width="1"/><text x="694" y="60" font-size="14" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">S</text><rect x="410" y="74" width="40" height="32" rx="4" fill="#81c784" stroke="#2f3d36" stroke-width="1"/><text x="430" y="96" font-size="14" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">S</text><rect x="454" y="74" width="40" height="32" rx="4" fill="#ffd54f" stroke="#2f3d36" stroke-width="1"/><text x="474" y="96" font-size="14" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">O</text><rect x="498" y="74" width="40" height="32" rx="4" fill="#ba68c8" stroke="#2f3d36" stroke-width="1"/><text x="518" y="96" font-size="14" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">T</text><rect x="542" y="74" width="40" height="32" rx="4" fill="#e57373" stroke="#2f3d36" stroke-width="1"/><text x="562" y="96" font-size="14" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Z</text><rect x="586" y="74" width="40" height="32" rx="4" fill="#4dd0e1" stroke="#2f3d36" stroke-width="1"/><text x="606" y="96" font-size="14" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">I</text><rect x="630" y="74" width="40" height="32" rx="4" fill="#ffb74d" stroke="#2f3d36" stroke-width="1"/><text x="650" y="96" font-size="14" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">L</text><rect x="674" y="74" width="40" height="32" rx="4" fill="#64b5f6" stroke="#2f3d36" stroke-width="1"/><text x="694" y="96" font-size="14" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">J</text><text x="380" y="150" font-size="13" fill="#d8e6df" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Même graine → même suite (replays, tests reproductibles, « défi du jour »).</text><text x="380" y="175" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Math.random() ne permet aucun de ces usages.</text></svg><figcaption><strong>Schéma.</strong> Une graine donne toujours la même suite de pièces : c'est la base des replays, des défis quotidiens et des tests reproductibles.</figcaption></figure>
+        <div class="lv" data-shell="full" data-stage="6"><div class="lv-head"><span>Essayez : modifiez le code puis exécutez (Ctrl + Entrée)</span><span class="lv-buttons"><button type="button" class="lv-run">&#9654; Exécuter</button><button type="button" class="lv-stop">&#9632; Arrêter</button><button type="button" class="lv-reset">Réinitialiser</button></span></div><textarea class="lv-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="24" aria-label="Code JavaScript modifiable">// ── Configuration ──
+const COLS = 10;       // colonnes du plateau
+const ROWS = 20;       // lignes visibles
+const CELL = 24;       // taille d'une case en pixels
+
+const COLORS = {
+  I: '#4dd0e1', O: '#ffd54f', T: '#ba68c8', S: '#81c784',
+  Z: '#e57373', J: '#64b5f6', L: '#ffb74d',
+};
+
+// ── Le canvas ──
+const $ = (id) =&gt; document.getElementById(id);
+
+// Prépare un canvas net sur les écrans haute densité : la taille interne est
+// multipliée par devicePixelRatio, la taille affichée (CSS) ne change pas.
+function setupCanvas(canvas, cols, rows, cell) {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = cols * cell * dpr;
+  canvas.height = rows * cell * dpr;
+  canvas.style.width = cols * cell + 'px';
+  canvas.style.height = rows * cell + 'px';
+  const context = canvas.getContext('2d');
+  context.scale(dpr, dpr);
+  return context;
+}
+
+const canvas = $('board');
+const ctx = setupCanvas(canvas, COLS, ROWS, CELL);
+
+// ── Le plateau ──
+// Une matrice ROWS x COLS : null = case vide, sinon la lettre de la pièce.
+function createBoard() {
+  return Array.from({ length: ROWS }, () =&gt; Array(COLS).fill(null));
+}
+
+// ── Dessin du plateau ──
+function drawCell(context, x, y, color, size = CELL) {
+  const px = x * size, py = y * size;
+  context.fillStyle = color;
+  context.fillRect(px, py, size, size);
+  context.fillStyle = 'rgba(255, 255, 255, 0.3)';          // reflet en haut
+  context.fillRect(px, py, size, 3);
+  context.fillStyle = 'rgba(0, 0, 0, 0.3)';                // ombre en bas
+  context.fillRect(px, py + size - 3, size, 3);
+}
+
+function drawBoard(board) {
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';           // la grille
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 1; x &lt; COLS; x++) { ctx.moveTo(x * CELL + 0.5, 0); ctx.lineTo(x * CELL + 0.5, ROWS * CELL); }
+  for (let y = 1; y &lt; ROWS; y++) { ctx.moveTo(0, y * CELL + 0.5); ctx.lineTo(COLS * CELL, y * CELL + 0.5); }
+  ctx.stroke();
+
+  for (let y = 0; y &lt; ROWS; y++)
+    for (let x = 0; x &lt; COLS; x++)
+      if (board[y][x]) drawCell(ctx, x, y, COLORS[board[y][x]]);
+}
+
+// ── Les tétrominos ──
+const SHAPES = {
+  I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+  O: [[1, 1], [1, 1]],
+  T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+  S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+  Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+  J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+  L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+};
+const TYPES = Object.keys(SHAPES);
+
+// Rotation horaire : transposer, puis inverser chaque ligne.
+function rotateCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse()); }
+function rotateCCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[row.length - 1 - c])); }
+
+function createPiece(type) {
+  const matrix = SHAPES[type].map((row) =&gt; [...row]);
+  const firstRow = matrix.findIndex((row) =&gt; row.some(Boolean));
+  return {
+    type, matrix, rotation: 0,
+    x: Math.floor((COLS - matrix[0].length) / 2),   // centrée
+    y: -firstRow,                                    // la première ligne pleine est sur la ligne 0
+  };
+}
+
+// ── Dessin d'une pièce ──
+function drawPiece(piece, context = ctx, size = CELL, offsetX = 0, offsetY = 0, alpha = 1) {
+  context.globalAlpha = alpha;
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    if (value) drawCell(context, piece.x + c + offsetX, piece.y + r + offsetY, COLORS[piece.type], size);
+  }));
+  context.globalAlpha = 1;
+}
+
+// ── Collisions et fusion ──
+// La pièce, décalée de (dx, dy), touche-t-elle un mur, le sol ou une case occupée ?
+function collides(board, piece, dx = 0, dy = 0, matrix = piece.matrix) {
+  for (let r = 0; r &lt; matrix.length; r++) {
+    for (let c = 0; c &lt; matrix[r].length; c++) {
+      if (!matrix[r][c]) continue;
+      const x = piece.x + c + dx;
+      const y = piece.y + r + dy;
+      if (x &lt; 0 || x &gt;= COLS || y &gt;= ROWS) return true;   // murs et sol
+      if (y &gt;= 0 &amp;&amp; board[y][x]) return true;             // (au-dessus du plateau : libre)
+    }
+  }
+  return false;
+}
+
+// Écrit les cases de la pièce dans le plateau.
+function merge(board, piece) {
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    const y = piece.y + r;
+    if (value &amp;&amp; y &gt;= 0) board[y][piece.x + c] = piece.type;
+  }));
+}
+
+// ── Rotation SRS et wall kicks ──
+// Tests de décalage SRS : [dx, dy] avec dy POSITIF VERS LE HAUT (convention de la doc SRS).
+// Clé « a&gt;b » : de l'orientation a à b (0 = initiale, 1 = droite, 2 = inversée, 3 = gauche).
+const KICKS_JLSTZ = {
+  '0&gt;1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '1&gt;0': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '1&gt;2': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '2&gt;1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '2&gt;3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+  '3&gt;2': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '3&gt;0': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '0&gt;3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+};
+const KICKS_I = {
+  '0&gt;1': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '1&gt;0': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '1&gt;2': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+  '2&gt;1': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '2&gt;3': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '3&gt;2': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '3&gt;0': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '0&gt;3': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+};
+
+// Tente la rotation (dir = 1 horaire, -1 anti-horaire) en essayant chaque décalage.
+// Renvoie le numéro du test réussi (0 à 4), ou -1 si la rotation est impossible.
+function rotatePiece(board, piece, dir) {
+  if (piece.type === 'O') return 0;                        // le carré ne change pas
+  const from = piece.rotation;
+  const to = (from + dir + 4) % 4;
+  const matrix = dir === 1 ? rotateCW(piece.matrix) : rotateCCW(piece.matrix);
+  const tests = (piece.type === 'I' ? KICKS_I : KICKS_JLSTZ)[from + '&gt;' + to];
+  for (let i = 0; i &lt; tests.length; i++) {
+    const [dx, dy] = tests[i];
+    if (!collides(board, piece, dx, -dy, matrix)) {        // -dy : notre axe y va vers le bas
+      piece.matrix = matrix;
+      piece.rotation = to;
+      piece.x += dx;
+      piece.y -= dy;
+      return i;
+    }
+  }
+  return -1;
+}
+
+// ▼▼ NOUVEAU : Hasard reproductible et sac de 7 ▼▼
+// Générateur pseudo-aléatoire à graine (mulberry32) : même graine, même suite.
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed &gt;&gt;&gt; 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t &gt;&gt;&gt; 7), 61 | t)) ^ t;
+    return ((t ^ (t &gt;&gt;&gt; 14)) &gt;&gt;&gt; 0) / 4294967296;
+  };
+}
+
+// Le « 7-bag » : on mélange les 7 pièces (Fisher-Yates) et on les distribue une à une.
+function createBag(random) {
+  let bag = [];
+  return {
+    next() {
+      if (bag.length === 0) {
+        bag = [...TYPES];
+        for (let i = bag.length - 1; i &gt; 0; i--) {
+          const j = Math.floor(random() * (i + 1));
+          [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+      }
+      return bag.pop();
+    },
+  };
+}
+
+// ▼▼ NOUVEAU : Aperçus (pièces suivantes) ▼▼
+const PREVIEW = 20;                       // taille des cases des aperçus
+const nextCanvas = $('next');
+const nextCtx = nextCanvas &amp;&amp; setupCanvas(nextCanvas, 4, 15, PREVIEW);
+
+// Dessine une pièce centrée dans un emplacement de 4 x 3 cases.
+function drawPreview(context, type, slotY) {
+  const matrix = SHAPES[type];
+  const rows = [], cols = [];
+  matrix.forEach((row, r) =&gt; row.forEach((v, c) =&gt; { if (v) { rows.push(r); cols.push(c); } }));
+  const w = Math.max(...cols) - Math.min(...cols) + 1;
+  const h = Math.max(...rows) - Math.min(...rows) + 1;
+  const ox = (4 - w) / 2 - Math.min(...cols);
+  const oy = slotY + (3 - h) / 2 - Math.min(...rows);
+  matrix.forEach((row, r) =&gt; row.forEach((v, c) =&gt; {
+    if (v) drawCell(context, c + ox, r + oy, COLORS[type], PREVIEW);
+  }));
+}
+
+function renderQueue(queue) {
+  if (!nextCtx) return;
+  nextCtx.clearRect(0, 0, 4 * PREVIEW, 15 * PREVIEW);
+  queue.slice(0, 5).forEach((type, i) =&gt; drawPreview(nextCtx, type, i * 3));
+}
+
+// ▼▼ MODIFIÉ : Programme de démonstration (remplace la version précédente) ▼▼
+const bag = createBag(mulberry32(2024));   // graine fixe : mêmes pièces à chaque exécution
+const queue = [];
+const history = [];
+
+function pull() {
+  while (queue.length &lt; 6) queue.push(bag.next());
+  const type = queue.shift();
+  history.push(type);
+  return type;
+}
+
+let piece = createPiece(pull());
+
+function render() {
+  drawBoard(createBoard());
+  drawPiece(piece);
+  renderQueue(queue);
+  $('msg').textContent = history.join(' ');
+}
+
+// Espace : on tire la pièce suivante. Regardez l'historique : jamais plus de 2 pièces identiques d'affilée...
+document.addEventListener('keydown', (e) =&gt; {
+  if (e.code !== 'Space') return;
+  e.preventDefault();
+  piece = createPiece(pull());
+  render();
+});
+render();
+</textarea><div class="lv-stage"></div><div class="lv-status" role="status"></div></div>
+        <div class="walk"><h3>Le code expliqué</h3><p class="walk-intro">Parcourez, section par section, les parties apparues ou modifiées dans ce chapitre (elles sont signalées par un commentaire dans l'éditeur ci-dessus). Chaque extrait est suivi de son explication.</p><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Hasard reproductible et sac de 7</summary><div class="walk-step"><pre><code>function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;</code></pre><p><code>mulberry32</code> est une « usine à générateurs » : elle capture la <code>seed</code> dans une closure et renvoie une fonction qui, à chaque appel, donne un nombre entre 0 et 1. La même graine donne toujours la même suite.</p></div><div class="walk-step"><pre><code>    let t = Math.imul(seed ^ (seed &gt;&gt;&gt; 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t &gt;&gt;&gt; 7), 61 | t)) ^ t;
+    return ((t ^ (t &gt;&gt;&gt; 14)) &gt;&gt;&gt; 0) / 4294967296;</code></pre><p>Quelques opérations sur des entiers 32 bits (<code>Math.imul</code> est une multiplication entière) qui « brassent » les bits. Pas besoin de comprendre chaque constante : c'est un algorithme éprouvé, petit et rapide.</p></div><div class="walk-step"><pre><code>function createBag(random) {
+  let bag = [];</code></pre><p>Le générateur de nombres est <strong>injecté</strong> en paramètre : on peut donc fournir <code>mulberry32(graine)</code> en production ou un faux générateur dans un test.</p></div><div class="walk-step"><pre><code>      if (bag.length === 0) {
+        bag = [...TYPES];</code></pre><p>Quand le sac est vide, on en prépare un nouveau avec les 7 pièces (copie de <code>TYPES</code>).</p></div><div class="walk-step"><pre><code>        for (let i = bag.length - 1; i &gt; 0; i--) {
+          const j = Math.floor(random() * (i + 1));
+          [bag[i], bag[j]] = [bag[j], bag[i]];
+        }</code></pre><p>Mélange de Fisher-Yates : on parcourt à l'envers et on échange chaque élément avec un autre pris entre 0 et <code>i</code> <strong>inclus</strong>. C'est ce « inclus » qui garantit l'équité du mélange.</p></div><div class="walk-step"><pre><code>      return bag.pop();</code></pre><p>On retire la dernière pièce du sac. Une fois le sac épuisé, le suivant sera mélangé à son tour.</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Aperçus (pièces suivantes)</summary><div class="walk-step"><pre><code>const PREVIEW = 20;                       // taille des cases des aperçus
+const nextCanvas = $('next');
+const nextCtx = nextCanvas &amp;&amp; setupCanvas(nextCanvas, 4, 15, PREVIEW);</code></pre><p>Les aperçus ont leurs propres cases (20 px) et leur propre canvas (4 colonnes × 15 lignes : 5 emplacements de 3 lignes). <code>nextCanvas && ...</code> évite une erreur si le canvas n'existe pas dans la page.</p></div><div class="walk-step"><pre><code>function drawPreview(context, type, slotY) {
+  const matrix = SHAPES[type];
+  const rows = [], cols = [];
+  matrix.forEach((row, r) =&gt; row.forEach((v, c) =&gt; { if (v) { rows.push(r); cols.push(c); } }));
+  const w = Math.max(...cols) - Math.min(...cols) + 1;
+  const h = Math.max(...rows) - Math.min(...rows) + 1;
+  const ox = (4 - w) / 2 - Math.min(...cols);
+  const oy = slotY + (3 - h) / 2 - Math.min(...rows);</code></pre><p>On repère les lignes et colonnes réellement occupées pour connaître la <strong>taille visible</strong> de la pièce (le I fait 4×1, le O 2×2) : sa boîte contient du vide qu'il faut ignorer pour la centrer.</p></div><div class="walk-step"><pre><code>  matrix.forEach((row, r) =&gt; row.forEach((v, c) =&gt; {
+    if (v) drawCell(context, c + ox, r + oy, COLORS[type], PREVIEW);
+  }));</code></pre><p>On dessine chaque case décalée de <code>(ox, oy)</code> : les décalages fractionnaires sont acceptés par le canvas, ce qui permet de centrer au demi-case près.</p></div><div class="walk-step"><pre><code>function renderQueue(queue) {
+  if (!nextCtx) return;
+  nextCtx.clearRect(0, 0, 4 * PREVIEW, 15 * PREVIEW);
+  queue.slice(0, 5).forEach((type, i) =&gt; drawPreview(nextCtx, type, i * 3));
+}</code></pre><p>On efface le panneau et on dessine les 5 premières pièces de la file, chacune dans son emplacement (<code>i * 3</code> lignes plus bas).</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-mod">MODIFIÉ</span> Programme de démonstration</summary><div class="walk-step"><pre><code>const bag = createBag(mulberry32(2024));   // graine fixe : mêmes pièces à chaque exécution
+const queue = [];
+const history = [];</code></pre><p>La graine est fixe pour obtenir toujours la même suite pendant l'apprentissage ; remplacez-la par <code>Date.now()</code> pour varier. <code>queue</code> contiendra les pièces à venir, <code>history</code> toutes les pièces déjà sorties.</p></div><div class="walk-step"><pre><code>function pull() {
+  while (queue.length &lt; 6) queue.push(bag.next());
+  const type = queue.shift();
+  history.push(type);
+  return type;
+}</code></pre><p>On complète la file à 6 pièces depuis le sac, puis on retire la première (<code>shift</code>) : c'est elle qui devient la pièce courante. Il restera donc toujours 5 pièces visibles.</p></div></details></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> À chaque pression sur Espace, la pièce affichée est celle qui était en tête de la file, et le panneau « Suivantes » avance d'un cran. Dans l'historique, chaque groupe de 7 pièces consécutives (0 à 6, 7 à 13...) contient exactement une fois chaque lettre.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Remplacez la graine fixe <code>2024</code> par <code>Date.now()</code> : chaque exécution donne une partie différente. Puis ajoutez à <code>createBag</code> une méthode <code>peek(n)</code> qui renvoie les <code>n</code> prochaines pièces <em>sans</em> les retirer.</div>
+        <h2>Exercice corrigé</h2>
+        <div class="exo"><p class="exo-title">Un sac de 14 pièces</p><p>Écrivez <code>createDoubleBag(random)</code> : comme <code>createBag</code>, mais chaque sac contient <strong>deux exemplaires</strong> de chacune des 7 pièces (14 au total), mélangés avec Fisher-Yates.</p><div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">// ── Code des chapitres précédents (inchangé) ──
+const COLS = 10, ROWS = 8;       // plateau réduit pour l'affichage
+
+const SHAPES = {
+  I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+  O: [[1, 1], [1, 1]],
+  T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+  S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+  Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+  J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+  L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+};
+const TYPES = Object.keys(SHAPES);
+
+// Rotation horaire : transposer, puis inverser chaque ligne.
+function rotateCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse()); }
+function rotateCCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[row.length - 1 - c])); }
+
+function createPiece(type) {
+  const matrix = SHAPES[type].map((row) =&gt; [...row]);
+  const firstRow = matrix.findIndex((row) =&gt; row.some(Boolean));
+  return {
+    type, matrix, rotation: 0,
+    x: Math.floor((COLS - matrix[0].length) / 2),   // centrée
+    y: -firstRow,                                    // la première ligne pleine est sur la ligne 0
+  };
+}
+
+// Générateur pseudo-aléatoire à graine (mulberry32) : même graine, même suite.
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed &gt;&gt;&gt; 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t &gt;&gt;&gt; 7), 61 | t)) ^ t;
+    return ((t ^ (t &gt;&gt;&gt; 14)) &gt;&gt;&gt; 0) / 4294967296;
+  };
+}
+
+// Le « 7-bag » : on mélange les 7 pièces (Fisher-Yates) et on les distribue une à une.
+function createBag(random) {
+  let bag = [];
+  return {
+    next() {
+      if (bag.length === 0) {
+        bag = [...TYPES];
+        for (let i = bag.length - 1; i &gt; 0; i--) {
+          const j = Math.floor(random() * (i + 1));
+          [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+      }
+      return bag.pop();
+    },
+  };
+}
+
+function assertEqual(actual, expected, name) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  console.log((ok ? '✔ ' : '✘ ') + name + (ok ? '' : ' — obtenu ' + JSON.stringify(actual) + ', attendu ' + JSON.stringify(expected)));
+}
+
+// ── À vous : complétez la fonction ──
+function createDoubleBag(random) {
+  let bag = [];
+  return {
+    next() {
+      // TODO
+    },
+  };
+}
+
+// ── Tests (ne pas modifier) ──
+const bag = createDoubleBag(mulberry32(5));
+const draw14 = () =&gt; Array.from({ length: 14 }, () =&gt; bag.next());
+const count = (list, type) =&gt; list.filter((t) =&gt; t === type).length;
+
+const first = draw14();
+assertEqual(TYPES.map((t) =&gt; count(first, t)), [2, 2, 2, 2, 2, 2, 2], 'chaque pièce exactement deux fois dans le 1er sac');
+const second = draw14();
+assertEqual(TYPES.map((t) =&gt; count(second, t)), [2, 2, 2, 2, 2, 2, 2], 'et dans le 2e sac');
+assertEqual(JSON.stringify(first) === JSON.stringify(second), false, 'les sacs sont remélangés');
+const again = createDoubleBag(mulberry32(5));
+assertEqual(Array.from({ length: 14 }, () =&gt; again.next()), first, 'même graine : même suite');</textarea><div class="pg-out" aria-live="polite"></div></div><p>Complétez le code, puis exécutez : chaque test affiche ✔ ou ✘. Les indices et la solution sont repliés ci-dessous.</p><details class="exo-hint"><summary>Indice 1</summary><p>Inspirez-vous de <code>createBag</code> : seule la façon de remplir le sac change.</p></details><details class="exo-hint"><summary>Indice 2</summary><p><code>[...TYPES, ...TYPES]</code> fabrique une liste de 14 éléments.</p></details><details class="exo-hint"><summary>Indice 3</summary><p>Le mélange Fisher-Yates ne change pas : il fonctionne pour n'importe quelle taille de sac.</p></details><details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution</span><span class="code-tag">corrigé</span></div><pre><code>function createDoubleBag(random) {
+  let bag = [];
+  return {
+    next() {
+      if (bag.length === 0) {
+        bag = [...TYPES, ...TYPES];
+        for (let i = bag.length - 1; i &gt; 0; i--) {
+          const j = Math.floor(random() * (i + 1));
+          [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+      }
+      return bag.pop();
+    },
+  };
+}</code></pre></div><p>Un seul changement suffit : le contenu du sac. Le mélange est générique. Avec deux exemplaires par sac, la plus longue série sans I peut atteindre 24 pièces : on perd la garantie du 7-bag standard (12).</p></details><details class="exo-sol exo-alt"><summary>Une autre façon de faire : Un utilitaire de mélange réutilisable</summary><div class="code-block"><div class="code-head"><span>variante</span><span class="code-tag">autre solution</span></div><pre><code>function shuffled(list, random) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i &gt; 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function createDoubleBag(random) {
+  let bag = [];
+  return {
+    next() {
+      if (bag.length === 0) bag = shuffled([...TYPES, ...TYPES], random);
+      return bag.pop();
+    },
+  };
+}</code></pre></div><p class="alt-note">Cette variante réussit les mêmes tests que la solution du cours. Comparez :</p><table class="alt-cmp"><thead><tr><th></th><th>Solution du cours</th><th>Autre façon de faire</th></tr></thead><tbody><tr><th scope="row">Structure</th><td>Mélange et sac dans la même fonction.</td><td>Le mélange est sorti dans <code>shuffled</code>, le sac ne gère plus que « quand remplir ».</td></tr><tr><th scope="row">Réutilisation</th><td>À recopier pour un sac de 7, de 21...</td><td><code>shuffled</code> sert aussi au sac de 7, aux tests, à un mode « pièces aléatoires ».</td></tr><tr><th scope="row">Données</th><td>Modifie le tableau du sac sur place.</td><td>Travaille sur une copie : la liste d'origine n'est jamais altérée.</td></tr><tr><th scope="row">Résultat</th><td>Même suite de pièces pour une même graine.</td><td>Même suite de pièces pour une même graine (mêmes appels à <code>random</code>).</td></tr></tbody></table><p>Préférez la seconde dès que vous écrivez un deuxième mélange. Et ne la « simplifiez » jamais en <code>list.sort(() => random() - 0.5)</code> : ce tri n'est <strong>pas uniforme</strong> (certains ordres sortent plus souvent), c'est exactement le défaut que Fisher-Yates évite.</p></details></div>
+        <h2>Quiz de compréhension</h2>
+        <div class="qz"><fieldset class="qz-q"><legend>1. Avec le 7-bag, quelle est la plus longue série possible sans I ?</legend><button type="button" class="qz-opt" data-ok="0">6</button><button type="button" class="qz-opt" data-ok="0">Illimitée</button><button type="button" class="qz-opt" data-ok="1">12</button><button type="button" class="qz-opt" data-ok="0">24</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Dans le pire cas, le I est en tête d'un sac et en queue du suivant : 6 pièces avant, 6 après.</p></fieldset><fieldset class="qz-q"><legend>2. Quelle propriété garantit le mélange de Fisher-Yates ?</legend><button type="button" class="qz-opt" data-ok="0">Il utilise <code>Math.random</code> une seule fois</button><button type="button" class="qz-opt" data-ok="1">Chaque ordre possible est équiprobable</button><button type="button" class="qz-opt" data-ok="0">Il garde les pièces triées</button><button type="button" class="qz-opt" data-ok="0">Il est le plus rapide</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Chaque position est échangée avec une position aléatoire déjà « non figée » : tous les ordres sont également probables.</p></fieldset><fieldset class="qz-q"><legend>3. À quoi sert une graine (seed) de générateur pseudo-aléatoire ?</legend><button type="button" class="qz-opt" data-ok="0">À éviter les doublons</button><button type="button" class="qz-opt" data-ok="1">À rendre la suite reproductible : replays, défis, tests</button><button type="button" class="qz-opt" data-ok="0">À accélérer le tirage</button><button type="button" class="qz-opt" data-ok="0">À choisir la couleur</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Même graine, même suite de pièces : indispensable pour rejouer une partie ou un bug.</p></fieldset><fieldset class="qz-q"><legend>4. Pourquoi éviter <code>sort(() =&gt; Math.random() - 0.5)</code> pour mélanger ?</legend><button type="button" class="qz-opt" data-ok="0">Parce que c'est trop lent</button><button type="button" class="qz-opt" data-ok="0">Parce que le résultat est toujours trié</button><button type="button" class="qz-opt" data-ok="0">Parce que <code>sort</code> est interdit</button><button type="button" class="qz-opt" data-ok="1">Le mélange obtenu est biaisé : les ordres ne sont pas équiprobables</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Un comparateur incohérent donne des résultats dépendants de l'algorithme de tri : utilisez Fisher-Yates.</p></fieldset><p class="qz-score" role="status" aria-live="polite" hidden></p><button type="button" class="qz-retry" hidden>Recommencer le quiz</button></div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="05-rotation-srs.html">&larr; Chapitre 5</a><a class="btn btn-primary" href="07-boucle-de-jeu.html">Chapitre 7 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

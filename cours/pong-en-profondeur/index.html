@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Pong en profondeur : boucle de jeu, physique et IA en HTML5 — SpriteWorks</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header>
+    <div class="nav-container">
+      <a href="../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../index.html">Accueil</a></li>
+          <li><a href="../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../parcours.html">Parcours</a></li>
+          <li><a href="../../projets.html">Projets</a></li>
+          <li><a href="../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../connexion.html">Connexion</a></li>
+          <li><a href="../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../../catalogue.html">&larr; Retour au catalogue</a>
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Cours · Intermédiaire</span>
+            <h1>Pong en profondeur : boucle de jeu, physique et IA en HTML5</h1>
+            <p class="section-subtitle">Construisez un Pong complet de zéro sans moteur externe : rendu Canvas 2D, boucle requestAnimationFrame et deltaTime, physique vectorielle, collisions AABB, IA prédictive et synthèse audio Web Audio API.</p>
+          </div>
+        </div>
+
+        <div class="course-top">
+          <span class="course-badge level-intermediate">Intermédiaire</span>
+          <span class="free-pill">Gratuit</span>
+        </div>
+        <div class="course-meta">
+          <span>6 chapitres</span><span>3h 30</span><span>HTML5 · CSS3 · JS ES6+</span>
+        </div>
+
+        <h2 class="course-subtitle">Pourquoi le niveau « Intermédiaire » ?</h2>
+        <p>Ce cours met en pratique les notions du cours <a href="../javascript-en-profondeur/index.html">JavaScript en profondeur</a>. Au lieu de simplement déplacer un carré à l'écran, vous allez concevoir une architecture de jeu propre : séparation stricte entre la mise à jour logique (<code>update(dt)</code>) et le rendu (<code>render()</code>), indépendance vis-à-vis de la fréquence d'images, calcul d'angles de rebond dynamiques et synthèse sonore procédurale.</p>
+
+        <h2 class="course-subtitle">Ce que vous allez construire</h2>
+        <p>Six étapes progressives <strong>modifiables et exécutables en direct dans un bac à sable sécurisé</strong>, aboutissant à un <strong>jeu Pong complet avec niveaux de difficulté, effets visuels et sonores</strong>.</p>
+        <div class="cta-group">
+          <a href="chapitres/01-canvas-et-boucle-de-jeu.html" class="btn btn-primary">Commencer le chapitre 1 &rarr;</a>
+          <a href="exemple/index.html" class="btn btn-outline">Jouer au projet terminé</a>
+        </div>
+
+        <h2 class="course-subtitle">Avant de commencer</h2>
+        <ul class="plain">
+          <li>Connaître les bases de HTML5, CSS et JavaScript (variables, fonctions, conditions, événements).</li>
+          <li>Chaque étape dispose d'un bac à sable isolé (<code>&lt;iframe sandbox="allow-scripts"&gt;</code>) avec protection anti-boucle infinie.</li>
+        </ul>
+
+        <h2 class="course-subtitle">Programme</h2>
+        <div class="module">
+          <h3>Module 1 · Rendu Canvas et mouvements</h3>
+          <ol class="chapter-list">
+            <li><a href="chapitres/01-canvas-et-boucle-de-jeu.html"><span class="chap-title">Le Canvas 2D et la boucle de jeu (requestAnimationFrame &amp; deltaTime)</span><span class="chap-time">30 min</span></a></li>
+            <li><a href="chapitres/02-raquettes-et-controles.html"><span class="chap-title">Modéliser les raquettes et gérer les entrées clavier sans latence</span><span class="chap-time">30 min</span></a></li>
+          </ol>
+        </div>
+        <div class="module">
+          <h3>Module 2 · Physique, collisions et IA</h3>
+          <ol class="chapter-list">
+            <li><a href="chapitres/03-balle-et-physique-vectorielle.html"><span class="chap-title">La balle : vecteurs vitesse, normalisation et rebonds muraux</span><span class="chap-time">35 min</span></a></li>
+            <li><a href="chapitres/04-collisions-et-angles-de-rebond.html"><span class="chap-title">Collisions AABB et calcul dynamique des angles de renvoi</span><span class="chap-time">40 min</span></a></li>
+            <li><a href="chapitres/05-intelligence-artificielle.html"><span class="chap-title">Intelligence artificielle : suivi, anticipation et marge d'erreur</span><span class="chap-time">35 min</span></a></li>
+          </ol>
+        </div>
+        <div class="module">
+          <h3>Module 3 · Finitions et Game Feel</h3>
+          <ol class="chapter-list">
+            <li><a href="chapitres/06-scores-audio-et-game-feel.html"><span class="chap-title">Machine à états, synthèse audio Web Audio API et projet final</span><span class="chap-time">40 min</span></a></li>
+          </ol>
+        </div>
+
+        <div class="cta-group">
+          <a href="../../catalogue.html" class="btn btn-outline">&larr; Retour au catalogue</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../catalogue.html">Formations</a></li><li><a href="../../parcours.html">Parcours</a></li><li><a href="../../activites.html">Quiz et exercices</a></li><li><a href="../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../blog.html">Blog &amp; astuces</a></li><li><a href="../../faq.html">FAQ</a></li><li><a href="../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../inscription.html">Créer un compte</a></li><li><a href="../../mon-espace.html">Mon espace</a></li><li><a href="../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+  <script src="../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../js/nav-auth.js" defer></script>
+</body>
+</html>

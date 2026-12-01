@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 0 — Bases de JavaScript pour ce cours · Tetris — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../playground.css" />
+  <script src="../playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Prologue · Chapitre 0 · 30 min</span><h1>Bases de JavaScript pour ce cours</h1><p class="section-subtitle">Variables, boucles, fonctions, tableaux et objets : l'essentiel, à essayer directement dans la page</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Lire et modifier du code JavaScript sans crainte</li><li>Manipuler un tableau à deux dimensions (la grille) et un objet (la pièce)</li><li>Savoir lire un message d'erreur de la console</li></ul></div>
+        <p>Ce cours ne suppose aucune expérience, mais le jeu est écrit en JavaScript : ce chapitre présente, en quelques exemples que vous pouvez <strong>modifier et exécuter ici même</strong>, les seules notions dont vous aurez besoin. Chaque exemple s'exécute dans un cadre isolé et affiche son résultat juste en dessous. N'essayez pas de tout retenir : revenez ici quand un mot du code d'un chapitre vous est inconnu.</p>
+        <ul class="plain"><li>Les <strong>variables</strong> et les types de valeurs.</li><li>Les <strong>conditions</strong> et les <strong>boucles</strong>.</li><li>Les <strong>fonctions</strong>.</li><li>Les <strong>tableaux</strong>, y compris à deux dimensions : c'est la grille de Tetris.</li><li>Les <strong>objets</strong> : c'est ainsi qu'on représente une pièce.</li><li>Les <strong>événements</strong> : réagir au clavier et au temps.</li></ul>
+        <h2>1. Variables et types</h2>
+        <p>Une variable est une boîte nommée qui contient une valeur. <code>const</code> déclare une valeur qui ne sera pas réaffectée (la grande majorité des cas, comme <code>COLS</code> ou <code>CELL</code> dans le jeu) ; <code>let</code> déclare une valeur qui changera (le score, par exemple). Les valeurs ont un <em>type</em> : nombre, texte (entre guillemets), booléen (<code>true</code> ou <code>false</code>), et <code>null</code> pour « rien ».</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="13" aria-label="Code JavaScript modifiable">const COLS = 10;          // ne changera jamais
+const CELL = 30;
+let score = 0;            // va changer
+
+score = score + 100;      // on ajoute 100
+score += 50;              // raccourci équivalent
+console.log('Score :', score);
+
+const largeur = COLS * CELL;
+console.log(`Largeur du canvas : ${largeur} px`);   // texte avec valeurs insérées
+console.log(typeof largeur, typeof 'bonjour', typeof true, typeof null);
+
+// COLS = 12;             // décommentez : une erreur, car COLS est une constante</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Le score vaut 150, la largeur 300 px, et les types affichés sont <code>number string boolean object</code> (oui, <code>typeof null</code> vaut <code>object</code> : c'est une bizarrerie historique de JavaScript).</div>
+        <h2>2. Conditions et boucles</h2>
+        <p><code>if</code> exécute un bloc seulement si une condition est vraie. <code>for</code> répète un bloc un nombre connu de fois : c'est l'outil pour parcourir une grille. <code>while</code> répète tant qu'une condition reste vraie (attention à ne pas la rendre éternellement vraie : le navigateur se figerait). Les opérateurs de comparaison sont <code>===</code> (égal), <code>!==</code> (différent), <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>, et on combine les conditions avec <code>&amp;&amp;</code> (et) et <code>||</code> (ou).</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="20" aria-label="Code JavaScript modifiable">const COLS = 10;
+const ROWS = 4;
+
+for (let y = 0; y &lt; ROWS; y++) {
+  let ligne = '';
+  for (let x = 0; x &lt; COLS; x++) {
+    if (x === 0 || x === COLS - 1 || y === ROWS - 1) {
+      ligne += '#';          // bords et sol
+    } else {
+      ligne += '.';
+    }
+  }
+  console.log(ligne);
+}
+
+let n = 0;
+while (n &lt; 3) {
+  n++;
+}
+console.log('n vaut', n);</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Un petit plateau de 4 lignes entouré de <code>#</code> à gauche, à droite et en bas. Une boucle dans une boucle, c'est exactement la façon dont le jeu parcourt chaque case (<code>y</code> pour les lignes, <code>x</code> pour les colonnes).</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Passez <code>ROWS</code> à 6, puis ajoutez un plafond : affichez aussi <code>#</code> quand <code>y === 0</code>.</div>
+        <h2>3. Les fonctions</h2>
+        <p>Une fonction regroupe des instructions sous un nom pour les réutiliser. Elle reçoit des <em>paramètres</em> et peut <em>renvoyer</em> un résultat avec <code>return</code>. Le jeu en est constitué : <code>draw()</code>, <code>collides(...)</code>, <code>rotate(...)</code>. Il existe une écriture courte, la <em>fonction fléchée</em> <code>(a, b) =&gt; a + b</code>, très utilisée avec les tableaux.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="16" aria-label="Code JavaScript modifiable">function estDansLaGrille(x, y) {
+  return x &gt;= 0 &amp;&amp; x &lt; 10 &amp;&amp; y &gt;= 0 &amp;&amp; y &lt; 20;
+}
+
+console.log(estDansLaGrille(3, 5));      // true
+console.log(estDansLaGrille(-1, 5));     // false : trop à gauche
+console.log(estDansLaGrille(3, 20));     // false : sous le sol
+
+const double = (n) =&gt; n * 2;             // fonction fléchée
+console.log(double(21));
+
+function dessiner(x, y, couleur = 'bleu') {   // valeur par défaut
+  console.log(`case (${x}, ${y}) en ${couleur}`);
+}
+dessiner(2, 3);
+dessiner(2, 3, 'rouge');</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout"><strong>À savoir.</strong> Les variables déclarées <em>dans</em> une fonction n'existent que dans cette fonction. Celles déclarées en haut du fichier (<code>COLS</code>, <code>board</code>...) sont visibles partout : c'est pourquoi le jeu les place au début.</div>
+        <h2>4. Les tableaux : de la liste à la grille</h2>
+        <p>Un tableau est une liste ordonnée de valeurs, numérotées à partir de <strong>0</strong> : <code>liste[0]</code> est le premier élément. Un tableau peut contenir des tableaux : la <strong>grille de Tetris</strong> est un tableau de 20 lignes, chacune étant un tableau de 10 cases. On lit une case avec <code>grille[y][x]</code> : d'abord la ligne (<code>y</code>), puis la colonne (<code>x</code>).</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="17" aria-label="Code JavaScript modifiable">const couleurs = ['rouge', 'vert', 'bleu'];
+console.log(couleurs[0], couleurs.length);
+couleurs.push('jaune');                 // ajouter à la fin
+console.log(couleurs);
+
+// Une grille de 3 lignes x 5 colonnes, remplie de 0 (cases vides)
+const grille = [];
+for (let y = 0; y &lt; 3; y++) {
+  grille.push(Array(5).fill(0));        // une NOUVELLE ligne à chaque tour
+}
+grille[2][1] = 7;                        // ligne 2, colonne 1
+console.log(grille.map((ligne) =&gt; ligne.join(' ')).join('\n'));
+
+// Quelques outils très utilisés par le jeu :
+console.log(grille[2].some((c) =&gt; c !== 0));   // y a-t-il au moins une case occupée ?
+console.log(grille[2].every((c) =&gt; c !== 0));  // la ligne est-elle pleine ?
+[1, 2, 3].forEach((n) =&gt; console.log('élément', n));</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout"><strong>À savoir.</strong> Le piège classique : <code>Array(3).fill(Array(5).fill(0))</code> n'est <em>pas</em> une grille ! Le même tableau de 5 cases serait partagé par les 3 lignes, et écrire dans l'une l'écrirait dans toutes. C'est pourquoi on crée une nouvelle ligne à chaque tour de boucle, comme ci-dessus.</div>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="5" aria-label="Code JavaScript modifiable">// Le piège, en direct
+const mauvaise = Array(3).fill(Array(5).fill(0));
+mauvaise[2][1] = 7;
+console.log(mauvaise.map((l) =&gt; l.join(' ')).join('\n'));
+console.log('Le 7 apparaît sur toutes les lignes : elles sont la même ligne.');</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Le <code>7</code> apparaît dans les trois lignes de la mauvaise grille, alors qu'on n'en a écrit qu'un.</div>
+        <h2>5. Les objets : représenter une pièce</h2>
+        <p>Un objet regroupe des valeurs nommées (des <em>propriétés</em>). Une pièce de Tetris est naturellement un objet : un type, une position et une forme. On lit et modifie une propriété avec un point : <code>piece.x</code>. Deux écritures pratiques : la <em>déstructuration</em> (<code>const { x, y } = piece</code> extrait des propriétés) et le <em>spread</em> (<code>{ ...piece }</code> fabrique une <strong>copie</strong>).</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="20" aria-label="Code JavaScript modifiable">const piece = {
+  type: 'T',
+  x: 3,
+  y: 0,
+  forme: [[0, 1, 0], [1, 1, 1]],
+};
+
+piece.y += 1;                            // la pièce descend d'une ligne
+console.log(piece.type, piece.x, piece.y);
+
+const { x, y } = piece;                  // déstructuration
+console.log('position :', x, y);
+
+const copie = { ...piece, x: 5 };        // copie avec x modifié
+console.log(copie.x, piece.x);           // l'original n'a pas bougé
+
+// Parcourir la forme : repérer les cases occupées
+piece.forme.forEach((ligne, r) =&gt; {
+  ligne.forEach((valeur, c) =&gt; {
+    if (valeur) console.log(`case pleine en (${piece.x + c}, ${piece.y + r})`);
+  });
+});</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Quatre lignes <code>case pleine en (x, y)</code> : les quatre carrés du T, positionnés sur la grille. C'est exactement ce que fait le jeu pour dessiner une pièce et tester une collision.</div>
+        <h2>6. Réagir au clavier et au temps</h2>
+        <p>Un jeu doit réagir à des <em>événements</em>. On dit au navigateur : « quand telle chose arrive, appelle cette fonction ». Ces exemples ont besoin de la page web et ne peuvent pas tourner dans les bacs à sable ci-dessus ; vous les rencontrerez aux chapitres 4 et 6, voici simplement leur forme.</p>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">aperçu des chapitres 4 et 6</span></div><pre><code>// Réagir à une touche
+document.addEventListener('keydown', (event) =&gt; {
+  switch (event.code) {
+    case 'ArrowLeft':  /* déplacer à gauche */ break;
+    case 'ArrowRight': /* déplacer à droite */ break;
+  }
+});
+
+// Répéter une action à chaque image affichée par le navigateur (≈ 60 fois par seconde)
+function boucle(temps) {
+  // ... mettre le jeu à jour, puis dessiner ...
+  requestAnimationFrame(boucle);
+}
+requestAnimationFrame(boucle);</code></pre></div>
+        <p><code>switch</code> choisit une branche selon une valeur ; <code>break</code> termine la branche. Pour s'entraîner sans page web, simulons une touche :</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="20" aria-label="Code JavaScript modifiable">let x = 4;
+
+function toucheAppuyee(code) {
+  switch (code) {
+    case 'ArrowLeft':
+      x -= 1;
+      break;
+    case 'ArrowRight':
+      x += 1;
+      break;
+    default:
+      console.log('touche ignorée :', code);
+  }
+}
+
+toucheAppuyee('ArrowLeft');
+toucheAppuyee('ArrowLeft');
+toucheAppuyee('ArrowRight');
+toucheAppuyee('KeyQ');
+console.log('x vaut maintenant', x);</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>7. Lire les erreurs</h2>
+        <p>Quand le code contient une faute, le navigateur affiche une erreur dans la <strong>console</strong> (touche F12, onglet « Console ») avec le nom du problème et la ligne. Les trois plus fréquentes : <code>ReferenceError</code> (un nom qui n'existe pas, souvent une faute de frappe), <code>TypeError</code> (on utilise une valeur d'une façon impossible, par exemple lire <code>grille[25][0]</code> alors que la ligne 25 n'existe pas) et <code>SyntaxError</code> (une parenthèse ou une accolade oubliée). Lisez le message : il dit presque toujours où chercher.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="13" aria-label="Code JavaScript modifiable">const grille = [[0, 0], [0, 0]];
+
+try {
+  console.log(grille[5][0]);            // la ligne 5 n'existe pas
+} catch (erreur) {
+  console.log(erreur.name + ' : ' + erreur.message);
+}
+
+try {
+  console.log(scoree);                  // faute de frappe
+} catch (erreur) {
+  console.log(erreur.name + ' : ' + erreur.message);
+}</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Un <code>TypeError</code> (lire une propriété d'une valeur <code>undefined</code>) puis un <code>ReferenceError</code> (<code>scoree is not defined</code>). Votre console affichera les mêmes noms.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Corrigez chaque faute : remplacez <code>grille[5][0]</code> par <code>grille[1][0]</code> et <code>scoree</code> par <code>Math.max(1, 2)</code>. Plus aucune erreur ne doit s'afficher.</div>
+        <p>Vous avez maintenant tout ce qu'il faut. Direction le chapitre 1 : on crée les trois fichiers du projet.</p>
+        <div class="lesson-nav"><a class="btn btn-outline" href="../index.html">&larr; Sommaire</a><a class="btn btn-primary" href="01-mise-en-place.html">Chapitre 1 &rarr;</a></div>
+      </div>
+    </section>
+  
+</main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

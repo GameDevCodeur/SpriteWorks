@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>La balle : vecteurs vitesse et rebonds muraux · Pong en profondeur — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../pong-playground.css" />
+  <script src="../pong-playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 3 sur 6 · 35 min</span><h1>La balle : vecteurs vitesse et rebonds muraux</h1><p class="section-subtitle">Physique, collisions et IA</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Calculer un vecteur vitesse normalisé via <code>Math.cos</code> et <code>Math.sin</code></li><li>Gérer les rebonds élastiques sur les parois supérieure et inférieure</li><li>Repositionner la balle hors du mur pour éviter qu'elle ne reste coincée</li></ul></div>
+        <p>Si l'on choisissait des valeurs arbitraires pour <code>vx</code> et <code>vy</code>, la balle irait plus vite en diagonale qu'à l'horizontale (selon le théorème de Pythagore, $\sqrt{v_x^2 + v_y^2}$). En partant d'un <strong>angle</strong> $\theta$ et d'une vitesse scalaire $s$, on obtient $v_x = \cos(\theta) \cdot s$ et $v_y = \sin(\theta) \cdot s$ : la norme du vecteur reste strictement égale à $s$.</p>
+        <div class="pg-game">
+          <div class="pg-head">
+            <span>Étape exécutable &amp; modifiable <span class="pg-badge-sec">· Sandbox isolé &amp; Watchdog actif</span></span>
+            <span class="pg-buttons">
+              <button type="button" class="pg-run">&#9654; Exécuter</button>
+              <button type="button" class="pg-stop">&#9632; Arrêter</button>
+              <button type="button" class="pg-reset">Réinitialiser</button>
+            </span>
+          </div>
+          <div class="pg-workspace">
+            <textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript du jeu modifiable">const canvas = document.getElementById('pong');
+const ctx = canvas.getContext('2d');
+
+const ball = { x: canvas.width / 2, y: canvas.height / 2, r: 8, vx: 0, vy: 0, speed: 320 };
+
+function launchBall() {
+  ball.x = canvas.width / 2;
+  ball.y = canvas.height / 2;
+  const angle = (Math.random() * 0.8 - 0.4); // angle aléatoire entre -23° et +23°
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  ball.vx = Math.cos(angle) * ball.speed * dir;
+  ball.vy = Math.sin(angle) * ball.speed;
+}
+
+launchBall();
+let lastTime = 0;
+
+function update(dt) {
+  ball.x += ball.vx * dt;
+  ball.y += ball.vy * dt;
+
+  // Rebond plafond et plancher
+  if (ball.y - ball.r <= 0) {
+    ball.y = ball.r;
+    ball.vy = Math.abs(ball.vy);
+  } else if (ball.y + ball.r >= canvas.height) {
+    ball.y = canvas.height - ball.r;
+    ball.vy = -Math.abs(ball.vy);
+  }
+
+  // Remise au centre si sortie à gauche ou à droite
+  if (ball.x + ball.r < 0 || ball.x - ball.r > canvas.width) {
+    launchBall();
+  }
+}
+
+function render() {
+  ctx.fillStyle = '#0f161c';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function loop(timestamp) {
+  if (!lastTime) lastTime = timestamp;
+  const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+  lastTime = timestamp;
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);</textarea>
+            <div class="pg-stage"></div>
+          </div>
+          <div class="pg-out" aria-live="polite"></div>
+        </div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> La balle part du centre avec un angle aléatoire, rebondit proprement sur les bords haut et bas, puis se réinitialise lorsqu'elle franchit un côté.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Ajoutez un tableau <code>trail = []</code> qui mémorise les 8 dernières positions de la balle afin de dessiner une traînée dégradée derrière elle.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="02-raquettes-et-controles.html">&larr; Chapitre 2</a><a class="btn btn-primary" href="04-collisions-et-angles-de-rebond.html">Chapitre 4 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

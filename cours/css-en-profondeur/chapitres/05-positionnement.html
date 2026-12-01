@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 5 — Le positionnement · CSS — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 5 sur 10 · 25 min</span><h1>Le positionnement</h1><p class="section-subtitle">La mise en page : boîtes, positionnement, Flexbox et Grid</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Distinguer les cinq valeurs de <code>position</code></li><li>Superposer des éléments avec <code>z-index</code></li><li>Créer un en-tête collant</li></ul></div>
+        <p>Par défaut, les éléments se suivent dans le <strong>flux normal</strong> du document. La propriété <code>position</code> permet d'en sortir (ou de s'y ancrer différemment), toujours avec les décalages <code>top</code>, <code>right</code>, <code>bottom</code> et <code>left</code>.</p>
+        <h2>1. Les cinq valeurs de position</h2>
+        <ul class="plain"><li><strong>static</strong> : la valeur par défaut. Les décalages n'ont aucun effet.</li><li><strong>relative</strong> : l'élément reste dans le flux, mais peut être décalé par rapport à sa place d'origine. Surtout, il devient un <em>repère</em> pour ses enfants absolus.</li><li><strong>absolute</strong> : l'élément sort du flux et se place par rapport à son ancêtre positionné le plus proche (celui qui a une position autre que <code>static</code>).</li><li><strong>fixed</strong> : positionné par rapport à la <em>fenêtre</em> ; il ne bouge pas quand on défile (bouton « retour en haut », bandeau cookies).</li><li><strong>sticky</strong> : se comporte normalement puis « colle » en haut quand on atteint une limite en défilant.</li></ul>
+        <p>Le schéma classique : un parent en <code>position: relative</code> et un enfant en <code>position: absolute</code> pour placer un badge dans un coin.</p>
+        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>.produit {
+  position: relative;
+  width: 220px;
+  padding: 1rem;
+  border: 1px solid #d6e2dc;
+  border-radius: 10px;
+}
+.badge {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  background: #e06c75;
+  color: #fff;
+  font-size: 0.8rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;div class="produit"&gt;
+  &lt;span class="badge"&gt;Promo&lt;/span&gt;
+  &lt;h3&gt;Casque audio&lt;/h3&gt;
+  &lt;p&gt;Le badge est collé au coin supérieur droit de la carte.&lt;/p&gt;
+&lt;/div&gt;</code></pre></div>
+        <div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" title="Résultat de l'exemple" style="height:167px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
+.produit {
+  position: relative;
+  width: 220px;
+  padding: 1rem;
+  border: 1px solid #d6e2dc;
+  border-radius: 10px;
+}
+.badge {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  background: #e06c75;
+  color: #fff;
+  font-size: 0.8rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;produit&quot;&gt;
+  &lt;span class=&quot;badge&quot;&gt;Promo&lt;/span&gt;
+  &lt;h3&gt;Casque audio&lt;/h3&gt;
+  &lt;p&gt;Le badge est collé au coin supérieur droit de la carte.&lt;/p&gt;
+&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+        <h2>2. L'empilement : z-index</h2>
+        <p>Quand des éléments positionnés se chevauchent, <code>z-index</code> décide lequel passe devant : le plus grand nombre gagne. Ne tombez pas dans la course aux valeurs absurdes (<code>z-index: 99999</code>) : gardez une petite échelle cohérente (par exemple 1, 10, 100). Attention : <code>z-index</code> ne fonctionne que sur les éléments positionnés (ou dans un conteneur flex ou grid).</p>
+        <h2>3. Position sticky et débordement</h2>
+        <p>Avec <code>position: sticky; top: 0;</code>, un titre reste visible en haut de son conteneur pendant qu'on fait défiler le contenu. La propriété <code>overflow</code> (<code>visible</code>, <code>hidden</code>, <code>auto</code>, <code>scroll</code>) gère ce qui dépasse d'une boîte.</p>
+        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>.liste {
+  height: 170px;
+  overflow: auto;
+  border: 2px solid #2aa379;
+  border-radius: 8px;
+}
+.liste h4 {
+  position: sticky;
+  top: 0;
+  margin: 0;
+  padding: 0.4rem 0.8rem;
+  background: #2aa379;
+  color: #fff;
+}
+.liste p { margin: 0.6rem 0.8rem; }</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;div class="liste"&gt;
+  &lt;h4&gt;Lettre A&lt;/h4&gt;
+  &lt;p&gt;Abricot&lt;/p&gt;&lt;p&gt;Ananas&lt;/p&gt;&lt;p&gt;Avocat&lt;/p&gt;
+  &lt;h4&gt;Lettre B&lt;/h4&gt;
+  &lt;p&gt;Banane&lt;/p&gt;&lt;p&gt;Baie de goji&lt;/p&gt;&lt;p&gt;Brugnon&lt;/p&gt;
+  &lt;h4&gt;Lettre C&lt;/h4&gt;
+  &lt;p&gt;Cerise&lt;/p&gt;&lt;p&gt;Citron&lt;/p&gt;&lt;p&gt;Clémentine&lt;/p&gt;
+&lt;/div&gt;</code></pre></div>
+        <div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" title="Résultat de l'exemple" style="height:196px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
+.liste {
+  height: 170px;
+  overflow: auto;
+  border: 2px solid #2aa379;
+  border-radius: 8px;
+}
+.liste h4 {
+  position: sticky;
+  top: 0;
+  margin: 0;
+  padding: 0.4rem 0.8rem;
+  background: #2aa379;
+  color: #fff;
+}
+.liste p { margin: 0.6rem 0.8rem; }
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;liste&quot;&gt;
+  &lt;h4&gt;Lettre A&lt;/h4&gt;
+  &lt;p&gt;Abricot&lt;/p&gt;&lt;p&gt;Ananas&lt;/p&gt;&lt;p&gt;Avocat&lt;/p&gt;
+  &lt;h4&gt;Lettre B&lt;/h4&gt;
+  &lt;p&gt;Banane&lt;/p&gt;&lt;p&gt;Baie de goji&lt;/p&gt;&lt;p&gt;Brugnon&lt;/p&gt;
+  &lt;h4&gt;Lettre C&lt;/h4&gt;
+  &lt;p&gt;Cerise&lt;/p&gt;&lt;p&gt;Citron&lt;/p&gt;&lt;p&gt;Clémentine&lt;/p&gt;
+&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+        <div class="callout"><strong>À savoir.</strong> Un élément en <code>position: absolute</code> ou <code>fixed</code> sort du flux : il ne prend plus de place et le contenu suivant remonte. Si vous ne voyez pas votre élément, vérifiez qu'il n'est pas caché derrière un autre (<code>z-index</code>) ou coupé par un parent en <code>overflow: hidden</code>.</div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Le badge « Promo » déborde du coin de la carte. Dans la liste défilante, le titre de la lettre reste collé en haut pendant le défilement.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Réalisez un bouton « Retour en haut » fixé en bas à droite de la fenêtre : <code>position: fixed; bottom: 1rem; right: 1rem;</code>. Ajoutez un <code>z-index</code> pour qu'il passe devant le contenu.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="04-modele-de-boite.html">&larr; Chapitre 4</a><a class="btn btn-primary" href="06-flexbox.html">Chapitre 6 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

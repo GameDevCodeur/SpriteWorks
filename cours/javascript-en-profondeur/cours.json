@@ -1,0 +1,16 @@
+{
+  "title": "JavaScript en profondeur : maîtriser le langage de l'intérieur",
+  "level": "intermediate",
+  "description": "Maîtrisez JavaScript de l'intérieur : types et coercition, fonctions et closures, objets, prototypes et classes, asynchrone et event loop, DOM et événements, jusqu'à une application complète.",
+  "meta": [
+    "12 chapitres",
+    "6h 20",
+    "JavaScript ES6+"
+  ],
+  "syllabus": [
+    "Module 1 : Les fondations du langage",
+    "Module 2 : Les données et les objets",
+    "Module 3 : Erreurs et programmation asynchrone",
+    "Module 4 : JavaScript dans le navigateur"
+  ]
+}

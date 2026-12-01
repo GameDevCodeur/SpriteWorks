@@ -1,0 +1,18 @@
+{
+  "slug": "fondamentaux-jeux-2d",
+  "title": "Fondamentaux des jeux 2D",
+  "level": "beginner",
+  "description": "Comprenez les mécanismes essentiels derrière tout jeu vidéo : boucle principale, gestion du temps, déplacement fluide et collisions de base.",
+  "meta": [
+    "12 chapitres",
+    "4h 30",
+    "Projet inclus"
+  ],
+  "syllabus": [
+    "Module 1 : La boucle de jeu (Game Loop) et le Delta Time",
+    "Module 2 : Déplacement, vecteurs et entrées clavier",
+    "Module 3 : Gestion des spritesheets et animations",
+    "Module 4 : Détection de collisions AABB et score"
+  ],
+  "status": "coming-soon"
+}

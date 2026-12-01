@@ -1,0 +1,18 @@
+{
+  "slug": "game-feel-physique-unity",
+  "title": "Game Feel & Physique (Unity)",
+  "level": "intermediate",
+  "description": "Transformez un prototype rigide en une expérience de jeu nerveuse et précise grâce aux techniques des studios indépendants.",
+  "meta": [
+    "10 chapitres",
+    "5h 10",
+    "Unity / C#"
+  ],
+  "syllabus": [
+    "Module 1 : Contrôleur de plateforme sur mesure (Coyote Time, Jump Buffer)",
+    "Module 2 : Caméra dynamique, screen shake et hitstop",
+    "Module 3 : Particules et retours visuels",
+    "Module 4 : Profilage et fluidité"
+  ],
+  "status": "coming-soon"
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projet POO — Gestionnaire de Missions SpriteWorks</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="poo-app">
+    <header class="app-header">
+      <div>
+        <span class="kicker">POO ES6+ · HTML5 · CSS3</span>
+        <h1>Atelier de Missions (Architecture Objet)</h1>
+      </div>
+      <div id="stats" class="stats-pill">0 / 0 terminées</div>
+    </header>
+
+    <form id="missionForm" class="add-form">
+      <label class="sr-only" for="missionInput">Nouvelle mission</label>
+      <input id="missionInput" type="text" placeholder="Nouvelle mission (ex. Implémenter Strategy)..." required />
+      <select id="prioritySelect" aria-label="Priorité">
+        <option value="normal">Normale</option>
+        <option value="haute">Haute</option>
+      </select>
+      <button type="submit">Ajouter</button>
+    </form>
+
+    <div class="filters" role="group" aria-label="Filtres">
+      <button type="button" data-filter="all" class="active">Toutes</button>
+      <button type="button" data-filter="active">Actives</button>
+      <button type="button" data-filter="done">Terminées</button>
+    </div>
+
+    <ul id="missionList" class="mission-list"></ul>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

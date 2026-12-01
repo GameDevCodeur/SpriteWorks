@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 8 — Gérer les erreurs et déboguer · JavaScript — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../playground.css" />
+  <script src="../playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 8 sur 12 · 20 min</span><h1>Gérer les erreurs et déboguer</h1><p class="section-subtitle">Erreurs et programmation asynchrone</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Capturer et lancer des erreurs avec <code>try/catch/throw</code></li><li>Créer ses propres types d'erreurs</li><li>Utiliser les outils de débogage du navigateur</li></ul></div>
+        <p>Un programme robuste prévoit que les choses tournent mal : donnée invalide, réseau coupé, fichier absent. JavaScript gère cela avec les <strong>exceptions</strong>.</p>
+        <h2>1. try, catch, finally et throw</h2>
+        <p>Le code risqué se place dans un bloc <code>try</code>. Si une erreur est <em>lancée</em> (<code>throw</code>), l'exécution saute au bloc <code>catch</code>. Le bloc <code>finally</code> s'exécute <strong>toujours</strong>, qu'il y ait eu erreur ou non (idéal pour libérer une ressource). On peut lancer n'importe quelle valeur, mais on lance des objets <code>Error</code>, qui conservent la « pile d'appels ».</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="19" aria-label="Code JavaScript modifiable">function diviser(a, b) {
+  if (typeof a !== "number" || typeof b !== "number") {
+    throw new TypeError("diviser attend deux nombres");
+  }
+  if (b === 0) {
+    throw new RangeError("division par zéro");
+  }
+  return a / b;
+}
+
+for (const [a, b] of [[10, 2], [1, 0], ["x", 2]]) {
+  try {
+    console.log("résultat :", diviser(a, b));
+  } catch (erreur) {
+    console.log(erreur.name + " → " + erreur.message);
+  } finally {
+    console.log("(tentative terminée)");
+  }
+}</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>2. Les erreurs courantes à savoir lire</h2>
+        <ul class="plain"><li><code>ReferenceError</code> : variable inexistante (faute de frappe, hors portée, TDZ).</li><li><code>TypeError</code> : opération sur un type inadapté (appeler une non-fonction, lire une propriété de <code>undefined</code>).</li><li><code>SyntaxError</code> : code mal formé (accolade oubliée) ; JSON invalide.</li><li><code>RangeError</code> : valeur hors limite (tableau de taille négative, récursion infinie).</li></ul>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="16" aria-label="Code JavaScript modifiable">const essais = [
+  () =&gt; variableInconnue,
+  () =&gt; undefined.propriete,
+  () =&gt; (123)(),
+  () =&gt; new Array(-1),
+  () =&gt; JSON.parse("{pas du json}"),
+  () =&gt; { function boucle() { boucle(); } boucle(); },
+];
+
+for (const essai of essais) {
+  try {
+    essai();
+  } catch (e) {
+    console.log(e.name, "→", e.message);
+  }
+}</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>3. Créer ses propres erreurs</h2>
+        <p>Étendre <code>Error</code> permet de distinguer vos erreurs métier des erreurs techniques. L'option <code>cause</code> conserve l'erreur d'origine quand on en relance une plus parlante.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">class ErreurValidation extends Error {
+  constructor(champ, message) {
+    super(message);
+    this.name = "ErreurValidation";
+    this.champ = champ;
+  }
+}
+
+function lireAge(saisie) {
+  const age = Number(saisie);
+  if (Number.isNaN(age)) {
+    throw new ErreurValidation("age", `« ${saisie} » n'est pas un nombre`);
+  }
+  if (age &lt; 0 || age &gt; 150) {
+    throw new ErreurValidation("age", "l'âge doit être entre 0 et 150");
+  }
+  return age;
+}
+
+for (const saisie of ["25", "abc", "200"]) {
+  try {
+    console.log("âge valide :", lireAge(saisie));
+  } catch (e) {
+    if (e instanceof ErreurValidation) {
+      console.log(`Champ « ${e.champ} » : ${e.message}`);
+    } else {
+      throw e;                     // erreur inattendue : on la relance
+    }
+  }
+}
+
+try {
+  try { JSON.parse("{"); }
+  catch (e) { throw new Error("Chargement impossible", { cause: e }); }
+} catch (e) {
+  console.log(e.message, "← cause :", e.cause.name);
+}</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>4. Déboguer avec les outils du navigateur</h2>
+        <ul class="plain"><li><strong>Lisez le message d'erreur</strong> et sa ligne : la console indique le fichier et le numéro de ligne.</li><li><code>console.log</code>, mais aussi <code>console.error</code>, <code>console.warn</code> et <code>console.table(tableau)</code> (très pratique pour les listes d'objets) dans la vraie console du navigateur.</li><li>L'onglet <strong>Sources</strong> des DevTools : cliquez sur un numéro de ligne pour poser un <em>point d'arrêt</em> ; l'exécution s'y arrête et vous inspectez les variables, puis avancez pas à pas.</li><li>L'instruction <code>debugger;</code> dans le code provoque le même arrêt quand les DevTools sont ouverts.</li></ul>
+        <div class="callout"><strong>À savoir.</strong> N'attrapez pas une erreur pour la <em>cacher</em> (un <code>catch</code> vide est un piège : le bug devient invisible). Capturez uniquement ce que vous savez traiter, et laissez les autres erreurs remonter.</div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Chaque erreur a son nom et son message : <em>ReferenceError</em>, <em>TypeError</em>... Même la récursion infinie est interceptée (<em>RangeError : Maximum call stack size exceeded</em>).</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Écrivez <code>lireJSON(texte, parDefaut)</code> qui renvoie le résultat de <code>JSON.parse</code> ou, si le texte est invalide, la valeur par défaut. Testez avec <code>'{"a":1}'</code>, <code>'{'</code> et <code>''</code>.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="07-this-prototypes-classes.html">&larr; Chapitre 7</a><a class="btn btn-primary" href="09-asynchrone-et-event-loop.html">Chapitre 9 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

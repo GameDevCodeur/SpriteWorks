@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 7 — this, prototypes et classes · JavaScript — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../playground.css" />
+  <script src="../playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 7 sur 12 · 35 min</span><h1>this, prototypes et classes</h1><p class="section-subtitle">Les données et les objets</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Prévoir la valeur de <code>this</code> dans chaque situation</li><li>Comprendre la chaîne de prototypes</li><li>Écrire des classes avec héritage et champs privés</li></ul></div>
+        <h2>1. this : qui appelle ?</h2>
+        <p>Le mot-clé <code>this</code> n'est pas défini là où la fonction est <em>écrite</em>, mais là où elle est <em>appelée</em>. Les règles, par ordre de priorité :</p>
+        <ul class="plain"><li><strong><code>new Fonction()</code></strong> : <code>this</code> est le nouvel objet créé.</li><li><strong>Liaison explicite</strong> : <code>f.call(obj)</code>, <code>f.apply(obj)</code> ou <code>f.bind(obj)</code> fixent <code>this</code> à <code>obj</code>.</li><li><strong>Appel comme méthode</strong> <code>obj.f()</code> : <code>this</code> est <code>obj</code>.</li><li><strong>Appel simple</strong> <code>f()</code> : <code>this</code> est <code>undefined</code> en mode strict (l'objet global sinon).</li><li><strong>Fonction fléchée</strong> : pas de <code>this</code> propre, elle utilise celui de la portée qui l'entoure (lexical).</li></ul>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="21" aria-label="Code JavaScript modifiable">"use strict";
+const joueur = {
+  nom: "Zoé",
+  dire() {
+    console.log("Je suis " + this.nom);
+  },
+};
+
+joueur.dire();                       // this = joueur
+
+const detachee = joueur.dire;        // on récupère la fonction seule...
+try {
+  detachee();                        // ... this est perdu !
+} catch (erreur) {
+  console.log("Erreur :", erreur.message);
+}
+
+const liee = joueur.dire.bind(joueur);   // bind fixe this définitivement
+liee();
+
+joueur.dire.call({ nom: "Autre objet" }); // call choisit this à l'appel</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <p>Les fonctions fléchées règlent le problème classique des callbacks : elles <em>héritent</em> du <code>this</code> de l'endroit où elles sont définies.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="17" aria-label="Code JavaScript modifiable">const minuteur = {
+  secondes: 0,
+  demarrerMalAvise() {
+    setTimeout(function () {
+      // this n'est PAS minuteur ici
+      console.log("function :", this === minuteur);
+    }, 10);
+  },
+  demarrer() {
+    setTimeout(() =&gt; {
+      this.secondes++;                  // this = minuteur (hérité)
+      console.log("flèche :", this === minuteur, this.secondes);
+    }, 20);
+  },
+};
+minuteur.demarrerMalAvise();
+minuteur.demarrer();</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>2. Les prototypes</h2>
+        <p>JavaScript n'a pas d'héritage de classes « à l'ancienne » : chaque objet possède un lien interne vers un autre objet, son <strong>prototype</strong>. Quand on lit une propriété absente de l'objet, le moteur la cherche dans son prototype, puis dans le prototype du prototype... jusqu'à <code>null</code> : c'est la <strong>chaîne de prototypes</strong>. Les méthodes d'un tableau, par exemple, vivent sur <code>Array.prototype</code>.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="21" aria-label="Code JavaScript modifiable">function Animal(nom) {
+  this.nom = nom;
+}
+Animal.prototype.parler = function () {     // partagée par toutes les instances
+  return this.nom + " fait du bruit";
+};
+
+const rex = new Animal("Rex");
+console.log(rex.parler());
+console.log(Object.getPrototypeOf(rex) === Animal.prototype);
+console.log(rex.hasOwnProperty("nom"), rex.hasOwnProperty("parler"), "parler" in rex);
+
+// Créer un objet avec un prototype choisi
+const vehicule = { rouler() { return this.nom + " roule"; } };
+const velo = Object.create(vehicule);
+velo.nom = "Vélo";
+console.log(velo.rouler());
+
+// La chaîne se termine à Object.prototype puis null
+console.log(Object.getPrototypeOf(Object.getPrototypeOf(rex)) === Object.prototype);
+console.log([].__proto__ === Array.prototype);</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>3. Les classes</h2>
+        <p>La syntaxe <code>class</code> (ES6) est une écriture plus lisible de ce mécanisme de prototypes : les méthodes sont placées sur le prototype, <code>extends</code> relie deux prototypes et <code>super</code> appelle le parent. Les champs précédés de <code>#</code> sont <strong>privés</strong> (vraiment inaccessibles de l'extérieur), et <code>static</code> définit un membre de la classe elle-même.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">class Personnage {
+  #pointsDeVie;                 // champ privé
+  static compteur = 0;          // membre de la classe
+
+  constructor(nom, pv) {
+    this.nom = nom;
+    this.#pointsDeVie = pv;
+    Personnage.compteur++;
+  }
+
+  get pv() { return this.#pointsDeVie; }          // accesseur (getter)
+
+  subirDegats(n) {
+    this.#pointsDeVie = Math.max(0, this.#pointsDeVie - n);
+    return this;                                   // pour enchaîner les appels
+  }
+
+  toString() { return `${this.nom} (${this.#pointsDeVie} PV)`; }
+}
+
+class Guerrier extends Personnage {
+  constructor(nom) {
+    super(nom, 150);                               // appelle le constructeur parent
+  }
+  subirDegats(n) {
+    return super.subirDegats(n / 2);               // le guerrier encaisse mieux
+  }
+}
+
+const g = new Guerrier("Brann");
+g.subirDegats(40).subirDegats(20);
+console.log(String(g), g.pv);
+console.log(g instanceof Guerrier, g instanceof Personnage);
+console.log(Personnage.compteur);
+console.log(typeof Personnage);         // function : une classe EST une fonction
+// console.log(g.#pointsDeVie);   // SyntaxError : un champ privé n'est accessible que dans la classe</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <div class="callout"><strong>À savoir.</strong> <strong>Une classe n'est pas toujours nécessaire.</strong> Beaucoup de code JavaScript moderne utilise de simples objets et fonctions, ou des « fabriques » (factory functions) basées sur les closures. Choisissez les classes quand vous modélisez des entités avec un état et un comportement partagés (personnages, composants...).</div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Dans le premier exemple, la fonction détachée perd son <code>this</code> et déclenche une erreur ; avec <code>bind</code> elle fonctionne. Le Guerrier ne perd que 30 points de vie (20 + 10) : 150 − 30 = 120.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Ajoutez à <code>Personnage</code> une méthode statique <code>comparer(a, b)</code> renvoyant le personnage ayant le plus de points de vie, et créez une classe <code>Mage</code> avec un champ privé <code>#mana</code> et une méthode <code>lancerSort()</code> qui le consomme.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="06-objets-json-map-set.html">&larr; Chapitre 6</a><a class="btn btn-primary" href="08-erreurs-et-debogage.html">Chapitre 8 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

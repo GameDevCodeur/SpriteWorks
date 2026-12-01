@@ -1,0 +1,18 @@
+{
+  "slug": "moteur-sprites-cpp-sdl2",
+  "title": "Moteur de sprites en C++ / SDL2",
+  "level": "intermediate",
+  "description": "Passez sous le capot : codez votre propre architecture de moteur 2D en C++ moderne, sans moteur prêt à l'emploi.",
+  "meta": [
+    "18 chapitres",
+    "8h 15",
+    "C++17 / SDL2"
+  ],
+  "syllabus": [
+    "Module 1 : Initialisation SDL2 et gestion mémoire RAII",
+    "Module 2 : Architecture Entity-Component-System (ECS)",
+    "Module 3 : Caméra 2D et parallaxe",
+    "Module 4 : Optimisation du rendu par lots"
+  ],
+  "status": "coming-soon"
+}

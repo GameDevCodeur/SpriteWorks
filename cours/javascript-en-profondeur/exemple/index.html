@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ma liste de tâches</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <h1>Ma liste de tâches</h1>
+
+    <form id="form" class="form">
+      <input id="input" type="text" placeholder="Nouvelle tâche…" autocomplete="off" required aria-label="Nouvelle tâche">
+      <button type="submit">Ajouter</button>
+    </form>
+
+    <ul id="list" class="list"></ul>
+    <p id="count" class="count"></p>
+    <button id="clear" class="clear" type="button">Supprimer les tâches terminées</button>
+  </main>
+
+  <script src="app.js" defer></script>
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+</body>
+</html>

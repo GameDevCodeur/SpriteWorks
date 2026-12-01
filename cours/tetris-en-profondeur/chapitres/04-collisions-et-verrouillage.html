@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 4 — Collisions, chute et verrouillage · Tetris — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <script>window.SW_MODULE = 2; window.SW_MODULE_TITLE = "Pièces, collisions et rotations";</script>
+  <script src="../gate.js" defer></script>
+  <link rel="stylesheet" href="../playground.css" />
+  <link rel="stylesheet" href="../live.css" />
+  <script src="../playground.js" defer></script>
+  <script src="../quiz.js" defer></script>
+  <script src="../live.js" defer></script>
+  <script src="../progress.js" defer></script>
+  <script src="../autosave.js" defer></script>
+  <script src="../stepper.js" defer></script>
+  <script src="../sandbox.js" defer></script>
+  <script src="../classdiag.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 4 sur 20 · 51 min</span><h1>Collisions, chute et verrouillage</h1><p class="section-subtitle">Pièces, collisions et rotations</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Écrire la fonction de collision, cœur du jeu</li><li>Calculer la distance de chute directe</li><li>Fusionner une pièce dans le plateau</li></ul></div>
+        <p>Toute la mécanique de Tetris repose sur une seule question, posée des dizaines de fois par seconde : <strong>« cette pièce, si je la déplace ici, rentre-t-elle ? »</strong> La réponse est la fonction <code>collides(board, piece, dx, dy, matrix)</code>.</p>
+        <h2>1. La fonction de collision</h2>
+        <p>Elle ne modifie rien : elle <strong>teste</strong> une position hypothétique. On parcourt les cases occupées de la matrice, on calcule leur position sur le plateau (en y ajoutant le décalage <code>dx</code>, <code>dy</code> demandé) et on répond « oui, collision » dans trois cas : mur gauche ou droit (<code>x &lt; 0</code> ou <code>x &gt;= COLS</code>), sol (<code>y &gt;= ROWS</code>), case déjà occupée. Une case située <em>au-dessus</em> du plateau (<code>y &lt; 0</code>) est libre : les pièces apparaissent à la limite haute.</p>
+        <figure class="diagram"><svg viewBox="0 0 760 300" role="img" aria-label="collides : pour chaque case pleine, quatre questions" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs><marker id="a8m2aa379" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2aa379"/></marker><marker id="a8me57373" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e57373"/></marker><marker id="a8m8aa096" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8aa096"/></marker></defs><rect width="760" height="300" rx="10" fill="#0f1411"/><rect x="20" y="110" width="150" height="70" rx="6" fill="#161d19" stroke="#61afef" stroke-width="1.5"/><text x="95.0" y="141.0" font-size="14" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Case pleine</text><text x="95.0" y="159.0" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">x = piece.x + c + dx</text><rect x="220" y="105" width="150" height="80" rx="8" fill="#161d19" stroke="#e5c07b" stroke-width="1.5"/><text x="295" y="138" font-size="12" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">x &lt; 0 ou x ≥ COLS ?</text><text x="295" y="160" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">→ mur</text><line x1="170" y1="145" x2="220" y2="145" stroke="#8aa096" stroke-width="2" marker-end="url(#a8m8aa096)"/><line x1="295" y1="105" x2="295" y2="70" stroke="#e57373" stroke-width="2" marker-end="url(#a8me57373)"/><text x="295" y="60" font-size="12" fill="#e57373" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">OUI → collision</text><rect x="390" y="105" width="150" height="80" rx="8" fill="#161d19" stroke="#e5c07b" stroke-width="1.5"/><text x="465" y="138" font-size="12" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">y ≥ ROWS ?</text><text x="465" y="160" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">→ sol</text><line x1="380" y1="145" x2="390" y2="145" stroke="#8aa096" stroke-width="2" marker-end="url(#a8m8aa096)"/><line x1="465" y1="105" x2="465" y2="70" stroke="#e57373" stroke-width="2" marker-end="url(#a8me57373)"/><text x="465" y="60" font-size="12" fill="#e57373" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">OUI → collision</text><rect x="560" y="105" width="150" height="80" rx="8" fill="#161d19" stroke="#e5c07b" stroke-width="1.5"/><text x="635" y="138" font-size="12" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">y ≥ 0 et board[y][x] ?</text><text x="635" y="160" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">→ case occupée</text><line x1="550" y1="145" x2="560" y2="145" stroke="#8aa096" stroke-width="2" marker-end="url(#a8m8aa096)"/><line x1="635" y1="105" x2="635" y2="70" stroke="#e57373" stroke-width="2" marker-end="url(#a8me57373)"/><text x="635" y="60" font-size="12" fill="#e57373" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">OUI → collision</text><rect x="560" y="215" width="190" height="60" rx="8" fill="#161d19" stroke="#2aa379" stroke-width="1.5"/><text x="655" y="240" font-size="12.5" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Aucune case ne gêne</text><text x="655" y="260" font-size="12" fill="#2aa379" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">→ pas de collision (false)</text><path d="M635,185 Q635,205 655,213" stroke="#2aa379" stroke-width="1.5" fill="none" marker-end="url(#a8m2aa379)"/><text x="300" y="240" font-size="12" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Note : une case au-dessus du plateau (y &lt; 0) est libre.</text><text x="300" y="262" font-size="12" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Le décalage (dx, dy) permet de tester une position sans bouger la pièce.</text></svg><figcaption><strong>Schéma.</strong> La fonction de collision pose trois questions sur chaque case pleine (mur, sol, case occupée). Une seule réponse « oui » suffit pour répondre « collision ».</figcaption></figure>
+        <p>Le paramètre <code>matrix</code> (par défaut celle de la pièce) permet de tester une <em>rotation</em> avant de l'appliquer : indispensable au chapitre suivant. Quand une pièce est posée, <code>merge</code> écrit ses quatre cases dans le plateau : elles font alors partie du décor.</p>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">// ── Code des chapitres précédents (inchangé) ──
+const COLS = 10, ROWS = 8;       // plateau réduit pour l'affichage
+
+// Une matrice ROWS x COLS : null = case vide, sinon la lettre de la pièce.
+function createBoard() {
+  return Array.from({ length: ROWS }, () =&gt; Array(COLS).fill(null));
+}
+
+const SHAPES = {
+  I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+  O: [[1, 1], [1, 1]],
+  T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+  S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+  Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+  J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+  L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+};
+const TYPES = Object.keys(SHAPES);
+
+// Rotation horaire : transposer, puis inverser chaque ligne.
+function rotateCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse()); }
+function rotateCCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[row.length - 1 - c])); }
+
+function createPiece(type) {
+  const matrix = SHAPES[type].map((row) =&gt; [...row]);
+  const firstRow = matrix.findIndex((row) =&gt; row.some(Boolean));
+  return {
+    type, matrix, rotation: 0,
+    x: Math.floor((COLS - matrix[0].length) / 2),   // centrée
+    y: -firstRow,                                    // la première ligne pleine est sur la ligne 0
+  };
+}
+
+// La pièce, décalée de (dx, dy), touche-t-elle un mur, le sol ou une case occupée ?
+function collides(board, piece, dx = 0, dy = 0, matrix = piece.matrix) {
+  for (let r = 0; r &lt; matrix.length; r++) {
+    for (let c = 0; c &lt; matrix[r].length; c++) {
+      if (!matrix[r][c]) continue;
+      const x = piece.x + c + dx;
+      const y = piece.y + r + dy;
+      if (x &lt; 0 || x &gt;= COLS || y &gt;= ROWS) return true;   // murs et sol
+      if (y &gt;= 0 &amp;&amp; board[y][x]) return true;             // (au-dessus du plateau : libre)
+    }
+  }
+  return false;
+}
+
+// Écrit les cases de la pièce dans le plateau.
+function merge(board, piece) {
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    const y = piece.y + r;
+    if (value &amp;&amp; y &gt;= 0) board[y][piece.x + c] = piece.type;
+  }));
+}
+
+function toAscii(board, piece) {
+  const rows = board.map((row) =&gt; row.map((cell) =&gt; cell ?? '.'));
+  if (piece) piece.matrix.forEach((row, r) =&gt; row.forEach((v, c) =&gt; {
+    const y = piece.y + r, x = piece.x + c;
+    if (v &amp;&amp; y &gt;= 0 &amp;&amp; y &lt; ROWS &amp;&amp; x &gt;= 0 &amp;&amp; x &lt; COLS) rows[y][x] = piece.type.toLowerCase();
+  }));
+  return rows.map((row) =&gt; row.join('')).join('\n');
+}
+
+function assertEqual(actual, expected, name) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  console.log((ok ? '✔ ' : '✘ ') + name + (ok ? '' : ' — obtenu ' + JSON.stringify(actual) + ', attendu ' + JSON.stringify(expected)));
+}
+
+// ── Nouveau : à vous de jouer ──
+const board = createBoard();
+for (let x = 2; x &lt;= 6; x++) board[7][x] = 'I';          // un sol partiel en bas
+
+const piece = createPiece('T');                           // apparaît en haut, centrée
+console.log(toAscii(board, piece));
+console.log('chevauche ?', collides(board, piece));
+
+// Les bords : jusqu'où peut-on aller à gauche ?
+let left = 0;
+while (!collides(board, piece, left - 1, 0)) left--;
+console.log('décalage maximal à gauche :', left);
+
+// Distance de chute directe (hard drop) : on descend tant que ça rentre
+function dropDistance(board, piece) {
+  let d = 0;
+  while (!collides(board, piece, 0, d + 1)) d++;
+  return d;
+}
+const d = dropDistance(board, piece);
+console.log('distance de chute :', d);
+
+piece.y += d;
+console.log(toAscii(board, piece));
+merge(board, piece);                                      // on la fige dans le plateau
+console.log(toAscii(board));
+assertEqual(collides(board, piece), true, 'la pièce posée recouvre ses propres cases');</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <p>Observez comment la distance de chute se déduit de <code>collides</code> seule : aucune règle spéciale pour le sol ou les piles de blocs. C'est l'élégance de cette conception : <strong>une seule fonction répond à toutes les questions de placement</strong>.</p>
+        <figure class="diagram"><svg viewBox="0 0 760 300" role="img" aria-label="Distance de chute : on descend tant que la case suivante est libre" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs><marker id="a9me5c07b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e5c07b"/></marker></defs><rect width="760" height="300" rx="10" fill="#0f1411"/><rect x="60" y="30" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="86" y="30" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="112" y="30" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="138" y="30" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="164" y="30" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="190" y="30" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="216" y="30" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="242" y="30" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="268" y="30" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="294" y="30" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="60" y="56" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="86" y="56" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="112" y="56" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="138" y="56" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="164" y="56" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="190" y="56" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="216" y="56" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="242" y="56" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="268" y="56" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="294" y="56" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="60" y="82" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="86" y="82" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="112" y="82" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="138" y="82" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="164" y="82" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="190" y="82" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="216" y="82" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="242" y="82" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="268" y="82" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="294" y="82" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="60" y="108" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="86" y="108" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="112" y="108" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="138" y="108" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="164" y="108" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="190" y="108" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="216" y="108" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="242" y="108" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="268" y="108" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="294" y="108" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="60" y="134" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="86" y="134" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="112" y="134" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="138" y="134" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="164" y="134" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="190" y="134" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="216" y="134" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="242" y="134" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="268" y="134" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="294" y="134" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="60" y="160" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="86" y="160" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="112" y="160" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="138" y="160" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="164" y="160" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="190" y="160" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="216" y="160" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="242" y="160" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="268" y="160" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="294" y="160" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="60" y="186" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="86" y="186" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="112" y="186" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="138" y="186" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="164" y="186" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="190" y="186" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="216" y="186" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="242" y="186" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="268" y="186" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="294" y="186" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="60" y="212" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="86" y="212" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="112" y="212" width="26" height="26" rx="2" fill="#4dd0e1" stroke="#2f3d36" stroke-width="1"/><rect x="138" y="212" width="26" height="26" rx="2" fill="#4dd0e1" stroke="#2f3d36" stroke-width="1"/><rect x="164" y="212" width="26" height="26" rx="2" fill="#4dd0e1" stroke="#2f3d36" stroke-width="1"/><rect x="190" y="212" width="26" height="26" rx="2" fill="#4dd0e1" stroke="#2f3d36" stroke-width="1"/><rect x="216" y="212" width="26" height="26" rx="2" fill="#4dd0e1" stroke="#2f3d36" stroke-width="1"/><rect x="242" y="212" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="268" y="212" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="294" y="212" width="26" height="26" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="164" y="30" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1" opacity="1"/><rect x="138" y="56" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1" opacity="1"/><rect x="164" y="56" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1" opacity="1"/><rect x="190" y="56" width="26" height="26" rx="2" fill="#ba68c8" stroke="#2f3d36" stroke-width="1" opacity="1"/><rect x="164" y="160" width="26" height="26" rx="2" fill="#ba68c8" stroke="#ba68c8" stroke-width="1" stroke-dasharray="3 2" opacity="0.3"/><rect x="138" y="186" width="26" height="26" rx="2" fill="#ba68c8" stroke="#ba68c8" stroke-width="1" stroke-dasharray="3 2" opacity="0.3"/><rect x="164" y="186" width="26" height="26" rx="2" fill="#ba68c8" stroke="#ba68c8" stroke-width="1" stroke-dasharray="3 2" opacity="0.3"/><rect x="190" y="186" width="26" height="26" rx="2" fill="#ba68c8" stroke="#ba68c8" stroke-width="1" stroke-dasharray="3 2" opacity="0.3"/><line x1="177" y1="82" x2="177" y2="158" stroke="#e5c07b" stroke-width="2" marker-end="url(#a9me5c07b)"/><text x="346" y="108" font-size="18" fill="#e5c07b" text-anchor="start" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">d = 5</text><text x="346" y="139.2" font-size="11.5" fill="#d8e6df" text-anchor="start" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">while (!collides(board, piece, 0, d + 1)) d++;</text><text x="346" y="170.4" font-size="12" fill="#8aa096" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Aucune règle spéciale pour le sol :</text><text x="346" y="196.4" font-size="12" fill="#8aa096" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">collides répond à tout.</text></svg><figcaption><strong>Schéma.</strong> La chute directe consiste à descendre tant que <code>collides</code> répond « non » : ici 5 lignes. La pièce en pointillés montre la position d'arrivée.</figcaption></figure>
+        <h2>2. Gravité, déplacements et verrouillage</h2>
+        <p>Une pièce suit un cycle : elle <em>tombe</em> d'une ligne à intervalles réguliers tant que <code>collides(board, piece, 0, 1)</code> est faux. Quand elle ne peut plus descendre, elle est <em>posée</em> : on la fusionne dans le plateau (<code>merge</code>) et la suivante apparaît. Si la nouvelle pièce collisionne dès son apparition, la partie est perdue (« top out »). Ici, une version rudimentaire avec <code>setInterval</code> : au chapitre 7 nous la remplacerons par une vraie boucle de jeu.</p>
+        <figure class="diagram"><svg viewBox="0 0 760 240" role="img" aria-label="Cycle de vie d'une pièce" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs><marker id="a10m2aa379" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2aa379"/></marker><marker id="a10me5c07b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e5c07b"/></marker></defs><rect width="760" height="240" rx="10" fill="#0f1411"/><rect x="20" y="30" width="170" height="70" rx="6" fill="#161d19" stroke="#2aa379" stroke-width="1.5"/><text x="105.0" y="61.0" font-size="14" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Apparition</text><text x="105.0" y="79.0" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">spawn()</text><rect x="200" y="30" width="170" height="70" rx="6" fill="#161d19" stroke="#2aa379" stroke-width="1.5"/><text x="285.0" y="61.0" font-size="14" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Chute</text><text x="285.0" y="79.0" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">gravité + joueur</text><rect x="380" y="30" width="170" height="70" rx="6" fill="#161d19" stroke="#2aa379" stroke-width="1.5"/><text x="465.0" y="61.0" font-size="14" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Posée</text><text x="465.0" y="79.0" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">ne peut plus descendre</text><rect x="560" y="30" width="170" height="70" rx="6" fill="#161d19" stroke="#2aa379" stroke-width="1.5"/><text x="645.0" y="61.0" font-size="14" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">Verrouillée</text><text x="645.0" y="79.0" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">merge + lignes</text><line x1="190" y1="65" x2="200" y2="65" stroke="#2aa379" stroke-width="2" marker-end="url(#a10m2aa379)"/><line x1="370" y1="65" x2="380" y2="65" stroke="#2aa379" stroke-width="2" marker-end="url(#a10m2aa379)"/><line x1="550" y1="65" x2="560" y2="65" stroke="#2aa379" stroke-width="2" marker-end="url(#a10m2aa379)"/><path d="M645,100 Q645,145 105,145 Q105,125 105,102" stroke="#e5c07b" stroke-width="1.8" fill="none" marker-end="url(#a10me5c07b)"/><text x="380" y="138" font-size="12" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">pièce suivante</text><rect x="120" y="170" width="520" height="50" rx="8" fill="#161d19" stroke="#e57373" stroke-width="1.5"/><text x="380" y="192" font-size="12" fill="#d8e6df" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Si la nouvelle pièce touche déjà un bloc dès l'apparition :</text><text x="380" y="210" font-size="12.5" fill="#e57373" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">GAME OVER (« top out »)</text></svg><figcaption><strong>Schéma.</strong> Le cycle d'une pièce, de son apparition à son verrouillage. Si la nouvelle pièce touche déjà un bloc, la partie est perdue.</figcaption></figure>
+        <div class="lv" data-shell="board" data-stage="4"><div class="lv-head"><span>Essayez : modifiez le code puis exécutez (Ctrl + Entrée)</span><span class="lv-buttons"><button type="button" class="lv-run">&#9654; Exécuter</button><button type="button" class="lv-stop">&#9632; Arrêter</button><button type="button" class="lv-reset">Réinitialiser</button></span></div><textarea class="lv-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="24" aria-label="Code JavaScript modifiable">// ── Configuration ──
+const COLS = 10;       // colonnes du plateau
+const ROWS = 20;       // lignes visibles
+const CELL = 24;       // taille d'une case en pixels
+
+const COLORS = {
+  I: '#4dd0e1', O: '#ffd54f', T: '#ba68c8', S: '#81c784',
+  Z: '#e57373', J: '#64b5f6', L: '#ffb74d',
+};
+
+// ── Le canvas ──
+const $ = (id) =&gt; document.getElementById(id);
+
+// Prépare un canvas net sur les écrans haute densité : la taille interne est
+// multipliée par devicePixelRatio, la taille affichée (CSS) ne change pas.
+function setupCanvas(canvas, cols, rows, cell) {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = cols * cell * dpr;
+  canvas.height = rows * cell * dpr;
+  canvas.style.width = cols * cell + 'px';
+  canvas.style.height = rows * cell + 'px';
+  const context = canvas.getContext('2d');
+  context.scale(dpr, dpr);
+  return context;
+}
+
+const canvas = $('board');
+const ctx = setupCanvas(canvas, COLS, ROWS, CELL);
+
+// ── Le plateau ──
+// Une matrice ROWS x COLS : null = case vide, sinon la lettre de la pièce.
+function createBoard() {
+  return Array.from({ length: ROWS }, () =&gt; Array(COLS).fill(null));
+}
+
+// ── Dessin du plateau ──
+function drawCell(context, x, y, color, size = CELL) {
+  const px = x * size, py = y * size;
+  context.fillStyle = color;
+  context.fillRect(px, py, size, size);
+  context.fillStyle = 'rgba(255, 255, 255, 0.3)';          // reflet en haut
+  context.fillRect(px, py, size, 3);
+  context.fillStyle = 'rgba(0, 0, 0, 0.3)';                // ombre en bas
+  context.fillRect(px, py + size - 3, size, 3);
+}
+
+function drawBoard(board) {
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';           // la grille
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 1; x &lt; COLS; x++) { ctx.moveTo(x * CELL + 0.5, 0); ctx.lineTo(x * CELL + 0.5, ROWS * CELL); }
+  for (let y = 1; y &lt; ROWS; y++) { ctx.moveTo(0, y * CELL + 0.5); ctx.lineTo(COLS * CELL, y * CELL + 0.5); }
+  ctx.stroke();
+
+  for (let y = 0; y &lt; ROWS; y++)
+    for (let x = 0; x &lt; COLS; x++)
+      if (board[y][x]) drawCell(ctx, x, y, COLORS[board[y][x]]);
+}
+
+// ── Les tétrominos ──
+const SHAPES = {
+  I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+  O: [[1, 1], [1, 1]],
+  T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+  S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+  Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+  J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+  L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+};
+const TYPES = Object.keys(SHAPES);
+
+// Rotation horaire : transposer, puis inverser chaque ligne.
+function rotateCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse()); }
+function rotateCCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[row.length - 1 - c])); }
+
+function createPiece(type) {
+  const matrix = SHAPES[type].map((row) =&gt; [...row]);
+  const firstRow = matrix.findIndex((row) =&gt; row.some(Boolean));
+  return {
+    type, matrix, rotation: 0,
+    x: Math.floor((COLS - matrix[0].length) / 2),   // centrée
+    y: -firstRow,                                    // la première ligne pleine est sur la ligne 0
+  };
+}
+
+// ── Dessin d'une pièce ──
+function drawPiece(piece, context = ctx, size = CELL, offsetX = 0, offsetY = 0, alpha = 1) {
+  context.globalAlpha = alpha;
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    if (value) drawCell(context, piece.x + c + offsetX, piece.y + r + offsetY, COLORS[piece.type], size);
+  }));
+  context.globalAlpha = 1;
+}
+
+// ▼▼ NOUVEAU : Collisions et fusion ▼▼
+// La pièce, décalée de (dx, dy), touche-t-elle un mur, le sol ou une case occupée ?
+function collides(board, piece, dx = 0, dy = 0, matrix = piece.matrix) {
+  for (let r = 0; r &lt; matrix.length; r++) {
+    for (let c = 0; c &lt; matrix[r].length; c++) {
+      if (!matrix[r][c]) continue;
+      const x = piece.x + c + dx;
+      const y = piece.y + r + dy;
+      if (x &lt; 0 || x &gt;= COLS || y &gt;= ROWS) return true;   // murs et sol
+      if (y &gt;= 0 &amp;&amp; board[y][x]) return true;             // (au-dessus du plateau : libre)
+    }
+  }
+  return false;
+}
+
+// Écrit les cases de la pièce dans le plateau.
+function merge(board, piece) {
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    const y = piece.y + r;
+    if (value &amp;&amp; y &gt;= 0) board[y][piece.x + c] = piece.type;
+  }));
+}
+
+// ▼▼ MODIFIÉ : Programme de démonstration (remplace la version précédente) ▼▼
+let board = createBoard();
+const randomType = () =&gt; TYPES[Math.floor(Math.random() * TYPES.length)];
+let piece = createPiece(randomType());
+
+function nextPiece() {
+  piece = createPiece(randomType());
+  if (collides(board, piece)) board = createBoard();      // plateau plein : on recommence
+}
+
+function step() {                                          // un « tic » de gravité
+  if (!collides(board, piece, 0, 1)) piece.y++;
+  else { merge(board, piece); nextPiece(); }
+}
+
+function render() { drawBoard(board); drawPiece(piece); }
+
+setInterval(() =&gt; { step(); render(); }, 400);
+
+document.addEventListener('keydown', (e) =&gt; {
+  if (e.code === 'ArrowLeft' &amp;&amp; !collides(board, piece, -1, 0)) piece.x--;
+  else if (e.code === 'ArrowRight' &amp;&amp; !collides(board, piece, 1, 0)) piece.x++;
+  else if (e.code === 'ArrowDown' &amp;&amp; !collides(board, piece, 0, 1)) piece.y++;
+  else if (e.code === 'Space') { while (!collides(board, piece, 0, 1)) piece.y++; }
+  else return;
+  e.preventDefault();
+  render();
+});
+render();
+</textarea><div class="lv-stage"></div><div class="lv-status" role="status"></div></div>
+        <div class="walk"><h3>Le code expliqué</h3><p class="walk-intro">Parcourez, section par section, les parties apparues ou modifiées dans ce chapitre (elles sont signalées par un commentaire dans l'éditeur ci-dessus). Chaque extrait est suivi de son explication.</p><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Collisions et fusion</summary><div class="walk-step"><pre><code>function collides(board, piece, dx = 0, dy = 0, matrix = piece.matrix) {
+  for (let r = 0; r &lt; matrix.length; r++) {</code></pre><p>La fonction <strong>teste</strong> sans rien modifier : <code>dx</code> et <code>dy</code> sont un décalage hypothétique, et <code>matrix</code> peut être une version tournée de la pièce (utile pour les rotations).</p></div><div class="walk-step"><pre><code>      const x = piece.x + c + dx;
+      const y = piece.y + r + dy;</code></pre><p>Position de la case sur le plateau : coin de la boîte + position dans la boîte + décalage demandé.</p></div><div class="walk-step"><pre><code>      if (x &lt; 0 || x &gt;= COLS || y &gt;= ROWS) return true;   // murs et sol</code></pre><p>Mur gauche, mur droit ou sol : collision. Le plafond n'est volontairement pas testé : une pièce peut dépasser en haut.</p></div><div class="walk-step"><pre><code>      if (y &gt;= 0 &amp;&amp; board[y][x]) return true;             // (au-dessus du plateau : libre)</code></pre><p>Case déjà occupée : collision. Le <code>y &gt;= 0</code> évite de lire <code>board[-1]</code>, qui n'existe pas.</p></div><div class="walk-step"><pre><code>function merge(board, piece) {
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    const y = piece.y + r;
+    if (value &amp;&amp; y &gt;= 0) board[y][piece.x + c] = piece.type;
+  }));</code></pre><p>Quand la pièce est posée, on recopie ses cases dans le plateau : elles deviennent du décor. Les cases au-dessus du plateau (<code>y &lt; 0</code>) sont ignorées.</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-mod">MODIFIÉ</span> Programme de démonstration</summary><div class="walk-step"><pre><code>function nextPiece() {
+  piece = createPiece(randomType());
+  if (collides(board, piece)) board = createBoard();      // plateau plein : on recommence
+}</code></pre><p>Une nouvelle pièce aléatoire apparaît ; si elle touche déjà un bloc, le plateau est plein et on recommence (une vraie fin de partie viendra au chapitre 7).</p></div><div class="walk-step"><pre><code>function step() {                                          // un « tic » de gravité
+  if (!collides(board, piece, 0, 1)) piece.y++;
+  else { merge(board, piece); nextPiece(); }</code></pre><p>Un « tic » de gravité : si la case en dessous est libre on descend, sinon on fusionne la pièce dans le plateau et on en lance une autre. Tout repose sur <code>collides(board, piece, 0, 1)</code>.</p></div><div class="walk-step"><pre><code>setInterval(() =&gt; { step(); render(); }, 400);</code></pre><p>Une minuterie rudimentaire (un tic toutes les 400 ms) : au chapitre 7, elle sera remplacée par une vraie boucle de jeu.</p></div><div class="walk-step"><pre><code>document.addEventListener('keydown', (e) =&gt; {
+  if (e.code === 'ArrowLeft' &amp;&amp; !collides(board, piece, -1, 0)) piece.x--;
+  else if (e.code === 'ArrowRight' &amp;&amp; !collides(board, piece, 1, 0)) piece.x++;
+  else if (e.code === 'ArrowDown' &amp;&amp; !collides(board, piece, 0, 1)) piece.y++;
+  else if (e.code === 'Space') { while (!collides(board, piece, 0, 1)) piece.y++; }
+  else return;
+  e.preventDefault();
+  render();
+});</code></pre><p>Chaque touche ne déplace la pièce que si <code>collides</code> répond « non » pour le déplacement voulu. La chute directe (Espace) répète simplement la descente jusqu'à la collision.</p></div></details></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Des pièces aléatoires tombent toutes les 0,4 s. Les flèches gauche/droite les déplacent sans jamais sortir ni traverser un bloc ; Espace les lâche instantanément ; quand le plateau est plein, il se vide et la partie recommence (essayez de le remplir exprès !).</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Les lignes ne disparaissent pas encore (chapitre 9). Dans l'exemple, ajoutez la touche <code>ArrowUp</code> qui remonte la pièce d'une case, puis constatez que rien ne l'empêche de sortir par le haut : quelle condition ajouter avec <code>collides(board, piece, 0, -1)</code> ?</div>
+        <figure class="stp" data-frames="[{&quot;grid&quot;: [&quot;#....T..#&quot;, &quot;#...TTT.#&quot;, &quot;#.......#&quot;, &quot;#.......#&quot;, &quot;#G......#&quot;, &quot;#GGGG...#&quot;, &quot;#########&quot;], &quot;caption&quot;: &quot;La pièce apparaît en haut. À chaque pas de gravité, on teste : « et si elle descendait d&#x27;une ligne ? »&quot;}, {&quot;grid&quot;: [&quot;#.......#&quot;, &quot;#....T..#&quot;, &quot;#...TTT.#&quot;, &quot;#.......#&quot;, &quot;#G......#&quot;, &quot;#GGGG...#&quot;, &quot;#########&quot;], &quot;caption&quot;: &quot;Pas libre : la pièce descend d&#x27;une ligne (y = 1).&quot;}, {&quot;grid&quot;: [&quot;#.......#&quot;, &quot;#.......#&quot;, &quot;#....T..#&quot;, &quot;#...TTT.#&quot;, &quot;#G......#&quot;, &quot;#GGGG...#&quot;, &quot;#########&quot;], &quot;caption&quot;: &quot;Pas libre : la pièce descend d&#x27;une ligne (y = 2).&quot;}, {&quot;grid&quot;: [&quot;#.......#&quot;, &quot;#.......#&quot;, &quot;#.......#&quot;, &quot;#....T..#&quot;, &quot;#G..TTT.#&quot;, &quot;#GGGG...#&quot;, &quot;#########&quot;], &quot;caption&quot;: &quot;Pas libre : la pièce descend d&#x27;une ligne (y = 3).&quot;}, {&quot;grid&quot;: [&quot;#.......#&quot;, &quot;#.......#&quot;, &quot;#.......#&quot;, &quot;#....T..#&quot;, &quot;#G..TTT.#&quot;, &quot;#GGGx...#&quot;, &quot;#########&quot;], &quot;caption&quot;: &quot;Test de collision en y + 1 : une case de la pièce toucherait le sol ou un bloc (rouge). La pièce ne bouge pas : elle va se verrouiller.&quot;}, {&quot;grid&quot;: [&quot;#.......#&quot;, &quot;#.......#&quot;, &quot;#.......#&quot;, &quot;#....T..#&quot;, &quot;#G..TTT.#&quot;, &quot;#GGGG...#&quot;, &quot;#########&quot;], &quot;caption&quot;: &quot;Verrouillage : merge écrit les cases de la pièce dans le plateau. Elle fait désormais partie de la pile, et la pièce suivante apparaît.&quot;}]"><figcaption class="stp-title">Pas à pas : une pièce tombe et se verrouille</figcaption><div class="stp-view" aria-live="polite"><canvas class="stp-canvas" width="300" height="300"></canvas><p class="stp-cap"></p></div><div class="stp-ctl"><button type="button" class="stp-prev">&larr; Précédent</button><span class="stp-count"></span><button type="button" class="stp-next">Suivant &rarr;</button><button type="button" class="stp-play">▶ Lecture</button></div></figure>
+        <figure class="sbx" data-mode="plain"><figcaption class="sbx-title">Terrain interactif : essayez les collisions et les rotations</figcaption><div class="sbx-body"><canvas class="sbx-canvas" tabindex="0" aria-label="Terrain interactif : flèches pour déplacer, X et Z pour tourner, espace pour verrouiller"></canvas><div class="sbx-side"><div class="sbx-row" role="group" aria-label="Choisir la pièce"><button type="button" data-piece="T">T</button><button type="button" data-piece="I">I</button><button type="button" data-piece="J">J</button><button type="button" data-piece="L">L</button><button type="button" data-piece="S">S</button><button type="button" data-piece="Z">Z</button><button type="button" data-piece="O">O</button></div><div class="sbx-row"><button type="button" data-act="left">&larr;</button><button type="button" data-act="right">&rarr;</button><button type="button" data-act="down">&darr;</button><button type="button" data-act="ccw">&#8634; Z</button><button type="button" data-act="cw">&#8635; X</button></div><div class="sbx-row"><button type="button" data-act="lock">Verrouiller (espace)</button><button type="button" data-act="ghost" aria-pressed="true">Fantôme</button><button type="button" data-act="reset">Réinitialiser</button></div><p class="sbx-status" role="status" aria-live="polite"></p></div></div></figure>
+        <h2>Exercice corrigé</h2>
+        <div class="exo"><p class="exo-title">Distance de chute directe</p><p>Écrivez <code>hardDropDistance(board, piece)</code> qui renvoie de combien de lignes la pièce peut descendre avant de toucher quelque chose, <strong>sans la déplacer</strong>.</p><div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">// ── Code des chapitres précédents (inchangé) ──
+const COLS = 10, ROWS = 8;       // plateau réduit pour l'affichage
+
+// Une matrice ROWS x COLS : null = case vide, sinon la lettre de la pièce.
+function createBoard() {
+  return Array.from({ length: ROWS }, () =&gt; Array(COLS).fill(null));
+}
+
+const SHAPES = {
+  I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+  O: [[1, 1], [1, 1]],
+  T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+  S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+  Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+  J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+  L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+};
+const TYPES = Object.keys(SHAPES);
+
+// Rotation horaire : transposer, puis inverser chaque ligne.
+function rotateCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse()); }
+function rotateCCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[row.length - 1 - c])); }
+
+function createPiece(type) {
+  const matrix = SHAPES[type].map((row) =&gt; [...row]);
+  const firstRow = matrix.findIndex((row) =&gt; row.some(Boolean));
+  return {
+    type, matrix, rotation: 0,
+    x: Math.floor((COLS - matrix[0].length) / 2),   // centrée
+    y: -firstRow,                                    // la première ligne pleine est sur la ligne 0
+  };
+}
+
+// La pièce, décalée de (dx, dy), touche-t-elle un mur, le sol ou une case occupée ?
+function collides(board, piece, dx = 0, dy = 0, matrix = piece.matrix) {
+  for (let r = 0; r &lt; matrix.length; r++) {
+    for (let c = 0; c &lt; matrix[r].length; c++) {
+      if (!matrix[r][c]) continue;
+      const x = piece.x + c + dx;
+      const y = piece.y + r + dy;
+      if (x &lt; 0 || x &gt;= COLS || y &gt;= ROWS) return true;   // murs et sol
+      if (y &gt;= 0 &amp;&amp; board[y][x]) return true;             // (au-dessus du plateau : libre)
+    }
+  }
+  return false;
+}
+
+// Écrit les cases de la pièce dans le plateau.
+function merge(board, piece) {
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    const y = piece.y + r;
+    if (value &amp;&amp; y &gt;= 0) board[y][piece.x + c] = piece.type;
+  }));
+}
+
+function assertEqual(actual, expected, name) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  console.log((ok ? '✔ ' : '✘ ') + name + (ok ? '' : ' — obtenu ' + JSON.stringify(actual) + ', attendu ' + JSON.stringify(expected)));
+}
+
+// ── À vous : complétez la fonction ──
+function hardDropDistance(board, piece) {
+  // TODO
+}
+
+// ── Tests (ne pas modifier) ──
+const board = createBoard();
+const o = createPiece('O');                       // un carré 2 x 2, en haut du plateau
+assertEqual(hardDropDistance(board, o), 6, 'plateau vide de 8 lignes : le O tombe de 6 lignes');
+assertEqual(o.y, 0, 'la pièce n\'a pas bougé');
+board[5][4] = 'G';
+assertEqual(hardDropDistance(board, o), 3, 'un obstacle en ligne 5 : le O s\'arrête dessus');
+o.y = 3;
+assertEqual(hardDropDistance(board, o), 0, 'déjà posé sur l\'obstacle : distance 0');</textarea><div class="pg-out" aria-live="polite"></div></div><p>Complétez le code, puis exécutez : chaque test affiche ✔ ou ✘. Les indices et la solution sont repliés ci-dessous.</p><details class="exo-hint"><summary>Indice 1</summary><p>Pas besoin de déplacer la pièce : <code>collides(board, piece, dx, dy)</code> accepte un décalage et teste « et si elle était ici ? ».</p></details><details class="exo-hint"><summary>Indice 2</summary><p>Comptez tant que la case située un cran plus bas que la distance actuelle n'est pas en collision.</p></details><details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution</span><span class="code-tag">corrigé</span></div><pre><code>function hardDropDistance(board, piece) {
+  let distance = 0;
+  while (!collides(board, piece, 0, distance + 1)) distance++;
+  return distance;
+}</code></pre></div><p>On teste un déplacement <em>virtuel</em> (<code>dy = distance + 1</code>) au lieu de modifier la pièce : c'est exactement le principe de la pièce fantôme du chapitre 10.</p></details></div>
+        <h2>Quiz de compréhension</h2>
+        <div class="qz"><fieldset class="qz-q"><legend>1. Une case située au-dessus du plateau (<code>y &lt; 0</code>) est considérée comme…</legend><button type="button" class="qz-opt" data-ok="0">occupée</button><button type="button" class="qz-opt" data-ok="1">libre</button><button type="button" class="qz-opt" data-ok="0">un mur</button><button type="button" class="qz-opt" data-ok="0">une erreur</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Les pièces apparaissent partiellement au-dessus de la grille : cette zone ne doit pas provoquer de collision.</p></fieldset><fieldset class="qz-q"><legend>2. La fonction <code>collides</code> modifie-t-elle la pièce ?</legend><button type="button" class="qz-opt" data-ok="0">Seulement si elle collisionne</button><button type="button" class="qz-opt" data-ok="1">Non, elle ne fait que lire : elle répond à « et si elle était ici ? »</button><button type="button" class="qz-opt" data-ok="0">Oui, elle la déplace</button><button type="button" class="qz-opt" data-ok="0">Seulement la matrice</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>C'est une fonction de lecture ; on l'utilise pour tester un déplacement virtuel avant de l'appliquer.</p></fieldset><fieldset class="qz-q"><legend>3. Comment réalise-t-on la chute directe ?</legend><button type="button" class="qz-opt" data-ok="0">En multipliant la gravité</button><button type="button" class="qz-opt" data-ok="1">En descendant d'une ligne tant que <code>collides(..., 0, 1)</code> est faux</button><button type="button" class="qz-opt" data-ok="0">En téléportant la pièce en bas</button><button type="button" class="qz-opt" data-ok="0">En supprimant les lignes</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>On répète le test « puis-je descendre d'un cran ? » jusqu'à la première collision.</p></fieldset><fieldset class="qz-q"><legend>4. Que se passe-t-il si la nouvelle pièce collisionne dès son apparition ?</legend><button type="button" class="qz-opt" data-ok="0">Elle traverse les blocs</button><button type="button" class="qz-opt" data-ok="0">On la saute</button><button type="button" class="qz-opt" data-ok="0">Elle remonte d'une ligne</button><button type="button" class="qz-opt" data-ok="1">La partie est perdue (top out)</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Il n'y a plus de place pour jouer : c'est la fin de partie.</p></fieldset><p class="qz-score" role="status" aria-live="polite" hidden></p><button type="button" class="qz-retry" hidden>Recommencer le quiz</button></div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="03-pieces-et-matrices.html">&larr; Chapitre 3</a><a class="btn btn-primary" href="05-rotation-srs.html">Chapitre 5 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

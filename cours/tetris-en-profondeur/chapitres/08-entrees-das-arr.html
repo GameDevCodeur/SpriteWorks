@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 8 — Entrées précises : DAS, ARR et chute douce · Tetris — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <script>window.SW_MODULE = 3; window.SW_MODULE_TITLE = "Hasard, temps et entrées";</script>
+  <script src="../gate.js" defer></script>
+  <link rel="stylesheet" href="../playground.css" />
+  <link rel="stylesheet" href="../live.css" />
+  <script src="../playground.js" defer></script>
+  <script src="../quiz.js" defer></script>
+  <script src="../live.js" defer></script>
+  <script src="../progress.js" defer></script>
+  <script src="../autosave.js" defer></script>
+  <script src="../stepper.js" defer></script>
+  <script src="../sandbox.js" defer></script>
+  <script src="../classdiag.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 8 sur 20 · 40 min</span><h1>Entrées précises : DAS, ARR et chute douce</h1><p class="section-subtitle">Hasard, temps et entrées</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Comprendre pourquoi la répétition clavier de l'OS est inadaptée</li><li>Implémenter DAS et ARR avec le temps de simulation</li><li>Gérer correctement les touches maintenues et la perte de focus</li></ul></div>
+        <p>Dans l'étape précédente, la répétition automatique des flèches venait du système d'exploitation, avec un délai et une cadence <strong>propres à chaque machine</strong>, parfois très lents. Les joueurs de Tetris exigent une réactivité précise, réglée par deux paramètres :</p>
+        <ul class="plain"><li><strong>DAS</strong> (<em>Delayed Auto Shift</em>) : combien de temps on doit maintenir une direction avant que la répétition démarre (ici 160 ms).</li><li><strong>ARR</strong> (<em>Auto Repeat Rate</em>) : l'intervalle entre deux déplacements une fois la répétition lancée (ici 40 ms). Un ARR de 0 envoie la pièce au mur instantanément.</li></ul>
+        <h2>1. Simuler DAS et ARR</h2>
+        <p>Ces deux compteurs avancent avec le <strong>temps de simulation</strong> (<code>update(dt)</code>) et non avec les événements du clavier : le jeu devient indépendant des réglages de l'OS. On ignore les événements <code>keydown</code> répétés (<code>event.repeat</code>) et on gère soi-même la répétition. Observons-la, pas à pas, sur une pression maintenue 500 ms.</p>
+        <figure class="diagram"><svg viewBox="0 0 760 250" role="img" aria-label="DAS et ARR : le premier pas est immédiat, puis une pause, puis une cadence régulière" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs><marker id="a20m61afef" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#61afef"/></marker></defs><rect width="760" height="250" rx="10" fill="#0f1411"/><line x1="40" y1="120" x2="690.0" y2="120" stroke="#8aa096" stroke-width="1.5"/><rect x="40" y="92" width="208.0" height="22" rx="4" fill="#2b2417" stroke="#e5c07b" stroke-width="1.5"/><text x="144.0" y="108" font-size="11.5" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">DAS = 160 ms (attente)</text><line x1="40.0" y1="106" x2="40.0" y2="134" stroke="#2aa379" stroke-width="3"/><text x="40.0" y="152" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">0</text><line x1="287.0" y1="106" x2="287.0" y2="134" stroke="#2aa379" stroke-width="3"/><text x="287.0" y="152" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">190</text><line x1="339.0" y1="106" x2="339.0" y2="134" stroke="#2aa379" stroke-width="3"/><text x="339.0" y="152" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">230</text><line x1="391.0" y1="106" x2="391.0" y2="134" stroke="#2aa379" stroke-width="3"/><text x="391.0" y="152" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">270</text><line x1="443.0" y1="106" x2="443.0" y2="134" stroke="#2aa379" stroke-width="3"/><text x="443.0" y="152" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">310</text><line x1="495.0" y1="106" x2="495.0" y2="134" stroke="#2aa379" stroke-width="3"/><text x="495.0" y="152" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">350</text><line x1="547.0" y1="106" x2="547.0" y2="134" stroke="#2aa379" stroke-width="3"/><text x="547.0" y="152" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">390</text><line x1="599.0" y1="106" x2="599.0" y2="134" stroke="#2aa379" stroke-width="3"/><text x="599.0" y="152" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">430</text><line x1="651.0" y1="106" x2="651.0" y2="134" stroke="#2aa379" stroke-width="3"/><text x="651.0" y="152" font-size="11" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">470</text><text x="50" y="180" font-size="12" fill="#8aa096" text-anchor="start" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">t (ms) : un trait vert = un déplacement d'une case</text><line x1="287.0" y1="72" x2="339.0" y2="72" stroke="#61afef" stroke-width="2" marker-end="url(#a20m61afef)"/><text x="313.0" y="64" font-size="11.5" fill="#61afef" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">ARR = 40 ms</text><text x="40" y="68" font-size="12" fill="#d8e6df" text-anchor="start" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">appui</text><text x="380" y="205" font-size="12.5" fill="#d8e6df" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">DAS et ARR comptent le temps de simulation (update), pas les événements clavier :</text><text x="380" y="227" font-size="12.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">même sensation sur toutes les machines, quels que soient les réglages de l'OS.</text></svg><figcaption><strong>Schéma.</strong> Chronologie d'un appui maintenu 500 ms : un premier pas immédiat, une attente (DAS) puis un pas toutes les 40 ms (ARR).</figcaption></figure>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="21" aria-label="Code JavaScript modifiable">const DAS = 160, ARR = 40;
+
+// Même logique que dans le jeu : un pas immédiat, puis après DAS, un pas toutes les ARR ms.
+function simulate(holdMs, dt = 10) {
+  let das = 0, arr = 0;
+  const moves = [0];                           // t = 0 : le premier pas est immédiat
+  for (let t = dt; t &lt;= holdMs; t += dt) {
+    das += dt;
+    if (das &lt; DAS) continue;                   // phase d'attente (DAS)
+    arr += dt;
+    while (arr &gt;= ARR) { arr -= ARR; moves.push(t); }
+  }
+  return moves;
+}
+
+const moves = simulate(500);
+console.log('pas à t =', moves.join(', '), 'ms');
+console.log(moves.length, 'déplacements en 500 ms');
+
+// Qu'arrive-t-il si on appuie 100 ms seulement ? (un simple « tap »)
+console.log('appui de 100 ms :', simulate(100).length, 'déplacement');</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <p>Le premier déplacement est immédiat (réactivité), puis un silence correspondant au DAS, puis une cadence régulière. Un appui bref ne déplace la pièce que d'<strong>une seule case</strong> : on évite les mouvements involontaires.</p>
+        <h2>2. Plusieurs touches maintenues</h2>
+        <p>Que faire si le joueur maintient gauche, puis appuie sur droite sans relâcher ? Dans Tetris, <strong>la dernière direction pressée gagne</strong> ; si on relâche droite alors que gauche est toujours enfoncée, la pièce repart vers la gauche. On mémorise donc une <em>pile</em> des directions maintenues (<code>held</code>) : la direction active est son dernier élément.</p>
+        <figure class="diagram"><svg viewBox="0 0 760 270" role="img" aria-label="Pile des directions maintenues : la dernière pressée gagne" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs></defs><rect width="760" height="270" rx="10" fill="#0f1411"/><text x="130" y="28" font-size="12" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">événement</text><text x="360" y="28" font-size="12" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">held</text><text x="600" y="28" font-size="12" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">direction active</text><rect x="30" y="40" width="700" height="42" rx="6" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="130" y="66" font-size="14" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">appui ←</text><text x="360" y="66" font-size="14" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">[←]</text><text x="600" y="66" font-size="14" fill="#2aa379" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">←</text><rect x="30" y="92" width="700" height="42" rx="6" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="130" y="118" font-size="14" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">appui →</text><text x="360" y="118" font-size="14" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">[←, →]</text><text x="600" y="118" font-size="14" fill="#2aa379" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">→</text><rect x="30" y="144" width="700" height="42" rx="6" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="130" y="170" font-size="14" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">relâche →</text><text x="360" y="170" font-size="14" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">[←]</text><text x="600" y="170" font-size="14" fill="#2aa379" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">←</text><rect x="30" y="196" width="700" height="42" rx="6" fill="#161d19" stroke="#2f3d36" stroke-width="1.5"/><text x="130" y="222" font-size="14" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">relâche ←</text><text x="360" y="222" font-size="14" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">[ ]</text><text x="600" y="222" font-size="14" fill="#2aa379" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">arrêt</text><text x="380" y="262" font-size="12.5" fill="#d8e6df" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">direction active = held[held.length − 1]</text></svg><figcaption><strong>Schéma.</strong> La pile des directions maintenues : la direction active est toujours la dernière pressée, et on revient à la précédente quand on relâche.</figcaption></figure>
+        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="19" aria-label="Code JavaScript modifiable">const held = [];
+const dirOf = () =&gt; (held.length ? held[held.length - 1] : 0);
+const press = (dir) =&gt; { if (!held.includes(dir)) held.push(dir); };
+const release = (dir) =&gt; { const i = held.indexOf(dir); if (i &gt;= 0) held.splice(i, 1); };
+
+assertEqual(dirOf(), 0, 'rien de pressé');
+press(-1);
+assertEqual(dirOf(), -1, 'gauche pressée');
+press(1);
+assertEqual(dirOf(), 1, 'droite pressée en plus : la dernière gagne');
+release(1);
+assertEqual(dirOf(), -1, 'droite relâchée : on repart à gauche');
+release(-1);
+assertEqual(dirOf(), 0, 'tout relâché');
+
+function assertEqual(actual, expected, name) {
+  const ok = actual === expected;
+  console.log((ok ? '✔ ' : '✘ ') + name + (ok ? '' : ' — obtenu ' + actual + ', attendu ' + expected));
+}</textarea><div class="pg-out" aria-live="polite"></div></div>
+        <h2>3. La chute douce et les pièges du focus</h2>
+        <p>La <strong>chute douce</strong> (flèche bas) accélère la gravité : l'intervalle est divisé par 20 tant que la touche est enfoncée, et chaque ligne descendue rapporte 1 point. Dernier piège : si le joueur change de fenêtre en maintenant une touche, l'événement <code>keyup</code> est perdu et la pièce partirait toute seule. L'événement <code>blur</code> de la fenêtre sert donc à <strong>tout relâcher</strong>.</p>
+        <div class="lv" data-shell="full" data-stage="8"><div class="lv-head"><span>Essayez : modifiez le code puis exécutez (Ctrl + Entrée)</span><span class="lv-buttons"><button type="button" class="lv-run">&#9654; Exécuter</button><button type="button" class="lv-stop">&#9632; Arrêter</button><button type="button" class="lv-reset">Réinitialiser</button></span></div><textarea class="lv-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="24" aria-label="Code JavaScript modifiable">// ── Configuration ──
+const COLS = 10;       // colonnes du plateau
+const ROWS = 20;       // lignes visibles
+const CELL = 24;       // taille d'une case en pixels
+
+const COLORS = {
+  I: '#4dd0e1', O: '#ffd54f', T: '#ba68c8', S: '#81c784',
+  Z: '#e57373', J: '#64b5f6', L: '#ffb74d',
+};
+
+// ── Le canvas ──
+const $ = (id) =&gt; document.getElementById(id);
+
+// Prépare un canvas net sur les écrans haute densité : la taille interne est
+// multipliée par devicePixelRatio, la taille affichée (CSS) ne change pas.
+function setupCanvas(canvas, cols, rows, cell) {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = cols * cell * dpr;
+  canvas.height = rows * cell * dpr;
+  canvas.style.width = cols * cell + 'px';
+  canvas.style.height = rows * cell + 'px';
+  const context = canvas.getContext('2d');
+  context.scale(dpr, dpr);
+  return context;
+}
+
+const canvas = $('board');
+const ctx = setupCanvas(canvas, COLS, ROWS, CELL);
+
+// ── Le plateau ──
+// Une matrice ROWS x COLS : null = case vide, sinon la lettre de la pièce.
+function createBoard() {
+  return Array.from({ length: ROWS }, () =&gt; Array(COLS).fill(null));
+}
+
+// ── Dessin du plateau ──
+function drawCell(context, x, y, color, size = CELL) {
+  const px = x * size, py = y * size;
+  context.fillStyle = color;
+  context.fillRect(px, py, size, size);
+  context.fillStyle = 'rgba(255, 255, 255, 0.3)';          // reflet en haut
+  context.fillRect(px, py, size, 3);
+  context.fillStyle = 'rgba(0, 0, 0, 0.3)';                // ombre en bas
+  context.fillRect(px, py + size - 3, size, 3);
+}
+
+function drawBoard(board) {
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';           // la grille
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 1; x &lt; COLS; x++) { ctx.moveTo(x * CELL + 0.5, 0); ctx.lineTo(x * CELL + 0.5, ROWS * CELL); }
+  for (let y = 1; y &lt; ROWS; y++) { ctx.moveTo(0, y * CELL + 0.5); ctx.lineTo(COLS * CELL, y * CELL + 0.5); }
+  ctx.stroke();
+
+  for (let y = 0; y &lt; ROWS; y++)
+    for (let x = 0; x &lt; COLS; x++)
+      if (board[y][x]) drawCell(ctx, x, y, COLORS[board[y][x]]);
+}
+
+// ── Les tétrominos ──
+const SHAPES = {
+  I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+  O: [[1, 1], [1, 1]],
+  T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+  S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+  Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+  J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+  L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+};
+const TYPES = Object.keys(SHAPES);
+
+// Rotation horaire : transposer, puis inverser chaque ligne.
+function rotateCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[c]).reverse()); }
+function rotateCCW(m) { return m[0].map((_, c) =&gt; m.map((row) =&gt; row[row.length - 1 - c])); }
+
+function createPiece(type) {
+  const matrix = SHAPES[type].map((row) =&gt; [...row]);
+  const firstRow = matrix.findIndex((row) =&gt; row.some(Boolean));
+  return {
+    type, matrix, rotation: 0,
+    x: Math.floor((COLS - matrix[0].length) / 2),   // centrée
+    y: -firstRow,                                    // la première ligne pleine est sur la ligne 0
+  };
+}
+
+// ── Dessin d'une pièce ──
+function drawPiece(piece, context = ctx, size = CELL, offsetX = 0, offsetY = 0, alpha = 1) {
+  context.globalAlpha = alpha;
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    if (value) drawCell(context, piece.x + c + offsetX, piece.y + r + offsetY, COLORS[piece.type], size);
+  }));
+  context.globalAlpha = 1;
+}
+
+// ── Collisions et fusion ──
+// La pièce, décalée de (dx, dy), touche-t-elle un mur, le sol ou une case occupée ?
+function collides(board, piece, dx = 0, dy = 0, matrix = piece.matrix) {
+  for (let r = 0; r &lt; matrix.length; r++) {
+    for (let c = 0; c &lt; matrix[r].length; c++) {
+      if (!matrix[r][c]) continue;
+      const x = piece.x + c + dx;
+      const y = piece.y + r + dy;
+      if (x &lt; 0 || x &gt;= COLS || y &gt;= ROWS) return true;   // murs et sol
+      if (y &gt;= 0 &amp;&amp; board[y][x]) return true;             // (au-dessus du plateau : libre)
+    }
+  }
+  return false;
+}
+
+// Écrit les cases de la pièce dans le plateau.
+function merge(board, piece) {
+  piece.matrix.forEach((row, r) =&gt; row.forEach((value, c) =&gt; {
+    const y = piece.y + r;
+    if (value &amp;&amp; y &gt;= 0) board[y][piece.x + c] = piece.type;
+  }));
+}
+
+// ── Rotation SRS et wall kicks ──
+// Tests de décalage SRS : [dx, dy] avec dy POSITIF VERS LE HAUT (convention de la doc SRS).
+// Clé « a&gt;b » : de l'orientation a à b (0 = initiale, 1 = droite, 2 = inversée, 3 = gauche).
+const KICKS_JLSTZ = {
+  '0&gt;1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '1&gt;0': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '1&gt;2': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '2&gt;1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '2&gt;3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+  '3&gt;2': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '3&gt;0': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '0&gt;3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+};
+const KICKS_I = {
+  '0&gt;1': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '1&gt;0': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '1&gt;2': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+  '2&gt;1': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '2&gt;3': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '3&gt;2': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '3&gt;0': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '0&gt;3': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+};
+
+// Tente la rotation (dir = 1 horaire, -1 anti-horaire) en essayant chaque décalage.
+// Renvoie le numéro du test réussi (0 à 4), ou -1 si la rotation est impossible.
+function rotatePiece(board, piece, dir) {
+  if (piece.type === 'O') return 0;                        // le carré ne change pas
+  const from = piece.rotation;
+  const to = (from + dir + 4) % 4;
+  const matrix = dir === 1 ? rotateCW(piece.matrix) : rotateCCW(piece.matrix);
+  const tests = (piece.type === 'I' ? KICKS_I : KICKS_JLSTZ)[from + '&gt;' + to];
+  for (let i = 0; i &lt; tests.length; i++) {
+    const [dx, dy] = tests[i];
+    if (!collides(board, piece, dx, -dy, matrix)) {        // -dy : notre axe y va vers le bas
+      piece.matrix = matrix;
+      piece.rotation = to;
+      piece.x += dx;
+      piece.y -= dy;
+      return i;
+    }
+  }
+  return -1;
+}
+
+// ── Hasard reproductible et sac de 7 ──
+// Générateur pseudo-aléatoire à graine (mulberry32) : même graine, même suite.
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed &gt;&gt;&gt; 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t &gt;&gt;&gt; 7), 61 | t)) ^ t;
+    return ((t ^ (t &gt;&gt;&gt; 14)) &gt;&gt;&gt; 0) / 4294967296;
+  };
+}
+
+// Le « 7-bag » : on mélange les 7 pièces (Fisher-Yates) et on les distribue une à une.
+function createBag(random) {
+  let bag = [];
+  return {
+    next() {
+      if (bag.length === 0) {
+        bag = [...TYPES];
+        for (let i = bag.length - 1; i &gt; 0; i--) {
+          const j = Math.floor(random() * (i + 1));
+          [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+      }
+      return bag.pop();
+    },
+  };
+}
+
+// ── Aperçus (pièces suivantes) ──
+const PREVIEW = 20;                       // taille des cases des aperçus
+const nextCanvas = $('next');
+const nextCtx = nextCanvas &amp;&amp; setupCanvas(nextCanvas, 4, 15, PREVIEW);
+
+// Dessine une pièce centrée dans un emplacement de 4 x 3 cases.
+function drawPreview(context, type, slotY) {
+  const matrix = SHAPES[type];
+  const rows = [], cols = [];
+  matrix.forEach((row, r) =&gt; row.forEach((v, c) =&gt; { if (v) { rows.push(r); cols.push(c); } }));
+  const w = Math.max(...cols) - Math.min(...cols) + 1;
+  const h = Math.max(...rows) - Math.min(...rows) + 1;
+  const ox = (4 - w) / 2 - Math.min(...cols);
+  const oy = slotY + (3 - h) / 2 - Math.min(...rows);
+  matrix.forEach((row, r) =&gt; row.forEach((v, c) =&gt; {
+    if (v) drawCell(context, c + ox, r + oy, COLORS[type], PREVIEW);
+  }));
+}
+
+function renderQueue(queue) {
+  if (!nextCtx) return;
+  nextCtx.clearRect(0, 0, 4 * PREVIEW, 15 * PREVIEW);
+  queue.slice(0, 5).forEach((type, i) =&gt; drawPreview(nextCtx, type, i * 3));
+}
+
+// ── État du jeu ──
+const LOCK_DELAY = 500;        // ms avant verrouillage une fois la pièce posée
+const MAX_LOCK_RESETS = 15;    // nombre maximal de réinitialisations du délai
+
+function newGame(seed = Date.now()) {
+  return {
+    board: createBoard(), piece: null, queue: [], bag: createBag(mulberry32(seed)),
+    dropTimer: 0, lockTimer: 0, lockResets: 0,
+    score: 0, level: 1, over: false,
+  };
+}
+let game = newGame();
+
+const active = () =&gt; !game.over;
+
+// Sort la prochaine pièce de la file (ou une pièce imposée) et la fait apparaître.
+function spawn(type) {
+  while (game.queue.length &lt; 6) game.queue.push(game.bag.next());
+  game.piece = createPiece(type ?? game.queue.shift());
+  game.dropTimer = 0;
+  game.lockTimer = 0;
+  game.lockResets = 0;
+  if (collides(game.board, game.piece)) endGame();      // plus de place : partie perdue
+}
+
+// Durée (en ms) pour descendre d'une ligne, selon le niveau (formule « guideline »).
+function gravityMs(level) {
+  return Math.pow(0.8 - (level - 1) * 0.007, level - 1) * 1000;
+}
+
+// ── Actions du joueur ──
+function onGround() { return collides(game.board, game.piece, 0, 1); }
+
+// Un déplacement réussi redonne un peu de temps à une pièce posée (limité à 15 fois).
+function resetLock() {
+  if (game.lockTimer &gt; 0 &amp;&amp; game.lockResets &lt; MAX_LOCK_RESETS) {
+    game.lockTimer = 0;
+    game.lockResets++;
+  }
+}
+
+function move(dx) {
+  if (!active() || collides(game.board, game.piece, dx, 0)) return false;
+  game.piece.x += dx;
+  resetLock();
+  return true;
+}
+
+function rotate(dir) {
+  if (!active() || rotatePiece(game.board, game.piece, dir) &lt; 0) return false;
+  resetLock();
+  return true;
+}
+
+function hardDrop() {
+  if (!active()) return;
+  let rows = 0;
+  while (!onGround()) { game.piece.y++; rows++; }
+  game.score += rows * 2;                                // 2 points par ligne en chute directe
+  lockPiece();
+}
+
+// ── Verrouillage ──
+function lockPiece() {
+  merge(game.board, game.piece);
+  spawn();
+}
+
+function endGame() { game.over = true; }
+
+// ▼▼ MODIFIÉ : Mise à jour (un pas de simulation) (remplace la version précédente) ▼▼
+function update(dt) {
+  if (!active()) return;
+  updateInput(dt);
+  if (!onGround()) {
+    game.lockTimer = 0;
+    game.dropTimer += dt;
+    const interval = Math.max(gravityMs(game.level) / (input.soft ? 20 : 1), 1);
+    while (game.dropTimer &gt;= interval &amp;&amp; !onGround()) {
+      game.piece.y++;
+      game.dropTimer -= interval;
+      if (input.soft) game.score++;                       // 1 point par ligne en chute rapide
+    }
+  } else {
+    game.lockTimer += dt;
+    if (game.lockTimer &gt;= LOCK_DELAY) lockPiece();
+  }
+}
+
+// ▼▼ MODIFIÉ : Clavier avec DAS et ARR (remplace la version précédente) ▼▼
+const DAS = 160;     // ms de maintien avant la répétition automatique
+const ARR = 40;      // ms entre deux répétitions ensuite
+const input = { dir: 0, das: 0, arr: 0, soft: false };
+const held = [];     // directions maintenues : la dernière pressée gagne
+const DIRS = { ArrowLeft: -1, ArrowRight: 1 };
+
+function updateDirection() {
+  const dir = held.length ? held[held.length - 1] : 0;
+  if (dir === input.dir) return;
+  input.dir = dir;
+  input.das = 0;
+  input.arr = 0;
+  if (dir) move(dir);                                     // un premier pas immédiat
+}
+
+function updateInput(dt) {
+  if (!input.dir) return;
+  input.das += dt;
+  if (input.das &lt; DAS) return;
+  input.arr += dt;
+  while (input.arr &gt;= ARR) {
+    input.arr -= ARR;
+    if (!move(input.dir)) break;
+  }
+}
+
+const KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'KeyX', 'KeyZ', 'Space']);
+
+document.addEventListener('keydown', (e) =&gt; {
+  if (!KEYS.has(e.code)) return;
+  e.preventDefault();
+  if (e.code in DIRS) {
+    if (!held.includes(DIRS[e.code])) held.push(DIRS[e.code]);
+    updateDirection();
+  } else if (!e.repeat) {                                 // on ignore la répétition de l'OS
+    switch (e.code) {
+      case 'ArrowDown': input.soft = true; break;
+      case 'ArrowUp': case 'KeyX': rotate(1); break;
+      case 'KeyZ': rotate(-1); break;
+      case 'Space': hardDrop(); break;
+    }
+  }
+});
+
+document.addEventListener('keyup', (e) =&gt; {
+  if (e.code in DIRS) {
+    const i = held.indexOf(DIRS[e.code]);
+    if (i &gt;= 0) held.splice(i, 1);
+    updateDirection();
+  } else if (e.code === 'ArrowDown') {
+    input.soft = false;
+  }
+});
+
+window.addEventListener('blur', () =&gt; {                   // focus perdu : on lâche tout
+  held.length = 0;
+  input.soft = false;
+  updateDirection();
+});
+
+// ── Rendu ──
+const scoreEl = $('score');
+
+function drawOverlay(lines) {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+  ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 20px system-ui, sans-serif';
+  lines.forEach((text, i) =&gt; ctx.fillText(text, COLS * CELL / 2, ROWS * CELL / 2 + i * 28));
+}
+
+function render() {
+  drawBoard(game.board);
+  if (!game.over) drawPiece(game.piece);
+  renderQueue(game.queue);
+  scoreEl.textContent = game.score;
+  if (game.over) drawOverlay(['GAME OVER']);
+}
+
+// ── Boucle de jeu à pas fixe ──
+const STEP = 1000 / 60;          // un pas de simulation = 1/60 s
+let last = performance.now();
+let accumulator = 0;
+
+function frame(now) {
+  // Le plafond évite l'« avalanche » de pas après un onglet resté en veille.
+  accumulator += Math.min(now - last, 250);
+  last = now;
+  while (accumulator &gt;= STEP) {
+    update(STEP);
+    accumulator -= STEP;
+  }
+  render();
+  requestAnimationFrame(frame);
+}
+
+spawn();
+requestAnimationFrame(frame);
+</textarea><div class="lv-stage"></div><div class="lv-status" role="status"></div></div>
+        <div class="walk"><h3>Le code expliqué</h3><p class="walk-intro">Parcourez, section par section, les parties apparues ou modifiées dans ce chapitre (elles sont signalées par un commentaire dans l'éditeur ci-dessus). Chaque extrait est suivi de son explication.</p><details class="walk-sec" open><summary><span class="walk-tag walk-mod">MODIFIÉ</span> Mise à jour (un pas de simulation)</summary><div class="walk-step"><pre><code>  updateInput(dt);</code></pre><p>Nouveau : à chaque pas, on fait avancer la répétition automatique des touches (DAS/ARR) avec le temps de <strong>simulation</strong>.</p></div><div class="walk-step"><pre><code>    const interval = Math.max(gravityMs(game.level) / (input.soft ? 20 : 1), 1);</code></pre><p>Chute douce : si la flèche bas est enfoncée, l'intervalle est divisé par 20. <code>Math.max(..., 1)</code> garantit un intervalle d'au moins 1 ms, pour ne jamais diviser par zéro ni boucler indéfiniment.</p></div><div class="walk-step"><pre><code>      if (input.soft) game.score++;                       // 1 point par ligne en chute rapide</code></pre><p>Un point par ligne descendue en chute douce, comme dans les règles officielles.</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-mod">MODIFIÉ</span> Clavier avec DAS et ARR</summary><div class="walk-step"><pre><code>const DAS = 160;     // ms de maintien avant la répétition automatique
+const ARR = 40;      // ms entre deux répétitions ensuite
+const input = { dir: 0, das: 0, arr: 0, soft: false };
+const held = [];     // directions maintenues : la dernière pressée gagne
+const DIRS = { ArrowLeft: -1, ArrowRight: 1 };</code></pre><p>Les réglages (DAS : attente avant répétition, ARR : cadence) puis l'état de l'entrée : direction active, compteurs, chute douce. <code>held</code> est la pile des directions maintenues.</p></div><div class="walk-step"><pre><code>function updateDirection() {
+  const dir = held.length ? held[held.length - 1] : 0;
+  if (dir === input.dir) return;
+  input.dir = dir;
+  input.das = 0;
+  input.arr = 0;
+  if (dir) move(dir);                                     // un premier pas immédiat
+}</code></pre><p>La direction active est le <strong>dernier</strong> élément de la pile. Quand elle change, on repart de zéro (compteurs) et on fait un premier pas immédiat pour la réactivité.</p></div><div class="walk-step"><pre><code>function updateInput(dt) {
+  if (!input.dir) return;
+  input.das += dt;
+  if (input.das &lt; DAS) return;
+  input.arr += dt;
+  while (input.arr &gt;= ARR) {
+    input.arr -= ARR;
+    if (!move(input.dir)) break;
+  }</code></pre><p>Appelée à chaque pas de simulation : on compte d'abord le DAS ; une fois écoulé, on compte l'ARR et on déplace d'une case chaque fois qu'il est atteint. Le <code>while</code> rattrape plusieurs cases si besoin, et s'arrête au mur (<code>move</code> renvoie <code>false</code>).</p></div><div class="walk-step"><pre><code>  if (e.code in DIRS) {
+    if (!held.includes(DIRS[e.code])) held.push(DIRS[e.code]);
+    updateDirection();
+  } else if (!e.repeat) {                                 // on ignore la répétition de l'OS</code></pre><p>Pour gauche/droite, on ajoute la direction à la pile (une seule fois) et on recalcule la direction active.</p></div><div class="walk-step"><pre><code>  } else if (!e.repeat) {                                 // on ignore la répétition de l'OS
+    switch (e.code) {
+      case 'ArrowDown': input.soft = true; break;
+      case 'ArrowUp': case 'KeyX': rotate(1); break;
+      case 'KeyZ': rotate(-1); break;
+      case 'Space': hardDrop(); break;</code></pre><p>Les autres touches ne réagissent que sur le <strong>premier</strong> appui : <code>e.repeat</code> filtre la répétition de l'OS, que nous remplaçons par notre propre DAS/ARR.</p></div><div class="walk-step"><pre><code>document.addEventListener('keyup', (e) =&gt; {
+  if (e.code in DIRS) {
+    const i = held.indexOf(DIRS[e.code]);
+    if (i &gt;= 0) held.splice(i, 1);
+    updateDirection();
+  } else if (e.code === 'ArrowDown') {
+    input.soft = false;</code></pre><p>Au relâchement, on retire la direction de la pile (la précédente redevient active) ou on arrête la chute douce.</p></div><div class="walk-step"><pre><code>window.addEventListener('blur', () =&gt; {                   // focus perdu : on lâche tout
+  held.length = 0;
+  input.soft = false;
+  updateDirection();</code></pre><p>Si la fenêtre perd le focus, les <code>keyup</code> sont perdus : on relâche tout par précaution, sinon la pièce partirait toute seule.</p></div></details></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Maintenez une flèche : un premier pas, une courte pause, puis un défilement rapide et régulier, identique sur toutes les machines. La flèche bas accélère la chute ; Espace la fait tomber d'un coup ; les rotations ne se répètent pas quand on maintient la touche.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Réglez <code>DAS</code> à <code>100</code> et <code>ARR</code> à <code>0</code> : vous obtenez le comportement des joueurs compétitifs (la pièce file au mur instantanément). Puis ajoutez les touches <code>A</code> et <code>D</code> comme alternatives aux flèches gauche/droite.</div>
+        <h2>Exercice corrigé</h2>
+        <div class="exo"><p class="exo-title">Combien de pas fait une touche maintenue ?</p><p>Écrivez <code>autoRepeatSteps(das, arr, heldMs)</code> : le nombre de déplacements produits quand on maintient une flèche <code>heldMs</code> millisecondes. Il y a toujours un premier pas immédiat ; ensuite, une fois le DAS écoulé, un pas supplémentaire tous les <code>arr</code> ms. Un <code>arr</code> de 0 doit être traité comme 1.</p><div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="20" aria-label="Code JavaScript modifiable">// ── Code des chapitres précédents (inchangé) ──
+const COLS = 10, ROWS = 8;       // plateau réduit pour l'affichage
+
+function assertEqual(actual, expected, name) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  console.log((ok ? '✔ ' : '✘ ') + name + (ok ? '' : ' — obtenu ' + JSON.stringify(actual) + ', attendu ' + JSON.stringify(expected)));
+}
+
+// ── À vous : complétez la fonction ──
+function autoRepeatSteps(das, arr, heldMs) {
+  // TODO
+}
+
+// ── Tests (ne pas modifier) ──
+assertEqual(autoRepeatSteps(160, 40, 0), 1, 'un appui : un pas immédiat');
+assertEqual(autoRepeatSteps(160, 40, 100), 1, 'avant la fin du DAS : toujours un seul pas');
+assertEqual(autoRepeatSteps(160, 40, 160), 1, 'le DAS vient de s\'écouler : pas encore de répétition');
+assertEqual(autoRepeatSteps(160, 40, 200), 2, '40 ms après le DAS : un pas de plus');
+assertEqual(autoRepeatSteps(160, 40, 500), 9, '500 ms : 1 + (500 − 160) / 40 = 9 pas');
+assertEqual(autoRepeatSteps(100, 0, 200), 101, 'arr = 0 est traité comme 1 ms');</textarea><div class="pg-out" aria-live="polite"></div></div><p>Complétez le code, puis exécutez : chaque test affiche ✔ ou ✘. Les indices et la solution sont repliés ci-dessous.</p><details class="exo-hint"><summary>Indice 1</summary><p>Avant la fin du DAS, il n'y a que le pas immédiat.</p></details><details class="exo-hint"><summary>Indice 2</summary><p>Après : combien d'intervalles <code>arr</code> entiers tiennent dans <code>heldMs - das</code> ?</p></details><details class="exo-hint"><summary>Indice 3</summary><p><code>Math.floor</code> pour les intervalles entiers, <code>Math.max(arr, 1)</code> pour éviter la division par zéro.</p></details><details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution</span><span class="code-tag">corrigé</span></div><pre><code>function autoRepeatSteps(das, arr, heldMs) {
+  if (heldMs &lt; das) return 1;
+  return 1 + Math.floor((heldMs - das) / Math.max(arr, 1));
+}</code></pre></div><p>Cette formule est la version « mathématique » de <code>updateInput</code> : elle sert à vérifier que le réglage choisi donne le ressenti voulu avant de toucher au jeu. La protection contre <code>arr = 0</code> est reprise dans la classe <code>AutoRepeat</code> du chapitre 15.</p></details><details class="exo-sol exo-alt"><summary>Une autre façon de faire : Simuler les pas un par un</summary><div class="code-block"><div class="code-head"><span>variante</span><span class="code-tag">autre solution</span></div><pre><code>function autoRepeatSteps(das, arr, heldMs) {
+  const step = Math.max(arr, 1);
+  let steps = 1;                                          // le pas immédiat
+  for (let t = das + step; t &lt;= heldMs; t += step) steps++;
+  return steps;
+}</code></pre></div><p class="alt-note">Cette variante réussit les mêmes tests que la solution du cours. Comparez :</p><table class="alt-cmp"><thead><tr><th></th><th>Solution du cours</th><th>Autre façon de faire</th></tr></thead><tbody><tr><th scope="row">Idée</th><td>Une formule : 1 + (durée − DAS) / ARR, arrondie vers le bas.</td><td>On « rejoue » la touche maintenue et on compte chaque pas.</td></tr><tr><th scope="row">Coût</th><td>Constant : trois opérations, quelle que soit la durée.</td><td>Proportionnel à la durée divisée par l'ARR (grand si l'ARR vaut 1 ms et la durée plusieurs secondes).</td></tr><tr><th scope="row">Risque</th><td>Une erreur d'arrondi ou de bord (<code>floor</code>, <code>heldMs &lt; das</code>).</td><td>Une erreur de bord sur la comparaison (<code>&lt;=</code> ou <code>&lt;</code>) ; la boucle est plus facile à suivre à la main.</td></tr><tr><th scope="row">Usage</th><td>À employer dans le jeu.</td><td>Pour <strong>vérifier</strong> la formule : écrire la version lente, puis comparer les deux sur beaucoup de valeurs.</td></tr></tbody></table><p>La formule est la bonne réponse de production. La version par simulation est précieuse comme <strong>oracle de test</strong> : lente mais évidente, elle valide la formule rapide sur des milliers de cas.</p></details></div>
+        <h2>Quiz de compréhension</h2>
+        <div class="qz"><fieldset class="qz-q"><legend>1. Que mesurent DAS et ARR ?</legend><button type="button" class="qz-opt" data-ok="0">La vitesse de chute et le score</button><button type="button" class="qz-opt" data-ok="1">Le délai avant la répétition automatique, puis l'intervalle entre deux répétitions</button><button type="button" class="qz-opt" data-ok="0">La taille de la grille</button><button type="button" class="qz-opt" data-ok="0">Le délai de verrouillage</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>DAS = Delayed Auto Shift ; ARR = Auto Repeat Rate.</p></fieldset><fieldset class="qz-q"><legend>2. Si ← puis → sont maintenues ensemble, quelle direction est active ?</legend><button type="button" class="qz-opt" data-ok="0">Aucune</button><button type="button" class="qz-opt" data-ok="1">La dernière pressée</button><button type="button" class="qz-opt" data-ok="0">Les deux alternées</button><button type="button" class="qz-opt" data-ok="0">La première pressée</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>On gère une pile des directions maintenues : la dernière gagne, et on revient à la précédente au relâchement.</p></fieldset><fieldset class="qz-q"><legend>3. Pourquoi relâcher toutes les touches quand la fenêtre perd le focus (<code>blur</code>) ?</legend><button type="button" class="qz-opt" data-ok="0">Pour économiser des ressources</button><button type="button" class="qz-opt" data-ok="0">C'est une convention</button><button type="button" class="qz-opt" data-ok="0">Pour recentrer la pièce</button><button type="button" class="qz-opt" data-ok="1">Sinon une touche resterait « enfoncée » à jamais, faute d'événement <code>keyup</code></button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le <code>keyup</code> est envoyé à une autre fenêtre : le jeu ne le verrait jamais.</p></fieldset><fieldset class="qz-q"><legend>4. Pourquoi la répétition s'arrête-t-elle quand <code>move</code> renvoie faux ?</legend><button type="button" class="qz-opt" data-ok="0">Le DAS est écoulé</button><button type="button" class="qz-opt" data-ok="1">La pièce est contre un mur ou un bloc : inutile de continuer à essayer</button><button type="button" class="qz-opt" data-ok="0">Un événement <code>keyup</code> a eu lieu</button><button type="button" class="qz-opt" data-ok="0">La touche est relâchée</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le <code>break</code> évite de boucler pour rien et, avec un ARR de 0, d'enchaîner des centaines de tests inutiles.</p></fieldset><p class="qz-score" role="status" aria-live="polite" hidden></p><button type="button" class="qz-retry" hidden>Recommencer le quiz</button></div>
+        <div class="callout"><strong>À savoir.</strong> <strong>Point d'étape du module 3.</strong> Si vous avez décroché, ou si votre propre code ne fonctionne plus, repartez de <a href="../points-etape/point-etape-module-3.html" download>ce fichier complet</a> : il contient un jeu jouable : hasard équitable, boucle à pas fixe et clavier avec répétition (fin du chapitre 8). Enregistrez-le, ouvrez-le dans votre navigateur (un double-clic suffit), puis continuez le cours depuis ce code. Astuce : comparez-le avec le vôtre dans un outil de différences (<em>diff</em>) pour repérer l'erreur.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="07-boucle-de-jeu.html">&larr; Chapitre 7</a><a class="btn btn-primary" href="09-lignes-score-tspin.html">Chapitre 9 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

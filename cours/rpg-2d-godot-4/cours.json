@@ -1,0 +1,18 @@
+{
+  "slug": "rpg-2d-godot-4",
+  "title": "Premier RPG 2D avec Godot 4",
+  "level": "beginner",
+  "description": "Apprenez GDScript pas à pas en construisant un jeu d'aventure complet avec cartes en tuiles, PNJ interactifs, combats et sauvegarde.",
+  "meta": [
+    "16 chapitres",
+    "6h 00",
+    "Godot 4"
+  ],
+  "syllabus": [
+    "Module 1 : Prise en main de l'éditeur Godot 4 et des nœuds",
+    "Module 2 : Contrôleur de personnage et TileMaps",
+    "Module 3 : Système de dialogue et inventaire",
+    "Module 4 : Exportation PC et Web"
+  ],
+  "status": "coming-soon"
+}

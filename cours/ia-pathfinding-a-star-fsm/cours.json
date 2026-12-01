@@ -1,0 +1,18 @@
+{
+  "slug": "ia-pathfinding-a-star-fsm",
+  "title": "IA & Pathfinding (A*, FSM)",
+  "level": "advanced",
+  "description": "Donnez vie à vos ennemis et alliés grâce aux arbres de comportement, à la recherche de chemin optimale et à la prise de décision.",
+  "meta": [
+    "14 chapitres",
+    "7h 00",
+    "Algorithmique"
+  ],
+  "syllabus": [
+    "Module 1 : Machines à états finis (FSM) et arbres de comportement",
+    "Module 2 : Algorithmes Dijkstra et A* sur grilles",
+    "Module 3 : Navigation dynamique et évitement d'obstacles",
+    "Module 4 : Étude de cas sur un jeu tactique"
+  ],
+  "status": "coming-soon"
+}

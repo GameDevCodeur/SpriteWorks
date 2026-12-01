@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 11 — Les événements · JavaScript — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../playground.css" />
+  <script src="../playground.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 11 sur 12 · 35 min</span><h1>Les événements</h1><p class="section-subtitle">JavaScript dans le navigateur</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Écouter clics, saisies et touches</li><li>Comprendre propagation et délégation d'événements</li><li>Valider un formulaire en JavaScript</li></ul></div>
+        <p>Une page web est <strong>pilotée par les événements</strong> : clic, frappe de touche, saisie dans un champ, soumission de formulaire, chargement, fin d'une animation... On associe une fonction (un <em>gestionnaire</em>) à un type d'événement avec <code>addEventListener</code>.</p>
+        <h2>1. addEventListener et l'objet événement</h2>
+        <p>Le gestionnaire reçoit un <strong>objet événement</strong> qui décrit ce qui s'est passé : <code>event.target</code> (l'élément visé), <code>event.type</code>, <code>event.key</code> pour le clavier, <code>event.clientX</code> pour la souris... Les événements les plus utiles : <code>click</code>, <code>input</code> (à chaque modification d'un champ), <code>change</code>, <code>submit</code>, <code>keydown</code>, <code>mouseover</code>, <code>focus</code>/<code>blur</code>, <code>DOMContentLoaded</code>.</p>
+        <div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">HTML + JS</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; padding: 12px; }
+    button { padding: 8px 14px; cursor: pointer; }
+    #zone { margin-top: 12px; padding: 12px; background: #eef6f2; border-radius: 8px; min-height: 60px; }
+    input { padding: 6px; width: 220px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;button id="compteur"&gt;Cliquez-moi : 0&lt;/button&gt;
+  &lt;p&gt;&lt;input id="champ" placeholder="Tapez quelque chose..."&gt; &lt;span id="longueur"&gt;&lt;/span&gt;&lt;/p&gt;
+  &lt;div id="zone" tabindex="0"&gt;Cliquez ici puis appuyez sur une touche&lt;/div&gt;
+
+  &lt;script&gt;
+    let clics = 0;
+    const bouton = document.getElementById("compteur");
+    bouton.addEventListener("click", () =&gt; {
+      clics++;
+      bouton.textContent = "Cliquez-moi : " + clics;
+    });
+
+    const champ = document.getElementById("champ");
+    champ.addEventListener("input", (event) =&gt; {
+      document.getElementById("longueur").textContent = event.target.value.length + " caractère(s)";
+    });
+
+    const zone = document.getElementById("zone");
+    zone.addEventListener("keydown", (event) =&gt; {
+      zone.textContent = "Touche : " + event.key + " (code " + event.code + ")";
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+        <div class="demo"><div class="demo-head">Résultat dans le navigateur · interactif</div><iframe sandbox="allow-scripts allow-forms" title="Résultat de l'exemple" style="height:230px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; padding: 12px; }
+    button { padding: 8px 14px; cursor: pointer; }
+    #zone { margin-top: 12px; padding: 12px; background: #eef6f2; border-radius: 8px; min-height: 60px; }
+    input { padding: 6px; width: 220px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;button id=&quot;compteur&quot;&gt;Cliquez-moi : 0&lt;/button&gt;
+  &lt;p&gt;&lt;input id=&quot;champ&quot; placeholder=&quot;Tapez quelque chose...&quot;&gt; &lt;span id=&quot;longueur&quot;&gt;&lt;/span&gt;&lt;/p&gt;
+  &lt;div id=&quot;zone&quot; tabindex=&quot;0&quot;&gt;Cliquez ici puis appuyez sur une touche&lt;/div&gt;
+
+  &lt;script&gt;
+    let clics = 0;
+    const bouton = document.getElementById(&quot;compteur&quot;);
+    bouton.addEventListener(&quot;click&quot;, () =&gt; {
+      clics++;
+      bouton.textContent = &quot;Cliquez-moi : &quot; + clics;
+    });
+
+    const champ = document.getElementById(&quot;champ&quot;);
+    champ.addEventListener(&quot;input&quot;, (event) =&gt; {
+      document.getElementById(&quot;longueur&quot;).textContent = event.target.value.length + &quot; caractère(s)&quot;;
+    });
+
+    const zone = document.getElementById(&quot;zone&quot;);
+    zone.addEventListener(&quot;keydown&quot;, (event) =&gt; {
+      zone.textContent = &quot;Touche : &quot; + event.key + &quot; (code &quot; + event.code + &quot;)&quot;;
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div>
+        <h2>2. La propagation des événements</h2>
+        <p>Quand on clique sur un élément, l'événement ne concerne pas que lui : il <strong>remonte</strong> (<em>bubbling</em>) vers ses ancêtres, jusqu'à <code>document</code>. Chaque ancêtre ayant un écouteur <code>click</code> est donc averti. Une phase préalable de <em>capture</em> (descente) existe aussi (option <code>{ capture: true }</code>). <code>event.stopPropagation()</code> arrête la remontée, mais à utiliser avec parcimonie car cela perturbe d'autres scripts. <code>event.preventDefault()</code>, lui, annule l'action par défaut du navigateur (suivre un lien, envoyer un formulaire).</p>
+        <div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">HTML + JS</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; padding: 12px; }
+    #grand { padding: 20px; background: #e5c07b55; border: 2px solid #e5c07b; }
+    #moyen { padding: 20px; background: #98c37955; border: 2px solid #98c379; }
+    #petit { padding: 10px; background: #61afef55; border: 2px solid #61afef; cursor: pointer; }
+    pre { background: #101417; color: #b8c7d4; padding: 8px; min-height: 40px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id="grand"&gt;grand
+    &lt;div id="moyen"&gt;moyen
+      &lt;div id="petit"&gt;petit (cliquez ici)&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;pre id="journal"&gt;Journal des événements...&lt;/pre&gt;
+
+  &lt;script&gt;
+    const journal = document.getElementById("journal");
+    journal.textContent = "";
+    for (const id of ["petit", "moyen", "grand"]) {
+      document.getElementById(id).addEventListener("click", () =&gt; {
+        journal.textContent += "click reçu par #" + id + "\n";
+      });
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+        <div class="demo"><div class="demo-head">Résultat dans le navigateur · interactif</div><iframe sandbox="allow-scripts allow-forms" title="Résultat de l'exemple" style="height:296px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; padding: 12px; }
+    #grand { padding: 20px; background: #e5c07b55; border: 2px solid #e5c07b; }
+    #moyen { padding: 20px; background: #98c37955; border: 2px solid #98c379; }
+    #petit { padding: 10px; background: #61afef55; border: 2px solid #61afef; cursor: pointer; }
+    pre { background: #101417; color: #b8c7d4; padding: 8px; min-height: 40px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id=&quot;grand&quot;&gt;grand
+    &lt;div id=&quot;moyen&quot;&gt;moyen
+      &lt;div id=&quot;petit&quot;&gt;petit (cliquez ici)&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;pre id=&quot;journal&quot;&gt;Journal des événements...&lt;/pre&gt;
+
+  &lt;script&gt;
+    const journal = document.getElementById(&quot;journal&quot;);
+    journal.textContent = &quot;&quot;;
+    for (const id of [&quot;petit&quot;, &quot;moyen&quot;, &quot;grand&quot;]) {
+      document.getElementById(id).addEventListener(&quot;click&quot;, () =&gt; {
+        journal.textContent += &quot;click reçu par #&quot; + id + &quot;\n&quot;;
+      });
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div>
+        <h2>3. La délégation d'événements</h2>
+        <p>Plutôt que de poser un écouteur sur chacun des 100 éléments d'une liste, on en pose <strong>un seul sur le parent</strong> et on identifie l'élément visé avec <code>event.target</code> (souvent via <code>closest</code> ou <code>matches</code>). C'est plus léger, et cela fonctionne aussi pour les éléments ajoutés <em>après</em> coup.</p>
+        <div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">HTML + JS</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; padding: 12px; }
+    li { padding: 6px 8px; cursor: pointer; border-radius: 4px; }
+    li:hover { background: #eef6f2; }
+    li.fait { text-decoration: line-through; color: #8a9591; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;ul id="taches"&gt;
+    &lt;li&gt;Apprendre les closures&lt;/li&gt;
+    &lt;li&gt;Lire sur l'event loop&lt;/li&gt;
+  &lt;/ul&gt;
+  &lt;button id="ajout"&gt;Ajouter une tâche&lt;/button&gt;
+
+  &lt;script&gt;
+    const liste = document.getElementById("taches");
+
+    // UN seul écouteur pour toute la liste, présente ET future
+    liste.addEventListener("click", (event) =&gt; {
+      const li = event.target.closest("li");
+      if (li) li.classList.toggle("fait");
+    });
+
+    let n = 0;
+    document.getElementById("ajout").addEventListener("click", () =&gt; {
+      const li = document.createElement("li");
+      li.textContent = "Nouvelle tâche " + (++n);
+      liste.append(li);          // fonctionne sans nouvel écouteur
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+        <div class="demo"><div class="demo-head">Résultat dans le navigateur · interactif</div><iframe sandbox="allow-scripts allow-forms" title="Résultat de l'exemple" style="height:198px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; padding: 12px; }
+    li { padding: 6px 8px; cursor: pointer; border-radius: 4px; }
+    li:hover { background: #eef6f2; }
+    li.fait { text-decoration: line-through; color: #8a9591; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;ul id=&quot;taches&quot;&gt;
+    &lt;li&gt;Apprendre les closures&lt;/li&gt;
+    &lt;li&gt;Lire sur l&#x27;event loop&lt;/li&gt;
+  &lt;/ul&gt;
+  &lt;button id=&quot;ajout&quot;&gt;Ajouter une tâche&lt;/button&gt;
+
+  &lt;script&gt;
+    const liste = document.getElementById(&quot;taches&quot;);
+
+    // UN seul écouteur pour toute la liste, présente ET future
+    liste.addEventListener(&quot;click&quot;, (event) =&gt; {
+      const li = event.target.closest(&quot;li&quot;);
+      if (li) li.classList.toggle(&quot;fait&quot;);
+    });
+
+    let n = 0;
+    document.getElementById(&quot;ajout&quot;).addEventListener(&quot;click&quot;, () =&gt; {
+      const li = document.createElement(&quot;li&quot;);
+      li.textContent = &quot;Nouvelle tâche &quot; + (++n);
+      liste.append(li);          // fonctionne sans nouvel écouteur
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div>
+        <h2>4. Les formulaires</h2>
+        <p>On écoute l'événement <code>submit</code> du <em>formulaire</em> (pas le clic du bouton : cela couvre aussi la touche Entrée), et on appelle <code>event.preventDefault()</code> pour empêcher le rechargement de la page. <code>new FormData(form)</code> récupère toutes les valeurs. Pensez à <code>trim()</code> et à vérifier les données côté JavaScript <em>en plus</em> de la validation HTML5 (<code>required</code>, <code>type="email"</code>...).</p>
+        <div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">HTML + JS</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; padding: 12px; }
+    label { display: block; margin: 8px 0 2px; }
+    input { padding: 6px; width: 240px; }
+    .erreur { color: #c0392b; font-size: 0.9em; min-height: 1.2em; }
+    .ok { color: #1d6e52; font-weight: bold; }
+    button { margin-top: 10px; padding: 6px 14px; cursor: pointer; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;form id="inscription" novalidate&gt;
+    &lt;label for="pseudo"&gt;Pseudo (3 caractères minimum)&lt;/label&gt;
+    &lt;input id="pseudo" name="pseudo"&gt;
+    &lt;div class="erreur" id="err-pseudo"&gt;&lt;/div&gt;
+
+    &lt;label for="mdp"&gt;Mot de passe (8 caractères minimum)&lt;/label&gt;
+    &lt;input id="mdp" name="mdp" type="password"&gt;
+    &lt;div class="erreur" id="err-mdp"&gt;&lt;/div&gt;
+
+    &lt;button type="submit"&gt;S'inscrire&lt;/button&gt;
+  &lt;/form&gt;
+  &lt;p id="resultat"&gt;&lt;/p&gt;
+
+  &lt;script&gt;
+    const form = document.getElementById("inscription");
+
+    form.addEventListener("submit", (event) =&gt; {
+      event.preventDefault();                         // pas de rechargement de page
+      const donnees = Object.fromEntries(new FormData(form));
+      const pseudo = donnees.pseudo.trim();
+
+      const erreurPseudo = pseudo.length &lt; 3 ? "Pseudo trop court" : "";
+      const erreurMdp = donnees.mdp.length &lt; 8 ? "Mot de passe trop court" : "";
+      document.getElementById("err-pseudo").textContent = erreurPseudo;
+      document.getElementById("err-mdp").textContent = erreurMdp;
+
+      const resultat = document.getElementById("resultat");
+      if (!erreurPseudo &amp;&amp; !erreurMdp) {
+        resultat.className = "ok";
+        resultat.textContent = "Bienvenue, " + pseudo + " !";
+      } else {
+        resultat.className = "";
+        resultat.textContent = "";
+      }
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+        <div class="demo"><div class="demo-head">Résultat dans le navigateur · interactif</div><iframe sandbox="allow-scripts allow-forms" title="Résultat de l'exemple" style="height:298px" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; padding: 12px; }
+    label { display: block; margin: 8px 0 2px; }
+    input { padding: 6px; width: 240px; }
+    .erreur { color: #c0392b; font-size: 0.9em; min-height: 1.2em; }
+    .ok { color: #1d6e52; font-weight: bold; }
+    button { margin-top: 10px; padding: 6px 14px; cursor: pointer; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;form id=&quot;inscription&quot; novalidate&gt;
+    &lt;label for=&quot;pseudo&quot;&gt;Pseudo (3 caractères minimum)&lt;/label&gt;
+    &lt;input id=&quot;pseudo&quot; name=&quot;pseudo&quot;&gt;
+    &lt;div class=&quot;erreur&quot; id=&quot;err-pseudo&quot;&gt;&lt;/div&gt;
+
+    &lt;label for=&quot;mdp&quot;&gt;Mot de passe (8 caractères minimum)&lt;/label&gt;
+    &lt;input id=&quot;mdp&quot; name=&quot;mdp&quot; type=&quot;password&quot;&gt;
+    &lt;div class=&quot;erreur&quot; id=&quot;err-mdp&quot;&gt;&lt;/div&gt;
+
+    &lt;button type=&quot;submit&quot;&gt;S&#x27;inscrire&lt;/button&gt;
+  &lt;/form&gt;
+  &lt;p id=&quot;resultat&quot;&gt;&lt;/p&gt;
+
+  &lt;script&gt;
+    const form = document.getElementById(&quot;inscription&quot;);
+
+    form.addEventListener(&quot;submit&quot;, (event) =&gt; {
+      event.preventDefault();                         // pas de rechargement de page
+      const donnees = Object.fromEntries(new FormData(form));
+      const pseudo = donnees.pseudo.trim();
+
+      const erreurPseudo = pseudo.length &lt; 3 ? &quot;Pseudo trop court&quot; : &quot;&quot;;
+      const erreurMdp = donnees.mdp.length &lt; 8 ? &quot;Mot de passe trop court&quot; : &quot;&quot;;
+      document.getElementById(&quot;err-pseudo&quot;).textContent = erreurPseudo;
+      document.getElementById(&quot;err-mdp&quot;).textContent = erreurMdp;
+
+      const resultat = document.getElementById(&quot;resultat&quot;);
+      if (!erreurPseudo &amp;&amp; !erreurMdp) {
+        resultat.className = &quot;ok&quot;;
+        resultat.textContent = &quot;Bienvenue, &quot; + pseudo + &quot; !&quot;;
+      } else {
+        resultat.className = &quot;&quot;;
+        resultat.textContent = &quot;&quot;;
+      }
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div>
+        <h2>5. Mémoriser : localStorage</h2>
+        <p><code>localStorage</code> conserve de petites données <strong>sous forme de texte</strong> dans le navigateur, même après fermeture de la page. On y range donc du JSON. Il est limité à quelques mégaoctets, propre à chaque site, et n'est pas sécurisé : n'y stockez jamais de mot de passe.</p>
+        <div class="code-block"><div class="code-head"><span>exemple</span><span class="code-tag">JS</span></div><pre><code>const preferences = { theme: "sombre", volume: 70 };
+
+localStorage.setItem("prefs", JSON.stringify(preferences));   // écrire
+
+const lues = JSON.parse(localStorage.getItem("prefs")) ?? {};   // lire (null si absent)
+console.log(lues.theme);
+
+localStorage.removeItem("prefs");   // supprimer une clé
+localStorage.clear();               // tout effacer</code></pre></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Le compteur s'incrémente, le champ affiche sa longueur en direct, et dans l'exemple de propagation, un clic sur « petit » est signalé successivement à #petit, #moyen puis #grand. Dans la liste, les tâches ajoutées plus tard réagissent aussi aux clics sans écouteur supplémentaire.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Dans l'exemple du formulaire, ajoutez une vérification que le pseudo ne contient que des lettres et chiffres (avec une expression régulière : <code>/^[a-z0-9]+$/i.test(pseudo)</code>), et affichez l'erreur dès la saisie grâce à l'événement <code>input</code>.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="10-le-dom.html">&larr; Chapitre 10</a><a class="btn btn-primary" href="12-projet-final.html">Chapitre 12 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

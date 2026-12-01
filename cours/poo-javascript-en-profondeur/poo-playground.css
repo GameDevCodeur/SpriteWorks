@@ -1,0 +1,203 @@
+/* Bacs à sable POO exécutables & modifiables avec schéma de conception et protection */
+.pg-poo {
+  margin: 1.25rem 0 2rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #101417;
+}
+.pg-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.45rem 0.75rem;
+  background: #1a2026;
+  border-bottom: 1px solid #262e36;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.pg-badge-sec {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #6fd3e0;
+  font-size: 0.72rem;
+}
+.pg-buttons { display: flex; gap: 0.5rem; }
+.pg-buttons button {
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border-radius: 3px;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: transparent;
+  color: var(--text-main);
+}
+.pg-buttons .pg-run { background: var(--accent); border-color: var(--accent); }
+.pg-buttons .pg-run:hover { background: var(--accent-hover); }
+.pg-buttons .pg-stop:hover { border-color: #ff8b95; color: #ff8b95; }
+.pg-buttons .pg-reset:hover { border-color: var(--text-main); }
+
+.pg-design-bar {
+  padding: 0.65rem 0.9rem;
+  background: #141a20;
+  border-bottom: 1px solid #262e36;
+  font-size: 0.78rem;
+  color: #c8d6e2;
+}
+.pg-design-title {
+  font-weight: 700;
+  color: #ecc984;
+  margin-bottom: 0.35rem;
+  display: block;
+}
+.pg-steps-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.pg-step-pill {
+  background: #1e2730;
+  border: 1px solid #324150;
+  border-radius: 4px;
+  padding: 0.22rem 0.5rem;
+  font-size: 0.73rem;
+  color: #e6edf3;
+}
+.pg-step-arrow {
+  color: #6fd3e0;
+  font-weight: 700;
+}
+
+.pg-workspace {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  border-bottom: 1px solid #262e36;
+}
+@media (max-width: 900px) {
+  .pg-workspace { grid-template-columns: 1fr; }
+}
+
+.pg-code {
+  display: block;
+  width: 100%;
+  min-height: 330px;
+  resize: vertical;
+  padding: 0.9rem 1rem;
+  border: 0;
+  border-right: 1px solid #262e36;
+  outline: none;
+  background: #101417;
+  color: #b8c7d4;
+  font-family: "Fira Code", Consolas, Monaco, monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+.pg-code:focus { background: #12181c; }
+
+.pg-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #070a0c;
+  padding: 0.5rem;
+  min-height: 330px;
+}
+.pg-stage iframe {
+  width: 100%;
+  height: 310px;
+  border: 1px solid #262e36;
+  border-radius: 4px;
+  background: #0d1318;
+}
+.pg-out {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  min-height: 2.4rem;
+  background: #0a0e0d;
+  font-family: "Fira Code", Consolas, Monaco, monospace;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: #d6dcd9;
+}
+.pg-out:empty::before { content: "Journal POO : prêt (modifiez le code et cliquez sur Exécuter ou Ctrl+Entrée)"; color: var(--text-dim); }
+.pg-error { color: #ff8b95; }
+.pg-system { color: #ecc984; font-style: italic; }
+.pg-log { color: #6fd3e0; }
+
+/* Schéma de conception étape par étape dans le corps du chapitre */
+.design-diagram {
+  margin: 1.1rem 0 1.4rem;
+  padding: 0.9rem 1rem;
+  background: #12181f;
+  border: 1px solid #26323d;
+  border-left: 4px solid #2aa379;
+  border-radius: 6px;
+}
+.design-diagram h3 {
+  margin: 0 0 0.65rem;
+  font-size: 0.92rem;
+  color: #6fd3e0;
+}
+.uml-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+.uml-box {
+  background: #0c1015;
+  border: 1px solid #2c3a47;
+  border-radius: 5px;
+  padding: 0.55rem 0.7rem;
+  font-family: "Fira Code", Consolas, Monaco, monospace;
+  font-size: 0.73rem;
+}
+.uml-box-title {
+  font-weight: 700;
+  color: #2aa379;
+  border-bottom: 1px solid #222d37;
+  padding-bottom: 0.25rem;
+  margin-bottom: 0.35rem;
+}
+.uml-box ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+.step-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+.step-list li { margin-bottom: 0.35rem; }
+.code-explain {
+  margin: 0.85rem 0 1.3rem;
+  padding: 0.85rem 1rem;
+  background: #10161c;
+  border: 1px solid #232f3a;
+  border-radius: 6px;
+}
+.code-explain h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  color: #ecc984;
+}
+.code-explain ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}

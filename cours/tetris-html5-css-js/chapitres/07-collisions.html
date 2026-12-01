@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 7 — Les collisions · Tetris — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 7 sur 10 · 25 min</span><h1>Les collisions</h1><p class="section-subtitle">Chute automatique, collisions et verrouillage des pièces</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Détecter qu'une pièce touche un mur, le sol ou un bloc</li><li>Annuler un mouvement impossible</li><li>Ajouter un « wall kick » à la rotation</li></ul></div>
+        <p>Pour savoir si une position est permise, on regarde chaque case <em>pleine</em> de la pièce et on la convertit en coordonnées dans la grille. Il y a collision si cette case sort du plateau (mur gauche, mur droit, sol) ou tombe sur une case déjà occupée.</p>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">à ajouter</span></div><pre><code>// Renvoie true si la pièce p touche un mur, le sol ou un bloc déjà posé dans grid
+function collide(grid, p) {
+  for (let y = 0; y &lt; p.matrix.length; y++) {
+    for (let x = 0; x &lt; p.matrix[y].length; x++) {
+      if (p.matrix[y][x] === 0) continue;          // case vide de la pièce : rien à tester
+
+      const gx = x + p.x;                          // position de la cellule dans la grille
+      const gy = y + p.y;
+
+      if (gx &lt; 0 || gx &gt;= COLS || gy &gt;= ROWS) return true;   // mur gauche, mur droit ou sol
+      if (gy &gt;= 0 &amp;&amp; grid[gy][gx] !== 0) return true;        // un bloc est déjà là
+    }
+  }
+  return false;
+}</code></pre></div>
+        <p>La méthode est toujours la même : <strong>on essaie le mouvement, on teste, et on l'annule en cas de collision</strong>. Pour la descente, une collision signifie que la pièce a atteint le fond ou un autre bloc : la fonction renvoie <code>false</code> pour le signaler (on s'en servira au chapitre suivant).</p>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag code-replace">(remplace la version précédente)</span></div><pre><code>function movePiece(dir) {
+  piece.x += dir;
+  if (collide(board, piece)) {
+    piece.x -= dir;          // mouvement impossible : on l'annule
+  }
+}
+
+function moveDown() {
+  piece.y++;
+  dropCounter = 0;
+  if (collide(board, piece)) {
+    piece.y--;               // la pièce a touché le fond : on la remonte d'un cran
+    return false;            // (on la verrouillera au chapitre suivant)
+  }
+  return true;
+}</code></pre></div>
+        <p>La rotation utilise la même idée. Si la pièce tournée entre en collision, on essaie de la décaler d'une ou deux cases (<strong>wall kick</strong>). C'est ce qui permet de tourner une barre collée au mur. Si aucune position ne convient, on annule la rotation.</p>
+        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag code-replace">(remplace la version précédente)</span></div><pre><code>function rotatePiece(dir) {
+  const originalMatrix = piece.matrix;
+  const originalX = piece.x;
+
+  piece.matrix = rotate(piece.matrix, dir);
+
+  // « Wall kick » : si la rotation heurte un mur, on essaie de décaler la pièce
+  for (const offset of [0, -1, 1, -2, 2]) {
+    piece.x = originalX + offset;
+    if (!collide(board, piece)) return;   // une position libre est trouvée
+  }
+
+  piece.matrix = originalMatrix;          // aucune place : on annule la rotation
+  piece.x = originalX;
+}</code></pre></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> La pièce ne sort plus du plateau et s'arrête au sol. Près d'un mur, les rotations décalent la pièce au lieu de la bloquer. Au sol, elle reste immobile : le verrouillage vient ensuite.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Collez le T au mur gauche et tournez-le plusieurs fois. Puis supprimez la ligne <code>for (const offset ...</code> en la remplaçant par un seul essai avec <code>offset = 0</code> : constatez la différence de confort.</div>
+        <details class="full-code"><summary>Voir le code complet de <code>tetris.js</code> à la fin de ce chapitre</summary><div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">fin du chapitre 7</span></div><pre><code>'use strict';
+
+// --- Réglages de base ---
+const COLS = 10;   // nombre de colonnes de la grille
+const ROWS = 20;   // nombre de lignes de la grille
+const CELL = 30;   // taille d'une cellule, en pixels
+
+const canvas = document.getElementById('board');
+const ctx = canvas.getContext('2d');
+
+canvas.width = COLS * CELL;    // 10 x 30 = 300 px
+canvas.height = ROWS * CELL;   // 20 x 30 = 600 px
+
+// Index 0 = case vide, 1 à 7 = couleur d'une pièce
+const COLORS = [
+  null,
+  '#56b6c2',   // 1 : cyan
+  '#e5c07b',   // 2 : jaune
+  '#c678dd',   // 3 : violet
+  '#98c379',   // 4 : vert
+  '#e06c75',   // 5 : rouge
+  '#61afef',   // 6 : bleu
+  '#d19a66',   // 7 : orange
+];
+
+// Les 7 tétrominos. Chaque nombre correspond à une couleur de COLORS.
+const PIECES = {
+  I: [[0, 0, 0, 0],
+      [1, 1, 1, 1],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0]],
+  O: [[2, 2],
+      [2, 2]],
+  T: [[0, 3, 0],
+      [3, 3, 3],
+      [0, 0, 0]],
+  S: [[0, 4, 4],
+      [4, 4, 0],
+      [0, 0, 0]],
+  Z: [[5, 5, 0],
+      [0, 5, 5],
+      [0, 0, 0]],
+  J: [[6, 0, 0],
+      [6, 6, 6],
+      [0, 0, 0]],
+  L: [[0, 0, 7],
+      [7, 7, 7],
+      [0, 0, 0]],
+};
+
+// Crée un tableau de tableaux (width colonnes x height lignes) rempli de 0
+function createMatrix(width, height) {
+  const matrix = [];
+  for (let y = 0; y &lt; height; y++) {
+    matrix.push(new Array(width).fill(0));
+  }
+  return matrix;
+}
+
+const board = createMatrix(COLS, ROWS);
+
+let piece = {
+  matrix: PIECES.T,
+  x: 3,
+  y: 0,
+};
+
+// --- Chronomètre de la chute ---
+let dropCounter = 0;      // temps écoulé depuis la dernière descente (ms)
+let dropInterval = 1000;  // la pièce descend d'une ligne toutes les 1000 ms
+let lastTime = 0;         // instant de l'image précédente
+
+// Renvoie true si la pièce p touche un mur, le sol ou un bloc déjà posé dans grid
+function collide(grid, p) {
+  for (let y = 0; y &lt; p.matrix.length; y++) {
+    for (let x = 0; x &lt; p.matrix[y].length; x++) {
+      if (p.matrix[y][x] === 0) continue;          // case vide de la pièce : rien à tester
+
+      const gx = x + p.x;                          // position de la cellule dans la grille
+      const gy = y + p.y;
+
+      if (gx &lt; 0 || gx &gt;= COLS || gy &gt;= ROWS) return true;   // mur gauche, mur droit ou sol
+      if (gy &gt;= 0 &amp;&amp; grid[gy][gx] !== 0) return true;        // un bloc est déjà là
+    }
+  }
+  return false;
+}
+
+// Fait pivoter une matrice carrée. dir = 1 (sens horaire) ou -1 (anti-horaire)
+function rotate(matrix, dir) {
+  const n = matrix.length;
+  const result = createMatrix(n, n);
+  for (let y = 0; y &lt; n; y++) {
+    for (let x = 0; x &lt; n; x++) {
+      if (dir &gt; 0) {
+        result[x][n - 1 - y] = matrix[y][x];
+      } else {
+        result[n - 1 - x][y] = matrix[y][x];
+      }
+    }
+  }
+  return result;
+}
+
+function movePiece(dir) {
+  piece.x += dir;
+  if (collide(board, piece)) {
+    piece.x -= dir;          // mouvement impossible : on l'annule
+  }
+}
+
+function moveDown() {
+  piece.y++;
+  dropCounter = 0;
+  if (collide(board, piece)) {
+    piece.y--;               // la pièce a touché le fond : on la remonte d'un cran
+    return false;            // (on la verrouillera au chapitre suivant)
+  }
+  return true;
+}
+
+function rotatePiece(dir) {
+  const originalMatrix = piece.matrix;
+  const originalX = piece.x;
+
+  piece.matrix = rotate(piece.matrix, dir);
+
+  // « Wall kick » : si la rotation heurte un mur, on essaie de décaler la pièce
+  for (const offset of [0, -1, 1, -2, 2]) {
+    piece.x = originalX + offset;
+    if (!collide(board, piece)) return;   // une position libre est trouvée
+  }
+
+  piece.matrix = originalMatrix;          // aucune place : on annule la rotation
+  piece.x = originalX;
+}
+
+// Dessine UNE cellule colorée à la position (x, y) de la grille
+function drawCell(context, x, y, value, size = CELL) {
+  const px = x * size;
+  const py = y * size;
+
+  context.fillStyle = COLORS[value];
+  context.fillRect(px, py, size, size);
+
+  context.fillStyle = 'rgba(255, 255, 255, 0.22)';   // petit reflet en haut
+  context.fillRect(px, py, size, size / 6);
+
+  context.strokeStyle = 'rgba(0, 0, 0, 0.45)';       // contour sombre
+  context.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
+}
+
+// Dessine toutes les cellules non vides d'une matrice, décalée de (offsetX, offsetY)
+function drawMatrix(context, matrix, offsetX = 0, offsetY = 0, size = CELL) {
+  for (let y = 0; y &lt; matrix.length; y++) {
+    for (let x = 0; x &lt; matrix[y].length; x++) {
+      if (matrix[y][x] !== 0) {
+        drawCell(context, x + offsetX, y + offsetY, matrix[y][x], size);
+      }
+    }
+  }
+}
+
+// Quadrillage discret pour mieux voir les cellules
+function drawGrid() {
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 1; x &lt; COLS; x++) {
+    ctx.moveTo(x * CELL + 0.5, 0);
+    ctx.lineTo(x * CELL + 0.5, canvas.height);
+  }
+  for (let y = 1; y &lt; ROWS; y++) {
+    ctx.moveTo(0, y * CELL + 0.5);
+    ctx.lineTo(canvas.width, y * CELL + 0.5);
+  }
+  ctx.stroke();
+}
+
+function draw() {
+  ctx.fillStyle = '#101417';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  drawGrid();
+  drawMatrix(ctx, board);
+  drawMatrix(ctx, piece.matrix, piece.x, piece.y);   // la pièce en cours
+}
+
+document.addEventListener('keydown', (event) =&gt; {
+  switch (event.code) {
+    case 'ArrowLeft':  movePiece(-1);   break;
+    case 'ArrowRight': movePiece(1);    break;
+    case 'ArrowDown':  moveDown();      break;
+    case 'ArrowUp':
+    case 'KeyX':       rotatePiece(1);  break;
+    case 'KeyZ':       rotatePiece(-1); break;
+    default: return;
+  }
+  event.preventDefault();   // plus besoin de draw() : la boucle redessine en continu
+});
+
+// La boucle de jeu : appelée ~60 fois par seconde par le navigateur
+function update(time = 0) {
+  const delta = Math.min(time - lastTime, 100);   // temps écoulé depuis l'image précédente
+  lastTime = time;
+
+  dropCounter += delta;
+  if (dropCounter &gt; dropInterval) {
+    moveDown();
+  }
+
+  draw();
+  requestAnimationFrame(update);   // on programme l'image suivante
+}
+
+update();
+</code></pre></div></details>
+        <div class="lesson-nav"><a class="btn btn-outline" href="06-boucle-de-jeu.html">&larr; Chapitre 6</a><a class="btn btn-primary" href="08-verrouillage.html">Chapitre 8 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

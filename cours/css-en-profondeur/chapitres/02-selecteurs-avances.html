@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 2 — Les sélecteurs avancés · CSS — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 2 sur 10 · 25 min</span><h1>Les sélecteurs avancés</h1><p class="section-subtitle">Les fondations : cascade, sélecteurs et typographie</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Cibler précisément avec les combinateurs</li><li>Utiliser sélecteurs d'attributs et pseudo-classes</li><li>Créer du contenu avec <code>::before</code> et <code>::after</code></li></ul></div>
+        <p>Plus vous savez cibler précisément, moins vous avez besoin d'ajouter des classes partout dans votre HTML. Voici la boîte à outils complète.</p>
+        <h2>1. Les combinateurs</h2>
+        <ul class="plain"><li><code>A B</code> (espace) : B <em>descendant</em> de A, à n'importe quelle profondeur. <code>nav a</code> cible tous les liens dans une nav.</li><li><code>A &gt; B</code> : B <em>enfant direct</em> de A. <code>ul &gt; li</code> ne cible pas les <code>li</code> d'une sous-liste.</li><li><code>A + B</code> : B placé <em>juste après</em> A, au même niveau.</li><li><code>A ~ B</code> : tous les B qui suivent A au même niveau.</li><li><code>A, B</code> : regroupe deux sélecteurs pour partager une règle.</li></ul>
+        <h2>2. Les sélecteurs d'attributs</h2>
+        <ul class="plain"><li><code>[disabled]</code> : l'attribut existe.</li><li><code>[type="email"]</code> : valeur exacte.</li><li><code>[href^="https"]</code> : commence par.</li><li><code>[href$=".pdf"]</code> : se termine par.</li><li><code>[class*="btn"]</code> : contient.</li></ul>
+        <h2>3. Les pseudo-classes</h2>
+        <p>Une pseudo-classe cible un élément selon son <em>état</em> ou sa <em>position</em> : <code>:hover</code> (survol), <code>:focus</code> (au clavier), <code>:first-child</code>, <code>:last-child</code>, <code>:nth-child(2n)</code> (un sur deux), <code>:not(.classe)</code> (négation). Le sélecteur <code>:is(h1, h2, h3)</code> regroupe une liste, et <code>:has()</code> permet enfin de cibler un parent selon ce qu'il contient : <code>.carte:has(img)</code> cible les cartes qui contiennent une image.</p>
+        <h2>4. Les pseudo-éléments</h2>
+        <p>Avec deux deux-points, un pseudo-élément cible une <em>partie</em> d'un élément : <code>::first-letter</code>, <code>::first-line</code>, <code>::placeholder</code>, <code>::selection</code> et surtout <code>::before</code> / <code>::after</code>, qui insèrent du contenu décoratif via la propriété <code>content</code> (obligatoire, même vide).</p>
+        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>/* lignes alternées */
+li:nth-child(even) { background: #eef6f2; }
+li:first-child { font-weight: bold; }
+
+/* icône devant les liens externes */
+a[href^="https"]::after {
+  content: " ↗";
+  color: #2aa379;
+}
+
+/* lien PDF */
+a[href$=".pdf"]::before {
+  content: "📄 ";
+}
+
+/* sélecteur « autres » : tout sauf le dernier */
+li:not(:last-child) { border-bottom: 1px solid #ccc; }
+
+/* première lettre */
+.intro::first-letter {
+  font-size: 2.2em;
+  color: #2aa379;
+  float: left;
+  margin-right: 6px;
+}</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;p class="intro"&gt;Les pseudo-éléments permettent de styler une partie d'un texte.&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Premier élément&lt;/li&gt;
+  &lt;li&gt;&lt;a href="https://example.com"&gt;Site externe&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href="guide.pdf"&gt;Guide au format PDF&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;Dernier élément&lt;/li&gt;
+&lt;/ul&gt;</code></pre></div>
+        <div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" title="Résultat de l'exemple" style="height:150px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
+/* lignes alternées */
+li:nth-child(even) { background: #eef6f2; }
+li:first-child { font-weight: bold; }
+
+/* icône devant les liens externes */
+a[href^=&quot;https&quot;]::after {
+  content: &quot; ↗&quot;;
+  color: #2aa379;
+}
+
+/* lien PDF */
+a[href$=&quot;.pdf&quot;]::before {
+  content: &quot;📄 &quot;;
+}
+
+/* sélecteur « autres » : tout sauf le dernier */
+li:not(:last-child) { border-bottom: 1px solid #ccc; }
+
+/* première lettre */
+.intro::first-letter {
+  font-size: 2.2em;
+  color: #2aa379;
+  float: left;
+  margin-right: 6px;
+}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;p class=&quot;intro&quot;&gt;Les pseudo-éléments permettent de styler une partie d&#x27;un texte.&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Premier élément&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://example.com&quot;&gt;Site externe&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;guide.pdf&quot;&gt;Guide au format PDF&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;Dernier élément&lt;/li&gt;
+&lt;/ul&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+        <div class="callout"><strong>À savoir.</strong> <code>:has()</code> est disponible dans tous les navigateurs récents. Si vous visez de vieux navigateurs, vérifiez sa compatibilité sur le site « Can I use ».</div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Les lignes paires sont teintées, un symbole ↗ suit le lien externe, une icône précède le lien PDF et le paragraphe commence par une grande lettrine verte.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Écrivez un seul sélecteur qui met en rouge le texte de tous les <code>&lt;a&gt;</code> enfants directs d'une <code>&lt;nav&gt;</code>, sauf celui ayant la classe <code>actif</code>. (Indice : <code>nav &gt; a:not(.actif)</code>.)</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="01-cascade-et-specificite.html">&larr; Chapitre 1</a><a class="btn btn-primary" href="03-unites-couleurs-typographie.html">Chapitre 3 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

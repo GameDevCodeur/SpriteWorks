@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 7 — CSS Grid : la mise en page à deux dimensions · CSS — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 7 sur 10 · 35 min</span><h1>CSS Grid : la mise en page à deux dimensions</h1><p class="section-subtitle">La mise en page : boîtes, positionnement, Flexbox et Grid</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Définir des colonnes et des lignes avec <code>grid-template</code></li><li>Utiliser l'unité <code>fr</code> et <code>repeat</code></li><li>Construire une page avec <code>grid-template-areas</code></li></ul></div>
+        <p>Là où Flexbox travaille sur un axe, <strong>CSS Grid</strong> organise en <strong>lignes et colonnes à la fois</strong> : idéal pour la structure d'une page, des galeries et des tableaux de bord. Comme pour Flexbox, on déclare <code>display: grid</code> sur le conteneur.</p>
+        <h2>1. Définir des colonnes</h2>
+        <ul class="plain"><li><code>grid-template-columns</code> : largeur de chaque colonne. Exemple : <code>200px 1fr 1fr</code>.</li><li><strong>L'unité <code>fr</code></strong> (« fraction ») : part de l'espace disponible. <code>1fr 2fr</code> donne une colonne deux fois plus large que l'autre.</li><li><code>repeat(3, 1fr)</code> : trois colonnes égales, sans se répéter.</li><li><code>minmax(200px, 1fr)</code> : une colonne d'au moins 200 px, qui grandit si possible.</li><li><code>gap</code> : espace entre lignes et colonnes.</li></ul>
+        <h2>2. Une galerie qui s'adapte seule</h2>
+        <p>La combinaison <code>repeat(auto-fit, minmax(150px, 1fr))</code> est un classique : le navigateur place autant de colonnes de 150 px minimum que la place le permet, et les étire pour remplir la ligne. <strong>Zéro media query.</strong></p>
+        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>.galerie {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+.galerie div {
+  padding: 1.5rem 0.5rem;
+  text-align: center;
+  background: #2aa379;
+  color: #fff;
+  border-radius: 8px;
+  font-weight: bold;
+}</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;div class="galerie"&gt;
+  &lt;div&gt;1&lt;/div&gt;&lt;div&gt;2&lt;/div&gt;&lt;div&gt;3&lt;/div&gt;
+  &lt;div&gt;4&lt;/div&gt;&lt;div&gt;5&lt;/div&gt;&lt;div&gt;6&lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+        <div class="demo"><div class="demo-head">Résultat dans le navigateur · <span style="text-transform:none;letter-spacing:0">glissez le coin inférieur droit pour redimensionner</span></div><iframe sandbox="" title="Résultat de l'exemple" style="height:166px;resize:horizontal;overflow:auto;max-width:100%;min-width:260px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
+.galerie {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+.galerie div {
+  padding: 1.5rem 0.5rem;
+  text-align: center;
+  background: #2aa379;
+  color: #fff;
+  border-radius: 8px;
+  font-weight: bold;
+}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;galerie&quot;&gt;
+  &lt;div&gt;1&lt;/div&gt;&lt;div&gt;2&lt;/div&gt;&lt;div&gt;3&lt;/div&gt;
+  &lt;div&gt;4&lt;/div&gt;&lt;div&gt;5&lt;/div&gt;&lt;div&gt;6&lt;/div&gt;
+&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+        <h2>3. Placer des éléments et dessiner la page</h2>
+        <p>Un élément peut occuper plusieurs cases : <code>grid-column: span 2</code> (deux colonnes) ou <code>grid-column: 1 / 3</code> (de la ligne 1 à la ligne 3). Pour une structure de page lisible, on nomme des zones avec <code>grid-template-areas</code> puis on assigne chaque élément à sa zone avec <code>grid-area</code> : le CSS ressemble à un plan.</p>
+        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>.page {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  grid-template-areas:
+    "entete entete"
+    "menu   contenu"
+    "pied   pied";
+  gap: 0.5rem;
+  min-height: 260px;
+}
+.page &gt; * {
+  padding: 0.75rem;
+  border-radius: 6px;
+  color: #fff;
+  font-weight: bold;
+}
+.entete  { grid-area: entete;  background: #1d6e52; }
+.menu    { grid-area: menu;    background: #2aa379; }
+.contenu { grid-area: contenu; background: #56b6c2; }
+.pied    { grid-area: pied;    background: #1d201f; }</code></pre></div>
+        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;div class="page"&gt;
+  &lt;header class="entete"&gt;En-tête&lt;/header&gt;
+  &lt;nav class="menu"&gt;Menu&lt;/nav&gt;
+  &lt;main class="contenu"&gt;Contenu principal&lt;/main&gt;
+  &lt;footer class="pied"&gt;Pied de page&lt;/footer&gt;
+&lt;/div&gt;</code></pre></div>
+        <div class="demo"><div class="demo-head">Résultat dans le navigateur · <span style="text-transform:none;letter-spacing:0">glissez le coin inférieur droit pour redimensionner</span></div><iframe sandbox="" title="Résultat de l'exemple" style="height:282px;resize:horizontal;overflow:auto;max-width:100%;min-width:260px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
+.page {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  grid-template-areas:
+    &quot;entete entete&quot;
+    &quot;menu   contenu&quot;
+    &quot;pied   pied&quot;;
+  gap: 0.5rem;
+  min-height: 260px;
+}
+.page &gt; * {
+  padding: 0.75rem;
+  border-radius: 6px;
+  color: #fff;
+  font-weight: bold;
+}
+.entete  { grid-area: entete;  background: #1d6e52; }
+.menu    { grid-area: menu;    background: #2aa379; }
+.contenu { grid-area: contenu; background: #56b6c2; }
+.pied    { grid-area: pied;    background: #1d201f; }
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;page&quot;&gt;
+  &lt;header class=&quot;entete&quot;&gt;En-tête&lt;/header&gt;
+  &lt;nav class=&quot;menu&quot;&gt;Menu&lt;/nav&gt;
+  &lt;main class=&quot;contenu&quot;&gt;Contenu principal&lt;/main&gt;
+  &lt;footer class=&quot;pied&quot;&gt;Pied de page&lt;/footer&gt;
+&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+        <div class="callout"><strong>À savoir.</strong> <strong>Flexbox ou Grid ?</strong> Flexbox pour aligner des éléments <em>dans une direction</em> en laissant le contenu dicter la taille (menus, boutons, rangées). Grid pour <em>structurer une zone</em> en lignes et colonnes (page, galerie, formulaire). Les deux se combinent très bien : une grille pour la page, du flex dans chaque case.</div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Les six cases de la galerie se réorganisent selon la largeur de la fenêtre. Le second exemple dessine une page avec en-tête, menu, contenu et pied.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Modifiez la structure : mettez le menu à droite en échangeant les zones dans <code>grid-template-areas</code> et en inversant les largeurs de colonnes. Un simple changement de texte suffit : c'est la force des zones nommées.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="06-flexbox.html">&larr; Chapitre 6</a><a class="btn btn-primary" href="08-responsive-design.html">Chapitre 8 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>

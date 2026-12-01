@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 2 — HTML, CSS et canvas : dessiner le plateau · Tetris — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <script>window.SW_MODULE = 1; window.SW_MODULE_TITLE = "Concevoir et dessiner";</script>
+  <script src="../gate.js" defer></script>
+  <link rel="stylesheet" href="../playground.css" />
+  <link rel="stylesheet" href="../live.css" />
+  <script src="../playground.js" defer></script>
+  <script src="../quiz.js" defer></script>
+  <script src="../live.js" defer></script>
+  <script src="../progress.js" defer></script>
+  <script src="../autosave.js" defer></script>
+  <script src="../stepper.js" defer></script>
+  <script src="../sandbox.js" defer></script>
+  <script src="../classdiag.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../../index.html">Accueil</a></li>
+          <li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../../parcours.html">Parcours</a></li>
+          <li><a href="../../../projets.html">Projets</a></li>
+          <li><a href="../../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../../connexion.html">Connexion</a></li>
+          <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+        <div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 2 sur 20 · 40 min</span><h1>HTML, CSS et canvas : dessiner le plateau</h1><p class="section-subtitle">Concevoir et dessiner</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Construire le squelette HTML et la mise en page CSS</li><li>Dessiner avec le contexte 2D du canvas</li><li>Obtenir un rendu net sur les écrans haute densité</li></ul></div>
+        <h2>1. Le squelette HTML et la mise en page CSS</h2>
+        <p>L'interface est volontairement simple : trois colonnes (réserve et statistiques, plateau, pièces suivantes). Le plateau, la réserve et l'aperçu sont des éléments <code>&lt;canvas&gt;</code>, des surfaces de dessin pixel par pixel ; les chiffres (score, lignes...) sont du <strong>HTML ordinaire</strong>, car du vrai texte est sélectionnable, accessible aux lecteurs d'écran et plus simple à styler. Notez <code>role="status"</code> et <code>aria-live="polite"</code> sur le message : un lecteur d'écran annoncera « TETRIS » sans que le focus bouge.</p>
+        <div class="code-block"><div class="code-head"><span>exemple</span><span class="code-tag">HTML</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Tetris en profondeur&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main class="game"&gt;
+  &lt;aside class="panel"&gt;
+    &lt;h2&gt;Réserve&lt;/h2&gt;
+    &lt;canvas id="hold" aria-label="Pièce en réserve"&gt;&lt;/canvas&gt;
+    &lt;dl class="stats"&gt;
+      &lt;div&gt;&lt;dt&gt;Score&lt;/dt&gt;&lt;dd id="score"&gt;0&lt;/dd&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;dt&gt;Record&lt;/dt&gt;&lt;dd id="best"&gt;0&lt;/dd&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;dt&gt;Lignes&lt;/dt&gt;&lt;dd id="lines"&gt;0&lt;/dd&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;dt&gt;Niveau&lt;/dt&gt;&lt;dd id="level"&gt;1&lt;/dd&gt;&lt;/div&gt;
+    &lt;/dl&gt;
+  &lt;/aside&gt;
+
+  &lt;canvas id="board" aria-label="Plateau de jeu"&gt;&lt;/canvas&gt;
+
+  &lt;aside class="panel"&gt;
+    &lt;h2&gt;Suivantes&lt;/h2&gt;
+    &lt;canvas id="next" aria-label="Pièces suivantes"&gt;&lt;/canvas&gt;
+    &lt;p id="msg" role="status" aria-live="polite"&gt;&lt;/p&gt;
+    &lt;ul class="keys"&gt;
+      &lt;li&gt;&lt;kbd&gt;←&lt;/kbd&gt; &lt;kbd&gt;→&lt;/kbd&gt; déplacer&lt;/li&gt;
+      &lt;li&gt;&lt;kbd&gt;↑&lt;/kbd&gt; &lt;kbd&gt;Z&lt;/kbd&gt; tourner&lt;/li&gt;
+      &lt;li&gt;&lt;kbd&gt;↓&lt;/kbd&gt; chute douce&lt;/li&gt;
+      &lt;li&gt;&lt;kbd&gt;Espace&lt;/kbd&gt; chute directe&lt;/li&gt;
+      &lt;li&gt;&lt;kbd&gt;C&lt;/kbd&gt; réserve&lt;/li&gt;
+      &lt;li&gt;&lt;kbd&gt;P&lt;/kbd&gt; pause&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/aside&gt;
+&lt;/main&gt;
+
+  &lt;script src="tetris.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+        <p>Le CSS emploie des <strong>propriétés personnalisées</strong> (<code>--accent</code>...) pour centraliser la palette, <strong>Flexbox</strong> pour les colonnes, <strong>Grid</strong> pour centrer la page, et deux media queries : une pour les écrans étroits (les panneaux passent sous le plateau) et une pour respecter <code>prefers-reduced-motion</code>.</p>
+        <div class="code-block"><div class="code-head"><span>exemple</span><span class="code-tag">CSS</span></div><pre><code>* { box-sizing: border-box; }
+
+:root {
+  --bg: #0b0f14;
+  --panel: #131a22;
+  --line: #243040;
+  --text: #dbe4ee;
+  --muted: #8497ab;
+  --accent: #2aa379;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+.game { display: flex; gap: 16px; align-items: flex-start; padding: 16px; }
+.panel { width: 112px; display: flex; flex-direction: column; gap: 8px; }
+.panel h2 { margin: 0; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+canvas { display: block; background: var(--panel); border: 2px solid var(--line); border-radius: 6px; }
+#board { border-color: var(--accent); }
+
+.stats { margin: 0; display: grid; gap: 6px; }
+.stats div { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+.stats dt { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+.stats dd { margin: 0; font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+#mute { font: inherit; font-size: 0.7rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+#mute:hover { border-color: var(--accent); }
+#msg { min-height: 2.6em; margin: 0; font-size: 0.75rem; font-weight: 700; color: var(--accent); word-break: break-word; }
+
+.keys { list-style: none; margin: 0; padding: 0; font-size: 0.65rem; color: var(--muted); line-height: 1.7; }
+kbd { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font: inherit; color: var(--text); }
+
+@media (max-width: 520px) {
+  .game { flex-direction: column; align-items: center; }
+  .panel { width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</code></pre></div>
+        <h2>2. Le contexte 2D</h2>
+        <p>Pour dessiner, on demande au canvas son <em>contexte 2D</em> : <code>canvas.getContext('2d')</code>. Les outils dont nous aurons besoin : <code>fillStyle</code> (la couleur), <code>fillRect(x, y, largeur, hauteur)</code> (un rectangle plein), <code>clearRect</code> (effacer), <code>beginPath/moveTo/lineTo/stroke</code> (des lignes) et <code>globalAlpha</code> (la transparence). L'origine <code>(0, 0)</code> est le coin <strong>supérieur gauche</strong> et l'axe <code>y</code> descend : exactement comme les lignes de notre matrice.</p>
+        <p>Chaque case est un carré de <code>CELL</code> pixels : la case <code>(x, y)</code> du plateau est dessinée en <code>(x × CELL, y × CELL)</code>. Ce simple changement d'échelle est le seul lien entre la logique et l'écran.</p>
+        <figure class="diagram"><svg viewBox="0 0 760 260" role="img" aria-label="Passage d'une case du plateau à des pixels : x × CELL, y × CELL" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs><marker id="a4m2aa379" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2aa379"/></marker></defs><rect width="760" height="260" rx="10" fill="#0f1411"/><text x="130" y="24" font-size="13" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Plateau (cases)</text><rect x="30" y="40" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="60" y="40" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="90" y="40" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="120" y="40" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="150" y="40" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="180" y="40" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="30" y="70" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="60" y="70" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="90" y="70" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="120" y="70" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="150" y="70" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="180" y="70" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="30" y="100" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="60" y="100" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="90" y="100" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="120" y="100" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="150" y="100" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="180" y="100" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="30" y="130" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="60" y="130" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="90" y="130" width="30" height="30" rx="2" fill="#2aa379" stroke="#2f3d36" stroke-width="1"/><rect x="120" y="130" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="150" y="130" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="180" y="130" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="30" y="160" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="60" y="160" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="90" y="160" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="120" y="160" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="150" y="160" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><rect x="180" y="160" width="30" height="30" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1"/><text x="105" y="150" font-size="11" fill="#06130d" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">2,3</text><text x="430" y="24" font-size="13" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Canvas (pixels), avec CELL = 24</text><rect x="300" y="40" width="300" height="150" rx="2" fill="#0f1411" stroke="#2f3d36" stroke-width="1.5"/><rect x="348" y="112" width="24" height="24" rx="2" fill="#2aa379" stroke="#d8e6df" stroke-width="1.5"/><text x="450" y="175" font-size="13" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">fillRect(48, 72, 24, 24)</text><line x1="215" y1="120" x2="295" y2="120" stroke="#2aa379" stroke-width="2" marker-end="url(#a4m2aa379)"/><text x="255" y="108" font-size="12" fill="#2aa379" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">× CELL</text><text x="380" y="225" font-size="14" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">x = 2 × 24 = 48     y = 3 × 24 = 72</text></svg><figcaption><strong>Schéma.</strong> Une case du plateau (colonne 2, ligne 3) devient un carré de 24 pixels placé en (48, 72) : on multiplie simplement par <code>CELL</code>.</figcaption></figure>
+        <div class="callout"><strong>À savoir.</strong> <strong>Écrans haute densité.</strong> Sur un écran Retina, un pixel CSS correspond à 2 ou 3 pixels physiques ; un canvas de 240 px serait étiré et flou. La fonction <code>setupCanvas</code> multiplie la taille <em>interne</em> du canvas par <code>devicePixelRatio</code>, fixe sa taille <em>affichée</em> en CSS, puis applique <code>context.scale(dpr, dpr)</code> : on continue à raisonner en pixels CSS tout en dessinant net.</div>
+        <figure class="diagram"><svg viewBox="0 0 760 250" role="img" aria-label="Écran haute densité : pixels CSS contre pixels physiques" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto"><defs><marker id="a5m2aa379" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2aa379"/></marker></defs><rect width="760" height="250" rx="10" fill="#0f1411"/><text x="190" y="28" font-size="13" fill="#e57373" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Sans correction : canvas flou</text><rect x="40" y="45" width="140" height="80" rx="6" fill="#161d19" stroke="#e57373" stroke-width="1.5"/><text x="110.0" y="81.0" font-size="14" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">240 px internes</text><text x="110.0" y="99.0" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">étirés à 480 px</text><text x="110" y="160" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">chaque pixel est doublé : flou</text><text x="570" y="28" font-size="13" fill="#2aa379" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">Avec setupCanvas : canvas net</text><rect x="430" y="45" width="140" height="80" rx="6" fill="#161d19" stroke="#2aa379" stroke-width="1.5"/><text x="500.0" y="81.0" font-size="14" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="system-ui,sans-serif" style="white-space:pre">480 px internes</text><text x="500.0" y="99.0" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">affichés en 240 px CSS</text><text x="500" y="160" font-size="11.5" fill="#8aa096" text-anchor="middle" font-weight="400" font-family="system-ui,sans-serif" style="white-space:pre">1 pixel interne = 1 pixel écran</text><line x1="572" y1="85" x2="628" y2="85" stroke="#2aa379" stroke-width="2" marker-end="url(#a5m2aa379)"/><rect x="630" y="55" width="115" height="60" rx="4" fill="#161d19" stroke="#2aa379" stroke-width="1.5"/><text x="687" y="90" font-size="11.5" fill="#d8e6df" text-anchor="middle" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">scale(2, 2)</text><text x="380" y="215" font-size="12.5" fill="#e5c07b" text-anchor="middle" font-weight="400" font-family="ui-monospace,Menlo,Consolas,monospace" style="white-space:pre">canvas.width = cols × cell × dpr      canvas.style.width = cols × cell + 'px'</text></svg><figcaption><strong>Schéma.</strong> Sur un écran à forte densité, un canvas non corrigé est étiré donc flou. <code>setupCanvas</code> double la taille interne et applique <code>scale</code> pour que le dessin reste net.</figcaption></figure>
+        <p>Autre détail : une ligne de 1 px tracée sur une coordonnée entière s'étale sur 2 pixels et paraît floue. On ajoute donc <code>0.5</code> (<code>x * CELL + 0.5</code>) pour la centrer sur un pixel.</p>
+        <h2>3. À vous : dessiner une grille et des blocs</h2>
+        <div class="lv" data-shell="board" data-stage="2"><div class="lv-head"><span>Essayez : modifiez le code puis exécutez (Ctrl + Entrée)</span><span class="lv-buttons"><button type="button" class="lv-run">&#9654; Exécuter</button><button type="button" class="lv-stop">&#9632; Arrêter</button><button type="button" class="lv-reset">Réinitialiser</button></span></div><textarea class="lv-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="24" aria-label="Code JavaScript modifiable">// ▼▼ NOUVEAU : Configuration ▼▼
+const COLS = 10;       // colonnes du plateau
+const ROWS = 20;       // lignes visibles
+const CELL = 24;       // taille d'une case en pixels
+
+const COLORS = {
+  I: '#4dd0e1', O: '#ffd54f', T: '#ba68c8', S: '#81c784',
+  Z: '#e57373', J: '#64b5f6', L: '#ffb74d',
+};
+
+// ▼▼ NOUVEAU : Le canvas ▼▼
+const $ = (id) =&gt; document.getElementById(id);
+
+// Prépare un canvas net sur les écrans haute densité : la taille interne est
+// multipliée par devicePixelRatio, la taille affichée (CSS) ne change pas.
+function setupCanvas(canvas, cols, rows, cell) {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = cols * cell * dpr;
+  canvas.height = rows * cell * dpr;
+  canvas.style.width = cols * cell + 'px';
+  canvas.style.height = rows * cell + 'px';
+  const context = canvas.getContext('2d');
+  context.scale(dpr, dpr);
+  return context;
+}
+
+const canvas = $('board');
+const ctx = setupCanvas(canvas, COLS, ROWS, CELL);
+
+// ▼▼ NOUVEAU : Le plateau ▼▼
+// Une matrice ROWS x COLS : null = case vide, sinon la lettre de la pièce.
+function createBoard() {
+  return Array.from({ length: ROWS }, () =&gt; Array(COLS).fill(null));
+}
+
+// ▼▼ NOUVEAU : Dessin du plateau ▼▼
+function drawCell(context, x, y, color, size = CELL) {
+  const px = x * size, py = y * size;
+  context.fillStyle = color;
+  context.fillRect(px, py, size, size);
+  context.fillStyle = 'rgba(255, 255, 255, 0.3)';          // reflet en haut
+  context.fillRect(px, py, size, 3);
+  context.fillStyle = 'rgba(0, 0, 0, 0.3)';                // ombre en bas
+  context.fillRect(px, py + size - 3, size, 3);
+}
+
+function drawBoard(board) {
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';           // la grille
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 1; x &lt; COLS; x++) { ctx.moveTo(x * CELL + 0.5, 0); ctx.lineTo(x * CELL + 0.5, ROWS * CELL); }
+  for (let y = 1; y &lt; ROWS; y++) { ctx.moveTo(0, y * CELL + 0.5); ctx.lineTo(COLS * CELL, y * CELL + 0.5); }
+  ctx.stroke();
+
+  for (let y = 0; y &lt; ROWS; y++)
+    for (let x = 0; x &lt; COLS; x++)
+      if (board[y][x]) drawCell(ctx, x, y, COLORS[board[y][x]]);
+}
+
+// ▼▼ NOUVEAU : Programme de démonstration ▼▼
+const board = createBoard();
+
+// Quelques cases pour tester : modifiez-les !
+board[19] = ['I', 'I', 'I', 'I', 'T', 'T', 'T', 'O', 'O', null];
+board[18] = [null, null, null, null, null, 'T', null, 'O', 'O', null];
+board[17][0] = 'Z'; board[17][1] = 'Z';
+board[16][1] = 'Z'; board[16][2] = 'Z';
+
+drawBoard(board);
+</textarea><div class="lv-stage"></div><div class="lv-status" role="status"></div></div>
+        <div class="walk"><h3>Le code expliqué</h3><p class="walk-intro">Parcourez, section par section, les parties apparues ou modifiées dans ce chapitre (elles sont signalées par un commentaire dans l'éditeur ci-dessus). Chaque extrait est suivi de son explication.</p><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Configuration</summary><div class="walk-step"><pre><code>const COLS = 10;       // colonnes du plateau
+const ROWS = 20;       // lignes visibles
+const CELL = 24;       // taille d'une case en pixels</code></pre><p>Trois constantes décrivent la géométrie. Tout le reste du programme en dépend : changer <code>CELL</code> redimensionne le jeu sans toucher une autre ligne. Les majuscules signalent des valeurs qui ne changent jamais.</p></div><div class="walk-step"><pre><code>const COLORS = {
+  I: '#4dd0e1', O: '#ffd54f', T: '#ba68c8', S: '#81c784',
+  Z: '#e57373', J: '#64b5f6', L: '#ffb74d',
+};</code></pre><p>Un objet associe chaque lettre de pièce à une couleur. La couleur d'une case s'obtient ensuite par <code>COLORS[board[y][x]]</code> : la lettre stockée dans le plateau sert de clé.</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Le canvas</summary><div class="walk-step"><pre><code>const $ = (id) =&gt; document.getElementById(id);</code></pre><p>Un raccourci : <code>$('board')</code> remplace <code>document.getElementById('board')</code>. Une fonction fléchée d'une ligne.</p></div><div class="walk-step"><pre><code>function setupCanvas(canvas, cols, rows, cell) {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = cols * cell * dpr;
+  canvas.height = rows * cell * dpr;
+  canvas.style.width = cols * cell + 'px';
+  canvas.style.height = rows * cell + 'px';
+  const context = canvas.getContext('2d');</code></pre><p>On fixe la taille <em>interne</em> du canvas en pixels physiques (taille logique × <code>dpr</code>) et sa taille <em>affichée</em> en pixels CSS. <code>getContext('2d')</code> renvoie l'objet qui sait dessiner.</p></div><div class="walk-step"><pre><code>  context.scale(dpr, dpr);
+  return context;</code></pre><p>On agrandit le repère de <code>dpr</code> une fois pour toutes : ensuite on dessine en pixels CSS et le navigateur exploite tous les pixels physiques. Le contexte est renvoyé pour être réutilisé (réserve, aperçu).</p></div><div class="walk-step"><pre><code>const canvas = $('board');
+const ctx = setupCanvas(canvas, COLS, ROWS, CELL);</code></pre><p>On récupère le canvas du plateau et son contexte <code>ctx</code>, utilisé par tout le code de dessin.</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Le plateau</summary><div class="walk-step"><pre><code>function createBoard() {
+  return Array.from({ length: ROWS }, () =&gt; Array(COLS).fill(null));</code></pre><p><code>Array.from({ length: ROWS }, fn)</code> fabrique <code>ROWS</code> lignes, chacune étant un <em>nouveau</em> tableau de <code>COLS</code> cases à <code>null</code>. On évite <code>Array(ROWS).fill([])</code> : il réutiliserait le <strong>même</strong> tableau pour toutes les lignes (un bug classique).</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Dessin du plateau</summary><div class="walk-step"><pre><code>function drawCell(context, x, y, color, size = CELL) {
+  const px = x * size, py = y * size;
+  context.fillStyle = color;
+  context.fillRect(px, py, size, size);</code></pre><p>Une case : on convertit sa position en pixels (<code>x * size</code>), on choisit la couleur, on remplit un carré. Le paramètre <code>context</code> permet de dessiner aussi dans la réserve ou l'aperçu.</p></div><div class="walk-step"><pre><code>  context.fillStyle = 'rgba(255, 255, 255, 0.3)';          // reflet en haut
+  context.fillRect(px, py, size, 3);
+  context.fillStyle = 'rgba(0, 0, 0, 0.3)';                // ombre en bas
+  context.fillRect(px, py + size - 3, size, 3);</code></pre><p>Deux fines bandes semi-transparentes, un reflet en haut et une ombre en bas, donnent du relief au bloc sans aucune image.</p></div><div class="walk-step"><pre><code>function drawBoard(board) {
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);</code></pre><p>Chaque image commence par repeindre tout le fond : c'est ce qui efface l'image précédente.</p></div><div class="walk-step"><pre><code>  ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';           // la grille
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 1; x &lt; COLS; x++) { ctx.moveTo(x * CELL + 0.5, 0); ctx.lineTo(x * CELL + 0.5, ROWS * CELL); }
+  for (let y = 1; y &lt; ROWS; y++) { ctx.moveTo(0, y * CELL + 0.5); ctx.lineTo(COLS * CELL, y * CELL + 0.5); }
+  ctx.stroke();</code></pre><p>La grille : un seul chemin (<code>beginPath</code>) contenant toutes les lignes, tracé d'un coup par <code>stroke()</code>. Le <code>+ 0.5</code> centre chaque trait de 1 px sur un pixel pour qu'il reste net.</p></div><div class="walk-step"><pre><code>  for (let y = 0; y &lt; ROWS; y++)
+    for (let x = 0; x &lt; COLS; x++)
+      if (board[y][x]) drawCell(ctx, x, y, COLORS[board[y][x]]);</code></pre><p>On parcourt toute la matrice et on dessine un bloc pour chaque case non vide. C'est l'unique lien entre l'état (la matrice) et l'écran.</p></div></details><details class="walk-sec" open><summary><span class="walk-tag walk-new">NOUVEAU</span> Programme de démonstration</summary><div class="walk-step"><pre><code>board[19] = ['I', 'I', 'I', 'I', 'T', 'T', 'T', 'O', 'O', null];
+board[18] = [null, null, null, null, null, 'T', null, 'O', 'O', null];
+board[17][0] = 'Z'; board[17][1] = 'Z';
+board[16][1] = 'Z'; board[16][2] = 'Z';</code></pre><p>On remplit quelques cases à la main : une ligne entière (l'index 19 est la dernière ligne) puis des cases isolées. Modifiez-les pour voir le dessin changer.</p></div><div class="walk-step"><pre><code>drawBoard(board);</code></pre><p>Un seul appel : on dessine l'état. Pas de boucle, pas de temps : ce chapitre ne montre qu'une image fixe.</p></div></details></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> Un plateau sombre avec une grille discrète et quelques blocs colorés en bas. Chaque bloc possède un reflet clair en haut et une ombre en bas, ce qui lui donne du relief sans image.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Modifiez <code>CELL</code> à <code>30</code> puis à <code>16</code> : le plateau reste net et proportionné, car toutes les tailles en dépendent. Puis ajoutez une nouvelle ligne <code>board[15]</code> remplie de <code>'S'</code> et <code>'J'</code> alternés.</div>
+        <h2>Exercice corrigé</h2>
+        <div class="exo"><p class="exo-title">Passer des cases aux pixels (et inversement)</p><p>Écrivez <code>cellToPixel(col, row, cell)</code>, qui renvoie le coin haut-gauche de la case, et <code>pixelToCell(px, py, cell)</code>, qui renvoie la case contenant un point (par exemple un clic de souris).</p><div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22" aria-label="Code JavaScript modifiable">// ── Code des chapitres précédents (inchangé) ──
+const COLS = 10, ROWS = 8;       // plateau réduit pour l'affichage
+
+function assertEqual(actual, expected, name) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  console.log((ok ? '✔ ' : '✘ ') + name + (ok ? '' : ' — obtenu ' + JSON.stringify(actual) + ', attendu ' + JSON.stringify(expected)));
+}
+
+// ── À vous : complétez la fonction ──
+const CELL = 24;
+
+function cellToPixel(col, row, cell = CELL) {
+  // TODO : renvoyer { x, y }
+}
+
+function pixelToCell(px, py, cell = CELL) {
+  // TODO : renvoyer { col, row }
+}
+
+// ── Tests (ne pas modifier) ──
+assertEqual(cellToPixel(2, 3), { x: 48, y: 72 }, 'la case (2, 3) commence en (48, 72)');
+assertEqual(cellToPixel(1, 1, 30), { x: 30, y: 30 }, 'avec CELL = 30');
+assertEqual(pixelToCell(50, 80), { col: 2, row: 3 }, 'le pixel (50, 80) est dans la case (2, 3)');
+assertEqual(pixelToCell(47.9, 71.9), { col: 1, row: 2 }, 'juste avant la frontière : case précédente');
+assertEqual(pixelToCell(48, 72), { col: 2, row: 3 }, 'pile sur la frontière : case suivante');</textarea><div class="pg-out" aria-live="polite"></div></div><p>Complétez le code, puis exécutez : chaque test affiche ✔ ou ✘. Les indices et la solution sont repliés ci-dessous.</p><details class="exo-hint"><summary>Indice 1</summary><p>Aller de la case vers le pixel : une multiplication. Dans l'autre sens : une division...</p></details><details class="exo-hint"><summary>Indice 2</summary><p>... mais le résultat doit être un entier : quelle fonction de <code>Math</code> arrondit vers le bas ?</p></details><details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution</span><span class="code-tag">corrigé</span></div><pre><code>const CELL = 24;
+
+function cellToPixel(col, row, cell = CELL) {
+  return { x: col * cell, y: row * cell };
+}
+
+function pixelToCell(px, py, cell = CELL) {
+  return { col: Math.floor(px / cell), row: Math.floor(py / cell) };
+}</code></pre></div><p>La conversion est une multiplication par <code>CELL</code> dans un sens, une division entière (<code>Math.floor</code>) dans l'autre. Sans <code>floor</code>, un clic au milieu d'une case donnerait une colonne décimale.</p></details></div>
+        <h2>Quiz de compréhension</h2>
+        <div class="qz"><fieldset class="qz-q"><legend>1. Avec <code>CELL = 24</code>, où dessine-t-on la case (colonne 2, ligne 3) ?</legend><button type="button" class="qz-opt" data-ok="1">En (48, 72)</button><button type="button" class="qz-opt" data-ok="0">En (72, 48)</button><button type="button" class="qz-opt" data-ok="0">En (2, 3)</button><button type="button" class="qz-opt" data-ok="0">En (24, 24)</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>On multiplie par <code>CELL</code> : x = 2 × 24 = 48 et y = 3 × 24 = 72.</p></fieldset><fieldset class="qz-q"><legend>2. Pourquoi multiplier la taille interne du canvas par <code>devicePixelRatio</code> ?</legend><button type="button" class="qz-opt" data-ok="0">Pour changer les couleurs</button><button type="button" class="qz-opt" data-ok="1">Pour que le dessin reste net sur les écrans haute densité</button><button type="button" class="qz-opt" data-ok="0">Pour agrandir le plateau</button><button type="button" class="qz-opt" data-ok="0">Pour rendre le jeu plus rapide</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Sans cela, le navigateur étire un canvas trop petit et l'image devient floue.</p></fieldset><fieldset class="qz-q"><legend>3. À quoi sert <code>context.scale(dpr, dpr)</code> ?</legend><button type="button" class="qz-opt" data-ok="1">À continuer de dessiner avec des coordonnées en pixels CSS</button><button type="button" class="qz-opt" data-ok="0">À zoomer sur le plateau</button><button type="button" class="qz-opt" data-ok="0">À changer la couleur</button><button type="button" class="qz-opt" data-ok="0">À effacer le canvas</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le canvas interne est plus grand ; <code>scale</code> compense pour que <code>fillRect(48, 72, ...)</code> désigne toujours la même case.</p></fieldset><fieldset class="qz-q"><legend>4. Pourquoi fixer aussi <code>canvas.style.width</code> et <code>canvas.style.height</code> ?</legend><button type="button" class="qz-opt" data-ok="0">C'est facultatif et sans effet</button><button type="button" class="qz-opt" data-ok="1">La taille affichée (CSS) doit rester celle du plateau, alors que la résolution interne est plus grande</button><button type="button" class="qz-opt" data-ok="0">Pour activer l'accélération graphique</button><button type="button" class="qz-opt" data-ok="0">Pour la couleur de fond</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Deux tailles coexistent : la résolution interne (<code>width</code>, <code>height</code>) et la taille affichée (CSS).</p></fieldset><p class="qz-score" role="status" aria-live="polite" hidden></p><button type="button" class="qz-retry" hidden>Recommencer le quiz</button></div>
+        <div class="callout"><strong>À savoir.</strong> <strong>Point d'étape du module 1.</strong> Si vous avez décroché, ou si votre propre code ne fonctionne plus, repartez de <a href="../points-etape/point-etape-module-1.html" download>ce fichier complet</a> : il contient le plateau dessiné, avec quelques cases de démonstration (fin du chapitre 2). Enregistrez-le, ouvrez-le dans votre navigateur (un double-clic suffit), puis continuez le cours depuis ce code. Astuce : comparez-le avec le vôtre dans un outil de différences (<em>diff</em>) pour repérer l'erreur.</div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="01-conception.html">&larr; Chapitre 1</a><a class="btn btn-primary" href="03-pieces-et-matrices.html">Chapitre 3 &rarr;</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../../js/course-progress-v23.js" defer></script>
+
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+<script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>
