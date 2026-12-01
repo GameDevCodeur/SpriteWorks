@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add('js')</script><title>Mes certificats — SpriteWorks</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/academy.css"><link rel="stylesheet" href="css/certificats.css"></head><body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a><header><div class="nav-container"><a href="index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="catalogue.html">Formations</a></li>
+          <li><a href="parcours.html">Parcours</a></li>
+          <li><a href="projets.html">Projets</a></li>
+          <li><a href="mon-espace.html" class="active" aria-current="page">Mon espace</a></li>
+          <li><a href="connexion.html">Connexion</a></li>
+          <li><a href="soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav></div></header><main id="contenu" class="academy-main cert-main">
+  <section class="academy-hero">
+    <span class="academy-kicker">Certificats gratuits</span>
+    <h1>Mes certificats</h1>
+    <p>Chaque formation certifiante se termine par un examen gratuit. Réussissez-le pour obtenir un certificat à votre nom, avec un lien de vérification à partager sur votre CV ou votre profil.</p>
+  </section>
+
+  <p id="certStatus" class="cert-status" role="status" aria-live="polite">Chargement…</p>
+
+  <div id="certLogin" class="academy-panel" hidden>
+    <h2>Connectez-vous pour voir vos certificats</h2>
+    <p>Les examens sont réservés aux membres. Le compte est gratuit.</p>
+    <div class="exam-actions"><a class="btn btn-primary" href="connexion.html">Se connecter</a><a class="btn btn-outline" href="inscription.html">Créer un compte</a></div>
+  </div>
+
+  <section id="certMine" hidden>
+    <h2 class="academy-section-title">Certificats obtenus (<span id="certCount">0</span>)</h2>
+    <div id="certList" class="cert-grid"></div>
+  </section>
+
+  <section>
+    <h2 class="academy-section-title">Examens ouverts</h2>
+    <div id="examList" class="cert-grid"></div>
+  </section>
+
+  <section class="academy-panel">
+    <h2>Comment ça marche ?</h2>
+    <ul>
+      <li>Les questions sont tirées au sort dans une banque propre à chaque formation et corrigées par le serveur.</li>
+      <li>L’examen est chronométré. Vous disposez de plusieurs tentatives par 24 heures.</li>
+      <li>Le certificat porte votre <strong>nom affiché</strong> : vérifiez-le sur la page <a href="connexion.html">Connexion</a> avant de le générer.</li>
+      <li>Tout le monde peut vérifier un certificat sur la page <a href="certificat.html">Vérifier un certificat</a>, grâce à son code.</li>
+    </ul>
+  </section>
+</main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="catalogue.html">Formations</a></li><li><a href="parcours.html">Parcours</a></li><li><a href="activites.html">Quiz et exercices</a></li><li><a href="projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="blog.html">Blog &amp; astuces</a></li><li><a href="faq.html">FAQ</a></li><li><a href="a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="inscription.html">Créer un compte</a></li><li><a href="mon-espace.html">Mon espace</a></li><li><a href="soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+<script src="js/vendor/supabase.min.js"></script><script src="js/supabase.js"></script><script src="js/mes-certificats.js"></script><script src="js/nav-auth.js" defer></script>
+</body></html>

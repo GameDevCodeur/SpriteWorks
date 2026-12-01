@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script>document.documentElement.classList.add('js')</script><title>Vérifier un certificat — SpriteWorks</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/academy.css"><link rel="stylesheet" href="css/certificats.css"></head><body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a><header><div class="nav-container"><a href="index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="catalogue.html">Formations</a></li>
+          <li><a href="parcours.html">Parcours</a></li>
+          <li><a href="projets.html">Projets</a></li>
+          <li><a href="mon-espace.html">Mon espace</a></li>
+          <li><a href="connexion.html">Connexion</a></li>
+          <li><a href="soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav></div></header><main id="contenu" class="academy-main cert-main">
+  <section class="academy-hero">
+    <span class="academy-kicker">Vérification</span>
+    <h1>Vérifier un certificat</h1>
+    <p>Saisissez le code inscrit en bas du certificat pour vérifier qu’il a bien été délivré par SpriteWorks Academy.</p>
+  </section>
+
+  <form id="certForm" class="academy-panel cert-verify" novalidate>
+    <label for="certInput">Code du certificat
+      <input id="certInput" name="code" type="text" autocomplete="off" spellcheck="false" placeholder="SW-1A2B-3C4D-5E6F-7A8B" maxlength="40">
+    </label>
+    <button type="submit" class="btn btn-primary">Vérifier</button>
+  </form>
+
+  <p id="certStatus" class="cert-status" role="status" aria-live="polite"></p>
+
+  <div id="certNew" class="callout cert-new" hidden>
+    <strong>Félicitations !</strong> Votre certificat est prêt. Imprimez-le ou enregistrez-le en PDF, et partagez l’adresse de cette page : elle permet à tout le monde de le vérifier.
+  </div>
+
+  <div id="certVerdict" class="academy-panel cert-verdict" hidden>
+    <span id="certBadge" class="cert-badge"></span>
+    <p id="certBadgeText"></p>
+  </div>
+
+  <div id="certSheetWrap" class="cert-sheet-wrap" hidden>
+    <article id="certSheet" class="cert-sheet" aria-label="Certificat">
+      <div class="cert-brand"><span class="cert-logo" aria-hidden="true">SW</span><span>SpriteWorks Academy</span></div>
+      <p class="cert-title">Certificat de réussite</p>
+      <p class="cert-line">décerné à</p>
+      <p id="certHolder" class="cert-holder"></p>
+      <p class="cert-line">pour avoir réussi l’examen final de la formation</p>
+      <p id="certCourse" class="cert-course"></p>
+      <div class="cert-foot">
+        <div><strong>Délivré le <span id="certDate"></span></strong>SpriteWorks Academy · formations gratuites</div>
+        <div><strong class="cert-mono" id="certCode"></strong>À vérifier sur <span id="certUrl" class="cert-mono"></span></div>
+      </div>
+    </article>
+    <div class="cert-actions-row">
+      <button id="certPrint" type="button" class="btn btn-primary">Imprimer ou enregistrer en PDF</button>
+      <a class="btn btn-outline" href="mes-certificats.html">Mes certificats</a>
+    </div>
+  </div>
+</main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="catalogue.html">Formations</a></li><li><a href="parcours.html">Parcours</a></li><li><a href="activites.html">Quiz et exercices</a></li><li><a href="projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="blog.html">Blog &amp; astuces</a></li><li><a href="faq.html">FAQ</a></li><li><a href="a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="inscription.html">Créer un compte</a></li><li><a href="mon-espace.html">Mon espace</a></li><li><a href="soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+<script src="js/vendor/supabase.min.js"></script><script src="js/supabase.js"></script><script src="js/certificat.js"></script><script src="js/nav-auth.js" defer></script>
+</body></html>

@@ -1,0 +1,9 @@
+{
+  "slug": "mini-moteur-spritecore",
+  "title": "Mini-Moteur SpriteCore",
+  "thumb": "SPRITE_ENGINE_CPP",
+  "tech": "C++ / SDL2",
+  "description": "Moteur ECS 2D : le projet de la formation Moteur de sprites en C++ / SDL2 (en préparation).",
+  "courseTitle": "Moteur de sprites en C++ / SDL2",
+  "course": "moteur-sprites-cpp-sdl2"
+}

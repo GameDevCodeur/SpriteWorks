@@ -1,0 +1,42 @@
+/* SpriteWorks — tableau de bord admin (admin.html) */
+.admin-main { display: flex; flex-direction: column; gap: 1.25rem; }
+.admin-status { margin: 0; color: var(--sw-text-muted); }
+.admin-status[data-error="true"] { color: var(--sw-red); }
+.admin-status:empty { display: none; }
+#adminApp { display: flex; flex-direction: column; gap: 1.25rem; }
+#adminApp[hidden], .admin-denied[hidden] { display: none; }
+
+.admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; }
+.admin-stats .stat-number { font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+
+.admin-backup-head { display: flex; gap: 1.25rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.admin-backup-head h2 { margin-top: 0; }
+.admin-backup-head p { margin: 0; max-width: 60ch; }
+.admin-result { margin-top: 1.1rem; padding: 1rem; border-radius: var(--sw-radius); background: var(--sw-green-soft); border: 1px solid var(--sw-green-line); }
+.admin-result p { margin: 0 0 0.8rem; color: var(--sw-text); }
+.admin-downloads { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.admin-warning { margin: 1.1rem 0 0; border-color: rgba(240, 187, 90, 0.4); border-left-color: var(--sw-amber); background: var(--sw-amber-soft); }
+
+.admin-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+.admin-table-wrap { max-height: 26rem; overflow: auto; margin-top: 0.5rem; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.admin-table th, .admin-table td { padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--sw-line); text-align: left; font-weight: 400; }
+.admin-table thead th { position: sticky; top: 0; background: var(--sw-surface); color: var(--sw-text-dim); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.admin-table .num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--sw-font-mono); }
+.admin-table code { font-size: 0.85rem; color: var(--sw-text); background: none; padding: 0; }
+.admin-table tr.is-empty td, .admin-table tr.is-empty code { color: var(--sw-text-dim); }
+
+.admin-log { list-style: none; padding: 0; margin: 0.5rem 0 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.admin-log li { display: flex; flex-direction: column; gap: 0.15rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--sw-line); }
+.admin-log li:last-child { border-bottom: 0; }
+
+.admin-help ul, .admin-help ol { color: var(--sw-text-muted); padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.92rem; }
+.admin-help p { margin: 0.6rem 0 0; }
+.admin-help ul, .admin-help ol { margin: 0.4rem 0 0; }
+.admin-help h2:not(:first-child) { margin-top: 1.4rem; }
+
+@media (max-width: 800px) {
+  .admin-columns { grid-template-columns: 1fr; }
+  .admin-backup-head .btn { width: 100%; }
+  .admin-downloads .btn { width: 100%; text-align: center; }
+}

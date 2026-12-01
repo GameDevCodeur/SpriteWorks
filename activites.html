@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>document.documentElement.classList.add('js')</script>
+<title>Quiz et exercices interactifs · SpriteWorks Academy</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.v24-wrap{max-width:980px;margin:2rem auto;padding:0 1rem}.v24-panel{background:var(--surface,#111a15);border:1px solid var(--border,#34443b);border-radius:16px;padding:1.25rem;margin:1.2rem 0;color:inherit}.v24-muted{opacity:.75}.v24-question{padding:1rem 0;border-bottom:1px solid var(--border,#34443b)}.v24-option{display:flex;gap:.7rem;align-items:flex-start;padding:.7rem;border:1px solid var(--border,#34443b);border-radius:10px;margin:.5rem 0;cursor:pointer}.v24-option:has(input:checked){border-color:var(--accent,#55c69a);background:rgba(85,198,154,.08)}.v24-option input{margin-top:.3rem}.v24-btn{border:0;border-radius:9px;padding:.7rem 1rem;background:var(--accent,#258b66);color:white;font:inherit;cursor:pointer}.v24-btn.secondary{background:transparent;border:1px solid currentColor;color:inherit}.v24-btn:disabled{opacity:.5;cursor:not-allowed}.v24-feedback{padding:.8rem;border-radius:9px;background:rgba(85,198,154,.1);margin:.5rem 0}.v24-code{width:100%;min-height:190px;background:#101713;color:#e4f4e9;border:1px solid #52675a;border-radius:10px;padding:1rem;font:14px/1.55 ui-monospace,monospace;resize:vertical}.v24-result{margin-top:.8rem;padding:.8rem;border-radius:9px}.v24-good{background:rgba(50,180,120,.14)}.v24-bad{background:rgba(220,150,60,.14)}.v24-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}.v24-stat{padding:.8rem;border:1px solid var(--border,#34443b);border-radius:10px}.v24-status{min-height:1.4rem;margin-top:.6rem}.v24-callout{border-left:4px solid var(--accent,#55c69a);padding:.8rem 1rem;margin:1.2rem 0;background:rgba(85,198,154,.07)}
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+<header><div class="nav-container"><a href="index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="parcours.html">Parcours</a></li>
+          <li><a href="projets.html">Projets</a></li>
+          <li><a href="mon-espace.html">Mon espace</a></li>
+          <li><a href="connexion.html">Connexion</a></li>
+          <li><a href="soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav></div></header>
+<main id="contenu" class="v24-wrap">
+<a href="catalogue.html" class="back-link">← Retour au catalogue</a>
+<div class="section-header"><div><span class="section-kicker">SpriteWorks Academy · V2.4</span><h1>Quiz et exercices interactifs</h1><p class="section-subtitle">Teste tes connaissances, pratique le code et conserve tes résultats.</p></div></div>
+<div class="v24-callout">Les corrections des quiz sont immédiates. Les exercices de cette version utilisent des contrôles ciblés du code saisi ; ils ne lancent pas de code arbitraire sur le serveur.</div>
+<section class="v24-panel"><label for="courseSelect"><strong>Formation</strong></label><select id="courseSelect" class="form-control" style="display:block;width:100%;max-width:520px;margin-top:.5rem;padding:.7rem"><option value="">Choisir une formation…</option></select><p id="courseIntro" class="v24-muted"></p></section>
+<section id="quizPanel" class="v24-panel" hidden><h2>Quiz de connaissances</h2><p id="quizMeta" class="v24-muted"></p><form id="quizForm"></form><div id="quizResult" aria-live="polite"></div><p id="quizStatus" class="v24-status" role="status"></p></section>
+<section id="exercisePanel" class="v24-panel" hidden><h2>Atelier de programmation</h2><h3 id="exerciseTitle"></h3><p id="exercisePrompt"></p><label for="exerciseCode"><strong>Ton code</strong></label><textarea id="exerciseCode" class="v24-code" spellcheck="false"></textarea><div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem"><button class="v24-btn" id="checkExercise" type="button">Vérifier mon code</button><button class="v24-btn secondary" id="showHint" type="button">Afficher un indice</button><button class="v24-btn secondary" id="resetExercise" type="button">Réinitialiser</button></div><div id="exerciseResult" aria-live="polite"></div><p id="exerciseStatus" class="v24-status" role="status"></p></section>
+<section class="v24-panel"><h2>Mes résultats</h2><div class="v24-grid"><div class="v24-stat"><strong id="attemptCount">0</strong><div class="v24-muted">Tentatives de quiz</div></div><div class="v24-stat"><strong id="bestScore">—</strong><div class="v24-muted">Meilleur score</div></div><div class="v24-stat"><strong id="exerciseCount">0</strong><div class="v24-muted">Exercices réussis</div></div></div><div id="history" class="v24-muted" style="margin-top:1rem">Choisis une formation pour afficher tes résultats.</div></section>
+</main>
+<footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="catalogue.html">Formations</a></li><li><a href="parcours.html">Parcours</a></li><li><a href="activites.html">Quiz et exercices</a></li><li><a href="projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="blog.html">Blog &amp; astuces</a></li><li><a href="faq.html">FAQ</a></li><li><a href="a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="inscription.html">Créer un compte</a></li><li><a href="mon-espace.html">Mon espace</a></li><li><a href="soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+<script src="js/vendor/supabase.min.js"></script><script src="js/supabase.js"></script><script src="js/learning-activities-v24-data.js"></script><script src="js/learning-activities-v24.js"></script>
+<script src="js/nav-auth.js" defer></script>
+</body></html>

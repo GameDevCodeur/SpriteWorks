@@ -1,0 +1,5 @@
+Polices servies par le site (variables, sous-ensemble latin) :
+- inter.woff2 : Inter, (c) The Inter Project Authors
+- space-grotesk.woff2 : Space Grotesk, (c) The Space Grotesk Project Authors
+- jetbrains-mono.woff2 : JetBrains Mono, (c) The JetBrains Mono Project Authors
+Toutes sous licence SIL Open Font License 1.1 (texte complet dans LICENSE-OFL.txt).

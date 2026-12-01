@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>SpriteWorks — Apprenez à créer vos propres jeux vidéo</title>
+  <meta name="description" content="Formations gratuites en français pour apprendre à programmer des jeux vidéo : HTML5, CSS, JavaScript, Pong, Tetris, programmation orientée objet." />
+  <link rel="icon" href="./favicon.ico">
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/home.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="index.html" class="active" aria-current="page">Accueil</a></li>
+          <li><a href="catalogue.html">Formations</a></li>
+          <li><a href="parcours.html">Parcours</a></li>
+          <li><a href="projets.html">Projets</a></li>
+          <li><a href="mon-espace.html">Mon espace</a></li>
+          <li><a href="connexion.html">Connexion</a></li>
+          <li><a href="soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+
+    <!-- Héros -->
+    <section class="hero" id="accueil">
+      <div class="hero-inner">
+        <div class="hero-content">
+          <span class="section-kicker">Formations gratuites · en français</span>
+          <h1>Apprenez à programmer vos propres <span class="hero-accent">jeux vidéo</span></h1>
+          <p>
+            Des cours pas à pas, du premier fichier HTML jusqu'au moteur de Tetris complet.
+            Vous lisez, vous modifiez le code directement dans la page, et vous voyez le jeu prendre vie.
+          </p>
+          <div class="cta-group">
+            <a href="catalogue.html" class="btn btn-primary btn-lg">Voir les formations</a>
+            <a href="cours/html5-pour-debutants/index.html" class="btn btn-outline btn-lg">Je débute : par où commencer ?</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chiffres -->
+    <section class="home-stats" aria-label="SpriteWorks en chiffres">
+      <ul class="home-stats-inner">
+        <li><strong>7</strong><span>formations disponibles</span></li>
+        <li><strong>75</strong><span>chapitres publiés</span></li>
+        <li><strong>40 h+</strong><span>de cours et d'exercices</span></li>
+        <li><strong>0 €</strong><span>sans abonnement ni publicité</span></li>
+      </ul>
+    </section>
+
+    <!-- Formations phares -->
+    <section class="home-section">
+      <div class="section-container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Formations phares</span>
+            <h2>Commencez par un vrai projet</h2>
+            <p class="section-subtitle">Chaque formation se termine par un jeu ou une page qui fonctionne, et chaque étape est exécutable dans le navigateur.</p>
+          </div>
+          <a href="catalogue.html" class="btn btn-outline">Les 7 formations &rarr;</a>
+        </div>
+
+        <div class="courses-grid home-courses">
+          <article class="course-card" data-level="beginner">
+            <div class="course-top"><span class="course-badge level-beginner">Débutant</span><span class="free-pill">Gratuit</span></div>
+            <h3>HTML5 : créer sa première page web</h3>
+            <p>Structure, textes, liens, images, tableaux, formulaires et balises sémantiques, jusqu'à votre première page personnelle, publiée en ligne.</p>
+            <div class="course-meta"><span>10 chapitres</span><span>3 h 40</span><span>HTML5 / CSS</span></div>
+            <div class="course-actions"><a href="cours/html5-pour-debutants/index.html" class="btn btn-primary">Commencer</a></div>
+          </article>
+          <article class="course-card" data-level="intermediate">
+            <div class="course-top"><span class="course-badge level-intermediate">Intermédiaire</span><span class="free-pill">Gratuit</span></div>
+            <h3>Pong en profondeur</h3>
+            <p>Canvas 2D, boucle de jeu et deltaTime, physique vectorielle, collisions, IA prédictive et son synthétisé, sans moteur externe.</p>
+            <div class="course-meta"><span>6 chapitres</span><span>3 h 30</span><span>Canvas · JS</span></div>
+            <div class="course-actions"><a href="cours/pong-en-profondeur/index.html" class="btn btn-primary">Commencer</a></div>
+          </article>
+          <article class="course-card" data-level="advanced">
+            <div class="course-top"><span class="course-badge level-advanced">Avancé</span><span class="free-pill">Gratuit</span></div>
+            <h3>Tetris en profondeur</h3>
+            <p>Un vrai moteur de Tetris de A à Z : rotations SRS, générateur 7-bag, DAS/ARR, T-spins, tests automatisés, puis sa réécriture en POO.</p>
+            <div class="course-meta"><span>20 chapitres</span><span>16 h 42</span><span>Canvas · POO</span></div>
+            <div class="course-actions"><a href="cours/tetris-en-profondeur/index.html" class="btn btn-primary">Commencer</a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Méthode -->
+    <section class="home-section home-section-alt">
+      <div class="section-container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">La méthode</span>
+            <h2>On apprend en codant, pas en regardant</h2>
+          </div>
+        </div>
+        <ol class="home-steps">
+          <li>
+            <span class="home-step-num">01</span>
+            <h3>Lisez et modifiez le code</h3>
+            <p>Les étapes du jeu s'exécutent dans un bac à sable intégré à la page. Changez une valeur, relancez, observez.</p>
+          </li>
+          <li>
+            <span class="home-step-num">02</span>
+            <h3>Vérifiez ce que vous avez compris</h3>
+            <p>Quiz, exercices corrigés automatiquement et tests d'entrée vous disent où vous en êtes avant d'aller plus loin.</p>
+          </li>
+          <li>
+            <span class="home-step-num">03</span>
+            <h3>Suivez votre progression</h3>
+            <p>Avec un compte gratuit, vos chapitres terminés sont enregistrés et vous reprenez où vous vous étiez arrêté, sur tous vos appareils.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Parcours -->
+    <section class="home-section">
+      <div class="section-container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Parcours</span>
+            <h2>Un itinéraire pour ne pas se perdre</h2>
+            <p class="section-subtitle">Les parcours enchaînent les formations dans le bon ordre. Suivez-les à votre rythme.</p>
+          </div>
+          <a href="parcours.html" class="btn btn-outline">Tous les parcours &rarr;</a>
+        </div>
+        <div class="home-tracks">
+          <article class="home-track">
+            <span class="track-level">Débutant · 5 formations</span>
+            <h3>Développeur JavaScript</h3>
+            <p>Construisez vos bases web et maîtrisez JavaScript avant de créer vos propres jeux.</p>
+            <ol class="home-track-steps">
+              <li>HTML5</li><li>CSS</li><li>JavaScript</li><li>POO</li><li>Pong</li>
+            </ol>
+            <a href="cours/html5-pour-debutants/index.html" class="btn btn-primary">Commencer le parcours</a>
+          </article>
+          <article class="home-track">
+            <span class="track-level">Débutant · 3 formations disponibles sur 4</span>
+            <h3>Développeur de jeux 2D</h3>
+            <p>Du navigateur aux mécaniques de jeu : construisez des jeux complets, du plus simple au plus exigeant.</p>
+            <ol class="home-track-steps">
+              <li class="is-soon">Fondamentaux 2D</li><li>Pong</li><li>Tetris</li><li>Tetris avancé</li>
+            </ol>
+            <a href="cours/pong-en-profondeur/index.html" class="btn btn-primary">Commencer le parcours</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Jeux jouables -->
+    <section class="home-section home-section-alt">
+      <div class="section-container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">À la fin du cours</span>
+            <h2>Les jeux que vous allez construire</h2>
+            <p class="section-subtitle">Essayez-les maintenant : ce sont les versions terminées des formations.</p>
+          </div>
+        </div>
+        <div class="home-games">
+          <a class="home-game" href="cours/pong-en-profondeur/exemple/index.html">
+            <span class="home-game-art" aria-hidden="true">
+              <svg viewBox="0 0 160 100"><rect x="0" y="0" width="160" height="100" fill="#0b0f0e"/><g fill="#2a3531"><rect x="79" y="6" width="2" height="8"/><rect x="79" y="22" width="2" height="8"/><rect x="79" y="38" width="2" height="8"/><rect x="79" y="54" width="2" height="8"/><rect x="79" y="70" width="2" height="8"/><rect x="79" y="86" width="2" height="8"/></g><rect x="12" y="30" width="5" height="26" rx="1" fill="#36c48d"/><rect x="143" y="48" width="5" height="26" rx="1" fill="#62cfdc"/><rect x="104" y="40" width="7" height="7" fill="#f1f5f3"/><text x="58" y="20" fill="#5b6a64" font-family="monospace" font-size="12">3</text><text x="96" y="20" fill="#5b6a64" font-family="monospace" font-size="12">2</text></svg>
+            </span>
+            <span class="home-game-body"><strong>Pong</strong><span>Physique, IA et son · Pong en profondeur</span></span>
+          </a>
+          <a class="home-game" href="cours/tetris-html5-css-js/jeu/index.html">
+            <span class="home-game-art" aria-hidden="true">
+              <svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0f0e"/><g transform="translate(50 4)"><rect width="60" height="92" fill="#111816"/><g fill="#36c48d"><rect x="24" y="8" width="11" height="11"/><rect x="36" y="8" width="11" height="11"/><rect x="24" y="20" width="11" height="11"/><rect x="36" y="20" width="11" height="11"/></g><g fill="#62cfdc"><rect x="0" y="80" width="11" height="11"/><rect x="12" y="80" width="11" height="11"/><rect x="24" y="80" width="11" height="11"/><rect x="36" y="80" width="11" height="11"/></g><g fill="#f0bb5a"><rect x="0" y="68" width="11" height="11"/><rect x="0" y="56" width="11" height="11"/><rect x="12" y="68" width="11" height="11"/></g><g fill="#c587e8"><rect x="36" y="68" width="11" height="11"/><rect x="48" y="68" width="11" height="11"/><rect x="48" y="80" width="11" height="11"/><rect x="48" y="56" width="11" height="11"/></g></g></svg>
+            </span>
+            <span class="home-game-body"><strong>Tetris</strong><span>Grille, rotations et score · Créer un Tetris</span></span>
+          </a>
+          <a class="home-game" href="cours/tetris-en-profondeur/exemple/index.html">
+            <span class="home-game-art" aria-hidden="true">
+              <svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0f0e"/><g transform="translate(36 4)"><rect width="60" height="92" fill="#111816"/><g fill="none" stroke="#36c48d" stroke-dasharray="2 2"><rect x="12.5" y="80.5" width="10" height="10"/><rect x="24.5" y="80.5" width="10" height="10"/><rect x="36.5" y="80.5" width="10" height="10"/><rect x="24.5" y="68.5" width="10" height="10"/></g><g fill="#c587e8"><rect x="12" y="20" width="11" height="11"/><rect x="24" y="20" width="11" height="11"/><rect x="36" y="20" width="11" height="11"/><rect x="24" y="8" width="11" height="11"/></g><g fill="#62cfdc"><rect x="0" y="80" width="11" height="11"/><rect x="48" y="80" width="11" height="11"/><rect x="48" y="68" width="11" height="11"/></g></g><g transform="translate(104 8)" font-family="monospace" font-size="8" fill="#87958f"><text y="8">SCORE</text><text y="20" fill="#f1f5f3">12 400</text><text y="40">T-SPIN</text><text y="52" fill="#36c48d">DOUBLE</text></g></svg>
+            </span>
+            <span class="home-game-body"><strong>Tetris, version moteur</strong><span>SRS, 7-bag, T-spins · Tetris en profondeur</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Soutien -->
+    <section class="home-section">
+      <div class="section-container">
+        <div class="home-support">
+          <div>
+            <span class="section-kicker">Gratuit, pour de bon</span>
+            <h2>Tous les cours sont gratuits, et le resteront</h2>
+            <p>Pas d'abonnement, pas de publicité, pas de contenu verrouillé derrière un paiement. Si SpriteWorks vous aide, vous pouvez soutenir le projet par un don du montant de votre choix.</p>
+          </div>
+          <div class="cta-group">
+            <a href="inscription.html" class="btn btn-primary btn-lg">Créer un compte gratuit</a>
+            <a href="soutenir.html" class="btn btn-outline btn-lg">Soutenir le projet</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="catalogue.html">Formations</a></li><li><a href="parcours.html">Parcours</a></li><li><a href="activites.html">Quiz et exercices</a></li><li><a href="projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="blog.html">Blog &amp; astuces</a></li><li><a href="faq.html">FAQ</a></li><li><a href="a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="inscription.html">Créer un compte</a></li><li><a href="mon-espace.html">Mon espace</a></li><li><a href="soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+<script src="js/nav-auth.js" defer></script>
+</body>
+</html>

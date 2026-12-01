@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Blog &amp; Astuces — SpriteWorks</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="catalogue.html">Formations</a></li>
+          <li><a href="parcours.html">Parcours</a></li>
+          <li><a href="projets.html">Projets</a></li>
+          <li><a href="mon-espace.html">Mon espace</a></li>
+          <li><a href="connexion.html">Connexion</a></li>
+          <li><a href="soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+  <section class="blog-section" id="blog">
+    <div class="section-container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Guides rapides &amp; Bonnes pratiques</span>
+          <h1>Blog &amp; Astuces</h1>
+          <p class="section-subtitle">
+            Des fiches techniques courtes pour résoudre les blocages fréquents en programmation de jeux,
+            optimiser tes sprites et améliorer tes contrôles.
+          </p>
+        </div>
+      </div>
+
+      <div class="blog-grid">
+        <!-- Article 1 -->
+        <article class="blog-card">
+          <div class="blog-meta-top">
+            <span class="blog-tag">Architecture</span>
+            <span class="blog-readtime">Lecture : 4 min</span>
+          </div>
+          <h3>Pourquoi multiplier vos déplacements par le Delta Time ?</h3>
+          <p>
+            Évitez que votre personnage se déplace deux fois plus vite sur un écran 144 Hz que sur
+            un écran 60 Hz grâce à une gestion propre du temps écoulé entre deux images.
+          </p>
+          <div class="blog-snippet">pos.x += velocity.x * deltaTime;</div>
+          <div class="blog-footer">
+            <span>Astuce #01</span>
+            <button
+              type="button"
+              class="read-article-btn"
+              data-article-title="Maîtriser le Delta Time dans sa boucle de jeu"
+              data-article-body="Sans Delta Time, la vitesse d'un jeu dépend directement du taux de rafraîchissement de l'écran du joueur. En mesurant le temps écoulé (dt, en secondes) entre la frame précédente et la frame actuelle, un déplacement exprimé en pixels par seconde reste strictement identique sur toutes les machines. Pensez également à borner dt (par exemple à 0.05s maximum) pour éviter qu'un ralentissement temporaire ne fasse traverser un mur à votre sprite."
+            >
+              Lire l'astuce &rarr;
+            </button>
+          </div>
+        </article>
+
+        <!-- Article 2 -->
+        <article class="blog-card">
+          <div class="blog-meta-top">
+            <span class="blog-tag">Game Feel</span>
+            <span class="blog-readtime">Lecture : 5 min</span>
+          </div>
+          <h3>Ajouter du « Coyote Time » à un jeu de plateforme 2D</h3>
+          <p>
+            Offrez une fenêtre de tolérance de quelques millisecondes après avoir quitté le bord d'une
+            plateforme pour rendre les sauts plus naturels et moins frustrants.
+          </p>
+          <div class="blog-snippet">if (coyoteTimer &gt; 0.0f &amp;&amp; jumpPressed) jump();</div>
+          <div class="blog-footer">
+            <span>Astuce #02</span>
+            <button
+              type="button"
+              class="read-article-btn"
+              data-article-title="Rendre les sauts plus réactifs avec le Coyote Time"
+              data-article-body="Dans la plupart des jeux de plateforme appréciés des joueurs, un personnage qui vient de quitter le bord d'un rebord peut encore déclencher son saut pendant 0,08 à 0,12 seconde. Implémentez un compteur coyoteTimer réinitialisé tant que le joueur touche le sol, puis décrémenté de deltaTime en l'air. Combiné à un Jump Buffer (mémorisation de l'appui sur saut juste avant d'atterrir), le contrôle devient immédiatement fluide."
+            >
+              Lire l'astuce &rarr;
+            </button>
+          </div>
+        </article>
+
+        <!-- Article 3 -->
+        <article class="blog-card">
+          <div class="blog-meta-top">
+            <span class="blog-tag">Pixel Art &amp; Rendu</span>
+            <span class="blog-readtime">Lecture : 3 min</span>
+          </div>
+          <h3>Éviter le flou sur vos sprites en Pixel Art</h3>
+          <p>
+            Trois réglages indispensables sur vos textures, votre caméra et la résolution virtuelle
+            pour conserver des pixels parfaitement nets à l'écran.
+          </p>
+          <div class="blog-snippet">texture.setFilter(FilterMode::Nearest);</div>
+          <div class="blog-footer">
+            <span>Astuce #03</span>
+            <button
+              type="button"
+              class="read-article-btn"
+              data-article-title="Garder un rendu Pixel Art parfaitement net"
+              data-article-body="Pour éviter l'effet flou par défaut des cartes graphiques lors de l'agrandissement d'un sprite : 1) Désactivez le filtrage bilinéaire en choisissant le mode Nearest Neighbor (Point). 2) Désactivez la génération de mipmaps sur vos spritesheets. 3) Travaillez dans une résolution virtuelle entière (par exemple 320x180 ou 640x360) mise à l'échelle par un facteur entier."
+            >
+              Lire l'astuce &rarr;
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="catalogue.html">Formations</a></li><li><a href="parcours.html">Parcours</a></li><li><a href="activites.html">Quiz et exercices</a></li><li><a href="projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="blog.html">Blog &amp; astuces</a></li><li><a href="faq.html">FAQ</a></li><li><a href="a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="inscription.html">Créer un compte</a></li><li><a href="mon-espace.html">Mon espace</a></li><li><a href="soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+  <div class="modal-backdrop" id="syllabusModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="section-kicker" id="modalKicker">Contenu de la formation</span>
+          <h3 id="modalTitle">Titre</h3>
+        </div>
+        <button type="button" class="modal-close" id="closeModal" aria-label="Fermer">&times;</button>
+      </div>
+      <ul class="syllabus-list" id="modalList"></ul>
+      <p class="modal-article-body" id="modalArticleBody" style="display: none;"></p>
+      <a href="catalogue.html" class="btn btn-primary" id="modalStartBtn">Accéder aux cours gratuits</a>
+    </div>
+  </div>
+  <script src="js/modal.js"></script>
+
+<script src="js/nav-auth.js" defer></script>
+</body>
+</html>

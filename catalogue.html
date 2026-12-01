@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Catalogue des cours — SpriteWorks</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/academy.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="parcours.html">Parcours</a></li>
+          <li><a href="projets.html">Projets</a></li>
+          <li><a href="mon-espace.html">Mon espace</a></li>
+          <li><a href="connexion.html">Connexion</a></li>
+          <li><a href="soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+  <section class="catalog-section" id="catalogue">
+    <div class="section-container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Parcours d'apprentissage</span>
+          <h1>Catalogue des cours</h1>
+          <p class="section-subtitle">
+            Des formations progressives, accessibles gratuitement et sans prérequis caché,
+            pour maîtriser la logique, le rendu 2D/3D et l'architecture des jeux vidéo.
+          </p>
+        </div>
+      </div>
+
+      <aside class="notice">
+        <p><strong>Prêt à pratiquer ?</strong><br>Quiz de connaissances et exercices de programmation corrigés automatiquement.</p>
+        <a href="activites.html" class="btn btn-outline btn-sm">Faire les quiz et exercices &rarr;</a>
+      </aside>
+
+      <div class="catalog-controls">
+        <div class="filter-bar" role="group" aria-label="Filtrer par niveau">
+          <button class="filter-btn active" data-level="all">Tous les niveaux (13)</button>
+          <button class="filter-btn" data-level="beginner">Débutant</button>
+          <button class="filter-btn" data-level="intermediate">Intermédiaire</button>
+          <button class="filter-btn" data-level="advanced">Avancé</button>
+        </div>
+
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">&#128269;</span>
+          <input
+            type="search"
+            id="courseSearch"
+            placeholder="Rechercher un cours, C++, Godot..."
+            aria-label="Rechercher un cours"
+          />
+        </div>
+      </div>
+
+      <div class="courses-grid" id="coursesGrid">
+<article class="course-card" data-level="intermediate" data-title="CSS en profondeur : maîtriser la mise en page et le design">
+      <div class="course-top"><span class="course-badge level-intermediate">Intermédiaire</span><span class="free-pill">Gratuit</span></div>
+      <h3>CSS en profondeur : maîtriser la mise en page et le design</h3><p>Allez au-delà des bases : cascade et spécificité, sélecteurs avancés, modèle de boîte, positionnement, Flexbox, Grid, responsive design, variables, transitions et animations.</p>
+      <div class="course-meta"><span>10 chapitres</span><span>4h 50</span><span>CSS3 / Flexbox / Grid</span></div>
+      <div class="course-actions"><a href="cours/css-en-profondeur/index.html" class="btn btn-primary" data-course-start="css-en-profondeur">Découvrir le cours</a><button type="button" class="btn btn-outline syllabus-btn" data-title="CSS en profondeur : maîtriser la mise en page et le design" data-syllabus="Module 1 : Les fondations : cascade, sélecteurs et typographie||Module 2 : La mise en page : boîtes, positionnement, Flexbox et Grid||Module 3 : Responsive, variables et animations||Module 4 : Projet final et bonnes pratiques">Programme</button></div>
+    </article>
+<article class="course-card" data-level="beginner" data-title="HTML5 : créer sa première page web">
+      <div class="course-top"><span class="course-badge level-beginner">Débutant</span><span class="free-pill">Gratuit</span></div>
+      <h3>HTML5 : créer sa première page web</h3><p>Découvrez le langage des pages web pas à pas : structure, textes, liens, images, tableaux, formulaires et balises sémantiques, jusqu&#x27;à votre première page personnelle.</p>
+      <div class="course-meta"><span>10 chapitres</span><span>3h 40</span><span>HTML5 / CSS</span></div>
+      <div class="course-actions"><a href="cours/html5-pour-debutants/index.html" class="btn btn-primary" data-course-start="html5-pour-debutants">Découvrir le cours</a><button type="button" class="btn btn-outline syllabus-btn" data-title="HTML5 : créer sa première page web" data-syllabus="Module 1 : Premier fichier HTML5 et structure d&#x27;une page||Module 2 : Texte, listes, liens, images et tableaux||Module 3 : Formulaires et balises sémantiques||Module 4 : Projet final, mise en ligne et premiers pas vers le jeu">Programme</button></div>
+    </article>
+<article class="course-card" data-level="intermediate" data-title="JavaScript en profondeur : maîtriser le langage de l&#x27;intérieur">
+      <div class="course-top"><span class="course-badge level-intermediate">Intermédiaire</span><span class="free-pill">Gratuit</span></div>
+      <h3>JavaScript en profondeur : maîtriser le langage de l&#x27;intérieur</h3><p>Maîtrisez JavaScript de l&#x27;intérieur : types et coercition, fonctions et closures, objets, prototypes et classes, asynchrone et event loop, DOM et événements, jusqu&#x27;à une application complète.</p>
+      <div class="course-meta"><span>12 chapitres</span><span>6h 20</span><span>JavaScript ES6+</span></div>
+      <div class="course-actions"><a href="cours/javascript-en-profondeur/index.html" class="btn btn-primary" data-course-start="javascript-en-profondeur">Découvrir le cours</a><button type="button" class="btn btn-outline syllabus-btn" data-title="JavaScript en profondeur : maîtriser le langage de l&#x27;intérieur" data-syllabus="Module 1 : Les fondations du langage||Module 2 : Les données et les objets||Module 3 : Erreurs et programmation asynchrone||Module 4 : JavaScript dans le navigateur">Programme</button></div>
+    </article>
+<article class="course-card" data-level="intermediate" data-title="Pong en profondeur : boucle de jeu, physique et IA en HTML5">
+      <div class="course-top"><span class="course-badge level-intermediate">Intermédiaire</span><span class="free-pill">Gratuit</span></div>
+      <h3>Pong en profondeur : boucle de jeu, physique et IA en HTML5</h3><p>Construisez un Pong complet de zéro sans moteur externe : rendu Canvas 2D, boucle requestAnimationFrame et deltaTime, physique vectorielle, collisions AABB, IA prédictive et synthèse audio Web Audio API.</p>
+      <div class="course-meta"><span>6 chapitres</span><span>3h 30</span><span>HTML5 · CSS3 · JS ES6+</span></div>
+      <div class="course-actions"><a href="cours/pong-en-profondeur/index.html" class="btn btn-primary" data-course-start="pong-en-profondeur">Découvrir le cours</a><button type="button" class="btn btn-outline syllabus-btn" data-title="Pong en profondeur : boucle de jeu, physique et IA en HTML5" data-syllabus="Module 1 : Rendu Canvas et mouvements||Module 2 : Physique, collisions et IA||Module 3 : Finitions et Game Feel">Programme</button></div>
+    </article>
+<article class="course-card" data-level="intermediate" data-title="POO en JavaScript en profondeur : classes, prototypes, encapsulation et architecture">
+      <div class="course-top"><span class="course-badge level-intermediate">Intermédiaire</span><span class="free-pill">Gratuit</span></div>
+      <h3>POO en JavaScript en profondeur : classes, prototypes, encapsulation et architecture</h3><p>Maîtrisez la Programmation Orientée Objet en JavaScript moderne (ES6+) et sur les prototypes : constructeurs, prototypes, classes, champs privés (#), héritage, polymorphisme, composition et design patterns appliqués à HTML5/CSS/JS.</p>
+      <div class="course-meta"><span>6 chapitres</span><span>4h 00</span><span>HTML5 · CSS3 · JS ES6+ POO</span></div>
+      <div class="course-actions"><a href="cours/poo-javascript-en-profondeur/index.html" class="btn btn-primary" data-course-start="poo-javascript-en-profondeur">Découvrir le cours</a><button type="button" class="btn btn-outline syllabus-btn" data-title="POO en JavaScript en profondeur : classes, prototypes, encapsulation et architecture" data-syllabus="Module 1 : Fondations objets, prototypes et classes||Module 2 : Encapsulation, héritage et polymorphisme||Module 3 : Composition, patterns et application interactive">Programme</button></div>
+    </article>
+<article class="course-card" data-level="advanced" data-title="Tetris en profondeur : concevoir un moteur de jeu complet en HTML5, CSS et JavaScript">
+      <div class="course-top"><span class="course-badge level-advanced">Avancé</span><span class="free-pill">Gratuit</span></div>
+      <h3>Tetris en profondeur : concevoir un moteur de jeu complet en HTML5, CSS et JavaScript</h3><p>Concevez un vrai Tetris de A à Z : matrices et rotations SRS, collisions, générateur 7-bag, boucle à pas fixe, DAS/ARR, réserve, T-spins, score officiel et tests automatisés, puis sa réécriture en programmation orientée objet (classes, héritage, patrons Stratégie, État et Observateur), avec chaque étape exécutable et modifiable dans la page.</p>
+      <div class="course-meta"><span>20 chapitres</span><span>16h 42</span><span>Canvas · JavaScript · POO</span></div>
+      <div class="course-actions"><a href="cours/tetris-en-profondeur/index.html" class="btn btn-primary" data-course-start="tetris-en-profondeur">Découvrir le cours</a><button type="button" class="btn btn-outline syllabus-btn" data-title="Tetris en profondeur : concevoir un moteur de jeu complet en HTML5, CSS et JavaScript" data-syllabus="Module 0 : Avant de commencer (test d&#x27;entrée)||Module 1 : Concevoir et dessiner||Module 2 : Pièces, collisions et rotations||Module 3 : Hasard, temps et entrées||Module 4 : Règles, finitions et projet final||Module 5 : Programmation orientée objet||Module 6 : Déboguer, fiabiliser et optimiser||Module 7 : Aller plus loin">Programme</button></div>
+    </article>
+<article class="course-card" data-level="beginner" data-title="Créer un Tetris en HTML5, CSS et JavaScript">
+      <div class="course-top"><span class="course-badge level-beginner">Débutant</span><span class="free-pill">Gratuit</span></div>
+      <h3>Créer un Tetris en HTML5, CSS et JavaScript</h3><p>Reconstruisez le puzzle culte pas à pas : grille, tétrominos, rotations, suppression de lignes et score, directement dans votre navigateur.</p>
+      <div class="course-meta"><span>10 chapitres + prologue</span><span>4h 00</span><span>HTML5 / CSS / JS</span></div>
+      <div class="course-actions"><a href="cours/tetris-html5-css-js/index.html" class="btn btn-primary" data-course-start="tetris-html5-css-js">Découvrir le cours</a><button type="button" class="btn btn-outline syllabus-btn" data-title="Créer un Tetris en HTML5, CSS et JavaScript" data-syllabus="Prologue : Bases de JavaScript (variables, boucles, fonctions, tableaux, objets)||Module 1 : Grille de jeu, canvas et dessin des cellules||Module 2 : Tétrominos, rotations et déplacement clavier||Module 3 : Chute automatique, collisions et verrouillage des pièces||Module 4 : Lignes complètes, score, niveaux et game over">Programme</button></div>
+    </article>
+<article class="course-card is-coming-soon" data-status="coming-soon" data-level="beginner" data-title="Fondamentaux des jeux 2D">
+      <div class="course-top"><span class="course-badge level-beginner">Débutant</span><span class="soon-pill">Bientôt</span></div>
+      <h3>Fondamentaux des jeux 2D</h3><p>Comprenez les mécanismes essentiels derrière tout jeu vidéo : boucle principale, gestion du temps, déplacement fluide et collisions de base.</p>
+      <div class="course-meta"><span>En préparation</span><span>Projet inclus</span></div>
+      <div class="course-actions"><a href="cours/fondamentaux-jeux-2d/index.html" class="btn btn-outline">Voir le programme prévu</a></div>
+    </article>
+<article class="course-card is-coming-soon" data-status="coming-soon" data-level="intermediate" data-title="Game Feel &amp; Physique (Unity)">
+      <div class="course-top"><span class="course-badge level-intermediate">Intermédiaire</span><span class="soon-pill">Bientôt</span></div>
+      <h3>Game Feel &amp; Physique (Unity)</h3><p>Transformez un prototype rigide en une expérience de jeu nerveuse et précise grâce aux techniques des studios indépendants.</p>
+      <div class="course-meta"><span>En préparation</span><span>Unity / C#</span></div>
+      <div class="course-actions"><a href="cours/game-feel-physique-unity/index.html" class="btn btn-outline">Voir le programme prévu</a></div>
+    </article>
+<article class="course-card is-coming-soon" data-status="coming-soon" data-level="advanced" data-title="IA &amp; Pathfinding (A*, FSM)">
+      <div class="course-top"><span class="course-badge level-advanced">Avancé</span><span class="soon-pill">Bientôt</span></div>
+      <h3>IA &amp; Pathfinding (A*, FSM)</h3><p>Donnez vie à vos ennemis et alliés grâce aux arbres de comportement, à la recherche de chemin optimale et à la prise de décision.</p>
+      <div class="course-meta"><span>En préparation</span><span>Algorithmique</span></div>
+      <div class="course-actions"><a href="cours/ia-pathfinding-a-star-fsm/index.html" class="btn btn-outline">Voir le programme prévu</a></div>
+    </article>
+<article class="course-card is-coming-soon" data-status="coming-soon" data-level="advanced" data-title="Mathématiques 3D &amp; Raycasting">
+      <div class="course-top"><span class="course-badge level-advanced">Avancé</span><span class="soon-pill">Bientôt</span></div>
+      <h3>Mathématiques 3D &amp; Raycasting</h3><p>Maîtrisez les vecteurs, matrices et projections en recréant un moteur de rendu 3D rétro façon Wolfenstein 3D.</p>
+      <div class="course-meta"><span>En préparation</span><span>Maths / C++</span></div>
+      <div class="course-actions"><a href="cours/maths-3d-raycasting/index.html" class="btn btn-outline">Voir le programme prévu</a></div>
+    </article>
+<article class="course-card is-coming-soon" data-status="coming-soon" data-level="intermediate" data-title="Moteur de sprites en C++ / SDL2">
+      <div class="course-top"><span class="course-badge level-intermediate">Intermédiaire</span><span class="soon-pill">Bientôt</span></div>
+      <h3>Moteur de sprites en C++ / SDL2</h3><p>Passez sous le capot : codez votre propre architecture de moteur 2D en C++ moderne, sans moteur prêt à l&#x27;emploi.</p>
+      <div class="course-meta"><span>En préparation</span><span>C++17 / SDL2</span></div>
+      <div class="course-actions"><a href="cours/moteur-sprites-cpp-sdl2/index.html" class="btn btn-outline">Voir le programme prévu</a></div>
+    </article>
+<article class="course-card is-coming-soon" data-status="coming-soon" data-level="beginner" data-title="Premier RPG 2D avec Godot 4">
+      <div class="course-top"><span class="course-badge level-beginner">Débutant</span><span class="soon-pill">Bientôt</span></div>
+      <h3>Premier RPG 2D avec Godot 4</h3><p>Apprenez GDScript pas à pas en construisant un jeu d&#x27;aventure complet avec cartes en tuiles, PNJ interactifs, combats et sauvegarde.</p>
+      <div class="course-meta"><span>En préparation</span><span>Godot 4</span></div>
+      <div class="course-actions"><a href="cours/rpg-2d-godot-4/index.html" class="btn btn-outline">Voir le programme prévu</a></div>
+    </article>
+</div>
+
+      <div class="empty-state" id="emptyState">
+        Aucun cours ne correspond à votre recherche. Essayez un autre mot-clé ou réinitialisez les filtres.
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="catalogue.html">Formations</a></li><li><a href="parcours.html">Parcours</a></li><li><a href="activites.html">Quiz et exercices</a></li><li><a href="projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="blog.html">Blog &amp; astuces</a></li><li><a href="faq.html">FAQ</a></li><li><a href="a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="inscription.html">Créer un compte</a></li><li><a href="mon-espace.html">Mon espace</a></li><li><a href="soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+  <div class="modal-backdrop" id="syllabusModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="section-kicker" id="modalKicker">Contenu de la formation</span>
+          <h3 id="modalTitle">Titre</h3>
+        </div>
+        <button type="button" class="modal-close" id="closeModal" aria-label="Fermer">&times;</button>
+      </div>
+      <ul class="syllabus-list" id="modalList"></ul>
+      <p class="modal-article-body" id="modalArticleBody" style="display: none;"></p>
+      <a href="catalogue.html" class="btn btn-primary" id="modalStartBtn">Accéder aux cours gratuits</a>
+    </div>
+  </div>
+  <script src="js/vendor/supabase.min.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/modal.js"></script>
+  <script src="js/catalogue.js"></script>
+
+<script src="js/nav-auth.js" defer></script>
+</body>
+</html>

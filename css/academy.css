@@ -1,0 +1,63 @@
+
+.academy-main{max-width:1200px;margin:0 auto;padding:3rem 2rem 5rem}.academy-hero{padding:2.5rem;border:1px solid var(--border-subtle);border-radius:22px;background:radial-gradient(circle at 85% 15%,rgba(42,163,121,.2),transparent 35%),var(--bg-card)}.academy-kicker{color:var(--accent);font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.academy-hero h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.08;margin:.65rem 0 1rem;max-width:850px}.academy-hero p{color:var(--text-muted);max-width:720px}.academy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;margin:1.5rem 0 2.5rem}.academy-panel,.track-card,.learning-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:16px;padding:1.25rem}.academy-panel h2,.track-card h2{font-size:1.15rem;margin:.5rem 0}.academy-panel p,.track-card p,.learning-card p{color:var(--text-muted);font-size:.92rem}.academy-icon{font-size:1.5rem}.academy-section-title{font-size:1.65rem;margin:2.5rem 0 1rem}.track-card{display:flex;flex-direction:column;gap:.75rem}.track-card ul{padding-left:1.2rem;color:var(--text-muted);font-size:.9rem}.track-card .btn{margin-top:auto;align-self:flex-start}.learning-list{display:grid;gap:.8rem;margin-top:1rem}.learning-card{display:flex;align-items:center;justify-content:space-between;gap:1rem}.learning-card h3{font-size:1rem}.muted-note{color:var(--text-dim);font-size:.85rem}.stat-number{font-size:2rem;font-weight:800;color:var(--accent)}.empty-learning{padding:2rem;border:1px dashed var(--border-subtle);border-radius:16px;color:var(--text-muted)}@media(max-width:650px){.academy-main{padding:1.5rem 1rem 3rem}.academy-hero{padding:1.5rem}.learning-card{align-items:flex-start;flex-direction:column}}
+
+/* Authentification et progression synchronisée — V2.2 */
+.sw-auth-panel{max-width:760px;margin:2rem auto;padding:2rem}.sw-auth-tabs{display:flex;gap:.75rem;margin:1rem 0 1.5rem}.sw-auth-form{display:grid;gap:.65rem;max-width:520px}.sw-auth-form label{font-weight:600;margin-top:.35rem}.sw-auth-form input{width:100%;padding:.8rem 1rem;border:1px solid var(--border-color,#39445a);border-radius:10px;background:var(--surface-color,#111827);color:inherit;font:inherit}.sw-auth-form button{justify-self:start;margin-top:.6rem}.sw-text-button{border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer;padding:.5rem 0}.sw-auth-status{min-height:1.5rem;margin:.8rem 0 0}.sw-auth-status[data-error="true"]{color:#ff8b8b}.sw-progress{height:7px;background:rgba(128,128,128,.2);border-radius:99px;overflow:hidden;margin-top:.7rem;max-width:320px}.sw-progress span{display:block;height:100%;background:#43c6ac;border-radius:99px}.learning-card{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}.sw-auth-panel [hidden],#authForms [hidden],#accountView[hidden]{display:none!important}
+
+/* V3 : liens lisibles dans le panneau de connexion */
+.sw-auth-panel a:not(.btn){color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.sw-auth-panel a:not(.btn):hover{filter:brightness(1.15)}
+#accountView .btn{display:inline-block;margin-top:.5rem}
+
+/* V3 : boutons alignés horizontalement */
+.sw-auth-form{max-width:640px}
+.sw-auth-form button,.sw-auth-form .btn{margin:0!important;justify-self:auto}
+.sw-form-actions{display:flex;flex-direction:row;align-items:center;gap:.75rem;flex-wrap:wrap;margin-top:1rem}
+.sw-form-actions .btn{height:2.9rem;white-space:nowrap}
+.sw-or{color:var(--text-muted,#a8b3ae);margin-left:auto}
+.sw-forgot{justify-self:end!important;color:var(--accent);font-weight:600;text-underline-offset:3px;padding:0!important;font-size:.9rem}
+.sw-account-who{margin:0 0 1rem}
+.sw-btn-quiet{font-weight:500;margin-left:auto!important}
+.sw-btn-quiet:hover{border-color:#ff8b8b;color:#ff8b8b}
+.sw-short{display:none}
+@media (max-width:560px){.sw-form-actions{flex-wrap:nowrap;gap:.5rem;align-items:stretch}.sw-form-actions .btn{flex:1 1 0;min-width:0;padding:.6rem .5rem;font-size:.8rem;white-space:normal;text-align:center;line-height:1.2}.sw-or{display:none}.sw-form-actions .btn{height:auto;min-height:2.9rem}.sw-long{display:none}.sw-short{display:inline}.sw-btn-quiet{margin-left:0!important}}
+/* V3 : compte connecté — Enregistrer / Se déconnecter côte à côte, espace perso en dessous */
+.sw-account-actions .btn{flex:1 1 0;margin-left:0!important}
+.sw-btn-full{display:flex!important;width:100%;height:2.9rem;margin-top:.75rem!important}
+/* V3 : boutons Se connecter / Créer un compte espacés, aux deux bords */
+.sw-form-actions{justify-content:space-between}
+.sw-form-actions .sw-btn-alt{margin-left:auto!important}
+.sw-form-actions .btn-primary:only-of-type{min-width:9rem}
+.sw-form-actions{gap:1.5rem}
+@media (max-width:560px){.sw-form-actions{gap:1rem}}
+/* V3 : suppression du compte */
+.sw-danger{max-width:640px;margin-top:2rem;padding-top:1.25rem;border-top:1px solid rgba(255,255,255,.12)}
+.sw-danger summary{cursor:pointer;color:#ff8b8b;font-weight:600;font-size:.9rem;width:max-content}
+.sw-danger summary:hover{text-decoration:underline}
+.sw-danger p{font-size:.9rem;color:var(--text-muted,#a8b3ae);margin:.9rem 0}
+.sw-danger[open]{border:1px solid rgba(255,139,139,.35);border-radius:10px;padding:1rem 1.25rem;background:rgba(255,80,80,.05)}
+.sw-btn-danger{background:#c0392b;border:1px solid #c0392b;color:#fff;height:2.9rem}
+.sw-btn-danger:hover:not(:disabled){background:#a93226;border-color:#a93226}
+.sw-btn-danger:disabled{opacity:.45;cursor:not-allowed}
+
+/* ==========================================================================
+   Phase 2 — alignement sur le système de design (css/style.css)
+   ========================================================================== */
+.academy-hero{position:relative;overflow:hidden;padding:3rem 2.5rem;border:1px solid var(--sw-line);border-radius:var(--sw-radius-l);background-color:var(--sw-surface);background-image:radial-gradient(ellipse 55% 80% at 90% 0%,rgba(54,196,141,.18),transparent 70%),linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:auto,32px 32px,32px 32px}
+.academy-hero h1{font-size:clamp(2rem,4.6vw,3.2rem);letter-spacing:-.03em;line-height:1.08}
+.academy-hero p{font-size:1.05rem;line-height:1.65}
+.academy-section-title{font-size:1.6rem;margin:3rem 0 1.25rem}
+.academy-panel,.track-card,.learning-card{border-radius:var(--sw-radius-l);border-color:var(--sw-line);background:linear-gradient(180deg,var(--sw-surface),var(--sw-bg-raised));box-shadow:var(--sw-shadow);padding:1.4rem}
+.track-card{transition:transform .22s var(--sw-ease),border-color .22s var(--sw-ease)}
+.track-card:not(.is-coming-soon):hover{transform:translateY(-3px);border-color:var(--sw-green-line)}
+.track-card.is-coming-soon{background:rgba(24,32,29,.5);box-shadow:none}
+.stat-number{font-family:var(--sw-font-display);color:var(--sw-green-text)}
+.empty-learning{border-radius:var(--sw-radius-l)}
+.sw-auth-panel{border-radius:var(--sw-radius-l)}
+.sw-auth-form label{font-size:.9rem;color:var(--sw-text-muted)}
+.sw-auth-form input{min-height:2.9rem;border-radius:var(--sw-radius);border-color:var(--sw-line-strong);background:var(--sw-bg);transition:border-color .18s,box-shadow .18s}
+.sw-auth-form input:focus{outline:none;border-color:var(--sw-green);box-shadow:0 0 0 3px var(--sw-green-soft)}
+.sw-progress{height:8px;background:rgba(255,255,255,.08)}
+.sw-progress span{background:linear-gradient(90deg,var(--sw-green-deep),var(--sw-green))}
+.sw-form-actions .btn{height:auto;min-height:2.9rem}
+@media(max-width:650px){.academy-hero{padding:1.75rem 1.25rem}}

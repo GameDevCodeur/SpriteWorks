@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <script>document.documentElement.classList.add('js')</script><title>Administration — SpriteWorks</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/academy.css"><link rel="stylesheet" href="css/admin.css"></head><body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a><header><div class="nav-container"><a href="index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="catalogue.html">Formations</a></li>
+          <li><a href="parcours.html">Parcours</a></li>
+          <li><a href="projets.html">Projets</a></li>
+          <li><a href="mon-espace.html">Mon espace</a></li>
+          <li><a href="connexion.html">Connexion</a></li>
+          <li><a href="soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav></div></header>
+<main id="contenu" class="academy-main admin-main">
+  <section class="academy-hero">
+    <span class="academy-kicker">Administration</span>
+    <h1>Sauvegarde de la base</h1>
+    <p>Téléchargez une copie complète des données Supabase : formations, progression, examens, certificats, badges et comptes.</p>
+  </section>
+
+  <p id="adminStatus" class="admin-status" role="status" aria-live="polite">Vérification de votre accès…</p>
+
+  <div id="adminDenied" class="academy-panel admin-denied" hidden>
+    <h2>Accès réservé</h2>
+    <p id="adminDeniedText">Cette page est réservée aux administrateurs.</p>
+    <a id="adminLoginLink" class="btn btn-primary" href="connexion.html" hidden>Se connecter</a>
+  </div>
+
+  <div id="adminApp" hidden>
+    <div class="admin-stats">
+      <section class="academy-panel"><span class="muted-note">Taille de la base</span><div class="stat-number" id="statSize">—</div></section>
+      <section class="academy-panel"><span class="muted-note">Tables</span><div class="stat-number" id="statTables">—</div></section>
+      <section class="academy-panel"><span class="muted-note">Lignes</span><div class="stat-number" id="statRows">—</div></section>
+      <section class="academy-panel"><span class="muted-note">Comptes</span><div class="stat-number" id="statUsers">—</div></section>
+    </div>
+
+    <section class="academy-panel admin-backup">
+      <div class="admin-backup-head">
+        <div>
+          <h2>Créer une sauvegarde</h2>
+          <p>La sauvegarde est préparée par Supabase puis téléchargée sur cet appareil. Rien n’est envoyé ailleurs.</p>
+        </div>
+        <button id="backupButton" type="button" class="btn btn-primary">Créer la sauvegarde</button>
+      </div>
+      <div id="backupResult" class="admin-result" hidden>
+        <p id="backupSummary"></p>
+        <div class="admin-downloads">
+          <a id="downloadJson" class="btn btn-primary" download>Télécharger la sauvegarde (.json)</a>
+          <a id="downloadSql" class="btn btn-outline" download>Télécharger le script de restauration (.sql)</a>
+        </div>
+      </div>
+      <div class="callout admin-warning" role="note">
+        <strong>Fichiers sensibles.</strong> Ils contiennent les adresses e-mail des membres et les bonnes réponses des examens. Rangez-les dans un endroit privé, ne les publiez pas et ne les envoyez pas sur le serveur du site.
+      </div>
+    </section>
+
+    <div class="admin-columns">
+      <section class="academy-panel">
+        <h2>Contenu de la base</h2>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <caption class="sr-only">Nombre de lignes par table</caption>
+            <thead><tr><th scope="col">Table</th><th scope="col" class="num">Lignes</th></tr></thead>
+            <tbody id="tableList"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="academy-panel">
+        <h2>Dernières sauvegardes</h2>
+        <ul id="backupLog" class="admin-log"><li class="muted-note">Aucune sauvegarde pour l’instant.</li></ul>
+        <button id="refreshButton" type="button" class="btn btn-outline btn-sm">Actualiser</button>
+      </section>
+    </div>
+
+    <section class="academy-panel admin-help">
+      <h2>Ce que contient la sauvegarde</h2>
+      <ul>
+        <li><strong>Toutes les tables</strong> du schéma <code>public</code>, ligne par ligne.</li>
+        <li><strong>Les comptes</strong> : identifiant, e-mail, dates de création et de connexion, nom affiché. <strong>Jamais les mots de passe</strong>.</li>
+        <li><strong>La structure</strong>, pour référence : colonnes, contraintes, index, règles d’accès (RLS) et code des fonctions.</li>
+      </ul>
+      <p>Elle ne contient pas les mots de passe, les fichiers Storage ni les réglages d’authentification.</p>
+
+      <h2>Restaurer des données</h2>
+      <ol>
+        <li>Vérifiez que la structure est en place (scripts de <code>supabase/migrations/</code> exécutés).</li>
+        <li>Ouvrez Supabase &gt; SQL Editor, collez le contenu du fichier <code>.sql</code>, puis cliquez sur Run.</li>
+        <li>Les lignes déjà présentes ne sont pas modifiées : seules les lignes manquantes sont ajoutées. En cas d’erreur, rien n’est changé.</li>
+      </ol>
+      <p>Les comptes ne sont pas recréés par ce script. Les données d’un membre dont le compte a disparu ne peuvent être réinsérées que si le compte existe à nouveau, avec le même identifiant.</p>
+      <p>Pour une copie intégrale de la base (mots de passe compris), utilisez en plus les sauvegardes automatiques de Supabase (Database &gt; Backups) ou la commande <code>supabase db dump</code> depuis votre ordinateur.</p>
+    </section>
+  </div>
+</main>
+<script src="js/vendor/supabase.min.js"></script><script src="js/supabase.js"></script><script src="js/admin-sauvegarde-sql.js"></script><script src="js/admin.js"></script><script src="js/nav-auth.js" defer></script>
+</body></html>
