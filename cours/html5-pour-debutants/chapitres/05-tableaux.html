@@ -213,31 +213,43 @@ tbody th {
 &lt;/table&gt;</code></pre></div><div class="callout exercise"><strong>Défi progressif. </strong>Ajoutez une troisième colonne « Capacité spéciale ». Donnez un en-tête explicite à cette colonne et renseignez les deux personnages.</div><div class="callout errors"><strong>Point de vigilance. </strong>Évitez les tableaux utilisés uniquement pour aligner des blocs. Une grille CSS ou Flexbox est plus adaptée et plus souple sur mobile.</div></section><h2>Exercice pratique exécutable</h2>
 <div class="exo">
 <p class="exo-title">Construire un tableau de données accessible</p>
-<p>Réalisez un tableau accessible avec une légende, deux en-têtes de colonne et une ligne de données. Utilisez aussi un en-tête de ligne avec <code>scope="row"</code>.</p>
+<p>Complétez le tableau avec : une légende <code>caption</code>, deux cellules d’en-tête de colonne <code>th scope="col"</code>, puis dans le corps une cellule d’en-tête de ligne <code>th scope="row"</code> et une cellule de donnée <code>td</code>. La ligne de données contient donc un <code>th</code> et un <code>td</code> (pas deux <code>td</code>).</p>
 <div class="hp" data-checks='[{"selector":"table &gt; caption","label":"Le tableau possède une légende"},{"selector":"thead th[scope=col]:nth-child(2)","label":"Les colonnes sont annoncées avec scope=col"},{"selector":"tbody tr th[scope=row]","label":"La ligne possède un en-tête avec scope=row"},{"selector":"tbody tr td:nth-child(1)","label":"La ligne contient une cellule de valeur"}]'>
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;table&gt;
   &lt;!-- Ajoutez une légende caption --&gt;
   &lt;thead&gt;
     &lt;tr&gt;
-      &lt;!-- Ajoutez deux cellules d’en-tête th --&gt;
+      &lt;th scope="col"&gt;Navigateur&lt;/th&gt;
+      &lt;th scope="col"&gt;Moteur&lt;/th&gt;
     &lt;/tr&gt;
   &lt;/thead&gt;
   &lt;tbody&gt;
     &lt;tr&gt;
-      &lt;!-- Ajoutez deux cellules td --&gt;
+      &lt;th scope="row"&gt;Firefox&lt;/th&gt;
+      &lt;td&gt;Gecko&lt;/td&gt;
     &lt;/tr&gt;
   &lt;/tbody&gt;
 &lt;/table&gt;</textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice"></iframe></div>
 <div aria-live="polite" class="pg-out"></div>
 </div>
-<p>Complétez le code, cliquez sur « Exécuter et tester », puis vérifiez que tous les tests affichent ✔. Vous pouvez modifier le code autant de fois que nécessaire.</p>
-<details class="exo-hint"><summary>Indice</summary><p>La structure attendue est table, caption, thead avec th, puis tbody avec td.</p></details>
-<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;table&gt;
+<p>Complétez la légende <code>caption</code>, puis lancez « Exécuter et tester ». Le squelette contient déjà les deux en-têtes de colonne et la structure de la ligne : vérifiez les quatre tests, puis changez les intitulés et les valeurs pour vous entraîner.</p>
+<details class="exo-hint"><summary>Indice</summary><p>Dans <code>thead</code>, placez deux <code>th scope="col"</code>. Dans <code>tbody</code>, utilisez un <code>th scope="row"</code> pour nommer la ligne, puis un <code>td</code> pour sa valeur. Ajoutez la légende directement après l’ouverture de <code>table</code>.</p></details>
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML à coller dans l'éditeur</span><span class="code-tag">corrigé</span></div><pre><code>&lt;table&gt;
   &lt;caption&gt;Navigateurs utilisés pour tester le site&lt;/caption&gt;
-  &lt;thead&gt;&lt;tr&gt;&lt;th scope="col"&gt;Navigateur&lt;/th&gt;&lt;th scope="col"&gt;Moteur&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
-  &lt;tbody&gt;&lt;tr&gt;&lt;th scope="row"&gt;Firefox&lt;/th&gt;&lt;td&gt;Gecko&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th scope="col"&gt;Navigateur&lt;/th&gt;
+      &lt;th scope="col"&gt;Moteur&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;th scope="row"&gt;Firefox&lt;/th&gt;
+      &lt;td&gt;Gecko&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
 &lt;/table&gt;</code></pre></div></details>
 </div>
 <h2 id="mini-projet">Mini-projet fil rouge · étape 5/10 : Le tableau des commandes</h2>
