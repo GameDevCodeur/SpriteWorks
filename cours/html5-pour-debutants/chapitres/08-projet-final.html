@@ -189,11 +189,11 @@ h1 {
         &lt;table&gt;
           &lt;caption&gt;Mon niveau actuel&lt;/caption&gt;
           &lt;thead&gt;
-            &lt;tr&gt;&lt;th&gt;Langage&lt;/th&gt;&lt;th&gt;Niveau&lt;/th&gt;&lt;/tr&gt;
+            &lt;tr&gt;&lt;th scope="col"&gt;Langage&lt;/th&gt;&lt;th scope="col"&gt;Niveau&lt;/th&gt;&lt;/tr&gt;
           &lt;/thead&gt;
           &lt;tbody&gt;
-            &lt;tr&gt;&lt;td&gt;HTML5&lt;/td&gt;&lt;td&gt;Débutant&lt;/td&gt;&lt;/tr&gt;
-            &lt;tr&gt;&lt;td&gt;CSS&lt;/td&gt;&lt;td&gt;Découverte&lt;/td&gt;&lt;/tr&gt;
+            &lt;tr&gt;&lt;th scope="row"&gt;HTML5&lt;/th&gt;&lt;td&gt;Débutant&lt;/td&gt;&lt;/tr&gt;
+            &lt;tr&gt;&lt;th scope="row"&gt;CSS&lt;/th&gt;&lt;td&gt;Découverte&lt;/td&gt;&lt;/tr&gt;
           &lt;/tbody&gt;
         &lt;/table&gt;
         &lt;h3&gt;Mes objectifs&lt;/h3&gt;
@@ -293,11 +293,11 @@ h1 {
         &lt;table&gt;
           &lt;caption&gt;Mon niveau actuel&lt;/caption&gt;
           &lt;thead&gt;
-            &lt;tr&gt;&lt;th&gt;Langage&lt;/th&gt;&lt;th&gt;Niveau&lt;/th&gt;&lt;/tr&gt;
+            &lt;tr&gt;&lt;th scope="col"&gt;Langage&lt;/th&gt;&lt;th scope="col"&gt;Niveau&lt;/th&gt;&lt;/tr&gt;
           &lt;/thead&gt;
           &lt;tbody&gt;
-            &lt;tr&gt;&lt;td&gt;HTML5&lt;/td&gt;&lt;td&gt;Débutant&lt;/td&gt;&lt;/tr&gt;
-            &lt;tr&gt;&lt;td&gt;CSS&lt;/td&gt;&lt;td&gt;Découverte&lt;/td&gt;&lt;/tr&gt;
+            &lt;tr&gt;&lt;th scope="row"&gt;HTML5&lt;/th&gt;&lt;td&gt;Débutant&lt;/td&gt;&lt;/tr&gt;
+            &lt;tr&gt;&lt;th scope="row"&gt;CSS&lt;/th&gt;&lt;td&gt;Découverte&lt;/td&gt;&lt;/tr&gt;
           &lt;/tbody&gt;
         &lt;/table&gt;
         &lt;h3&gt;Mes objectifs&lt;/h3&gt;
@@ -349,20 +349,26 @@ h1 {
 <div class="exo">
 <p class="exo-title">Assembler votre page personnelle</p>
 <p>Réalisez une mini-page personnelle qui respecte le cahier des charges : titre, présentation, liste de compétences, lien de contact et zones sémantiques.</p>
-<div class="hp" data-checks='[{"selector":"header h1","label":"Le titre principal est présent dans header"},{"selector":"main section p","label":"La présentation contient un paragraphe"},{"selector":"main ul li:nth-child(2)","label":"La liste contient au moins deux compétences"},{"selector":"a[href^=\"mailto:\"]","label":"Le lien de contact utilise mailto"},{"selector":"footer","label":"Le pied de page est présent"}]'>
+<div class="hp" data-checks='[{"selector":"header h1","label":"Le titre principal est présent dans header"},{"selector":"header nav[aria-label]","label":"La navigation possède un nom accessible"},{"selector":"main section > h2","label":"Une section possède un titre h2"},{"selector":"main section p","label":"La présentation contient un paragraphe"},{"selector":"main ul li:nth-child(2)","label":"La liste contient au moins deux compétences"},{"selector":"img[alt]:not([alt=\"\"])","label":"L’image possède un texte alternatif non vide"},{"selector":"a[href^=mailto]","label":"Le lien de contact utilise mailto"},{"selector":"footer","label":"Le pied de page est présent"}]'>
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;header&gt;
-  &lt;!-- Ajoutez votre titre h1 --&gt;
+  &lt;h1&gt;Mon prénom — Ma page&lt;/h1&gt;
+  &lt;nav aria-label="Navigation de la page"&gt;
+    &lt;a href="#presentation"&gt;Présentation&lt;/a&gt;
+    &lt;a href="#competences"&gt;Compétences&lt;/a&gt;
+  &lt;/nav&gt;
 &lt;/header&gt;
 &lt;main&gt;
-  &lt;section&gt;
-    &lt;!-- Ajoutez un h2 et un paragraphe de présentation --&gt;
+  &lt;section id="presentation"&gt;
+    &lt;h2&gt;À propos&lt;/h2&gt;
+    &lt;p&gt;Présentez-vous en quelques phrases.&lt;/p&gt;
+    &lt;img src="portrait.jpg" alt="Décrivez votre image"&gt;
   &lt;/section&gt;
-  &lt;section&gt;
+  &lt;section id="competences"&gt;
     &lt;h2&gt;Mes compétences&lt;/h2&gt;
-    &lt;!-- Ajoutez une liste ul avec au moins deux éléments --&gt;
+    &lt;ul&gt;&lt;li&gt;HTML5&lt;/li&gt;&lt;li&gt;CSS&lt;/li&gt;&lt;/ul&gt;
   &lt;/section&gt;
-  &lt;!-- Ajoutez un lien mailto: --&gt;
+  &lt;a href="mailto:alex@example.com"&gt;Me contacter&lt;/a&gt;
 &lt;/main&gt;
 &lt;footer&gt;© 2026&lt;/footer&gt;</textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice"></iframe></div>
@@ -370,10 +376,23 @@ h1 {
 </div>
 <p>Complétez le code, cliquez sur « Exécuter et tester », puis vérifiez que tous les tests affichent ✔. Vous pouvez modifier le code autant de fois que nécessaire.</p>
 <details class="exo-hint"><summary>Indice</summary><p>Réutilisez les notions des chapitres précédents : sections, titres, paragraphes, liste ul/li et lien mailto.</p></details>
-<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;header&gt;&lt;h1&gt;Alex — Développeur débutant&lt;/h1&gt;&lt;/header&gt;
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;header&gt;
+  &lt;h1&gt;Alex — Développeur débutant&lt;/h1&gt;
+  &lt;nav aria-label="Navigation de la page"&gt;
+    &lt;a href="#presentation"&gt;Présentation&lt;/a&gt;
+    &lt;a href="#competences"&gt;Compétences&lt;/a&gt;
+  &lt;/nav&gt;
+&lt;/header&gt;
 &lt;main&gt;
-  &lt;section&gt;&lt;h2&gt;À propos&lt;/h2&gt;&lt;p&gt;Je découvre la création de sites web.&lt;/p&gt;&lt;/section&gt;
-  &lt;section&gt;&lt;h2&gt;Mes compétences&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;HTML5&lt;/li&gt;&lt;li&gt;CSS&lt;/li&gt;&lt;/ul&gt;&lt;/section&gt;
+  &lt;section id="presentation"&gt;
+    &lt;h2&gt;À propos&lt;/h2&gt;
+    &lt;p&gt;Je découvre la création de sites web.&lt;/p&gt;
+    &lt;img src="portrait.jpg" alt="Portrait d’Alex devant son ordinateur"&gt;
+  &lt;/section&gt;
+  &lt;section id="competences"&gt;
+    &lt;h2&gt;Mes compétences&lt;/h2&gt;
+    &lt;ul&gt;&lt;li&gt;HTML5&lt;/li&gt;&lt;li&gt;CSS&lt;/li&gt;&lt;/ul&gt;
+  &lt;/section&gt;
   &lt;a href="mailto:alex@example.com"&gt;Me contacter&lt;/a&gt;
 &lt;/main&gt;
 &lt;footer&gt;© 2026&lt;/footer&gt;</code></pre></div></details>
