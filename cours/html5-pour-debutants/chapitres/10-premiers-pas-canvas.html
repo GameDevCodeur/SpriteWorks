@@ -47,7 +47,8 @@
 <ul class="plain"><li><code>id</code> : un identifiant, pour que le JavaScript retrouve la toile.</li><li><code>width</code> et <code>height</code> : la taille de la toile, en pixels. Donnez-les en attributs HTML : une taille fixée seulement en CSS étirerait le dessin et le rendrait flou.</li><li>Le texte placé entre <code>&lt;canvas&gt;</code> et <code>&lt;/canvas&gt;</code> est un <strong>contenu de repli</strong>, affiché seulement si le navigateur ne sait pas dessiner.</li></ul>
 <h2>2. Dessiner avec quelques lignes de JavaScript</h2>
 <p>Une balise <code>&lt;script&gt;</code> contient du JavaScript, le langage qui rend les pages actives. Placez-la <strong>après</strong> le canvas, juste avant <code>&lt;/body&gt;</code> : le script doit trouver la toile déjà présente dans la page.</p>
-<div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">à essayer</span></div><pre><code>&lt;canvas id="jeu" width="320" height="160"&gt;
+<div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">à essayer</span></div><pre><code>&lt;canvas id="jeu" width="320" height="160" role="img"
+        aria-label="Animation d’un carré orange qui se déplace"&gt;
   Votre navigateur ne sait pas afficher le canvas.
 &lt;/canvas&gt;
 
@@ -248,8 +249,8 @@
 &lt;/script&gt;</code></pre></div><div class="callout exercise"><strong>Défi progressif. </strong>Modifiez les coordonnées et la taille du rectangle. Ensuite, dessinez un second rectangle d’une autre couleur sans effacer le premier.</div><div class="callout errors"><strong>Point de vigilance. </strong>Le contenu dessiné dans canvas n’est pas automatiquement compréhensible par un lecteur d’écran. Pour un vrai jeu, prévoyez aussi des commandes, un état de jeu et des informations accessibles dans le DOM.</div></section><h2>Exercice pratique exécutable</h2>
 <div class="exo">
 <p class="exo-title">Afficher votre première animation</p>
-<p>Le script qui anime le carré est déjà écrit, mais il lui manque sa toile. Ajoutez la balise <code>canvas</code> pour que l'animation apparaisse dans l'aperçu.</p><p class="muted-note">Dans cet atelier, votre JavaScript est exécuté dans un cadre isolé du reste du site.</p>
-<div class="hp" data-checks='[{"selector": "canvas#jeu", "label": "Une balise canvas d’identifiant jeu est présente"}, {"selector": "canvas#jeu[width=\"320\"][height=\"160\"]", "label": "Le canvas mesure 320 × 160 pixels (attributs width et height)"}, {"selector": "canvas#jeu:not(:empty)", "label": "Le canvas contient un texte de repli"}, {"selector": "canvas#jeu ~ script", "label": "Le script est placé après le canvas"}]'>
+<p>Le script qui anime le carré est déjà écrit, mais il lui manque sa toile. Ajoutez la balise <code>canvas</code> pour que l'animation apparaisse dans l'aperçu. Pensez aussi à fournir une description accessible avec <code>role="img"</code> et <code>aria-label</code>.</p><p class="muted-note">Dans cet atelier, votre JavaScript est exécuté dans un cadre isolé du reste du site.</p>
+<div class="hp" data-checks='[{"selector": "canvas#jeu", "label": "Une balise canvas d’identifiant jeu est présente"}, {"selector": "canvas#jeu[width=\"320\"][height=\"160\"]", "label": "Le canvas mesure 320 × 160 pixels (attributs width et height)"}, {"selector": "canvas#jeu:not(:empty)", "label": "Le canvas contient un texte de repli"}, {"selector": "canvas#jeu[role=\"img\"][aria-label]", "label": "Le canvas possède un rôle et une description accessibles"}, {"selector": "canvas#jeu ~ script", "label": "Le script est placé après le canvas"}]'>
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;!DOCTYPE html&gt;
 &lt;html lang="fr"&gt;
@@ -263,7 +264,7 @@
   &lt;h1&gt;Ma première animation&lt;/h1&gt;
 
   &lt;!-- Ajoutez ici une balise canvas d'identifiant "jeu", de 320 × 160 pixels,
-       avec un petit texte de repli entre ses balises --&gt;
+       avec role="img", aria-label et un petit texte de repli --&gt;
 
 
   &lt;script&gt;
@@ -290,8 +291,9 @@
 <div aria-live="polite" class="pg-out"></div>
 </div>
 <p>Complétez le code, cliquez sur « Exécuter et tester », puis vérifiez que tous les tests affichent ✔. Vous pouvez modifier le code autant de fois que nécessaire.</p>
-<details class="exo-hint"><summary>Indice</summary><p>Écrivez <code>&lt;canvas id="jeu" width="320" height="160"&gt;</code>, un court texte, puis <code>&lt;/canvas&gt;</code>, à l'endroit indiqué par le commentaire, avant la balise <code>script</code>.</p></details>
-<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;canvas id="jeu" width="320" height="160"&gt;
+<details class="exo-hint"><summary>Indice</summary><p>Écrivez <code>&lt;canvas id="jeu" width="320" height="160" role="img" aria-label="Animation"&gt;</code>, un court texte, puis <code>&lt;/canvas&gt;</code>, à l'endroit indiqué par le commentaire, avant la balise <code>script</code>.</p></details>
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;canvas id="jeu" width="320" height="160" role="img"
+        aria-label="Animation d’un carré orange qui se déplace"&gt;
   Votre navigateur ne sait pas afficher le canvas.
 &lt;/canvas&gt;</code></pre></div></details>
 </div>
