@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 5 — Les tableaux de données · HTML5 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<script>window.SW_MODULE = 2; window.SW_MODULE_TITLE = "Texte, listes, liens, images et tableaux";</script>
+<link href="../live.css" rel="stylesheet"/>
+<link href="../playground.css" rel="stylesheet"/>
+<script defer="" src="../html-playground.js"></script>
+<script defer="" src="../quiz.js"></script><script defer="" src="../progress.js"></script><script defer="" src="../gate.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 5 sur 10 · 20 min</span><h1>Les tableaux de données</h1><p class="section-subtitle">Texte, listes, liens, images et tableaux</p></div></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Construire un tableau avec lignes et cellules</li><li>Distinguer en-têtes et données</li><li>Fusionner des cellules</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>.</p></div>
+<p>Un tableau sert à présenter des <strong>données</strong> en lignes et en colonnes (horaires, tarifs, résultats...). Il ne doit <em>jamais</em> servir à mettre en page un site : pour cela, on utilise le CSS.</p>
+<h2>1. Les balises d'un tableau</h2>
+<ul class="plain"><li><code>&lt;table&gt;</code> : le tableau entier.</li><li><code>&lt;tr&gt;</code> (<em>table row</em>) : une ligne.</li><li><code>&lt;th&gt;</code> (<em>table header</em>) : une cellule d'en-tête, en gras et centrée par défaut.</li><li><code>&lt;td&gt;</code> (<em>table data</em>) : une cellule de données.</li><li><code>&lt;caption&gt;</code> : le titre du tableau.</li></ul>
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;table border="1"&gt;
+  &lt;caption&gt;Mes notes&lt;/caption&gt;
+  &lt;tr&gt;
+    &lt;th&gt;Matière&lt;/th&gt;
+    &lt;th&gt;Note&lt;/th&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td&gt;Français&lt;/td&gt;
+    &lt;td&gt;14&lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td&gt;Maths&lt;/td&gt;
+    &lt;td&gt;16&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;</code></pre></div>
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;table border="1"&gt;
+  &lt;caption&gt;Mes notes&lt;/caption&gt;
+  &lt;tr&gt;
+    &lt;th&gt;Matière&lt;/th&gt;
+    &lt;th&gt;Note&lt;/th&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td&gt;Français&lt;/td&gt;
+    &lt;td&gt;14&lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td&gt;Maths&lt;/td&gt;
+    &lt;td&gt;16&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;' style="height:164px" title="Résultat de l'exemple"></iframe></div>
+<div class="callout"><strong>À savoir.</strong> L'attribut <code>border="1"</code> n'est ici que pour voir les bordures. Dans un vrai site, on les dessine en CSS (vous le verrez au chapitre 8).</div>
+<h2>2. Organiser un tableau plus long</h2>
+<p>Pour les gros tableaux, on regroupe les lignes avec <code>&lt;thead&gt;</code> (l'en-tête), <code>&lt;tbody&gt;</code> (le corps) et <code>&lt;tfoot&gt;</code> (le pied). Cela aide les lecteurs d'écran et permet de styler chaque zone.</p>
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;table border="1"&gt;
+  &lt;caption&gt;Prix des fruits&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;&lt;th&gt;Fruit&lt;/th&gt;&lt;th&gt;Prix au kilo&lt;/th&gt;&lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;&lt;td&gt;Pommes&lt;/td&gt;&lt;td&gt;2,50 €&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Poires&lt;/td&gt;&lt;td&gt;3,10 €&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tbody&gt;
+  &lt;tfoot&gt;
+    &lt;tr&gt;&lt;td colspan="2"&gt;Prix indicatifs&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tfoot&gt;
+&lt;/table&gt;</code></pre></div>
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;table border="1"&gt;
+  &lt;caption&gt;Prix des fruits&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;&lt;th&gt;Fruit&lt;/th&gt;&lt;th&gt;Prix au kilo&lt;/th&gt;&lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;&lt;td&gt;Pommes&lt;/td&gt;&lt;td&gt;2,50 €&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Poires&lt;/td&gt;&lt;td&gt;3,10 €&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tbody&gt;
+  &lt;tfoot&gt;
+    &lt;tr&gt;&lt;td colspan="2"&gt;Prix indicatifs&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tfoot&gt;
+&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;' style="height:194px" title="Résultat de l'exemple"></iframe></div>
+<h2>3. Préciser ce que décrit un en-tête : scope</h2>
+<p>Un lecteur d'écran lit le tableau cellule par cellule. Pour qu'il annonce « Mardi, Fermeture : 20 h », il doit savoir à quoi se rapporte chaque <code>&lt;th&gt;</code>. C'est le rôle de l'attribut <code>scope</code> : <code>scope="col"</code> pour un en-tête de <strong>colonne</strong>, <code>scope="row"</code> pour un en-tête de <strong>ligne</strong>. L'affichage ne change pas, mais le tableau devient compréhensible sans le voir.</p>
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;table border="1"&gt;
+  &lt;caption&gt;Horaires du club&lt;/caption&gt;
+  &lt;tr&gt;&lt;th scope="col"&gt;Jour&lt;/th&gt;&lt;th scope="col"&gt;Ouverture&lt;/th&gt;&lt;th scope="col"&gt;Fermeture&lt;/th&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;th scope="row"&gt;Lundi&lt;/th&gt;&lt;td&gt;9 h&lt;/td&gt;&lt;td&gt;18 h&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;th scope="row"&gt;Mardi&lt;/th&gt;&lt;td&gt;10 h&lt;/td&gt;&lt;td&gt;20 h&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;</code></pre></div>
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;table border="1"&gt;
+  &lt;caption&gt;Horaires du club&lt;/caption&gt;
+  &lt;tr&gt;&lt;th scope="col"&gt;Jour&lt;/th&gt;&lt;th scope="col"&gt;Ouverture&lt;/th&gt;&lt;th scope="col"&gt;Fermeture&lt;/th&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;th scope="row"&gt;Lundi&lt;/th&gt;&lt;td&gt;9 h&lt;/td&gt;&lt;td&gt;18 h&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;th scope="row"&gt;Mardi&lt;/th&gt;&lt;td&gt;10 h&lt;/td&gt;&lt;td&gt;20 h&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;' style="height:200px" title="Résultat de l'exemple"></iframe></div>
+<div class="callout"><strong>À savoir.</strong> Les en-têtes de ligne sont aussi des <code>&lt;th&gt;</code> : ici, « Lundi » et « Mardi » décrivent leur ligne. Vous retrouverez <code>scope</code> dans la solution de l'exercice de ce chapitre.</div>
+<h2>4. Fusionner des cellules</h2>
+<p><code>colspan="2"</code>, comme dans le pied du tableau ci-dessus, fait occuper à une cellule la place de deux colonnes. De la même façon, <code>rowspan</code> fusionne des cellules sur plusieurs <em>lignes</em>.</p>
+<div class="callout check"><strong>Ce que vous devez voir.</strong> Les tableaux s'affichent avec leurs bordures, le titre au-dessus et la dernière ligne qui s'étend sur toute la largeur.</div>
+<div class="callout exercise"><strong>À vous de jouer.</strong> Créez le tableau de votre emploi du temps : une colonne par jour, des lignes pour les créneaux. Utilisez <code>&lt;th&gt;</code> pour les en-têtes et <code>colspan</code> pour une activité qui dure deux jours.</div>
+<div class="callout errors"><strong>Erreurs fréquentes</strong><ul class="err-list"><li>Les lignes n'ont pas le même nombre de cellules : les colonnes se décalent. Comptez les <code>&lt;td&gt;</code> de chaque ligne.</li><li>Ajouter <code>colspan="2"</code> sans retirer une cellule de la ligne : la ligne déborde d'une colonne.</li><li>Utiliser <code>&lt;th&gt;</code> pour mettre du texte en gras : <code>&lt;th&gt;</code> signifie « en-tête ». Pour le style, utilisez le CSS.</li><li>Se servir d'un tableau pour placer des blocs côte à côte : les tableaux sont réservés aux données ; la mise en page se fait en CSS.</li></ul></div>
+<section class="progressive-deepening"><h2>Approfondissement progressif</h2><p>Un tableau HTML sert à présenter des données qui se lisent par lignes et colonnes. Il ne doit pas servir à fabriquer la mise en page générale du site : cette tâche revient au CSS.</p><h3>Créer un tableau compréhensible</h3><ol class="plain"><li><strong>Donner un contexte. </strong>Ajoutez caption pour annoncer le sujet du tableau. Utilisez thead pour les en-têtes et tbody pour les lignes de données.</li><li><strong>Relier les cellules à leurs en-têtes. </strong>Les cellules d’en-tête utilisent th. L’attribut scope="col" indique un en-tête de colonne ; scope="row" indique un en-tête de ligne.</li><li><strong>Garder une structure régulière. </strong>Chaque ligne doit contenir le nombre de cellules attendu. colspan et rowspan fusionnent des cellules, mais compliquent parfois la lecture : utilisez-les seulement si les données le nécessitent.</li></ol><div class="code-block"><div class="code-head"><span>Exemple guidé</span><span class="code-tag">à adapter</span></div><pre><code>&lt;table&gt;
+  &lt;caption&gt;Caractéristiques des personnages&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;&lt;th scope="col"&gt;Personnage&lt;/th&gt;&lt;th scope="col"&gt;Vitesse&lt;/th&gt;&lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;&lt;th scope="row"&gt;Explorateur&lt;/th&gt;&lt;td&gt;Rapide&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;th scope="row"&gt;Gardien&lt;/th&gt;&lt;td&gt;Lent&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</code></pre></div><div class="callout exercise"><strong>Défi progressif. </strong>Ajoutez une troisième colonne « Capacité spéciale ». Donnez un en-tête explicite à cette colonne et renseignez les deux personnages.</div><div class="callout errors"><strong>Point de vigilance. </strong>Évitez les tableaux utilisés uniquement pour aligner des blocs. Une grille CSS ou Flexbox est plus adaptée et plus souple sur mobile.</div></section><h2>Exercice pratique exécutable</h2>
+<div class="exo">
+<p class="exo-title">Construire un tableau de données accessible</p>
+<p>Réalisez un tableau avec une légende, un en-tête comprenant deux colonnes et une ligne de données dans le corps du tableau.</p>
+<div class="hp" data-checks='[{"selector":"table &gt; caption","label":"Le tableau possède une légende"},{"selector":"thead th:nth-child(2)","label":"Deux colonnes sont annoncées dans l’en-tête"},{"selector":"tbody tr td:nth-child(2)","label":"Une ligne de données contient deux cellules"}]'>
+<div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;table&gt;
+  &lt;!-- Ajoutez une légende caption --&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;!-- Ajoutez deux cellules d’en-tête th --&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;!-- Ajoutez deux cellules td --&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</textarea>
+<div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice"></iframe></div>
+<div aria-live="polite" class="pg-out"></div>
+</div>
+<p>Complétez le code, cliquez sur « Exécuter et tester », puis vérifiez que tous les tests affichent ✔. Vous pouvez modifier le code autant de fois que nécessaire.</p>
+<details class="exo-hint"><summary>Indice</summary><p>La structure attendue est table, caption, thead avec th, puis tbody avec td.</p></details>
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;table&gt;
+  &lt;caption&gt;Navigateurs utilisés pour tester le site&lt;/caption&gt;
+  &lt;thead&gt;&lt;tr&gt;&lt;th scope="col"&gt;Navigateur&lt;/th&gt;&lt;th scope="col"&gt;Moteur&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+  &lt;tbody&gt;&lt;tr&gt;&lt;td&gt;Firefox&lt;/td&gt;&lt;td&gt;Gecko&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;
+&lt;/table&gt;</code></pre></div></details>
+</div>
+<h2 id="mini-projet">Mini-projet fil rouge · étape 5/10 : Le tableau des commandes</h2>
+<div class="callout projet"><strong>La fiche de votre jeu</strong><p>Les joueurs veulent savoir quelles touches utiliser : un tableau est parfait pour ça.</p><ol class="projet-steps"><li>Ajoutez une partie <code>&lt;h2&gt;</code> « Commandes ».</li><li>Créez un tableau avec un titre <code>&lt;caption&gt;</code> et deux colonnes : Touche et Action.</li><li>Placez les en-têtes dans <code>&lt;thead&gt;</code> avec <code>scope="col"</code>, et au moins trois lignes dans <code>&lt;tbody&gt;</code>.</li></ol><p class="projet-ok"><strong>C'est réussi si :</strong></p><ul class="err-list"><li>chaque ligne a deux cellules ;</li><li>les en-têtes sont des <code>&lt;th&gt;</code> ;</li><li>le tableau a un titre.</li></ul><details class="projet-sol"><summary>Voir une solution possible</summary><div class="code-block"><div class="code-head"><span>extrait de index.html</span><span class="code-tag">solution</span></div><pre><code>&lt;h2&gt;Commandes&lt;/h2&gt;
+&lt;table&gt;
+  &lt;caption&gt;Commandes du joueur de gauche&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;&lt;th scope="col"&gt;Touche&lt;/th&gt;&lt;th scope="col"&gt;Action&lt;/th&gt;&lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;&lt;td&gt;Z&lt;/td&gt;&lt;td&gt;Monter la raquette&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;S&lt;/td&gt;&lt;td&gt;Descendre la raquette&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Espace&lt;/td&gt;&lt;td&gt;Mettre en pause&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</code></pre></div></details><p class="projet-next">L'étape suivante vous attend à la fin du chapitre 6.</p></div>
+<h2>Quiz de compréhension</h2><p>Validez les notions de ce chapitre : le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 10 : recommencez pour en voir d'autres.</p><div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Quel élément définit une ligne de tableau ?</legend><button class="qz-opt" data-ok="0" type="button">td</button><button class="qz-opt" data-ok="0" type="button">th</button><button class="qz-opt" data-ok="1" type="button">tr</button><button class="qz-opt" data-ok="0" type="button">thead</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>tr représente une ligne.</p></fieldset><fieldset class="qz-q"><legend>2. Quel élément représente une cellule d’en-tête ?</legend><button class="qz-opt" data-ok="1" type="button">th</button><button class="qz-opt" data-ok="0" type="button">td</button><button class="qz-opt" data-ok="0" type="button">caption</button><button class="qz-opt" data-ok="0" type="button">tbody</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>th marque une cellule d’en-tête.</p></fieldset><fieldset class="qz-q"><legend>3. Quel élément peut donner un titre au tableau ?</legend><button class="qz-opt" data-ok="0" type="button">summary</button><button class="qz-opt" data-ok="1" type="button">caption</button><button class="qz-opt" data-ok="0" type="button">label</button><button class="qz-opt" data-ok="0" type="button">legend</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>caption fournit une légende au tableau.</p></fieldset><fieldset class="qz-q"><legend>4. Quel attribut fait s'étendre une cellule sur deux colonnes ?</legend><button class="qz-opt" data-ok="0" type="button">rowspan="2"</button><button class="qz-opt" data-ok="0" type="button">span="2"</button><button class="qz-opt" data-ok="1" type="button">colspan="2"</button><button class="qz-opt" data-ok="0" type="button">cols="2"</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>colspan fusionne des colonnes, rowspan fusionne des lignes.</p></fieldset><fieldset class="qz-q"><legend>5. Faut-il utiliser un tableau pour placer deux blocs côte à côte ?</legend><button class="qz-opt" data-ok="1" type="button">Non : les tableaux servent aux données, la mise en page se fait en CSS</button><button class="qz-opt" data-ok="0" type="button">Oui, c'est la méthode recommandée</button><button class="qz-opt" data-ok="0" type="button">Oui, mais seulement avec border="0"</button><button class="qz-opt" data-ok="0" type="button">Non, il faut utiliser &lt;br&gt;</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Un tableau de mise en page est mal lu par les lecteurs d'écran et s'adapte mal aux téléphones.</p></fieldset><fieldset class="qz-q"><legend>6. Quel élément représente une cellule de données ordinaire ?</legend><button class="qz-opt" data-ok="1" type="button">&lt;td&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;th&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;tr&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;cell&gt;</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>&lt;td&gt; est une cellule de données ; &lt;th&gt; une cellule d'en-tête.</p></fieldset><fieldset class="qz-q"><legend>7. Où place-t-on la ligne des en-têtes de colonnes ?</legend><button class="qz-opt" data-ok="1" type="button">Dans &lt;thead&gt;</button><button class="qz-opt" data-ok="0" type="button">Dans &lt;tfoot&gt;</button><button class="qz-opt" data-ok="0" type="button">Dans &lt;caption&gt;</button><button class="qz-opt" data-ok="0" type="button">Dans &lt;head&gt;</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>&lt;thead&gt; regroupe les lignes d'en-tête, &lt;tbody&gt; les données, &lt;tfoot&gt; les totaux.</p></fieldset><fieldset class="qz-q"><legend>8. Quel attribut fait s'étendre une cellule sur deux lignes ?</legend><button class="qz-opt" data-ok="1" type="button">rowspan="2"</button><button class="qz-opt" data-ok="0" type="button">colspan="2"</button><button class="qz-opt" data-ok="0" type="button">rows="2"</button><button class="qz-opt" data-ok="0" type="button">height="2"</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>rowspan fusionne des lignes, colspan des colonnes.</p></fieldset><fieldset class="qz-q"><legend>9. À quoi sert scope="row" sur un &lt;th&gt; ?</legend><button class="qz-opt" data-ok="1" type="button">Indiquer que l'en-tête décrit sa ligne</button><button class="qz-opt" data-ok="0" type="button">Fusionner la ligne</button><button class="qz-opt" data-ok="0" type="button">Colorer la ligne</button><button class="qz-opt" data-ok="0" type="button">Trier le tableau</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>scope aide les lecteurs d'écran à associer chaque cellule à son en-tête.</p></fieldset><fieldset class="qz-q"><legend>10. Une ligne a une cellule de moins que les autres. Que se passe-t-il ?</legend><button class="qz-opt" data-ok="1" type="button">Les colonnes de cette ligne sont décalées ou incomplètes</button><button class="qz-opt" data-ok="0" type="button">Le navigateur ajoute la cellule automatiquement au bon endroit</button><button class="qz-opt" data-ok="0" type="button">Le tableau ne s'affiche plus</button><button class="qz-opt" data-ok="0" type="button">La page affiche une erreur</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Le navigateur n'invente pas la cellule manquante : chaque ligne doit avoir le bon nombre de cellules.</p></fieldset><p aria-live="polite" class="qz-score" hidden="" role="status"></p><button class="qz-retry" hidden="" type="button">Recommencer le quiz</button></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="04-images-et-medias.html">← Chapitre 4</a><a class="btn btn-primary" href="06-formulaires.html">Chapitre 6 →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer="" src="../../../js/course-progress-v23.js"></script>
+<script defer="" src="../../../js/activity-sync.js"></script>
+<script defer="" src="../../../js/learning-activities-entry-v24.js"></script>
+<script defer="" src="../../../js/nav-auth.js"></script>
+</body>
+</html>

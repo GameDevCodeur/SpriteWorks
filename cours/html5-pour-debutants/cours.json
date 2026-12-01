@@ -1,0 +1,16 @@
+{
+  "title": "HTML5 : créer sa première page web",
+  "level": "beginner",
+  "description": "Apprenez progressivement à créer une page web complète : structure HTML5, textes, listes, liens, images, tableaux, formulaires, sémantique, projet personnel, publication et première animation Canvas.",
+  "meta": [
+    "10 chapitres enrichis",
+    "4h 15",
+    "HTML5 / CSS / Canvas"
+  ],
+  "syllabus": [
+    "Module 1 : Comprendre le HTML5 et construire la structure d’une page",
+    "Module 2 : Organiser les contenus, les listes, les liens, les images et les tableaux",
+    "Module 3 : Créer des formulaires accessibles et structurer une page avec les balises sémantiques",
+    "Module 4 : Réaliser, vérifier, publier et animer une première page personnelle"
+  ]
+}

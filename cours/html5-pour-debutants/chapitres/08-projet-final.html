@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 8 — Projet final : ma page personnelle · HTML5 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<script>window.SW_MODULE = 4; window.SW_MODULE_TITLE = "Projet final, mise en ligne et premiers pas vers le jeu";</script>
+<link href="../live.css" rel="stylesheet"/>
+<link href="../playground.css" rel="stylesheet"/>
+<script defer="" src="../html-playground.js"></script>
+<script defer="" src="../quiz.js"></script><script defer="" src="../progress.js"></script><script defer="" src="../gate.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 8 sur 10 · 30 min</span><h1>Projet final : ma page personnelle</h1><p class="section-subtitle">Projet final, mise en ligne et premiers pas vers le jeu</p></div></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Assembler tout ce que vous avez appris</li><li>Découvrir les premières règles CSS</li><li>Vérifier la qualité de votre page</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>.</p></div>
+<p>Il est temps de mettre en pratique ! Vous allez créer une <strong>page de présentation personnelle</strong> qui réunit tout le cours : structure HTML5 et balises sémantiques, titres, textes, image, tableau, listes, liens et formulaire.</p>
+<h2>1. Une première touche de CSS</h2>
+<p>Le CSS change l'apparence du HTML. On l'écrit dans une balise <code>&lt;style&gt;</code> placée dans le <code>&lt;head&gt;</code>. Une règle CSS comporte un <strong>sélecteur</strong> (l'élément visé) et, entre accolades, des <strong>déclarations</strong> <code>propriété: valeur;</code>.</p>
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;style&gt;
+  h1 {
+    color: #2aa379;
+    text-align: center;
+  }
+  p {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+  }
+&lt;/style&gt;
+
+&lt;h1&gt;Un titre vert et centré&lt;/h1&gt;
+&lt;p&gt;Ce paragraphe est écrit en Arial, avec un interligne confortable.&lt;/p&gt;</code></pre></div>
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;style&gt;
+  h1 {
+    color: #2aa379;
+    text-align: center;
+  }
+  p {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+  }
+&lt;/style&gt;
+
+&lt;h1&gt;Un titre vert et centré&lt;/h1&gt;
+&lt;p&gt;Ce paragraphe est écrit en Arial, avec un interligne confortable.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;' style="height:220px" title="Résultat de l'exemple"></iframe></div>
+<p>Ici, <code>h1</code> et <code>p</code> sont des sélecteurs : toutes les balises correspondantes reçoivent ces réglages. Vous découvrirez le CSS en profondeur dans un prochain cours ; pour l'instant, vous pouvez recopier et modifier les couleurs.</p>
+<h3>Cibler certains éléments : les classes</h3>
+<p>Un sélecteur comme <code>p</code> touche <em>tous</em> les paragraphes. Pour n'en styler que certains, on leur donne un attribut <code>class</code> dans le HTML, puis on écrit dans le CSS le nom de la classe <strong>précédé d'un point</strong> : <code>.promo</code> vise tous les éléments qui ont <code>class="promo"</code>. C'est l'intérêt des <code>&lt;div&gt;</code> et <code>&lt;span&gt;</code> annoncé au chapitre 7 : ces balises sans sens deviennent utiles dès qu'elles portent une classe.</p>
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;style&gt;
+  .carte {
+    border: 2px solid #2aa379;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+  }
+  .promo {
+    color: #c0392b;
+    font-weight: bold;
+  }
+&lt;/style&gt;
+
+&lt;div class="carte"&gt;
+  &lt;p&gt;Prix : &lt;span class="promo"&gt;9,90&amp;nbsp;€&lt;/span&gt; au lieu de 12&amp;nbsp;€&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;Ce paragraphe n'a pas de classe : il ne change pas.&lt;/p&gt;</code></pre></div>
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;style&gt;
+  .carte {
+    border: 2px solid #2aa379;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+  }
+  .promo {
+    color: #c0392b;
+    font-weight: bold;
+  }
+&lt;/style&gt;
+
+&lt;div class=&quot;carte&quot;&gt;
+  &lt;p&gt;Prix : &lt;span class=&quot;promo&quot;&gt;9,90&amp;nbsp;€&lt;/span&gt; au lieu de 12&amp;nbsp;€&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;Ce paragraphe n'a pas de classe : il ne change pas.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;" style="height:200px" title="Résultat de l'exemple"></iframe></div>
+<div class="callout"><strong>À savoir.</strong> Une même classe peut servir sur autant d'éléments que vous voulez, et un élément peut en avoir plusieurs, séparées par une espace : <code>class="carte promo"</code>. L'attribut <code>id</code>, lui, doit rester unique dans la page : réservez-le aux ancres et aux libellés de formulaire.</div>
+<h3>Ranger le CSS dans un fichier à part</h3>
+<p>La balise <code>&lt;style&gt;</code> convient pour une page. Dès que le site en compte plusieurs, on écrit le CSS dans un fichier séparé, par exemple <code>style.css</code>, et chaque page le charge avec une balise <code>&lt;link&gt;</code> dans son <code>&lt;head&gt;</code>. Une seule modification dans <code>style.css</code> change alors l'apparence de toutes les pages, et le navigateur ne télécharge le fichier qu'une fois.</p>
+<div class="code-block"><div class="code-head"><span>index.html (extrait)</span><span class="code-tag">HTML</span></div><pre><code>&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Ma page&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;</code></pre></div>
+<div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>/* Pas de balise &lt;style&gt; ici : uniquement des règles CSS */
+h1 {
+  color: #2aa379;
+}
+.promo {
+  color: #c0392b;
+}</code></pre></div>
+<div class="callout"><strong>À savoir.</strong> Le chemin de <code>href</code> suit les mêmes règles que les liens du chapitre 3 : depuis <code>pages/contact.html</code>, on écrira <code>href="../style.css"</code>. La solution ci-dessous garde le CSS dans <code>&lt;style&gt;</code> pour que vous n'ayez qu'un fichier à copier : rangez-le ensuite dans <code>style.css</code> pour vous entraîner.</div>
+<h2>2. Le cahier des charges</h2>
+<ul class="plain"><li>Un <code>&lt;header&gt;</code> avec votre nom en <code>&lt;h1&gt;</code>, une phrase d'accroche et une <code>&lt;nav&gt;</code> de liens ancres.</li><li>Un <code>&lt;main&gt;</code> avec trois <code>&lt;section&gt;</code> : présentation (texte et image), compétences (tableau et liste numérotée), contact (formulaire).</li><li>Un <code>&lt;footer&gt;</code> avec le copyright.</li><li>Un attribut <code>alt</code> sur l'image, un <code>&lt;label&gt;</code> par champ, des titres bien hiérarchisés.</li></ul>
+<h2>3. La solution</h2>
+<p>Essayez d'abord de la construire seul, section par section. Voici ensuite une solution possible ; copiez-la dans votre <code>index.html</code>, placez une image nommée <code>photo.jpg</code> à côté, puis personnalisez-la (nom, textes, couleurs).</p>
+<div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">à essayer</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Camille Martin – Ma page personnelle&lt;/title&gt;
+    &lt;style&gt;
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 1rem;
+        line-height: 1.6;
+        color: #222;
+      }
+      header, footer {
+        background: #2aa379;
+        color: white;
+        padding: 1rem;
+        border-radius: 6px;
+      }
+      nav a {
+        color: white;
+        margin-right: 1rem;
+      }
+      h2 {
+        color: #1d6e52;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      th, td {
+        border: 1px solid #aaa;
+        padding: 0.4rem 0.8rem;
+      }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;header&gt;
+      &lt;h1&gt;Camille Martin&lt;/h1&gt;
+      &lt;p&gt;Apprentie développeuse web&lt;/p&gt;
+      &lt;nav&gt;
+        &lt;a href="#presentation"&gt;Présentation&lt;/a&gt;
+        &lt;a href="#competences"&gt;Compétences&lt;/a&gt;
+        &lt;a href="#contact"&gt;Contact&lt;/a&gt;
+      &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;main&gt;
+      &lt;section id="presentation"&gt;
+        &lt;h2&gt;Présentation&lt;/h2&gt;
+        &lt;p&gt;Bonjour ! Je m'appelle &lt;strong&gt;Camille&lt;/strong&gt; et j'apprends à créer des sites web.
+        Ma passion : transformer des idées en pages &lt;em&gt;claires et accessibles&lt;/em&gt;.&lt;/p&gt;
+        &lt;figure&gt;
+          &lt;img src="photo.jpg" alt="Portrait de Camille souriant devant son ordinateur" width="160"&gt;
+          &lt;figcaption&gt;Moi, en plein apprentissage du HTML5.&lt;/figcaption&gt;
+        &lt;/figure&gt;
+      &lt;/section&gt;
+
+      &lt;section id="competences"&gt;
+        &lt;h2&gt;Compétences&lt;/h2&gt;
+        &lt;table&gt;
+          &lt;caption&gt;Mon niveau actuel&lt;/caption&gt;
+          &lt;thead&gt;
+            &lt;tr&gt;&lt;th&gt;Langage&lt;/th&gt;&lt;th&gt;Niveau&lt;/th&gt;&lt;/tr&gt;
+          &lt;/thead&gt;
+          &lt;tbody&gt;
+            &lt;tr&gt;&lt;td&gt;HTML5&lt;/td&gt;&lt;td&gt;Débutant&lt;/td&gt;&lt;/tr&gt;
+            &lt;tr&gt;&lt;td&gt;CSS&lt;/td&gt;&lt;td&gt;Découverte&lt;/td&gt;&lt;/tr&gt;
+          &lt;/tbody&gt;
+        &lt;/table&gt;
+        &lt;h3&gt;Mes objectifs&lt;/h3&gt;
+        &lt;ol&gt;
+          &lt;li&gt;Maîtriser le HTML5&lt;/li&gt;
+          &lt;li&gt;Apprendre le CSS&lt;/li&gt;
+          &lt;li&gt;Créer mon premier jeu&lt;/li&gt;
+        &lt;/ol&gt;
+      &lt;/section&gt;
+
+      &lt;section id="contact"&gt;
+        &lt;h2&gt;Me contacter&lt;/h2&gt;
+        &lt;form&gt;
+          &lt;p&gt;
+            &lt;label for="nom"&gt;Votre nom&lt;/label&gt;&lt;br&gt;
+            &lt;input type="text" id="nom" name="nom" required&gt;
+          &lt;/p&gt;
+          &lt;p&gt;
+            &lt;label for="email"&gt;Votre e-mail&lt;/label&gt;&lt;br&gt;
+            &lt;input type="email" id="email" name="email" required&gt;
+          &lt;/p&gt;
+          &lt;p&gt;
+            &lt;label for="message"&gt;Message&lt;/label&gt;&lt;br&gt;
+            &lt;textarea id="message" name="message" rows="4" cols="40"&gt;&lt;/textarea&gt;
+          &lt;/p&gt;
+          &lt;button type="submit"&gt;Envoyer&lt;/button&gt;
+        &lt;/form&gt;
+      &lt;/section&gt;
+    &lt;/main&gt;
+
+    &lt;footer&gt;
+      &lt;p&gt;&amp;copy; 2026 Camille Martin – Page réalisée avec SpriteWorks&lt;/p&gt;
+    &lt;/footer&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+    &lt;title&gt;Camille Martin – Ma page personnelle&lt;/title&gt;
+    &lt;style&gt;
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 1rem;
+        line-height: 1.6;
+        color: #222;
+      }
+      header, footer {
+        background: #2aa379;
+        color: white;
+        padding: 1rem;
+        border-radius: 6px;
+      }
+      nav a {
+        color: white;
+        margin-right: 1rem;
+      }
+      h2 {
+        color: #1d6e52;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      th, td {
+        border: 1px solid #aaa;
+        padding: 0.4rem 0.8rem;
+      }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;header&gt;
+      &lt;h1&gt;Camille Martin&lt;/h1&gt;
+      &lt;p&gt;Apprentie développeuse web&lt;/p&gt;
+      &lt;nav&gt;
+        &lt;a href=&quot;#presentation&quot;&gt;Présentation&lt;/a&gt;
+        &lt;a href=&quot;#competences&quot;&gt;Compétences&lt;/a&gt;
+        &lt;a href=&quot;#contact&quot;&gt;Contact&lt;/a&gt;
+      &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;main&gt;
+      &lt;section id=&quot;presentation&quot;&gt;
+        &lt;h2&gt;Présentation&lt;/h2&gt;
+        &lt;p&gt;Bonjour ! Je m'appelle &lt;strong&gt;Camille&lt;/strong&gt; et j'apprends à créer des sites web.
+        Ma passion : transformer des idées en pages &lt;em&gt;claires et accessibles&lt;/em&gt;.&lt;/p&gt;
+        &lt;figure&gt;
+          &lt;img src=&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='200'%3E%3Crect width='320' height='200' fill='%232aa379'/%3E%3Ccircle cx='160' cy='85' r='40' fill='%23ffffff'/%3E%3Crect x='100' y='135' width='120' height='60' rx='30' fill='%23ffffff'/%3E%3C/svg%3E&quot; alt=&quot;Portrait de Camille souriant devant son ordinateur&quot; width=&quot;160&quot;&gt;
+          &lt;figcaption&gt;Moi, en plein apprentissage du HTML5.&lt;/figcaption&gt;
+        &lt;/figure&gt;
+      &lt;/section&gt;
+
+      &lt;section id=&quot;competences&quot;&gt;
+        &lt;h2&gt;Compétences&lt;/h2&gt;
+        &lt;table&gt;
+          &lt;caption&gt;Mon niveau actuel&lt;/caption&gt;
+          &lt;thead&gt;
+            &lt;tr&gt;&lt;th&gt;Langage&lt;/th&gt;&lt;th&gt;Niveau&lt;/th&gt;&lt;/tr&gt;
+          &lt;/thead&gt;
+          &lt;tbody&gt;
+            &lt;tr&gt;&lt;td&gt;HTML5&lt;/td&gt;&lt;td&gt;Débutant&lt;/td&gt;&lt;/tr&gt;
+            &lt;tr&gt;&lt;td&gt;CSS&lt;/td&gt;&lt;td&gt;Découverte&lt;/td&gt;&lt;/tr&gt;
+          &lt;/tbody&gt;
+        &lt;/table&gt;
+        &lt;h3&gt;Mes objectifs&lt;/h3&gt;
+        &lt;ol&gt;
+          &lt;li&gt;Maîtriser le HTML5&lt;/li&gt;
+          &lt;li&gt;Apprendre le CSS&lt;/li&gt;
+          &lt;li&gt;Créer mon premier jeu&lt;/li&gt;
+        &lt;/ol&gt;
+      &lt;/section&gt;
+
+      &lt;section id=&quot;contact&quot;&gt;
+        &lt;h2&gt;Me contacter&lt;/h2&gt;
+        &lt;form&gt;
+          &lt;p&gt;
+            &lt;label for=&quot;nom&quot;&gt;Votre nom&lt;/label&gt;&lt;br&gt;
+            &lt;input type=&quot;text&quot; id=&quot;nom&quot; name=&quot;nom&quot; required&gt;
+          &lt;/p&gt;
+          &lt;p&gt;
+            &lt;label for=&quot;email&quot;&gt;Votre e-mail&lt;/label&gt;&lt;br&gt;
+            &lt;input type=&quot;email&quot; id=&quot;email&quot; name=&quot;email&quot; required&gt;
+          &lt;/p&gt;
+          &lt;p&gt;
+            &lt;label for=&quot;message&quot;&gt;Message&lt;/label&gt;&lt;br&gt;
+            &lt;textarea id=&quot;message&quot; name=&quot;message&quot; rows=&quot;4&quot; cols=&quot;40&quot;&gt;&lt;/textarea&gt;
+          &lt;/p&gt;
+          &lt;button type=&quot;submit&quot;&gt;Envoyer&lt;/button&gt;
+        &lt;/form&gt;
+      &lt;/section&gt;
+    &lt;/main&gt;
+
+    &lt;footer&gt;
+      &lt;p&gt;&amp;copy; 2026 Camille Martin – Page réalisée avec SpriteWorks&lt;/p&gt;
+    &lt;/footer&gt;
+  &lt;/body&gt;
+&lt;/html&gt;" style="height:1320px" title="Résultat de l'exemple"></iframe></div>
+<h2>4. Vérifier sa page</h2>
+<ul class="plain"><li>Ouvrez la page dans le navigateur : tout s'affiche-t-il correctement ? Les liens ancres fonctionnent-ils ?</li><li>Passez votre code dans le <strong>validateur du W3C</strong> (validator.w3.org) : il détecte les balises oubliées ou mal fermées.</li><li>Réduisez la largeur de la fenêtre : la page reste-t-elle lisible ?</li><li>Relisez : un seul <code>&lt;h1&gt;</code>, des <code>alt</code> partout, des libellés sur chaque champ.</li></ul>
+<div class="callout check"><strong>Ce que vous devez voir.</strong> Une page complète avec un bandeau vert, une navigation, trois sections, un tableau, une liste numérotée, un formulaire et un pied de page. Bravo : vous savez créer une page HTML5 !</div>
+<div class="callout exercise"><strong>À vous de jouer.</strong> Personnalisez la page avec vos propres informations, ajoutez une quatrième section « Mes loisirs » avec une liste à puces et un lien vers un site que vous aimez.</div>
+<h2>Pour aller plus loin</h2>
+<ul class="plain"><li><strong>CSS</strong> : couleurs, polices, marges, mise en page avec Flexbox et Grid.</li><li><strong>Responsive design</strong> : adapter la page aux téléphones.</li><li><strong>Publier votre page</strong> : c'est l'objet du <a href="09-mettre-en-ligne.html">chapitre 9</a>. Vous pouvez aussi <a href="../exemple/index.html">voir la page terminée</a>.</li><li><strong>JavaScript</strong> : rendre la page interactive. Le <a href="10-premiers-pas-canvas.html">chapitre 10</a> vous fait écrire vos premières lignes, puis le cours « Créer un Tetris en HTML5, CSS et JavaScript » est une excellente suite.</li></ul>
+<div class="callout errors"><strong>Erreurs fréquentes</strong><ul class="err-list"><li>Oublier le point devant une classe : <code>promo { … }</code> cherche une balise <code>&lt;promo&gt;</code>. Écrivez <code>.promo { … }</code>.</li><li>Oublier un <code>;</code> ou une <code>}</code> : la règle suivante est ignorée sans message d'erreur.</li><li>Le chemin vers <code>style.css</code> est faux : la page s'affiche sans aucun style. Dans l'inspecteur (F12), l'onglet Réseau montre le fichier en rouge.</li><li>Le navigateur garde l'ancienne version du CSS : rechargez sans le cache avec Ctrl+F5 (Cmd+Maj+R sur Mac).</li></ul></div>
+<section class="progressive-deepening"><h2>Approfondissement progressif</h2><p>Le projet final réunit les notions des chapitres précédents. Travaillez par petites étapes : une page structurée et lisible vaut mieux qu’un grand bloc de code difficile à corriger.</p><h3>Assembler et vérifier un mini-site</h3><ol class="plain"><li><strong>Séparer contenu et présentation. </strong>Gardez le HTML dans index.html et les règles visuelles dans css/style.css. Reliez la feuille de style avec link dans head.</li><li><strong>Organiser les ressources. </strong>Rangez les images dans images/ et les feuilles de style dans css/. Utilisez des chemins relatifs cohérents et évitez les noms de fichiers avec espaces ou accents.</li><li><strong>Vérifier plusieurs tailles. </strong>Testez l’aperçu ordinateur et mobile. Une page doit rester lisible sans défilement horizontal inutile.</li><li><strong>Faire une revue avant livraison. </strong>Vérifiez les titres, les textes alternatifs, les liens, les labels, les chemins des fichiers et la navigation au clavier.</li></ol><div class="code-block"><div class="code-head"><span>Exemple guidé</span><span class="code-tag">à adapter</span></div><pre><code>fiche-jeu/
+├── index.html
+├── css/
+│   └── style.css
+└── images/
+    └── couverture.jpg</code></pre></div><div class="callout exercise"><strong>Défi progressif. </strong>Faites une revue de votre fiche avec une liste de contrôle : un h1 clair, des sections titrées, une image décrite, des liens fonctionnels, une feuille CSS externe et un affichage mobile lisible.</div><div class="callout errors"><strong>Point de vigilance. </strong>Ne copiez pas une solution sans la comprendre. Modifiez au moins les textes, les liens, les couleurs et les noms de fichiers, puis testez à nouveau.</div></section><h2>Exercice pratique exécutable</h2>
+<div class="exo">
+<p class="exo-title">Assembler votre page personnelle</p>
+<p>Réalisez une mini-page personnelle qui respecte le cahier des charges : titre, présentation, liste de compétences, lien de contact et zones sémantiques.</p>
+<div class="hp" data-checks='[{"selector":"header h1","label":"Le titre principal est présent dans header"},{"selector":"main section p","label":"La présentation contient un paragraphe"},{"selector":"main ul li:nth-child(2)","label":"La liste contient au moins deux compétences"},{"selector":"a[href^=\"mailto:\"]","label":"Le lien de contact utilise mailto"},{"selector":"footer","label":"Le pied de page est présent"}]'>
+<div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;header&gt;
+  &lt;!-- Ajoutez votre titre h1 --&gt;
+&lt;/header&gt;
+&lt;main&gt;
+  &lt;section&gt;
+    &lt;!-- Ajoutez un h2 et un paragraphe de présentation --&gt;
+  &lt;/section&gt;
+  &lt;section&gt;
+    &lt;h2&gt;Mes compétences&lt;/h2&gt;
+    &lt;!-- Ajoutez une liste ul avec au moins deux éléments --&gt;
+  &lt;/section&gt;
+  &lt;!-- Ajoutez un lien mailto: --&gt;
+&lt;/main&gt;
+&lt;footer&gt;© 2026&lt;/footer&gt;</textarea>
+<div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice"></iframe></div>
+<div aria-live="polite" class="pg-out"></div>
+</div>
+<p>Complétez le code, cliquez sur « Exécuter et tester », puis vérifiez que tous les tests affichent ✔. Vous pouvez modifier le code autant de fois que nécessaire.</p>
+<details class="exo-hint"><summary>Indice</summary><p>Réutilisez les notions des chapitres précédents : sections, titres, paragraphes, liste ul/li et lien mailto.</p></details>
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;header&gt;&lt;h1&gt;Alex — Développeur débutant&lt;/h1&gt;&lt;/header&gt;
+&lt;main&gt;
+  &lt;section&gt;&lt;h2&gt;À propos&lt;/h2&gt;&lt;p&gt;Je découvre la création de sites web.&lt;/p&gt;&lt;/section&gt;
+  &lt;section&gt;&lt;h2&gt;Mes compétences&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;HTML5&lt;/li&gt;&lt;li&gt;CSS&lt;/li&gt;&lt;/ul&gt;&lt;/section&gt;
+  &lt;a href="mailto:alex@example.com"&gt;Me contacter&lt;/a&gt;
+&lt;/main&gt;
+&lt;footer&gt;© 2026&lt;/footer&gt;</code></pre></div></details>
+</div>
+<h2 id="mini-projet">Mini-projet fil rouge · étape 8/10 : Habiller la fiche</h2>
+<div class="callout projet"><strong>La fiche de votre jeu</strong><p>Donnez un style commun à vos deux pages avec une feuille de style externe.</p><ol class="projet-steps"><li>Créez <code>style.css</code> dans <code>fiche-jeu</code> et reliez-le aux deux pages avec <code>&lt;link&gt;</code>.</li><li>Choisissez une police et des couleurs pour <code>body</code> et les titres.</li><li>Donnez une bordure aux cellules du tableau.</li><li>Créez une classe <code>.carte</code> (fond, marge intérieure, coins arrondis) et appliquez-la à la figure et au formulaire.</li></ol><p class="projet-ok"><strong>C'est réussi si :</strong></p><ul class="err-list"><li>les deux pages ont le même style ;</li><li>modifier une couleur dans <code>style.css</code> change les deux pages ;</li><li>aucun attribut <code>style</code> dans le HTML.</li></ul><details class="projet-sol"><summary>Voir une solution possible</summary><div class="code-block"><div class="code-head"><span>fiche-jeu/style.css</span><span class="code-tag">solution</span></div><pre><code>body {
+  font-family: Arial, sans-serif;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px;
+  background: #10151c;
+  color: #e8edf2;
+}
+h1, h2 { color: #36c48d; }
+a { color: #8fd3ff; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #5a6878; padding: 6px 10px; }
+.carte {
+  background: #1b2430;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+/* Dans le &lt;head&gt; de chaque page :
+   &lt;link rel="stylesheet" href="style.css"&gt;
+   Puis : &lt;figure class="carte"&gt; et &lt;form class="carte" …&gt; */</code></pre></div></details><p class="projet-next">L'étape suivante vous attend à la fin du chapitre 9.</p></div>
+<h2>Quiz de compréhension</h2><p>Validez les notions de ce chapitre : le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 10 : recommencez pour en voir d'autres.</p><div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Quelle zone contient généralement le logo et l’introduction du site ?</legend><button class="qz-opt" data-ok="1" type="button">header</button><button class="qz-opt" data-ok="0" type="button">footer</button><button class="qz-opt" data-ok="0" type="button">aside</button><button class="qz-opt" data-ok="0" type="button">tbody</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>header représente un contenu introductif ou un groupe de navigation.</p></fieldset><fieldset class="qz-q"><legend>2. Quelle balise convient pour le menu ?</legend><button class="qz-opt" data-ok="0" type="button">menuitem</button><button class="qz-opt" data-ok="1" type="button">nav</button><button class="qz-opt" data-ok="0" type="button">main</button><button class="qz-opt" data-ok="0" type="button">figure</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>nav identifie le bloc de navigation.</p></fieldset><fieldset class="qz-q"><legend>3. Quel élément représente le pied de page ?</legend><button class="qz-opt" data-ok="0" type="button">bottom</button><button class="qz-opt" data-ok="1" type="button">footer</button><button class="qz-opt" data-ok="0" type="button">end</button><button class="qz-opt" data-ok="0" type="button">aside</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>footer regroupe les informations de pied de page.</p></fieldset><fieldset class="qz-q"><legend>4. Après avoir déplacé votre CSS dans style.css, la page n'a plus aucun style. Quelle est la cause la plus probable ?</legend><button class="qz-opt" data-ok="0" type="button">Le CSS ne fonctionne que dans &lt;style&gt;</button><button class="qz-opt" data-ok="1" type="button">Le chemin dans le href de &lt;link&gt; ne mène pas au fichier</button><button class="qz-opt" data-ok="0" type="button">Il faut renommer le fichier style.html</button><button class="qz-opt" data-ok="0" type="button">Le navigateur bloque les fichiers CSS</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Vérifiez le nom, le dossier et la casse ; l'onglet Réseau de l'inspecteur montre le fichier introuvable.</p></fieldset><fieldset class="qz-q"><legend>5. Dans la règle h1 { color: navy; }, que désigne color ?</legend><button class="qz-opt" data-ok="0" type="button">Le sélecteur</button><button class="qz-opt" data-ok="0" type="button">La valeur</button><button class="qz-opt" data-ok="0" type="button">La classe</button><button class="qz-opt" data-ok="1" type="button">La propriété</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>h1 est le sélecteur, color la propriété, navy la valeur.</p></fieldset><fieldset class="qz-q"><legend>6. Quelle balise permet d'écrire du CSS directement dans la page ?</legend><button class="qz-opt" data-ok="1" type="button">&lt;style&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;css&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;script&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;design&gt;</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>&lt;style&gt; se place dans le &lt;head&gt; ; pour plusieurs pages, préférez un fichier .css.</p></fieldset><fieldset class="qz-q"><legend>7. Quelle propriété CSS change la couleur du texte ?</legend><button class="qz-opt" data-ok="1" type="button">color</button><button class="qz-opt" data-ok="0" type="button">background</button><button class="qz-opt" data-ok="0" type="button">font-color</button><button class="qz-opt" data-ok="0" type="button">text-color</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>color règle la couleur du texte ; background-color celle du fond.</p></fieldset><fieldset class="qz-q"><legend>8. Quel sélecteur cible l'élément id="menu" ?</legend><button class="qz-opt" data-ok="1" type="button">#menu</button><button class="qz-opt" data-ok="0" type="button">.menu</button><button class="qz-opt" data-ok="0" type="button">menu</button><button class="qz-opt" data-ok="0" type="button">*menu</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong># cible un id, . cible une classe.</p></fieldset><fieldset class="qz-q"><legend>9. Où place-t-on la balise &lt;link rel="stylesheet"&gt; ?</legend><button class="qz-opt" data-ok="1" type="button">Dans le &lt;head&gt;</button><button class="qz-opt" data-ok="0" type="button">À la fin du &lt;footer&gt;</button><button class="qz-opt" data-ok="0" type="button">Dans chaque &lt;p&gt;</button><button class="qz-opt" data-ok="0" type="button">Dans le fichier CSS lui-même</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Le &lt;head&gt; regroupe les ressources dont la page a besoin, dont la feuille de style.</p></fieldset><fieldset class="qz-q"><legend>10. Un élément peut-il avoir plusieurs classes ?</legend><button class="qz-opt" data-ok="1" type="button">Oui, séparées par des espaces : class="carte promo"</button><button class="qz-opt" data-ok="0" type="button">Non, une seule</button><button class="qz-opt" data-ok="0" type="button">Oui, séparées par des virgules</button><button class="qz-opt" data-ok="0" type="button">Oui, avec plusieurs attributs class</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Les classes s'additionnent ; un id, lui, reste unique.</p></fieldset><p aria-live="polite" class="qz-score" hidden="" role="status"></p><button class="qz-retry" hidden="" type="button">Recommencer le quiz</button></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="07-balises-semantiques.html">← Chapitre 7</a><a class="btn btn-primary" href="09-mettre-en-ligne.html">Chapitre 9 →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer="" src="../../../js/course-progress-v23.js"></script>
+<script defer="" src="../../../js/activity-sync.js"></script>
+<script defer="" src="../../../js/learning-activities-entry-v24.js"></script>
+<script defer="" src="../../../js/nav-auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>HTML5 : créer sa première page web — SpriteWorks</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="live.css" />
+  <script src="progress.js" defer></script>
+  <script src="../../js/vendor/supabase.min.js" defer></script>
+  <script src="../../js/supabase.js" defer></script>
+  <script src="../../js/certification-cta.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header>
+    <div class="nav-container">
+      <a href="../../index.html" class="brand">
+        <span class="brand-badge">SW</span>
+        <span>SpriteWorks</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="../../index.html">Accueil</a></li>
+          <li><a href="../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+          <li><a href="../../parcours.html">Parcours</a></li>
+          <li><a href="../../projets.html">Projets</a></li>
+          <li><a href="../../mon-espace.html">Mon espace</a></li>
+          <li><a href="../../connexion.html">Connexion</a></li>
+          <li><a href="../../soutenir.html" class="nav-support">Soutenir</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="catalog-section course-page lesson">
+      <div class="section-container">
+        <a class="back-link" href="../../catalogue.html">&larr; Retour au catalogue</a>
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Cours · Débutant</span>
+            <h1>HTML5 : créer sa première page web</h1>
+            <p class="section-subtitle">Découvrez le langage des pages web pas à pas : structure, textes, liens, images, tableaux, formulaires et balises sémantiques, jusqu'à votre première page personnelle, publiée en ligne.</p>
+          </div>
+        </div>
+
+        <div class="course-top">
+          <span class="course-badge level-beginner">Débutant</span>
+          <span class="free-pill">Gratuit</span>
+        </div>
+        <div class="course-meta">
+          <span>10 chapitres</span><span>4h 15</span><span>HTML5 / CSS / Canvas</span>
+        </div>
+
+        <h2 class="course-subtitle">Ce que vous allez construire</h2>
+        <p>Votre première <strong>page web personnelle</strong>, écrite à la main : un en-tête avec navigation, une présentation avec image, un tableau de compétences, un formulaire de contact et un pied de page. Vous la <strong>publierez sur Internet</strong>, puis vous ferez bouger vos premiers pixels avec <code>&lt;canvas&gt;</code>, le point de départ des jeux. Chaque chapitre contient des explications guidées, des exemples à modifier, des défis progressifs et un atelier à tester dans le navigateur.</p>
+        
+        <div class="cta-group">
+          <a href="exemple/index.html" class="btn btn-outline" target="_blank" rel="noopener noreferrer">Voir la page terminée</a>
+        </div>
+
+        <div class="cert-cta" data-course="html5-pour-debutants" data-root="../../" hidden></div>
+
+        <h2 class="course-subtitle">Avant de commencer</h2>
+        <ul class="plain">
+          <li>Un navigateur récent (Chrome, Firefox, Edge ou Safari).</li>
+          <li>Un éditeur de texte : VS Code, Notepad++ ou tout autre éditeur.</li>
+          <li>Aucune connaissance préalable : ce cours part de zéro et ne demande pas de savoir programmer.</li>
+          <li>Un mot inconnu en chemin ? Le <a href="glossaire.html">glossaire du cours</a> explique les 49 termes à connaître.</li>
+        </ul>
+
+        <h2 class="course-subtitle">Programme</h2>
+        <div class="module"><h3>Module 1 · Premier fichier HTML5 et structure d'une page</h3><ol class="chapter-list"><li><a class="pr-test-row" href="test-entree.html" data-test="test-entree"><span class="chap-title">Test d'entrée : structure HTML5</span><span class="chap-time">5 min</span></a></li><li><a data-module="1" href="chapitres/01-premier-fichier-html5.html"><span class="chap-title">Qu'est-ce que le HTML5 ? Votre premier fichier</span><span class="chap-time">15 min</span></a></li><li><a data-module="1" href="chapitres/02-titres-et-textes.html"><span class="chap-title">Titres, paragraphes et mise en valeur du texte</span><span class="chap-time">20 min</span></a></li></ol></div>
+        <div class="module"><h3>Module 2 · Texte, listes, liens, images et tableaux</h3><ol class="chapter-list"><li><a class="pr-test-row" href="test-module-2.html" data-test="m2"><span class="chap-title">Test d'entrée du module 2</span><span class="chap-time">5 min</span></a></li><li><a data-module="2" href="chapitres/03-listes-et-liens.html"><span class="chap-title">Listes et liens hypertextes</span><span class="chap-time">20 min</span></a></li><li><a data-module="2" href="chapitres/04-images-et-medias.html"><span class="chap-title">Images, audio et vidéo</span><span class="chap-time">20 min</span></a></li><li><a data-module="2" href="chapitres/05-tableaux.html"><span class="chap-title">Les tableaux de données</span><span class="chap-time">20 min</span></a></li></ol></div>
+        <div class="module"><h3>Module 3 · Formulaires et balises sémantiques</h3><ol class="chapter-list"><li><a class="pr-test-row" href="test-module-3.html" data-test="m3"><span class="chap-title">Test d'entrée du module 3</span><span class="chap-time">5 min</span></a></li><li><a data-module="3" href="chapitres/06-formulaires.html"><span class="chap-title">Les formulaires</span><span class="chap-time">25 min</span></a></li><li><a data-module="3" href="chapitres/07-balises-semantiques.html"><span class="chap-title">Les balises sémantiques de HTML5</span><span class="chap-time">20 min</span></a></li></ol></div>
+        <div class="module"><h3>Module 4 · Projet final, mise en ligne et premiers pas vers le jeu</h3><ol class="chapter-list"><li><a class="pr-test-row" href="test-module-4.html" data-test="m4"><span class="chap-title">Test d'entrée du module 4</span><span class="chap-time">5 min</span></a></li><li><a data-module="4" href="chapitres/08-projet-final.html"><span class="chap-title">Projet final : ma page personnelle</span><span class="chap-time">30 min</span></a></li><li><a data-module="4" href="chapitres/09-mettre-en-ligne.html"><span class="chap-title">Mettre sa page en ligne</span><span class="chap-time">25 min</span></a></li><li><a data-module="4" href="chapitres/10-premiers-pas-canvas.html"><span class="chap-title">Premiers pas avec canvas : votre première animation</span><span class="chap-time">25 min</span></a></li></ol></div>
+
+        <div class="cta-group">
+          <a href="../../catalogue.html" class="btn btn-outline">&larr; Retour au catalogue</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+        <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+        <a href="../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+      </div>
+      <nav class="footer-cols" aria-label="Pied de page">
+        <div><h2>Apprendre</h2><ul><li><a href="../../catalogue.html">Formations</a></li><li><a href="../../parcours.html">Parcours</a></li><li><a href="../../activites.html">Quiz et exercices</a></li><li><a href="../../projets.html">Projets</a></li></ul></div>
+        <div><h2>Ressources</h2><ul><li><a href="../../blog.html">Blog &amp; astuces</a></li><li><a href="../../faq.html">FAQ</a></li><li><a href="../../a-propos.html">À propos</a></li></ul></div>
+        <div><h2>Compte</h2><ul><li><a href="../../inscription.html">Créer un compte</a></li><li><a href="../../mon-espace.html">Mon espace</a></li><li><a href="../../soutenir.html">Faire un don</a></li></ul></div>
+      </nav>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+    </div>
+  </footer>
+
+  <script src="../../js/course-progress-v23.js" defer></script>
+  <script src="../../js/learning-activities-entry-v24.js" defer></script>
+  <script src="../../js/nav-auth.js" defer></script>
+</body>
+</html>

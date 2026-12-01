@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camille Martin – Ma page personnelle</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 1rem;
+        line-height: 1.6;
+        color: #222;
+      }
+      header, footer {
+        background: #2aa379;
+        color: white;
+        padding: 1rem;
+        border-radius: 6px;
+      }
+      nav a {
+        color: white;
+        margin-right: 1rem;
+      }
+      h2 {
+        color: #1d6e52;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      th, td {
+        border: 1px solid #aaa;
+        padding: 0.4rem 0.8rem;
+      }
+    </style>
+  </head>
+  
+  <body>
+
+    <header>
+      <h1>Camille Martin</h1>
+      <p>Apprentie développeuse web</p>
+      <nav>
+        <a href="#presentation">Présentation</a>
+        <a href="#competences">Compétences</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+
+      <section id="presentation">
+        <h2>Présentation</h2>
+        <p>Bonjour ! Je m'appelle <strong>Camille</strong> et j'apprends à créer des sites web. Ma passion : transformer des idées en pages <em>claires et accessibles</em>.
+        </p>
+        <figure>
+          <img src="photo.svg" alt="Portrait de Camille souriant devant son ordinateur" width="160">
+          <figcaption>Moi, en plein apprentissage du HTML5.</figcaption>
+        </figure>
+      </section>
+
+      <section id="competences">
+        <h2>Compétences</h2>
+        <table>
+          <caption>Mon niveau actuel</caption>
+          <thead>
+            <tr><th>Langage</th><th>Niveau</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>HTML5</td><td>Débutant</td></tr>
+            <tr><td>CSS</td><td>Découverte</td></tr>
+          </tbody>
+        </table>
+        <h3>Mes objectifs</h3>
+        <ol>
+          <li>Maîtriser le HTML5</li>
+          <li>Apprendre le CSS</li>
+          <li>Créer mon premier jeu</li>
+        </ol>
+      </section>
+
+      <section id="contact">
+        <h2>Me contacter</h2>
+        <form>
+          <p>
+            <label for="nom">Votre nom</label><br>
+            <input type="text" id="nom" name="nom" required>
+          </p>
+          <p>
+            <label for="email">Votre e-mail</label><br>
+            <input type="email" id="email" name="email" required>
+          </p>
+          <p>
+            <label for="message">Message</label><br>
+            <textarea id="message" name="message" rows="4" cols="40"></textarea>
+          </p>
+          <button type="submit">Envoyer</button>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 Camille Martin – Page réalisée avec SpriteWorks</p>
+    </footer>
+
+  </body>
+</html>

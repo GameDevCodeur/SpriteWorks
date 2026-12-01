@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 9 — Mettre sa page en ligne · HTML5 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<script>window.SW_MODULE = 4; window.SW_MODULE_TITLE = "Projet final, mise en ligne et premiers pas vers le jeu";</script>
+<link href="../live.css" rel="stylesheet"/>
+<link href="../playground.css" rel="stylesheet"/>
+<script defer="" src="../html-playground.js"></script>
+<script defer="" src="../quiz.js"></script><script defer="" src="../progress.js"></script><script defer="" src="../gate.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 9 sur 10 · 25 min</span><h1>Mettre sa page en ligne</h1><p class="section-subtitle">Projet final, mise en ligne et premiers pas vers le jeu</p></div></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Comprendre la différence entre un fichier local et une adresse web</li><li>Préparer un dossier de site : <code>index.html</code>, noms de fichiers et chemins relatifs</li><li>Publier sa page avec GitHub Pages ou un hébergeur FTP, puis la vérifier</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>.</p></div>
+<p>Votre page fonctionne sur votre ordinateur. Pour l'instant, vous êtes le seul à pouvoir la voir : son adresse commence par <code>file:///</code> et pointe vers votre disque dur. Dans ce chapitre, vous allez la publier sur Internet et obtenir une vraie adresse en <code>https://</code>, que vous pourrez envoyer à n'importe qui.</p>
+<h2>1. Du fichier à l'adresse web</h2>
+<p>Une page en ligne est simplement un fichier HTML posé sur un <strong>serveur</strong> : un ordinateur allumé en permanence, relié à Internet, qui envoie vos fichiers à chaque visiteur. Louer de la place sur un serveur s'appelle un <strong>hébergement</strong>. Le <strong>nom de domaine</strong> (par exemple <code>mon-site.fr</code>) est l'adresse lisible qui y mène ; il est facultatif pour débuter.</p>
+<ul class="plain"><li><code>file:///C:/Users/lea/mon-site/index.html</code> : un fichier sur votre ordinateur, invisible pour les autres.</li><li><code>https://lea.github.io/mon-site/</code> : la même page, publiée et accessible à tous.</li></ul>
+<h2>2. Préparer le dossier du site</h2>
+<p>Rassemblez tous les fichiers du site dans un seul dossier, en respectant trois règles :</p>
+<div class="code-block"><div class="code-head"><span>arborescence</span><span class="code-tag">exemple</span></div><pre><code>mon-site/
+├── index.html          ← la page d'accueil (ce nom est obligatoire)
+├── contact.html
+├── favicon.ico
+└── images/
+    └── portrait.jpg    ← minuscules, sans espace ni accent</code></pre></div>
+<ul class="plain"><li><strong>La page d'accueil s'appelle <code>index.html</code>.</strong> Quand un visiteur ouvre l'adresse du site, c'est ce fichier que le serveur envoie.</li><li><strong>Des noms en minuscules, sans espace ni accent.</strong> Les serveurs distinguent souvent les majuscules : <code>Portrait.JPG</code> et <code>portrait.jpg</code> sont deux fichiers différents. Une image qui s'affiche chez vous peut disparaître une fois en ligne pour cette seule raison.</li><li><strong>Des chemins relatifs.</strong> Écrivez <code>images/portrait.jpg</code> ou <code>contact.html</code>, jamais <code>C:\Users\…</code> ni <code>file:///…</code> : ces adresses n'existent que sur votre ordinateur.</li></ul>
+<p>Profitez-en pour compléter le <code>&lt;head&gt;</code>. Le titre et la description sont ceux qu'affichent les moteurs de recherche, et l'icône apparaît dans l'onglet du navigateur.</p>
+<div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">à compléter</span></div><pre><code>&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Léa Martin — Développeuse débutante&lt;/title&gt;
+  &lt;meta name="description" content="Page personnelle de Léa : présentation, compétences et contact."&gt;
+  &lt;link rel="icon" href="favicon.ico"&gt;
+&lt;/head&gt;</code></pre></div>
+<h2>3. Option A : publier gratuitement avec GitHub Pages</h2>
+<p>GitHub héberge gratuitement des sites statiques comme le vôtre (HTML, CSS, images).</p>
+<ol class="plain"><li>Créez un compte sur <code>github.com</code>.</li><li>Créez un nouveau dépôt (bouton <strong>New</strong>), par exemple <code>mon-site</code>, en mode <strong>Public</strong>.</li><li>Dans le dépôt, choisissez <strong>Add file → Upload files</strong> et glissez-y le <em>contenu</em> de votre dossier (et non le dossier lui-même), puis validez avec <strong>Commit changes</strong>.</li><li>Ouvrez <strong>Settings → Pages</strong>. Dans <em>Build and deployment</em>, choisissez <strong>Deploy from a branch</strong>, la branche <code>main</code> et le dossier <code>/ (root)</code>, puis enregistrez.</li><li>Après une à deux minutes, votre page est en ligne à l'adresse <code>https://votre-pseudo.github.io/mon-site/</code>.</li></ol>
+<div class="callout"><strong>Bon à savoir.</strong> Les menus de GitHub changent de temps en temps. Si un intitulé diffère, cherchez la rubrique « Pages » dans les réglages du dépôt : le principe reste le même.</div>
+<h2>4. Option B : un hébergeur et un logiciel FTP</h2>
+<p>Si vous avez un hébergement (souvent avec un nom de domaine), vous envoyez vos fichiers par <strong>FTP</strong>, un protocole de transfert de fichiers. Le logiciel gratuit <strong>FileZilla</strong> est le plus utilisé.</p>
+<ol class="plain"><li>Récupérez auprès de votre hébergeur l'<strong>hôte</strong> (par exemple <code>ftp.mon-site.fr</code>), votre <strong>identifiant</strong> et votre <strong>mot de passe</strong>.</li><li>Dans FileZilla, saisissez-les puis cliquez sur <strong>Connexion rapide</strong>. Choisissez <strong>SFTP</strong> si l'hébergeur le propose : la connexion est chiffrée.</li><li>À droite s'affichent les dossiers du serveur. Ouvrez le dossier public, souvent appelé <code>www</code> ou <code>public_html</code>.</li><li>Glissez-y le contenu de votre dossier depuis la partie gauche (votre ordinateur).</li></ol>
+<h2>5. Vérifier sa page en ligne</h2>
+<ul class="plain"><li>Ouvrez l'adresse dans une <strong>fenêtre de navigation privée</strong> et sur votre téléphone.</li><li>Cliquez sur chaque lien et vérifiez chaque image. Une image manquante vient presque toujours d'un chemin ou d'une majuscule.</li><li>Vous ne voyez pas vos dernières modifications ? Faites un <strong>rechargement forcé</strong> (<kbd>Ctrl</kbd> + <kbd>F5</kbd>, ou <kbd>Cmd</kbd> + <kbd>Maj</kbd> + <kbd>R</kbd> sur Mac) : le navigateur gardait l'ancienne version en mémoire.</li><li>Une page « 404 » signifie que le fichier demandé n'existe pas à cette adresse : vérifiez son nom et son emplacement.</li></ul>
+<div class="callout check"><strong>Ce que vous devez voir.</strong> Votre page s'affiche à une adresse en <code>https://</code>, avec son titre dans l'onglet, son icône, ses images et des liens qui fonctionnent, aussi bien sur ordinateur que sur téléphone.</div>
+<div class="callout exercise"><strong>À vous de jouer.</strong> Publiez la page de votre projet final avec GitHub Pages, puis envoyez le lien à un proche et demandez-lui de l'ouvrir sur son téléphone.</div>
+<div class="callout errors"><strong>Erreurs fréquentes</strong><ul class="err-list"><li>Nommer la page d'accueil <code>Accueil.html</code> : l'adresse du site affiche une erreur ou la liste des fichiers. Elle doit s'appeler <code>index.html</code>.</li><li>Laisser des chemins comme <code>C:\Users\…</code> dans le code : ils n'existent que sur votre ordinateur.</li><li>Envoyer le dossier lui-même au lieu de son contenu : la page se retrouve à <code>mon-site.fr/fiche-jeu/index.html</code> au lieu de l'adresse principale.</li><li>Ne pas voir ses changements en ligne : rechargez sans le cache (Ctrl+F5) et vérifiez que le fichier est bien arrivé au bon endroit.</li></ul></div>
+<section class="progressive-deepening"><h2>Approfondissement progressif</h2><p>Publier un site consiste à transférer les fichiers dans un hébergement qui les rend accessibles par une adresse web. Le navigateur demande ensuite les fichiers au serveur : les chemins et les noms doivent donc être exacts.</p><h3>Préparer une publication fiable</h3><ol class="plain"><li><strong>Vérifier le dossier racine. </strong>La page d’accueil doit être nommée index.html et se trouver à l’emplacement attendu par l’hébergeur, souvent à la racine du dépôt ou du dossier public.</li><li><strong>Contrôler les chemins et la casse. </strong>Un lien qui fonctionne sur votre ordinateur peut échouer en ligne si le nom du fichier diffère par une majuscule ou si un chemin absolu local a été utilisé.</li><li><strong>Tester la version publiée. </strong>Ouvrez l’adresse en navigation privée, testez les liens, les images et les pages secondaires. Vérifiez aussi le certificat HTTPS et le rendu sur téléphone.</li><li><strong>Ne pas publier de secrets. </strong>Un dépôt public ne doit contenir ni mot de passe, ni clé privée, ni fichier de configuration confidentiel.</li></ol><div class="code-block"><div class="code-head"><span>Exemple guidé</span><span class="code-tag">à adapter</span></div><pre><code>site/
+├── index.html
+├── contact.html
+├── css/
+│   └── style.css
+└── images/
+    └── portrait.jpg
+
+&lt;!-- Dans index.html : --&gt;
+&lt;a href="contact.html"&gt;Contact&lt;/a&gt;
+&lt;img src="images/portrait.jpg" alt="Portrait de présentation"&gt;</code></pre></div><div class="callout exercise"><strong>Défi progressif. </strong>Avant publication, déplacez votre dossier dans un emplacement différent sur votre ordinateur et ouvrez index.html. Si les images ou les liens cassent, corrigez les chemins relatifs.</div><div class="callout errors"><strong>Point de vigilance. </strong>Une publication réussie ne signifie pas que le site est terminé : testez les liens, l’affichage mobile, les erreurs 404 et les informations que vous rendez publiques.</div></section><h2>Exercice pratique exécutable</h2>
+<div class="exo">
+<p class="exo-title">Préparer une page pour la mise en ligne</p>
+<p>Cette page s'affiche chez Léa, mais elle sera cassée une fois en ligne. Corrigez les deux chemins et complétez le <code>head</code> pour la rendre prête à publier.</p>
+<div class="hp" data-checks='[{"selector": "html[lang]", "label": "La langue de la page est indiquée (lang sur html)"}, {"selector": "head title", "label": "La page a un titre (title)"}, {"selector": "meta[name=\"description\"][content]", "label": "Une description est fournie (meta description)"}, {"selector": "link[rel=\"icon\"]", "label": "Une icône d’onglet est déclarée (link rel=\"icon\")"}, {"selector": "img[src=\"images/portrait.jpg\"]", "label": "L’image utilise le chemin relatif images/portrait.jpg"}, {"selector": "a[href=\"contact.html\"]", "label": "Le lien de contact utilise le chemin relatif contact.html"}]'>
+<div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Léa Martin&lt;/h1&gt;
+  &lt;!-- Ces deux chemins ne fonctionneront pas une fois en ligne : corrigez-les --&gt;
+  &lt;img src="C:\Users\lea\Bureau\Portrait Léa.JPG" alt="Portrait de Léa"&gt;
+  &lt;p&gt;&lt;a href="file:///C:/Users/lea/mon-site/contact.html"&gt;Me contacter&lt;/a&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</textarea>
+<div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice"></iframe></div>
+<div aria-live="polite" class="pg-out"></div>
+</div>
+<p>Complétez le code, cliquez sur « Exécuter et tester », puis vérifiez que tous les tests affichent ✔. Vous pouvez modifier le code autant de fois que nécessaire.</p>
+<details class="exo-hint"><summary>Indice</summary><p>Remplacez le chemin de l'image par <code>images/portrait.jpg</code> et celui du lien par <code>contact.html</code>. Dans le <code>head</code>, ajoutez <code>title</code>, <code>meta name="description"</code> et <code>link rel="icon"</code> ; ajoutez aussi <code>lang="fr"</code> sur <code>html</code>.</p></details>
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Léa Martin — Développeuse débutante&lt;/title&gt;
+  &lt;meta name="description" content="Page personnelle de Léa : présentation, compétences et contact."&gt;
+  &lt;link rel="icon" href="favicon.ico"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Léa Martin&lt;/h1&gt;
+  &lt;img src="images/portrait.jpg" alt="Portrait de Léa"&gt;
+  &lt;p&gt;&lt;a href="contact.html"&gt;Me contacter&lt;/a&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div></details>
+</div>
+<h2 id="mini-projet">Mini-projet fil rouge · étape 9/10 : Publier la fiche</h2>
+<div class="callout projet"><strong>La fiche de votre jeu</strong><p>Votre fiche est prête : mettez-la en ligne et partagez son adresse.</p><ol class="projet-steps"><li>Vérifiez le dossier : <code>index.html</code>, <code>credits.html</code>, <code>style.css</code> et le dossier <code>images</code>, avec des noms sans espace ni accent.</li><li>Cherchez dans votre code tout chemin qui commence par <code>C:</code> ou <code>file:</code>.</li><li>Publiez le contenu du dossier avec GitHub Pages ou par FTP.</li><li>Ouvrez l'adresse sur un téléphone et testez chaque lien.</li></ol><p class="projet-ok"><strong>C'est réussi si :</strong></p><ul class="err-list"><li>l'adresse affiche directement la fiche ;</li><li>l'image et le style sont présents ;</li><li>les liens vers les crédits et vers Wikipédia fonctionnent.</li></ul><p class="projet-next">L'étape suivante vous attend à la fin du chapitre 10.</p></div>
+<h2>Quiz de compréhension</h2><p>Validez les notions de ce chapitre : le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 10 : recommencez pour en voir d'autres.</p><div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Comment doit s'appeler la page d'accueil d'un site ?</legend><button class="qz-opt" data-ok="0" type="button">accueil.html</button><button class="qz-opt" data-ok="1" type="button">index.html</button><button class="qz-opt" data-ok="0" type="button">home.htm</button><button class="qz-opt" data-ok="0" type="button">page1.html</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Le serveur envoie automatiquement index.html quand on ouvre l'adresse du site.</p></fieldset><fieldset class="qz-q"><legend>2. Quel chemin d'image fonctionnera une fois la page en ligne ?</legend><button class="qz-opt" data-ok="0" type="button">C:\Users\lea\photo.jpg</button><button class="qz-opt" data-ok="0" type="button">file:///C:/photo.jpg</button><button class="qz-opt" data-ok="1" type="button">images/photo.jpg</button><button class="qz-opt" data-ok="0" type="button">Mes Images/Photo.JPG</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Un chemin relatif, en minuscules et sans espace, reste valable quel que soit l'endroit où le site est hébergé.</p></fieldset><fieldset class="qz-q"><legend>3. Votre image s'affiche chez vous mais pas en ligne. Quelle est la cause la plus probable ?</legend><button class="qz-opt" data-ok="0" type="button">Le serveur ne gère pas les images</button><button class="qz-opt" data-ok="1" type="button">Une différence de majuscules dans le nom du fichier</button><button class="qz-opt" data-ok="0" type="button">Il manque une balise meta</button><button class="qz-opt" data-ok="0" type="button">Le site n'a pas de nom de domaine</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Beaucoup de serveurs distinguent les majuscules : Photo.JPG et photo.jpg sont deux fichiers différents.</p></fieldset><fieldset class="qz-q"><legend>4. À quoi sert FTP ?</legend><button class="qz-opt" data-ok="0" type="button">À écrire du HTML plus vite</button><button class="qz-opt" data-ok="1" type="button">À envoyer des fichiers vers un serveur</button><button class="qz-opt" data-ok="0" type="button">À choisir un nom de domaine</button><button class="qz-opt" data-ok="0" type="button">À tester la page sur mobile</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>FTP (ou SFTP, sa version chiffrée) transfère vos fichiers de votre ordinateur vers le serveur de l'hébergeur.</p></fieldset><fieldset class="qz-q"><legend>5. Vous avez envoyé une nouvelle version, mais le navigateur affiche l'ancienne. Que faire en premier ?</legend><button class="qz-opt" data-ok="0" type="button">Renommer index.html</button><button class="qz-opt" data-ok="0" type="button">Supprimer tout le site et recommencer</button><button class="qz-opt" data-ok="1" type="button">Recharger sans le cache (Ctrl+F5)</button><button class="qz-opt" data-ok="0" type="button">Changer d'hébergeur</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Le navigateur garde une copie des fichiers ; Ctrl+F5 (Cmd+Maj+R sur Mac) force le téléchargement.</p></fieldset><fieldset class="qz-q"><legend>6. Qu'est-ce qu'un hébergeur ?</legend><button class="qz-opt" data-ok="1" type="button">Une entreprise qui met un serveur à disposition pour publier un site</button><button class="qz-opt" data-ok="0" type="button">Un logiciel pour écrire du HTML</button><button class="qz-opt" data-ok="0" type="button">Un navigateur</button><button class="qz-opt" data-ok="0" type="button">Un moteur de recherche</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>L'hébergeur garde vos fichiers sur un serveur relié à Internet en permanence.</p></fieldset><fieldset class="qz-q"><legend>7. Quel nom de fichier est le plus sûr pour une page en ligne ?</legend><button class="qz-opt" data-ok="1" type="button">mes-jeux.html</button><button class="qz-opt" data-ok="0" type="button">Mes Jeux.html</button><button class="qz-opt" data-ok="0" type="button">mes jeux.html</button><button class="qz-opt" data-ok="0" type="button">mes_jeux!.html</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Pas d'espace, pas d'accent ni de caractère spécial, et de préférence en minuscules.</p></fieldset><fieldset class="qz-q"><legend>8. Pourquoi éviter les chemins comme C:\Users\alex\photo.jpg ?</legend><button class="qz-opt" data-ok="1" type="button">Ils n'existent que sur votre ordinateur</button><button class="qz-opt" data-ok="0" type="button">Ils sont trop longs</button><button class="qz-opt" data-ok="0" type="button">Ils ralentissent la page</button><button class="qz-opt" data-ok="0" type="button">Ils sont interdits en HTML5</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Une fois en ligne, la page doit utiliser des chemins relatifs vers les fichiers du site.</p></fieldset><fieldset class="qz-q"><legend>9. Que faut-il envoyer sur le serveur ?</legend><button class="qz-opt" data-ok="1" type="button">Le contenu du dossier du site (index.html, images, CSS…)</button><button class="qz-opt" data-ok="0" type="button">Seulement index.html</button><button class="qz-opt" data-ok="0" type="button">Le logiciel d'édition</button><button class="qz-opt" data-ok="0" type="button">Un fichier .zip du site</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Toutes les ressources utilisées par la page doivent être en ligne, à la même place relative.</p></fieldset><fieldset class="qz-q"><legend>10. Qu'est-ce que GitHub Pages ?</legend><button class="qz-opt" data-ok="1" type="button">Un service gratuit qui publie un site depuis un dépôt GitHub</button><button class="qz-opt" data-ok="0" type="button">Un éditeur de code</button><button class="qz-opt" data-ok="0" type="button">Un navigateur</button><button class="qz-opt" data-ok="0" type="button">Un format d'image</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>GitHub Pages publie les fichiers d'un dépôt à une adresse en github.io.</p></fieldset><p aria-live="polite" class="qz-score" hidden="" role="status"></p><button class="qz-retry" hidden="" type="button">Recommencer le quiz</button></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="08-projet-final.html">← Chapitre 8</a><a class="btn btn-primary" href="10-premiers-pas-canvas.html">Chapitre 10 →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer="" src="../../../js/course-progress-v23.js"></script>
+<script defer="" src="../../../js/activity-sync.js"></script>
+<script defer="" src="../../../js/learning-activities-entry-v24.js"></script>
+<script defer="" src="../../../js/nav-auth.js"></script>
+</body>
+</html>

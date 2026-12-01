@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 4 — Images, audio et vidéo · HTML5 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<script>window.SW_MODULE = 2; window.SW_MODULE_TITLE = "Texte, listes, liens, images et tableaux";</script>
+<link href="../live.css" rel="stylesheet"/>
+<link href="../playground.css" rel="stylesheet"/>
+<script defer="" src="../html-playground.js"></script>
+<script defer="" src="../quiz.js"></script><script defer="" src="../progress.js"></script><script defer="" src="../gate.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 4 sur 10 · 20 min</span><h1>Images, audio et vidéo</h1><p class="section-subtitle">Texte, listes, liens, images et tableaux</p></div></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Insérer une image avec <code>&lt;img&gt;</code></li><li>Rédiger un texte alternatif utile</li><li>Découvrir les balises <code>&lt;audio&gt;</code> et <code>&lt;video&gt;</code></li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>.</p></div>
+<h2>1. La balise img</h2>
+<p>On insère une image avec <code>&lt;img&gt;</code>, un élément vide. Deux attributs sont <strong>obligatoires</strong> : <code>src</code> (le chemin du fichier image) et <code>alt</code> (un texte qui décrit l'image). On ajoute souvent <code>width</code> pour fixer la largeur en pixels.</p>
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;img src="photo.jpg" alt="Un chat noir assis sur un canapé gris" width="200"&gt;</code></pre></div>
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;img src=&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240'%3E%3Crect width='400' height='240' fill='%232aa379'/%3E%3Ccircle cx='200' cy='110' r='60' fill='%23ffffff'/%3E%3Ctext x='200' y='215' font-size='24' text-anchor='middle' fill='%23ffffff' font-family='Arial'%3EPhoto%3C/text%3E%3C/svg%3E&quot; alt=&quot;Un chat noir assis sur un canapé gris&quot; width=&quot;200&quot;&gt;&lt;/body&gt;&lt;/html&gt;" style="height:173px" title="Résultat de l'exemple"></iframe></div>
+<div class="callout"><strong>À savoir.</strong> Dans l'exemple ci-dessus, le navigateur remplace <code>photo.jpg</code> par une petite image intégrée, car il n'y a pas de fichier dans cette page de cours. Chez vous, placez une vraie image dans le dossier de votre site et écrivez son nom dans <code>src</code>.</div>
+<h3>Éviter que la page saute pendant le chargement</h3>
+<p>Une image arrive souvent après le texte. Si le navigateur ne connaît pas sa taille, il affiche d'abord le texte, puis le décale quand l'image apparaît : le lecteur perd sa ligne. Indiquez donc <strong>la largeur et la hauteur</strong> de l'image avec <code>width</code> et <code>height</code> : le navigateur lui réserve sa place dès le départ. Pour une image placée loin dans la page, ajoutez <code>loading="lazy"</code> : elle ne sera chargée que lorsque le visiteur s'en approchera, ce qui accélère l'affichage du haut de la page.</p>
+<div class="code-block"><div class="code-head"><span>exemple</span><span class="code-tag">HTML</span></div><pre><code>&lt;!-- Image de 800 × 600 pixels affichée à 400 pixels de large --&gt;
+&lt;img src="images/chat-noir.jpg" alt="Un chat noir assis sur un canapé gris"
+     width="400" height="300" loading="lazy"&gt;</code></pre></div>
+<div class="callout"><strong>À savoir.</strong> Gardez les proportions de l'image : pour une photo de 800 × 600, <code>width="400"</code> va avec <code>height="300"</code>. Avec une hauteur fausse, l'image serait déformée.</div>
+<h2>2. Pourquoi le texte alternatif est essentiel</h2>
+<ul class="plain"><li>Il est lu à voix haute par les lecteurs d'écran, pour les personnes aveugles ou malvoyantes.</li><li>Il s'affiche à la place de l'image si elle ne se charge pas.</li><li>Il aide les moteurs de recherche à comprendre l'image.</li><li>Écrivez une description utile et courte. Si l'image est purement décorative, laissez <code>alt=""</code> (vide).</li></ul>
+<h2>3. Les formats et les chemins</h2>
+<ul class="plain"><li><strong>JPEG</strong> (<code>.jpg</code>) : photos. <strong>PNG</strong> : images avec transparence. <strong>WebP</strong> : léger et moderne. <strong>SVG</strong> : dessins vectoriels qui restent nets à toute taille.</li><li>Rangez vos images dans un dossier <code>images/</code> et écrivez <code>src="images/chat.jpg"</code>.</li><li>Évitez les espaces, les accents et les majuscules dans les noms de fichiers : <code>chat-noir.jpg</code> plutôt que <code>Chat Noir.JPG</code>.</li></ul>
+<div class="callout"><strong>Et les droits ?</strong> Une image trouvée sur Internet appartient à son auteur : on ne peut pas la reprendre librement. Utilisez vos propres photos, ou des images sous licence libre (Wikimedia Commons, Unsplash, Pixabay…), et indiquez l'auteur quand la licence le demande, par exemple dans une légende.</div>
+<h2>4. Légender une image avec figure</h2>
+<p>Pour associer une image à une légende, on utilise <code>&lt;figure&gt;</code> et <code>&lt;figcaption&gt;</code> :</p>
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;figure&gt;
+  &lt;img src="photo.jpg" alt="Un paysage vert" width="200"&gt;
+  &lt;figcaption&gt;Figure 1 : un paysage de printemps.&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre></div>
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;figure&gt;
+  &lt;img src=&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240'%3E%3Crect width='400' height='240' fill='%2356b6c2'/%3E%3Crect y='150' width='400' height='90' fill='%2398c379'/%3E%3Ccircle cx='320' cy='60' r='30' fill='%23e5c07b'/%3E%3C/svg%3E&quot; alt=&quot;Un paysage vert&quot; width=&quot;200&quot;&gt;
+  &lt;figcaption&gt;Figure 1 : un paysage de printemps.&lt;/figcaption&gt;
+&lt;/figure&gt;&lt;/body&gt;&lt;/html&gt;" style="height:229px" title="Résultat de l'exemple"></iframe></div>
+<h2>5. Audio et vidéo</h2>
+<p>HTML5 a introduit <code>&lt;audio&gt;</code> et <code>&lt;video&gt;</code>, qui jouent des sons et des films sans extension supplémentaire. L'attribut <code>controls</code> affiche les boutons de lecture. Le texte placé à l'intérieur s'affiche si le navigateur ne sait pas lire le média.</p>
+<div class="code-block"><div class="code-head"><span>exemple</span><span class="code-tag">HTML</span></div><pre><code>&lt;audio src="musique.mp3" controls&gt;
+  Votre navigateur ne sait pas lire l'audio.
+&lt;/audio&gt;
+
+&lt;video src="film.mp4" controls width="400"&gt;
+  Votre navigateur ne sait pas lire la vidéo.
+&lt;/video&gt;</code></pre></div>
+<p>Pour qu'une vidéo soit comprise sans le son (par une personne sourde, ou dans un train), ajoutez des <strong>sous-titres</strong> avec la balise <code>&lt;track&gt;</code>, placée dans <code>&lt;video&gt;</code>. Elle pointe vers un fichier texte au format <strong>WebVTT</strong> (<code>.vtt</code>), qui associe chaque phrase à un moment de la vidéo. Le bouton des sous-titres apparaît alors dans les commandes du lecteur.</p>
+<div class="code-block"><div class="code-head"><span>exemple</span><span class="code-tag">HTML</span></div><pre><code>&lt;video src="film.mp4" controls width="400"&gt;
+  &lt;track src="sous-titres.vtt" kind="subtitles" srclang="fr" label="Français" default&gt;
+  Votre navigateur ne sait pas lire la vidéo.
+&lt;/video&gt;</code></pre></div>
+<div class="code-block"><div class="code-head"><span>sous-titres.vtt</span><span class="code-tag">WebVTT</span></div><pre><code>WEBVTT
+
+00:00:01.000 --&gt; 00:00:04.000
+Bonjour et bienvenue dans cette vidéo !
+
+00:00:04.500 --&gt; 00:00:08.000
+Aujourd'hui, nous créons une page web.</code></pre></div>
+<div class="callout check"><strong>Ce que vous devez voir.</strong> L'image s'affiche à la taille demandée, avec sa légende en dessous quand vous utilisez <code>&lt;figure&gt;</code>.</div>
+<div class="callout exercise"><strong>À vous de jouer.</strong> Ajoutez à votre page une vraie image de votre choix dans un dossier <code>images/</code>, avec un <code>alt</code> pertinent. Puis renommez volontairement le fichier : que voyez-vous ? C'est le texte alternatif au travail.</div>
+<div class="callout errors"><strong>Erreurs fréquentes</strong><ul class="err-list"><li>Le chemin ou la casse ne correspond pas : <code>Photo.JPG</code> et <code>photo.jpg</code> sont deux fichiers différents une fois en ligne.</li><li>Oublier <code>alt</code>, ou écrire « image de… » : décrivez ce que l'image apporte. Pour une image purement décorative, écrivez <code>alt=""</code>.</li><li>Afficher en petit une photo de plusieurs mégaoctets : la page devient lente. Réduisez l'image avant de la mettre dans le dossier.</li><li>Oublier <code>controls</code> sur une vidéo ou un son : rien ne permet de le lancer.</li></ul></div>
+<section class="progressive-deepening"><h2>Approfondissement progressif</h2><p>Une image doit avoir une fonction compréhensible même si elle ne se charge pas. Le texte alternatif dépend du contexte : il décrit l’information utile, pas nécessairement chaque détail visuel.</p><h3>Des médias accessibles et fiables</h3><ol class="plain"><li><strong>Rédiger le bon alt. </strong>Pour une image informative, décrivez brièvement son information. Pour une image purement décorative, utilisez alt="" afin qu’elle soit ignorée par les lecteurs d’écran.</li><li><strong>Stabiliser l’affichage. </strong>Les attributs width et height permettent au navigateur de réserver l’espace de l’image. loading="lazy" peut différer le chargement des images situées plus bas dans une longue page.</li><li><strong>Vérifier les chemins. </strong>Un chemin images/jeu.png est relatif au fichier HTML. Respectez les majuscules et minuscules : certains hébergeurs les distinguent.</li><li><strong>Laisser le contrôle au visiteur. </strong>Pour audio et video, ajoutez controls. Prévoyez des sous-titres pour les vidéos parlées et une solution de repli si le navigateur ne lit pas le format.</li></ol><div class="code-block"><div class="code-head"><span>Exemple guidé</span><span class="code-tag">à adapter</span></div><pre><code>&lt;figure&gt;
+  &lt;img src="images/jeu.png"
+       alt="Écran du jeu Pixel Quest dans une forêt"
+       width="640" height="360" loading="lazy"&gt;
+  &lt;figcaption&gt;Une scène du premier niveau.&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;video controls width="640"&gt;
+  &lt;source src="media/demo.mp4" type="video/mp4"&gt;
+  Votre navigateur ne peut pas lire cette vidéo.
+&lt;/video&gt;</code></pre></div><div class="callout exercise"><strong>Défi progressif. </strong>Ajoutez une image à votre fiche de jeu avec un alt qui explique ce qu’elle apporte. Vérifiez ensuite que le chemin fonctionne en ouvrant la page depuis le dossier du projet.</div><div class="callout errors"><strong>Point de vigilance. </strong>N’utilisez pas le nom du fichier comme texte alternatif par défaut. « image01.png » n’explique rien à une personne qui ne voit pas l’image.</div></section><h2>Exercice pratique exécutable</h2>
+<div class="exo">
+<p class="exo-title">Insérer une image accessible et sa légende</p>
+<p>Créez une figure contenant une image avec un texte alternatif non vide, puis une légende. Le navigateur affichera l’aperçu ci-dessous.</p>
+<div class="hp" data-checks='[{"selector":"figure &gt; img[src][alt]","label":"Une image possède src et alt"},{"selector":"figure &gt; img[alt]:not([alt=\"\"])","label":"Le texte alternatif n’est pas vide"},{"selector":"figure &gt; figcaption","label":"La légende utilise figcaption"}]'>
+<div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;main&gt;
+  &lt;h1&gt;Une image dans ma page&lt;/h1&gt;
+  &lt;figure&gt;
+    &lt;!-- Ajoutez img avec src et alt descriptif --&gt;
+    &lt;!-- Ajoutez figcaption avec une légende --&gt;
+  &lt;/figure&gt;
+&lt;/main&gt;</textarea>
+<div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice"></iframe></div>
+<div aria-live="polite" class="pg-out"></div>
+</div>
+<p>Complétez le code, cliquez sur « Exécuter et tester », puis vérifiez que tous les tests affichent ✔. Vous pouvez modifier le code autant de fois que nécessaire.</p>
+<details class="exo-hint"><summary>Indice</summary><p>L’image utilise <code>&lt;img src="photo.jpg" alt="Description"&gt;</code>. Placez-la dans figure et ajoutez figcaption.</p></details>
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;main&gt;
+  &lt;h1&gt;Une image dans ma page&lt;/h1&gt;
+  &lt;figure&gt;
+    &lt;img src="https://placehold.co/480x240" alt="Illustration de démonstration"&gt;
+    &lt;figcaption&gt;Une illustration avec sa légende.&lt;/figcaption&gt;
+  &lt;/figure&gt;
+&lt;/main&gt;</code></pre></div></details>
+</div>
+<h2 id="mini-projet">Mini-projet fil rouge · étape 4/10 : Illustrer la fiche</h2>
+<div class="callout projet"><strong>La fiche de votre jeu</strong><p>Une image rend la fiche plus vivante. Utilisez une capture que vous avez faite, ou un dessin à vous.</p><ol class="projet-steps"><li>Créez un dossier <code>images</code> dans <code>fiche-jeu</code> et placez-y votre image (moins de 300 Ko).</li><li>Affichez-la dans « Présentation » avec <code>&lt;figure&gt;</code> et une légende <code>&lt;figcaption&gt;</code>.</li><li>Écrivez un texte alternatif utile, et indiquez <code>width</code> et <code>height</code>.</li><li>Indiquez dans <code>credits.html</code> l'origine de l'image.</li></ol><p class="projet-ok"><strong>C'est réussi si :</strong></p><ul class="err-list"><li>l'image s'affiche avec sa légende ;</li><li>le nom du fichier dans <code>src</code> correspond exactement, majuscules comprises ;</li><li>la page ne « saute » pas au chargement.</li></ul><details class="projet-sol"><summary>Voir une solution possible</summary><div class="code-block"><div class="code-head"><span>extrait de index.html</span><span class="code-tag">solution</span></div><pre><code>&lt;figure&gt;
+  &lt;img src="images/capture.png" alt="Deux raquettes blanches et une balle sur fond noir"
+       width="480" height="270"&gt;
+  &lt;figcaption&gt;Une partie de Pong en cours.&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre></div></details><p class="projet-next">L'étape suivante vous attend à la fin du chapitre 5.</p></div>
+<h2>Quiz de compréhension</h2><p>Validez les notions de ce chapitre : le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 10 : recommencez pour en voir d'autres.</p><div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Quel attribut indique le fichier image à charger ?</legend><button class="qz-opt" data-ok="0" type="button">href</button><button class="qz-opt" data-ok="0" type="button">alt</button><button class="qz-opt" data-ok="1" type="button">src</button><button class="qz-opt" data-ok="0" type="button">controls</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>src désigne la ressource image.</p></fieldset><fieldset class="qz-q"><legend>2. Pourquoi renseigner alt ?</legend><button class="qz-opt" data-ok="0" type="button">Pour agrandir l’image</button><button class="qz-opt" data-ok="1" type="button">Pour fournir une alternative textuelle</button><button class="qz-opt" data-ok="0" type="button">Pour lancer une vidéo</button><button class="qz-opt" data-ok="0" type="button">Pour aligner l’image</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>alt permet de transmettre l’information de l’image lorsque celle-ci n’est pas visible.</p></fieldset><fieldset class="qz-q"><legend>3. Quel attribut affiche les commandes audio/vidéo ?</legend><button class="qz-opt" data-ok="0" type="button">autoplay</button><button class="qz-opt" data-ok="1" type="button">controls</button><button class="qz-opt" data-ok="0" type="button">poster</button><button class="qz-opt" data-ok="0" type="button">loop</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>controls affiche les commandes de lecture natives.</p></fieldset><fieldset class="qz-q"><legend>4. Quel texte alternatif convient à une image purement décorative ?</legend><button class="qz-opt" data-ok="0" type="button">alt="image"</button><button class="qz-opt" data-ok="1" type="button">alt=""</button><button class="qz-opt" data-ok="0" type="button">alt="décoration"</button><button class="qz-opt" data-ok="0" type="button">Pas d'attribut alt du tout</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Un alt vide indique aux lecteurs d'écran d'ignorer l'image ; sans alt, ils lisent souvent le nom du fichier.</p></fieldset><fieldset class="qz-q"><legend>5. Quelle balise donne une légende à une image placée dans &lt;figure&gt; ?</legend><button class="qz-opt" data-ok="0" type="button">&lt;caption&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;legend&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;label&gt;</button><button class="qz-opt" data-ok="1" type="button">&lt;figcaption&gt;</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>&lt;figcaption&gt; se place dans &lt;figure&gt;. &lt;caption&gt; est la légende d'un tableau.</p></fieldset><fieldset class="qz-q"><legend>6. Quel format d'image convient le mieux à une photo ?</legend><button class="qz-opt" data-ok="1" type="button">JPEG (.jpg)</button><button class="qz-opt" data-ok="0" type="button">SVG</button><button class="qz-opt" data-ok="0" type="button">TXT</button><button class="qz-opt" data-ok="0" type="button">HTML</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Le JPEG compresse bien les photos ; PNG et SVG conviennent mieux aux logos et dessins.</p></fieldset><fieldset class="qz-q"><legend>7. Quelle balise affiche une vidéo ?</legend><button class="qz-opt" data-ok="1" type="button">&lt;video&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;movie&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;media&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;img&gt;</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>&lt;video src="…" controls&gt; intègre une vidéo avec ses commandes.</p></fieldset><fieldset class="qz-q"><legend>8. Pourquoi ajouter loading="lazy" à une image en bas de page ?</legend><button class="qz-opt" data-ok="1" type="button">Pour ne la charger que lorsque le visiteur s'en approche</button><button class="qz-opt" data-ok="0" type="button">Pour la rendre floue</button><button class="qz-opt" data-ok="0" type="button">Pour la cacher aux moteurs de recherche</button><button class="qz-opt" data-ok="0" type="button">Pour empêcher sa copie</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Le chargement différé accélère l'affichage du haut de la page.</p></fieldset><fieldset class="qz-q"><legend>9. Quel attribut de &lt;img&gt; est indispensable avec src ?</legend><button class="qz-opt" data-ok="1" type="button">alt</button><button class="qz-opt" data-ok="0" type="button">title</button><button class="qz-opt" data-ok="0" type="button">name</button><button class="qz-opt" data-ok="0" type="button">href</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>alt décrit l'image pour ceux qui ne la voient pas et quand elle ne se charge pas.</p></fieldset><fieldset class="qz-q"><legend>10. Peut-on utiliser n'importe quelle image trouvée sur Internet ?</legend><button class="qz-opt" data-ok="1" type="button">Non : il faut en avoir le droit (licence libre, autorisation ou création personnelle)</button><button class="qz-opt" data-ok="0" type="button">Oui, si on cite le site</button><button class="qz-opt" data-ok="0" type="button">Oui, si l'image est petite</button><button class="qz-opt" data-ok="0" type="button">Oui, si le site est gratuit</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Les images sont protégées par le droit d'auteur ; utilisez des images libres ou les vôtres.</p></fieldset><p aria-live="polite" class="qz-score" hidden="" role="status"></p><button class="qz-retry" hidden="" type="button">Recommencer le quiz</button></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="03-listes-et-liens.html">← Chapitre 3</a><a class="btn btn-primary" href="05-tableaux.html">Chapitre 5 →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer="" src="../../../js/course-progress-v23.js"></script>
+<script defer="" src="../../../js/activity-sync.js"></script>
+<script defer="" src="../../../js/learning-activities-entry-v24.js"></script>
+<script defer="" src="../../../js/nav-auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 7 — Les balises sémantiques de HTML5 · HTML5 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<script>window.SW_MODULE = 3; window.SW_MODULE_TITLE = "Formulaires et balises sémantiques";</script>
+<link href="../live.css" rel="stylesheet"/>
+<link href="../playground.css" rel="stylesheet"/>
+<script defer="" src="../html-playground.js"></script>
+<script defer="" src="../quiz.js"></script><script defer="" src="../progress.js"></script><script defer="" src="../gate.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 7 sur 10 · 20 min</span><h1>Les balises sémantiques de HTML5</h1><p class="section-subtitle">Formulaires et balises sémantiques</p></div></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Structurer une page avec <code>header</code>, <code>nav</code>, <code>main</code> et <code>footer</code></li><li>Distinguer <code>section</code>, <code>article</code> et <code>aside</code></li><li>Savoir quand utiliser <code>div</code> et <code>span</code></li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>.</p></div>
+<p>Avant HTML5, on découpait les pages avec des <code>&lt;div&gt;</code> anonymes. HTML5 apporte des balises <strong>sémantiques</strong> : leur nom dit à quoi sert leur contenu. C'est meilleur pour l'accessibilité, pour le référencement et pour la lisibilité de votre code.</p>
+<h2>1. Les grandes zones d'une page</h2>
+<ul class="plain"><li><code>&lt;header&gt;</code> : l'en-tête (logo, titre du site, parfois la navigation).</li><li><code>&lt;nav&gt;</code> : un bloc de liens de navigation.</li><li><code>&lt;main&gt;</code> : le contenu principal et unique de la page (un seul par page).</li><li><code>&lt;section&gt;</code> : une partie thématique, en général avec son titre.</li><li><code>&lt;article&gt;</code> : un contenu autonome qui garderait un sens seul (article de blog, commentaire, fiche produit).</li><li><code>&lt;aside&gt;</code> : un contenu secondaire en marge (encart, publicité, liens connexes).</li><li><code>&lt;footer&gt;</code> : le pied de page (mentions légales, contact, copyright).</li></ul>
+<div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">à essayer</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Mon blog&lt;/title&gt;
+    &lt;style&gt;
+      /* Ce CSS sert seulement à visualiser les zones */
+      header, nav, main, section, article, aside, footer {
+        border: 2px dashed #2aa379;
+        margin: 6px;
+        padding: 6px;
+      }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;header&gt;
+      &lt;h1&gt;Mon blog&lt;/h1&gt;
+      &lt;nav&gt;
+        &lt;a href="#"&gt;Accueil&lt;/a&gt; |
+        &lt;a href="#"&gt;Articles&lt;/a&gt; |
+        &lt;a href="#"&gt;Contact&lt;/a&gt;
+      &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;main&gt;
+      &lt;section&gt;
+        &lt;h2&gt;Derniers articles&lt;/h2&gt;
+        &lt;article&gt;
+          &lt;h3&gt;Mon premier article&lt;/h3&gt;
+          &lt;p&gt;Bienvenue sur mon blog !&lt;/p&gt;
+        &lt;/article&gt;
+        &lt;article&gt;
+          &lt;h3&gt;Apprendre le HTML5&lt;/h3&gt;
+          &lt;p&gt;Un langage accessible à tous.&lt;/p&gt;
+        &lt;/article&gt;
+      &lt;/section&gt;
+      &lt;aside&gt;
+        &lt;p&gt;À propos de l'auteur&lt;/p&gt;
+      &lt;/aside&gt;
+    &lt;/main&gt;
+
+    &lt;footer&gt;
+      &lt;p&gt;&amp;copy; 2026 – Mon blog&lt;/p&gt;
+    &lt;/footer&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;title&gt;Mon blog&lt;/title&gt;
+    &lt;style&gt;
+      /* Ce CSS sert seulement à visualiser les zones */
+      header, nav, main, section, article, aside, footer {
+        border: 2px dashed #2aa379;
+        margin: 6px;
+        padding: 6px;
+      }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;header&gt;
+      &lt;h1&gt;Mon blog&lt;/h1&gt;
+      &lt;nav&gt;
+        &lt;a href=&quot;#&quot;&gt;Accueil&lt;/a&gt; |
+        &lt;a href=&quot;#&quot;&gt;Articles&lt;/a&gt; |
+        &lt;a href=&quot;#&quot;&gt;Contact&lt;/a&gt;
+      &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;main&gt;
+      &lt;section&gt;
+        &lt;h2&gt;Derniers articles&lt;/h2&gt;
+        &lt;article&gt;
+          &lt;h3&gt;Mon premier article&lt;/h3&gt;
+          &lt;p&gt;Bienvenue sur mon blog !&lt;/p&gt;
+        &lt;/article&gt;
+        &lt;article&gt;
+          &lt;h3&gt;Apprendre le HTML5&lt;/h3&gt;
+          &lt;p&gt;Un langage accessible à tous.&lt;/p&gt;
+        &lt;/article&gt;
+      &lt;/section&gt;
+      &lt;aside&gt;
+        &lt;p&gt;À propos de l'auteur&lt;/p&gt;
+      &lt;/aside&gt;
+    &lt;/main&gt;
+
+    &lt;footer&gt;
+      &lt;p&gt;&amp;copy; 2026 – Mon blog&lt;/p&gt;
+    &lt;/footer&gt;
+  &lt;/body&gt;
+&lt;/html&gt;" style="height:650px" title="Résultat de l'exemple"></iframe></div>
+<h2>2. div et span : les balises sans sens</h2>
+<p>Quand aucune balise sémantique ne convient, on utilise <code>&lt;div&gt;</code> (un bloc, qui passe à la ligne) ou <code>&lt;span&gt;</code> (un morceau de texte dans une ligne). Elles ne portent aucun sens : leur intérêt viendra avec le CSS, grâce aux attributs <code>class</code> et <code>id</code>.</p>
+<div class="code-block"><div class="code-head"><span>exemple</span><span class="code-tag">HTML</span></div><pre><code>&lt;div class="carte"&gt;
+  &lt;p&gt;Prix : &lt;span class="promo"&gt;9,90 €&lt;/span&gt;&lt;/p&gt;
+&lt;/div&gt;</code></pre></div>
+<h2>3. Quelques règles d'accessibilité</h2>
+<ul class="plain"><li>Un seul <code>&lt;h1&gt;</code> et des titres qui se suivent sans saut de niveau.</li><li>Un texte <code>alt</code> sur chaque image et un <code>&lt;label&gt;</code> sur chaque champ.</li><li>Un attribut <code>lang</code> sur la balise <code>&lt;html&gt;</code>.</li><li>Des liens dont le texte est explicite : « Lire l'article » plutôt que « Cliquez ici ».</li></ul>
+<div class="callout check"><strong>Ce que vous devez voir.</strong> Chaque zone de la page est entourée de pointillés verts : on voit comment le contenu est découpé. Sans le CSS de visualisation, la page aurait l'aspect d'un simple texte, mais son <em>sens</em> serait le même.</div>
+<div class="callout exercise"><strong>À vous de jouer.</strong> Reprenez la page du chapitre 1 et découpez-la avec <code>header</code>, <code>main</code> et <code>footer</code>. Ajoutez une <code>&lt;section&gt;</code> avec son titre <code>&lt;h2&gt;</code>.</div>
+<div class="callout errors"><strong>Erreurs fréquentes</strong><ul class="err-list"><li>Mettre plusieurs <code>&lt;main&gt;</code> dans la page : il n'y en a qu'un, pour le contenu principal.</li><li>Remplacer toutes les <code>&lt;div&gt;</code> par des <code>&lt;section&gt;</code> : une section est une partie du contenu qui a son propre titre.</li><li>Entourer chaque lien d'un <code>&lt;nav&gt;</code> : réservez-le aux blocs de navigation importants (menu, sommaire).</li><li>Choisir une balise pour son apparence : choisissez-la pour son sens. L'apparence se règle en CSS.</li></ul></div>
+<section class="progressive-deepening"><h2>Approfondissement progressif</h2><p>Les balises sémantiques décrivent la fonction des différentes zones. Elles rendent le document plus facile à parcourir pour les visiteurs, les navigateurs et les technologies d’assistance.</p><h3>Donner du sens à la structure de la page</h3><ol class="plain"><li><strong>Identifier les grandes régions. </strong>header présente la page ou une section ; nav regroupe les liens de navigation ; main contient le contenu principal ; footer regroupe les informations de fin.</li><li><strong>Choisir entre article et section. </strong>article représente un contenu autonome qui pourrait être repris séparément. section regroupe un thème et devrait généralement posséder un titre.</li><li><strong>Réserver div et span aux besoins neutres. </strong>Ces éléments n’ajoutent pas de sens particulier. Utilisez-les lorsque vous avez besoin d’un conteneur pour le CSS ou JavaScript et qu’aucune balise sémantique ne convient.</li><li><strong>Penser navigation clavier. </strong>Gardez un ordre de lecture logique, des liens explicites et des titres hiérarchisés. Les éléments interactifs natifs sont généralement accessibles au clavier.</li></ol><div class="code-block"><div class="code-head"><span>Exemple guidé</span><span class="code-tag">à adapter</span></div><pre><code>&lt;header&gt;&lt;h1&gt;Pixel Quest&lt;/h1&gt;&lt;/header&gt;
+&lt;nav aria-label="Navigation principale"&gt;
+  &lt;a href="index.html"&gt;Accueil&lt;/a&gt;
+  &lt;a href="personnages.html"&gt;Personnages&lt;/a&gt;
+&lt;/nav&gt;
+&lt;main&gt;
+  &lt;article&gt;
+    &lt;h2&gt;Présentation du jeu&lt;/h2&gt;
+    &lt;p&gt;Une aventure en 2D.&lt;/p&gt;
+  &lt;/article&gt;
+&lt;/main&gt;
+&lt;footer&gt;&lt;p&gt;SpriteWorks Academy&lt;/p&gt;&lt;/footer&gt;</code></pre></div><div class="callout exercise"><strong>Défi progressif. </strong>Repérez dans votre page les zones d’en-tête, navigation, contenu principal et pied de page. Remplacez les conteneurs génériques quand une balise sémantique décrit mieux leur rôle.</div><div class="callout errors"><strong>Point de vigilance. </strong>Une balise sémantique n’améliore pas automatiquement l’accessibilité si son contenu reste mal organisé. La structure, les intitulés et l’ordre de lecture comptent aussi.</div></section><h2>Exercice pratique exécutable</h2>
+<div class="exo">
+<p class="exo-title">Organiser une page avec les balises sémantiques</p>
+<p>Construisez la structure générale d’un site : en-tête, navigation, contenu principal, article et pied de page.</p>
+<div class="hp" data-checks='[{"selector":"header","label":"La zone d’en-tête header est présente"},{"selector":"nav","label":"La navigation nav est présente"},{"selector":"main","label":"Le contenu principal main est présent"},{"selector":"main article","label":"Un article est placé dans main"},{"selector":"footer","label":"Le pied de page footer est présent"}]'>
+<div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;!-- Ajoutez les zones sémantiques demandées --&gt;
+
+</textarea>
+<div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice"></iframe></div>
+<div aria-live="polite" class="pg-out"></div>
+</div>
+<p>Complétez le code, cliquez sur « Exécuter et tester », puis vérifiez que tous les tests affichent ✔. Vous pouvez modifier le code autant de fois que nécessaire.</p>
+<details class="exo-hint"><summary>Indice</summary><p>Utilisez header, nav, main, article et footer. Chaque balise indique le rôle de sa zone.</p></details>
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;header&gt;&lt;h1&gt;Mon site&lt;/h1&gt;&lt;/header&gt;
+&lt;nav&gt;&lt;a href="#accueil"&gt;Accueil&lt;/a&gt;&lt;/nav&gt;
+&lt;main id="accueil"&gt;&lt;article&gt;&lt;h2&gt;Bienvenue&lt;/h2&gt;&lt;p&gt;Mon premier article.&lt;/p&gt;&lt;/article&gt;&lt;/main&gt;
+&lt;footer&gt;© 2026 Mon site&lt;/footer&gt;</code></pre></div></details>
+</div>
+<h2 id="mini-projet">Mini-projet fil rouge · étape 7/10 : Structurer la page</h2>
+<div class="callout projet"><strong>La fiche de votre jeu</strong><p>Votre fiche contient beaucoup d'éléments : rangez-les dans les grandes zones de HTML5.</p><ol class="projet-steps"><li>Placez le <code>&lt;h1&gt;</code> dans un <code>&lt;header&gt;</code>, avec un <code>&lt;nav&gt;</code> qui contient les liens vers <code>index.html</code> et <code>credits.html</code>.</li><li>Regroupez les parties dans un seul <code>&lt;main&gt;</code>, chacune dans une <code>&lt;section&gt;</code> avec son <code>&lt;h2&gt;</code>.</li><li>Déplacez le paragraphe « © » dans un <code>&lt;footer&gt;</code>.</li><li>Faites la même structure dans <code>credits.html</code>.</li></ol><p class="projet-ok"><strong>C'est réussi si :</strong></p><ul class="err-list"><li>il n'y a qu'un <code>&lt;main&gt;</code> par page ;</li><li>chaque section commence par un titre ;</li><li>le menu est identique sur les deux pages.</li></ul><details class="projet-sol"><summary>Voir une solution possible</summary><div class="code-block"><div class="code-head"><span>squelette du &lt;body&gt;</span><span class="code-tag">solution</span></div><pre><code>&lt;header&gt;
+  &lt;h1&gt;Pong&lt;/h1&gt;
+  &lt;nav&gt;
+    &lt;ul&gt;
+      &lt;li&gt;&lt;a href="index.html"&gt;La fiche&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href="credits.html"&gt;Crédits&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/nav&gt;
+&lt;/header&gt;
+
+&lt;main&gt;
+  &lt;section&gt;
+    &lt;h2&gt;Présentation&lt;/h2&gt;
+    …
+  &lt;/section&gt;
+  &lt;section&gt;
+    &lt;h2&gt;Comment jouer&lt;/h2&gt;
+    …
+  &lt;/section&gt;
+  &lt;section&gt;
+    &lt;h2&gt;Commandes&lt;/h2&gt;
+    …
+  &lt;/section&gt;
+  &lt;section&gt;
+    &lt;h2&gt;Votre avis&lt;/h2&gt;
+    …
+  &lt;/section&gt;
+&lt;/main&gt;
+
+&lt;footer&gt;
+  &lt;p&gt;&amp;copy; 2026 Alex&lt;/p&gt;
+&lt;/footer&gt;</code></pre></div></details><p class="projet-next">L'étape suivante vous attend à la fin du chapitre 8.</p></div>
+<h2>Quiz de compréhension</h2><p>Validez les notions de ce chapitre : le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 10 : recommencez pour en voir d'autres.</p><div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Quel élément désigne la navigation ?</legend><button class="qz-opt" data-ok="0" type="button">main</button><button class="qz-opt" data-ok="1" type="button">nav</button><button class="qz-opt" data-ok="0" type="button">aside</button><button class="qz-opt" data-ok="0" type="button">footer</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>nav identifie une zone de navigation.</p></fieldset><fieldset class="qz-q"><legend>2. Quel élément représente le contenu principal ?</legend><button class="qz-opt" data-ok="1" type="button">main</button><button class="qz-opt" data-ok="0" type="button">header</button><button class="qz-opt" data-ok="0" type="button">section</button><button class="qz-opt" data-ok="0" type="button">small</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>main identifie le contenu principal.</p></fieldset><fieldset class="qz-q"><legend>3. Quel élément convient à un contenu autonome ?</legend><button class="qz-opt" data-ok="1" type="button">article</button><button class="qz-opt" data-ok="0" type="button">span</button><button class="qz-opt" data-ok="0" type="button">br</button><button class="qz-opt" data-ok="0" type="button">input</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>article représente un contenu autonome et cohérent.</p></fieldset><fieldset class="qz-q"><legend>4. Combien d'éléments &lt;main&gt; une page doit-elle contenir ?</legend><button class="qz-opt" data-ok="1" type="button">Un seul</button><button class="qz-opt" data-ok="0" type="button">Un par section</button><button class="qz-opt" data-ok="0" type="button">Autant que de titres h2</button><button class="qz-opt" data-ok="0" type="button">Aucun, c'est facultatif</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>&lt;main&gt; désigne le contenu principal, qui est unique.</p></fieldset><fieldset class="qz-q"><legend>5. Quel élément n'a aucun sens particulier et sert seulement à regrouper ?</legend><button class="qz-opt" data-ok="0" type="button">&lt;section&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;article&gt;</button><button class="qz-opt" data-ok="1" type="button">&lt;div&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;aside&gt;</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>&lt;div&gt; (bloc) et &lt;span&gt; (en ligne) n'ajoutent pas de sens ; on les utilise quand aucune balise sémantique ne convient.</p></fieldset><fieldset class="qz-q"><legend>6. Quel élément contient l'en-tête d'une page (logo, titre, menu) ?</legend><button class="qz-opt" data-ok="1" type="button">&lt;header&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;head&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;top&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;h1&gt;</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>&lt;header&gt; est visible dans la page ; &lt;head&gt; contient les informations pour le navigateur.</p></fieldset><fieldset class="qz-q"><legend>7. Quel élément convient à un encadré secondaire, comme une liste d'articles liés ?</legend><button class="qz-opt" data-ok="1" type="button">&lt;aside&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;main&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;article&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;nav&gt;</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>&lt;aside&gt; contient un contenu en marge du sujet principal.</p></fieldset><fieldset class="qz-q"><legend>8. Quelle balise sans sens particulier sert à styler un mot dans une phrase ?</legend><button class="qz-opt" data-ok="1" type="button">&lt;span&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;div&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;section&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;strong&gt;</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>&lt;span&gt; est en ligne et neutre ; &lt;div&gt; est un bloc neutre.</p></fieldset><fieldset class="qz-q"><legend>9. Pourquoi utiliser des balises sémantiques ?</legend><button class="qz-opt" data-ok="1" type="button">Pour que navigateurs, moteurs de recherche et lecteurs d'écran comprennent la structure</button><button class="qz-opt" data-ok="0" type="button">Pour que la page soit plus colorée</button><button class="qz-opt" data-ok="0" type="button">Pour remplacer le CSS</button><button class="qz-opt" data-ok="0" type="button">Pour charger la page plus vite</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Le sens des balises aide à naviguer et à indexer la page.</p></fieldset><fieldset class="qz-q"><legend>10. Quand utiliser &lt;section&gt; ?</legend><button class="qz-opt" data-ok="1" type="button">Pour une partie du contenu qui a son propre titre</button><button class="qz-opt" data-ok="0" type="button">Pour chaque paragraphe</button><button class="qz-opt" data-ok="0" type="button">À la place de chaque &lt;div&gt;</button><button class="qz-opt" data-ok="0" type="button">Uniquement dans &lt;footer&gt;</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Une section regroupe un thème et commence en général par un titre.</p></fieldset><p aria-live="polite" class="qz-score" hidden="" role="status"></p><button class="qz-retry" hidden="" type="button">Recommencer le quiz</button></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="06-formulaires.html">← Chapitre 6</a><a class="btn btn-primary" href="08-projet-final.html">Chapitre 8 →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer="" src="../../../js/course-progress-v23.js"></script>
+<script defer="" src="../../../js/activity-sync.js"></script>
+<script defer="" src="../../../js/learning-activities-entry-v24.js"></script>
+<script defer="" src="../../../js/nav-auth.js"></script>
+</body>
+</html>

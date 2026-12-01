@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 1 — Qu'est-ce que le HTML5 ? Votre premier fichier · HTML5 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<script>window.SW_MODULE = 1; window.SW_MODULE_TITLE = "Premier fichier HTML5 et structure d’une page";</script>
+<link href="../live.css" rel="stylesheet"/>
+<link href="../playground.css" rel="stylesheet"/>
+<script defer="" src="../html-playground.js"></script>
+<script defer="" src="../quiz.js"></script><script defer="" src="../progress.js"></script><script defer="" src="../gate.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 1 sur 10 · 15 min</span><h1>Qu'est-ce que le HTML5 ? Votre premier fichier</h1><p class="section-subtitle">Premier fichier HTML5 et structure d'une page</p></div></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Comprendre à quoi sert le HTML</li><li>Créer et ouvrir un fichier <code>index.html</code></li><li>Connaître la structure minimale d'une page HTML5</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>.</p></div>
+<p>Une page web est un simple <strong>fichier texte</strong> que le navigateur (Chrome, Firefox, Safari, Edge) lit et transforme en page affichée. Le langage de ce fichier s'appelle le <strong>HTML</strong> (HyperText Markup Language, « langage de balises hypertexte »). <br/>Le <strong>HTML5</strong> est sa version actuelle, utilisée par tous les sites.</p>
+<p>Trois langages travaillent ensemble : le <strong>HTML</strong> décrit le contenu (titres, textes, images), le <strong>CSS</strong> règle l'apparence (couleurs, mise en page) et <strong>JavaScript</strong> ajoute de l'interaction. <br/>Dans ce cours, nous apprenons le HTML, avec une touche de CSS à la fin.</p>
+<h2>1. Préparer son espace de travail</h2>
+<ul class="plain"><li>Créez un dossier <code>mon-site/</code> sur votre ordinateur.</li><li>Installez un éditeur de texte, par exemple <strong>VS Code</strong> (gratuit). Le Bloc-notes fonctionne aussi, mais l'éditeur vous aidera.</li><li>Dans le dossier, créez un fichier nommé <code>index.html</code>. L'extension <code>.html</code> est indispensable.</li></ul>
+<h2>2. La structure minimale d'une page</h2>
+<p>Copiez ce code dans <code>index.html</code>, enregistrez, puis double-cliquez sur le fichier : il s'ouvre dans votre navigateur.</p>
+<div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">à essayer</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Ma première page&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Bonjour le monde !&lt;/h1&gt;
+    &lt;p&gt;Ceci est ma première page HTML5.&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Ma première page&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Bonjour le monde !&lt;/h1&gt;
+    &lt;p&gt;Ceci est ma première page HTML5.&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;' style="height:120px" title="Résultat de l'exemple"></iframe></div>
+<p>Chaque ligne a un rôle :</p>
+<ul class="plain"><li><code>&lt;!DOCTYPE html&gt;</code> annonce au navigateur qu'il s'agit d'une page HTML5. Elle se place toujours en première ligne.</li><li><code>&lt;html lang="fr"&gt;</code> entoure toute la page ; <code>lang="fr"</code> indique qu'elle est en français (utile pour les lecteurs d'écran et les moteurs de recherche).</li><li><code>&lt;head&gt;</code> contient les informations <em>sur</em> la page, qui ne s'affichent pas dans la fenêtre.</li><li><code>&lt;meta charset="UTF-8"&gt;</code> permet d'afficher correctement les accents et les caractères spéciaux.</li><li><code>&lt;meta name="viewport" ...&gt;</code> adapte la page aux écrans de téléphone.</li><li><code>&lt;title&gt;</code> est le titre affiché dans l'onglet du navigateur.</li><li><code>&lt;body&gt;</code> contient tout ce qui s'affiche dans la fenêtre.</li></ul>
+<h2>3. Balises, attributs et éléments</h2>
+<p>Le HTML se compose de <strong>balises</strong> entre chevrons. <br/>La plupart vont par paire : une balise <em>ouvrante</em> <code>&lt;p&gt;</code> et une balise <em>fermante</em> <code>&lt;/p&gt;.</code> <br/>Ce qui se trouve entre les deux, avec les balises, forme un <strong>élément</strong>.</p>
+<p>Une balise peut recevoir des <strong>attributs</strong> qui précisent son comportement, toujours sous la forme <code>nom="valeur"</code>, comme <code>lang="fr"</code> ou <code>charset="UTF-8"</code>. <br/>Certaines balises n'ont pas de fermeture, comme <code>&lt;meta&gt;</code>, <code>&lt;img&gt;</code> ou <code>&lt;br&gt;</code> : on les appelle des <strong>éléments vides</strong>.</p>
+<div class="callout"><strong>À savoir.</strong> L'<strong>indentation</strong> (les retraits en début de ligne) n'est pas obligatoire, mais elle rend le code lisible : décalez chaque élément contenu dans un autre de deux espaces.</div>
+<div class="callout check"><strong>Ce que vous devez voir.</strong> <br/>Dans votre navigateur, l'onglet affiche « Ma première page », avec un grand titre « Bonjour le monde ! » suivi d'un paragraphe.</div>
+<div class="callout exercise"><strong>À vous de jouer.</strong> Changez le texte du <code>&lt;title&gt;</code> et celui du <code>&lt;h1&gt;</code>, enregistrez, puis rechargez la page avec la touche F5. Que remarquez-vous dans l'onglet ?</div>
+<h2>4. Regarder le code d'une page : l'inspecteur</h2>
+<p>Tous les navigateurs savent montrer le HTML d'une page, la vôtre comme celle de n'importe quel site. C'est l'outil que vous utiliserez le plus souvent pour comprendre une page et trouver une erreur.</p>
+<ul class="plain"><li><strong>Afficher le code source</strong> : <kbd>Ctrl</kbd> + <kbd>U</kbd> (<kbd>Cmd</kbd> + <kbd>Option</kbd> + <kbd>U</kbd> sur Mac) ouvre le fichier HTML tel que le serveur l'a envoyé.</li><li><strong>Ouvrir l'inspecteur</strong> : touche <kbd>F12</kbd>, ou clic droit sur un élément de la page, puis <em>Inspecter</em>. L'onglet <strong>Éléments</strong> (<em>Inspecteur</em> dans Firefox) affiche l'arbre des balises : survolez une ligne, l'élément correspondant s'éclaire dans la page.</li><li><strong>Modifier pour essayer</strong> : double-cliquez sur un texte ou un attribut dans l'inspecteur pour le changer. La page se met à jour aussitôt.</li><li><strong>Lire les erreurs</strong> : l'onglet <strong>Console</strong> affiche en rouge les problèmes rencontrés, par exemple une image introuvable.</li></ul>
+<div class="callout"><strong>À savoir.</strong> Les changements faits dans l'inspecteur ne sont pas enregistrés : ils disparaissent quand vous rechargez la page. Pour corriger pour de bon, modifiez votre fichier dans l'éditeur. Sur Safari, activez d'abord <em>Réglages &gt; Avancés &gt; Afficher les fonctionnalités pour les développeurs web</em>.</div>
+<div class="callout exercise"><strong>À vous de jouer.</strong> Ouvrez votre <code>index.html</code>, appuyez sur <kbd>F12</kbd> et retrouvez votre <code>&lt;h1&gt;</code> dans l'arbre. Double-cliquez sur son texte et remplacez-le : la page change, mais votre fichier non. Rechargez avec <kbd>F5</kbd> pour vérifier.</div>
+<div class="callout errors"><strong>Erreurs fréquentes</strong><ul class="err-list"><li>Le fichier est enregistré en <code>index.html.txt</code> : affichez les extensions des fichiers dans votre explorateur et vérifiez que le nom se termine bien par <code>.html</code>.</li><li>Une balise n'est pas fermée, ou les balises se croisent (<code>&lt;p&gt;&lt;strong&gt;…&lt;/p&gt;&lt;/strong&gt;</code>) : fermez toujours en premier la dernière balise ouverte.</li><li>Les accents s'affichent mal (« Ã© » au lieu de « é ») : la ligne <code>&lt;meta charset="UTF-8"&gt;</code> manque, ou le fichier n'est pas enregistré en UTF-8.</li><li>Rien ne change à l'écran : le fichier n'a pas été enregistré (Ctrl+S), ou la page n'a pas été rechargée (F5).</li></ul></div>
+<section class="progressive-deepening"><h2>Approfondissement progressif</h2><p>Une page HTML se lit comme un arbre : le document contient html, qui sépare les métadonnées (head) du contenu visible (body). Avant d’ajouter des éléments, vérifiez toujours que vous savez dans quelle partie ils doivent se trouver.</p><h3>Lire la structure avant de coder</h3><ol class="plain"><li><strong>Repérer les zones. </strong>Placez dans head les informations sur le document (titre, encodage, affichage mobile). Placez dans body les titres, paragraphes, images et liens que le visiteur doit voir.</li><li><strong>Respecter l’imbrication. </strong>Une balise ouverte à l’intérieur d’une autre doit être fermée avant sa balise parente. Indentez le code pour rendre cette structure visible.</li><li><strong>Tester une modification à la fois. </strong>Changez le title, rechargez, puis changez le h1. Cette petite expérience montre la différence entre le nom de l’onglet et le titre affiché dans la page.</li></ol><div class="code-block"><div class="code-head"><span>Exemple guidé</span><span class="code-tag">à adapter</span></div><pre><code>&lt;!doctype html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Fiche de jeu&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Mon jeu préféré&lt;/h1&gt;
+  &lt;p&gt;Une courte présentation.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div><div class="callout exercise"><strong>Défi progressif. </strong>Ajoutez un deuxième paragraphe dans body, puis vérifiez dans l’inspecteur qu’il est bien placé comme enfant de body et non dans head.</div><div class="callout errors"><strong>Point de vigilance. </strong>Ne confondez pas title (titre de l’onglet) et h1 (titre principal visible). Un document peut s’afficher même s’il contient des erreurs : l’absence d’erreur visuelle ne garantit pas un HTML bien structuré.</div></section><h2>Exercice pratique exécutable</h2>
+<div class="exo">
+<p class="exo-title">Construire la structure minimale d’une page</p>
+<p>Complétez le document HTML pour obtenir une page valide : déclaration HTML5, langue française, titre d’onglet et contenu visible.</p>
+<div class="hp" data-checks='[{"selector":"html[lang=\"fr\"]","label":"La langue française est déclarée"},{"selector":"head &gt; title","label":"Le titre de l’onglet existe"},{"selector":"body &gt; h1","label":"Le titre principal est présent"},{"selector":"body &gt; p","label":"Le paragraphe visible est présent"}]'>
+<div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;!-- Ajoutez un élément title --&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;!-- Ajoutez un h1 et un paragraphe --&gt;
+&lt;/body&gt;
+&lt;/html&gt;</textarea>
+<div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice"></iframe></div>
+<div aria-live="polite" class="pg-out"></div>
+</div>
+<p>Complétez le code, cliquez sur « Exécuter et tester », puis vérifiez que tous les tests affichent ✔. Vous pouvez modifier le code autant de fois que nécessaire.</p>
+<details class="exo-hint"><summary>Indice</summary><p>Ajoutez <code>&lt;title&gt;Ma première page&lt;/title&gt;</code> dans head, puis un h1 et un p dans body.</p></details>
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Ma première page&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Bonjour le monde !&lt;/h1&gt;
+  &lt;p&gt;Ma première page HTML5.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div></details>
+</div>
+<h2 id="mini-projet">Mini-projet fil rouge · étape 1/10 : Créer la fiche</h2>
+<div class="callout projet"><strong>La fiche de votre jeu</strong><p>Tout au long du cours, vous allez construire la page de présentation d'un jeu que vous aimez (dans les solutions : Pong). Chaque chapitre y ajoute une étape.</p><ol class="projet-steps"><li>Créez un dossier <code>fiche-jeu</code>, puis un fichier <code>index.html</code> à l'intérieur.</li><li>Écrivez la structure minimale d'une page HTML5, en français et en UTF-8.</li><li>Donnez à l'onglet le titre « Fiche : » suivi du nom du jeu.</li><li>Dans le <code>&lt;body&gt;</code>, ajoutez un <code>&lt;h1&gt;</code> avec le nom du jeu et un paragraphe d'une phrase.</li><li>Ouvrez la page, puis l'inspecteur (F12) : retrouvez votre <code>&lt;h1&gt;</code> dans l'arbre des balises.</li></ol><p class="projet-ok"><strong>C'est réussi si :</strong></p><ul class="err-list"><li>le titre de l'onglet est correct ;</li><li>les accents s'affichent bien ;</li><li>l'inspecteur montre <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code> et <code>&lt;body&gt;</code>.</li></ul><details class="projet-sol"><summary>Voir une solution possible</summary><div class="code-block"><div class="code-head"><span>fiche-jeu/index.html</span><span class="code-tag">solution</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Fiche : Pong&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Pong&lt;/h1&gt;
+  &lt;p&gt;Le premier grand succès du jeu vidéo, sorti en 1972.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div></details><p class="projet-next">L'étape suivante vous attend à la fin du chapitre 2.</p></div>
+<h2>Quiz de compréhension</h2><p>Validez les notions de ce chapitre : le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 10 : recommencez pour en voir d'autres.</p><div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Quel est le rôle de &lt;!DOCTYPE html&gt; ?</legend><button class="qz-opt" data-ok="1" type="button">Déclarer un document HTML5</button><button class="qz-opt" data-ok="0" type="button">Créer le titre visible</button><button class="qz-opt" data-ok="0" type="button">Fermer le body</button><button class="qz-opt" data-ok="0" type="button">Charger une feuille CSS</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Cette déclaration indique au navigateur le type de document HTML5.</p></fieldset><fieldset class="qz-q"><legend>2. À quoi sert lang="fr" sur html ?</legend><button class="qz-opt" data-ok="0" type="button">À changer la police</button><button class="qz-opt" data-ok="1" type="button">À indiquer la langue du document</button><button class="qz-opt" data-ok="0" type="button">À créer un lien</button><button class="qz-opt" data-ok="0" type="button">À définir l’encodage</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>lang informe notamment les technologies d’assistance et les moteurs de recherche.</p></fieldset><fieldset class="qz-q"><legend>3. Où se place le contenu visible ?</legend><button class="qz-opt" data-ok="0" type="button">Dans head</button><button class="qz-opt" data-ok="0" type="button">Dans title</button><button class="qz-opt" data-ok="1" type="button">Dans body</button><button class="qz-opt" data-ok="0" type="button">Dans meta</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>body contient les éléments affichés dans la fenêtre du navigateur.</p></fieldset><fieldset class="qz-q"><legend>4. Vous voyez « Ã© » à la place de « é ». Que faut-il vérifier ?</legend><button class="qz-opt" data-ok="0" type="button">L'attribut lang="fr"</button><button class="qz-opt" data-ok="0" type="button">La balise &lt;title&gt;</button><button class="qz-opt" data-ok="1" type="button">&lt;meta charset="UTF-8"&gt; dans le head</button><button class="qz-opt" data-ok="0" type="button">La ligne &lt;!DOCTYPE html&gt;</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Sans encodage UTF-8 déclaré (et utilisé à l'enregistrement), les accents sont mal lus.</p></fieldset><fieldset class="qz-q"><legend>5. Que pensez-vous de ce code : &lt;p&gt;&lt;strong&gt;Salut&lt;/p&gt;&lt;/strong&gt; ?</legend><button class="qz-opt" data-ok="1" type="button">Les balises se croisent : il faut fermer strong avant p</button><button class="qz-opt" data-ok="0" type="button">Il est correct</button><button class="qz-opt" data-ok="0" type="button">strong ne peut pas être dans un paragraphe</button><button class="qz-opt" data-ok="0" type="button">Il manque un attribut à strong</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>La dernière balise ouverte se ferme en premier : &lt;p&gt;&lt;strong&gt;Salut&lt;/strong&gt;&lt;/p&gt;.</p></fieldset><fieldset class="qz-q"><legend>6. Quelle extension doit avoir le fichier d'une page web ?</legend><button class="qz-opt" data-ok="1" type="button">.html</button><button class="qz-opt" data-ok="0" type="button">.txt</button><button class="qz-opt" data-ok="0" type="button">.web</button><button class="qz-opt" data-ok="0" type="button">.doc</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Le navigateur reconnaît une page HTML grâce à l'extension .html.</p></fieldset><fieldset class="qz-q"><legend>7. Quelle balise donne le titre affiché dans l'onglet du navigateur ?</legend><button class="qz-opt" data-ok="1" type="button">&lt;title&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;h1&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;head&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;header&gt;</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>&lt;title&gt; se place dans &lt;head&gt; ; &lt;h1&gt; est le titre visible dans la page.</p></fieldset><fieldset class="qz-q"><legend>8. Dans &lt;a href="page.html"&gt;Suite&lt;/a&gt;, que désigne href ?</legend><button class="qz-opt" data-ok="1" type="button">Un attribut</button><button class="qz-opt" data-ok="0" type="button">Une balise</button><button class="qz-opt" data-ok="0" type="button">Un élément vide</button><button class="qz-opt" data-ok="0" type="button">Un commentaire</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>href est un attribut : une information ajoutée dans la balise ouvrante.</p></fieldset><fieldset class="qz-q"><legend>9. Quel logiciel faut-il pour écrire une page HTML ?</legend><button class="qz-opt" data-ok="1" type="button">Un simple éditeur de texte</button><button class="qz-opt" data-ok="0" type="button">Un traitement de texte comme Word</button><button class="qz-opt" data-ok="0" type="button">Un logiciel de dessin</button><button class="qz-opt" data-ok="0" type="button">Un compilateur payant</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Un éditeur de texte (VS Code, Notepad++…) enregistre du texte brut ; Word ajoute sa propre mise en forme.</p></fieldset><fieldset class="qz-q"><legend>10. Quelle balise n'a pas de balise fermante ?</legend><button class="qz-opt" data-ok="1" type="button">&lt;meta&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;p&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;title&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;body&gt;</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>&lt;meta&gt; est un élément vide : il ne contient rien, il porte seulement des attributs.</p></fieldset><p aria-live="polite" class="qz-score" hidden="" role="status"></p><button class="qz-retry" hidden="" type="button">Recommencer le quiz</button></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="../index.html">← Sommaire</a><a class="btn btn-primary" href="02-titres-et-textes.html">Chapitre 2 →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer="" src="../../../js/course-progress-v23.js"></script>
+<script defer="" src="../../../js/activity-sync.js"></script>
+<!--script src="../../../js/learning-activities-entry-v24.js" defer></script-->
+<script defer="" src="../../../js/nav-auth.js"></script>
+</body>
+</html>

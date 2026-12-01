@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 10 — Premiers pas avec canvas : votre première animation · HTML5 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<script>window.SW_MODULE = 4; window.SW_MODULE_TITLE = "Projet final, mise en ligne et premiers pas vers le jeu";</script>
+<link href="../live.css" rel="stylesheet"/>
+<link href="../playground.css" rel="stylesheet"/>
+<script defer="" src="../html-playground.js"></script>
+<script defer="" src="../quiz.js"></script><script defer="" src="../progress.js"></script><script defer="" src="../gate.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 10 sur 10 · 25 min</span><h1>Premiers pas avec <code>canvas</code> : votre première animation</h1><p class="section-subtitle">Projet final, mise en ligne et premiers pas vers le jeu</p></div></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Insérer une zone de dessin avec <code>&lt;canvas&gt;</code></li><li>Dessiner des rectangles avec quelques lignes de JavaScript</li><li>Animer un objet avec <code>requestAnimationFrame</code>, comme dans un jeu</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>.</p></div>
+<p>Les pages que vous avez écrites jusqu'ici sont faites de textes, d'images et de formulaires. HTML5 apporte aussi une balise faite pour dessiner pixel par pixel : <code>&lt;canvas&gt;</code>. C'est elle qui affiche les jeux des cours <em>Pong</em> et <em>Tetris</em>. Dans ce chapitre, vous allez y dessiner une petite scène, puis la faire bouger avec quelques lignes de JavaScript.</p>
+<h2>1. La balise canvas</h2>
+<p><code>&lt;canvas&gt;</code> réserve dans la page une zone de dessin vide, comme une toile. Trois attributs suffisent :</p>
+<ul class="plain"><li><code>id</code> : un identifiant, pour que le JavaScript retrouve la toile.</li><li><code>width</code> et <code>height</code> : la taille de la toile, en pixels. Donnez-les en attributs HTML : une taille fixée seulement en CSS étirerait le dessin et le rendrait flou.</li><li>Le texte placé entre <code>&lt;canvas&gt;</code> et <code>&lt;/canvas&gt;</code> est un <strong>contenu de repli</strong>, affiché seulement si le navigateur ne sait pas dessiner.</li></ul>
+<h2>2. Dessiner avec quelques lignes de JavaScript</h2>
+<p>Une balise <code>&lt;script&gt;</code> contient du JavaScript, le langage qui rend les pages actives. Placez-la <strong>après</strong> le canvas, juste avant <code>&lt;/body&gt;</code> : le script doit trouver la toile déjà présente dans la page.</p>
+<div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">à essayer</span></div><pre><code>&lt;canvas id="jeu" width="320" height="160"&gt;
+  Votre navigateur ne sait pas afficher le canvas.
+&lt;/canvas&gt;
+
+&lt;script&gt;
+  const canvas = document.getElementById('jeu');
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#0f1312';          // fond
+  ctx.fillRect(0, 0, 320, 160);
+
+  ctx.fillStyle = '#36c48d';          // sol
+  ctx.fillRect(0, 140, 320, 20);
+
+  ctx.fillStyle = '#f0bb5a';          // le héros : un carré de 24 × 24
+  ctx.fillRect(40, 116, 24, 24);
+&lt;/script&gt;</code></pre></div>
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{margin:12px;background:#fff}canvas{border:1px solid #ccd}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;canvas id=&quot;jeu&quot; width=&quot;320&quot; height=&quot;160&quot;&gt;
+  Votre navigateur ne sait pas afficher le canvas.
+&lt;/canvas&gt;
+
+&lt;script&gt;
+  const canvas = document.getElementById('jeu');
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#0f1312';          // fond
+  ctx.fillRect(0, 0, 320, 160);
+
+  ctx.fillStyle = '#36c48d';          // sol
+  ctx.fillRect(0, 140, 320, 20);
+
+  ctx.fillStyle = '#f0bb5a';          // le héros : un carré de 24 × 24
+  ctx.fillRect(40, 116, 24, 24);
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;" style="height:210px" title="Résultat de l'exemple"></iframe></div>
+<ul class="plain"><li><code>getContext('2d')</code> donne le « pinceau » qui dessine en deux dimensions.</li><li><code>fillStyle</code> choisit la couleur ; <code>fillRect(x, y, largeur, hauteur)</code> peint un rectangle.</li><li>L'origine <code>(0, 0)</code> est le <strong>coin en haut à gauche</strong>. L'axe <code>x</code> va vers la droite et l'axe <code>y</code> vers le <strong>bas</strong> : le sol, en <code>y = 140</code>, est donc en bas de la toile.</li></ul>
+<h2>3. Faire bouger le carré</h2>
+<p>Une animation, c'est une suite d'images affichées très vite. À chaque image, on <strong>met à jour</strong> la position du carré, on <strong>efface</strong> la toile, puis on <strong>redessine</strong> la scène. La fonction <code>requestAnimationFrame</code> demande au navigateur de rappeler notre fonction à l'image suivante, environ 60 fois par seconde.</p>
+<div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">à essayer</span></div><pre><code>&lt;canvas id="jeu" width="320" height="160"&gt;&lt;/canvas&gt;
+
+&lt;script&gt;
+  const canvas = document.getElementById('jeu');
+  const ctx = canvas.getContext('2d');
+
+  let x = 40;          // position horizontale du carré
+  let vitesse = 2;     // pixels parcourus à chaque image
+
+  function boucle() {
+    // 1. Mettre à jour : on déplace le carré, et on le fait rebondir sur les bords
+    x = x + vitesse;
+    if (x &lt; 0 || x + 24 &gt; canvas.width) {
+      vitesse = -vitesse;
+    }
+
+    // 2. Dessiner : on efface tout, puis on redessine la scène
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#36c48d';
+    ctx.fillRect(0, 140, canvas.width, 20);
+    ctx.fillStyle = '#f0bb5a';
+    ctx.fillRect(x, 116, 24, 24);
+
+    // 3. Recommencer à la prochaine image (environ 60 fois par seconde)
+    requestAnimationFrame(boucle);
+  }
+
+  boucle();
+&lt;/script&gt;</code></pre></div>
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{margin:12px;background:#fff}canvas{border:1px solid #ccd;background:#0f1312}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;canvas id=&quot;jeu&quot; width=&quot;320&quot; height=&quot;160&quot;&gt;&lt;/canvas&gt;
+
+&lt;script&gt;
+  const canvas = document.getElementById('jeu');
+  const ctx = canvas.getContext('2d');
+
+  let x = 40;          // position horizontale du carré
+  let vitesse = 2;     // pixels parcourus à chaque image
+
+  function boucle() {
+    // 1. Mettre à jour : on déplace le carré, et on le fait rebondir sur les bords
+    x = x + vitesse;
+    if (x &lt; 0 || x + 24 &gt; canvas.width) {
+      vitesse = -vitesse;
+    }
+
+    // 2. Dessiner : on efface tout, puis on redessine la scène
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#36c48d';
+    ctx.fillRect(0, 140, canvas.width, 20);
+    ctx.fillStyle = '#f0bb5a';
+    ctx.fillRect(x, 116, 24, 24);
+
+    // 3. Recommencer à la prochaine image (environ 60 fois par seconde)
+    requestAnimationFrame(boucle);
+  }
+
+  boucle();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;" style="height:210px" title="Résultat de l'exemple"></iframe></div>
+<div class="callout check"><strong>Ce que vous devez voir.</strong> Le carré orange glisse de gauche à droite sur le sol vert, rebondit sur le bord, repart dans l'autre sens, et ainsi de suite sans s'arrêter.</div>
+<div class="callout exercise"><strong>À vous de jouer.</strong> Changez la valeur de <code>vitesse</code> pour accélérer le carré, puis sa couleur. Pour aller plus loin : ajoutez une variable <code>y</code> et une seconde vitesse pour qu'il rebondisse aussi en haut et en bas.</div>
+<h2>4. Diriger le carré au clavier</h2>
+<p>Dans un jeu, c'est le joueur qui décide. Le navigateur prévient le script à chaque touche : l'événement <code>keydown</code> quand une touche s'enfonce, <code>keyup</code> quand elle se relâche. On s'y abonne avec <code>addEventListener</code>, et <code>e.key</code> donne le nom de la touche (<code>'ArrowLeft'</code>, <code>'ArrowRight'</code>, <code>' '</code> pour la barre d'espace…).</p>
+<p>Plutôt que de déplacer le carré au moment de l'appui, on <strong>note</strong> les touches enfoncées dans un objet <code>touches</code>, et c'est la boucle qui s'en sert à chaque image. Le mouvement reste ainsi régulier, même si l'on garde le doigt sur la touche.</p>
+<div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">à essayer</span></div><pre><code>&lt;canvas id="jeu" width="320" height="160"&gt;&lt;/canvas&gt;
+&lt;p&gt;Cliquez dans ce cadre, puis maintenez les flèches ← et →.&lt;/p&gt;
+
+&lt;script&gt;
+  const canvas = document.getElementById('jeu');
+  const ctx = canvas.getContext('2d');
+
+  let x = 40;
+  const touches = {};   // les touches enfoncées en ce moment
+
+  window.addEventListener('keydown', function (e) {
+    touches[e.key] = true;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();   // la page ne défile pas avec les flèches
+    }
+  });
+  window.addEventListener('keyup', function (e) {
+    touches[e.key] = false;
+  });
+
+  function boucle() {
+    // 1. Mettre à jour selon les touches
+    if (touches['ArrowLeft'])  x = x - 3;
+    if (touches['ArrowRight']) x = x + 3;
+    if (x &lt; 0) x = 0;                                  // bord gauche
+    if (x + 24 &gt; canvas.width) x = canvas.width - 24;  // bord droit
+
+    // 2. Dessiner
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#36c48d';
+    ctx.fillRect(0, 140, canvas.width, 20);
+    ctx.fillStyle = '#f0bb5a';
+    ctx.fillRect(x, 116, 24, 24);
+
+    // 3. Recommencer
+    requestAnimationFrame(boucle);
+  }
+
+  boucle();
+&lt;/script&gt;</code></pre></div>
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{margin:12px;background:#fff;font-family:Arial,sans-serif}canvas{border:1px solid #ccd;background:#0f1312}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;canvas id=&quot;jeu&quot; width=&quot;320&quot; height=&quot;160&quot;&gt;&lt;/canvas&gt;
+&lt;p&gt;Cliquez dans ce cadre, puis maintenez les flèches ← et →.&lt;/p&gt;
+
+&lt;script&gt;
+  const canvas = document.getElementById('jeu');
+  const ctx = canvas.getContext('2d');
+
+  let x = 40;
+  const touches = {};   // les touches enfoncées en ce moment
+
+  window.addEventListener('keydown', function (e) {
+    touches[e.key] = true;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();   // la page ne défile pas avec les flèches
+    }
+  });
+  window.addEventListener('keyup', function (e) {
+    touches[e.key] = false;
+  });
+
+  function boucle() {
+    // 1. Mettre à jour selon les touches
+    if (touches['ArrowLeft'])  x = x - 3;
+    if (touches['ArrowRight']) x = x + 3;
+    if (x &lt; 0) x = 0;                                  // bord gauche
+    if (x + 24 &gt; canvas.width) x = canvas.width - 24;  // bord droit
+
+    // 2. Dessiner
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#36c48d';
+    ctx.fillRect(0, 140, canvas.width, 20);
+    ctx.fillStyle = '#f0bb5a';
+    ctx.fillRect(x, 116, 24, 24);
+
+    // 3. Recommencer
+    requestAnimationFrame(boucle);
+  }
+
+  boucle();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" style="height:240px" title="Résultat de l'exemple"></iframe></div>
+<div class="callout check"><strong>Ce que vous devez voir.</strong> Après un clic dans le cadre, le carré avance tant que vous maintenez une flèche, et s'arrête aux deux bords de la toile.</div>
+<div class="callout exercise"><strong>À vous de jouer.</strong> Faites sauter le carré avec la barre d'espace : ajoutez une variable <code>y</code> (116 au départ), diminuez-la quand <code>touches[' ']</code> est vrai, et faites-la redescendre jusqu'au sol quand la touche est relâchée.</div>
+<h2>5. Et ensuite ?</h2>
+<p>Ce que vous venez d'écrire est le cœur de <strong>tous les jeux vidéo</strong> : une boucle qui met à jour le monde, puis le dessine, des dizaines de fois par seconde. Vous avez même ajouté les commandes du joueur : il ne manque plus que les collisions et le score.</p>
+<ul class="plain"><li><a href="../../tetris-html5-css-js/index.html">Créer un Tetris en HTML5, CSS et JavaScript</a> (débutant) : un prologue reprend les bases de JavaScript, puis vous construisez le jeu pas à pas.</li><li><a href="../../pong-en-profondeur/index.html">Pong en profondeur</a> (intermédiaire) : raquettes, balle, physique et intelligence artificielle sur ce même canvas.</li></ul>
+<div class="callout errors"><strong>Erreurs fréquentes</strong><ul class="err-list"><li>Fixer la taille du canvas seulement en CSS : le dessin est étiré et flou. Donnez <code>width</code> et <code>height</code> à la balise.</li><li>Écrire <code>getContext('2D')</code> avec une majuscule : le résultat est <code>null</code>. La valeur attendue est <code>'2d'</code>.</li><li>Oublier <code>clearRect</code> dans la boucle : le carré laisse une traînée derrière lui.</li><li>Placer le script avant la balise canvas : <code>getElementById</code> renvoie <code>null</code>. La console (F12) affiche alors une erreur en rouge.</li></ul></div>
+<section class="progressive-deepening"><h2>Approfondissement progressif</h2><p>Canvas fournit une surface de dessin en pixels. HTML crée cette surface ; JavaScript récupère son contexte 2D et dessine à l’intérieur. C’est une première étape vers les jeux, mais le canvas ne remplace pas la structure HTML de l’interface.</p><h3>Comprendre le cycle de dessin d’un canvas</h3><ol class="plain"><li><strong>Définir la résolution. </strong>Les attributs width et height définissent la taille interne du canvas. Les dimensions CSS changent sa taille affichée et peuvent étirer le dessin si les proportions ne correspondent pas.</li><li><strong>Récupérer le contexte 2D. </strong>Appelez getContext("2d") après avoir récupéré l’élément. Le contexte expose les méthodes de dessin comme fillRect, clearRect et beginPath.</li><li><strong>Animer avec requestAnimationFrame. </strong>Une animation suit généralement trois étapes : mettre à jour l’état, effacer l’image précédente, dessiner la nouvelle image. requestAnimationFrame demande au navigateur de planifier le prochain affichage.</li><li><strong>Prévoir les commandes et le repli. </strong>Écoutez les événements clavier sans bloquer les touches utilisées par le navigateur inutilement. Gardez un texte de repli dans canvas et fournissez des commandes ou informations accessibles hors du dessin.</li></ol><div class="code-block"><div class="code-head"><span>Exemple guidé</span><span class="code-tag">à adapter</span></div><pre><code>&lt;canvas id="jeu" width="320" height="160"&gt;
+  Votre navigateur ne prend pas en charge canvas.
+&lt;/canvas&gt;
+&lt;script&gt;
+  const canvas = document.querySelector("#jeu");
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#2878d0";
+  ctx.fillRect(20, 20, 40, 40);
+&lt;/script&gt;</code></pre></div><div class="callout exercise"><strong>Défi progressif. </strong>Modifiez les coordonnées et la taille du rectangle. Ensuite, dessinez un second rectangle d’une autre couleur sans effacer le premier.</div><div class="callout errors"><strong>Point de vigilance. </strong>Le contenu dessiné dans canvas n’est pas automatiquement compréhensible par un lecteur d’écran. Pour un vrai jeu, prévoyez aussi des commandes, un état de jeu et des informations accessibles dans le DOM.</div></section><h2>Exercice pratique exécutable</h2>
+<div class="exo">
+<p class="exo-title">Afficher votre première animation</p>
+<p>Le script qui anime le carré est déjà écrit, mais il lui manque sa toile. Ajoutez la balise <code>canvas</code> pour que l'animation apparaisse dans l'aperçu.</p><p class="muted-note">Dans cet atelier, votre JavaScript est exécuté dans un cadre isolé du reste du site.</p>
+<div class="hp" data-checks='[{"selector": "canvas#jeu", "label": "Une balise canvas d’identifiant jeu est présente"}, {"selector": "canvas#jeu[width=\"320\"][height=\"160\"]", "label": "Le canvas mesure 320 × 160 pixels (attributs width et height)"}, {"selector": "canvas#jeu:not(:empty)", "label": "Le canvas contient un texte de repli"}, {"selector": "canvas#jeu ~ script", "label": "Le script est placé après le canvas"}]'>
+<div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Mon premier canvas&lt;/title&gt;
+  &lt;style&gt;canvas { background: #0f1312; border: 1px solid #ccd; }&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Ma première animation&lt;/h1&gt;
+
+  &lt;!-- Ajoutez ici une balise canvas d'identifiant "jeu", de 320 × 160 pixels,
+       avec un petit texte de repli entre ses balises --&gt;
+
+
+  &lt;script&gt;
+    const canvas = document.getElementById('jeu');
+    if (!canvas) {
+      document.body.append('⚠ Aucune toile trouvée : ajoutez la balise canvas.');
+    } else {
+      const ctx = canvas.getContext('2d');
+      let x = 40, vitesse = 2;
+      function boucle() {
+        x = x + vitesse;
+        if (x &lt; 0 || x + 24 &gt; canvas.width) vitesse = -vitesse;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#f0bb5a';
+        ctx.fillRect(x, 116, 24, 24);
+        requestAnimationFrame(boucle);
+      }
+      boucle();
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</textarea>
+<div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="allow-scripts" title="Aperçu HTML de l’exercice"></iframe></div>
+<div aria-live="polite" class="pg-out"></div>
+</div>
+<p>Complétez le code, cliquez sur « Exécuter et tester », puis vérifiez que tous les tests affichent ✔. Vous pouvez modifier le code autant de fois que nécessaire.</p>
+<details class="exo-hint"><summary>Indice</summary><p>Écrivez <code>&lt;canvas id="jeu" width="320" height="160"&gt;</code>, un court texte, puis <code>&lt;/canvas&gt;</code>, à l'endroit indiqué par le commentaire, avant la balise <code>script</code>.</p></details>
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;canvas id="jeu" width="320" height="160"&gt;
+  Votre navigateur ne sait pas afficher le canvas.
+&lt;/canvas&gt;</code></pre></div></details>
+</div>
+<h2 id="mini-projet">Mini-projet fil rouge · étape 10/10 : Rendre la fiche jouable</h2>
+<div class="callout projet"><strong>La fiche de votre jeu</strong><p>Dernière étape : une raquette que le visiteur déplace au clavier, comme dans Pong.</p><ol class="projet-steps"><li>Ajoutez une section « Essayer » avec un <code>&lt;canvas&gt;</code> de 320 × 180.</li><li>Dessinez une raquette (un rectangle) sur le bord gauche.</li><li>Faites-la monter et descendre avec les flèches Haut et Bas, sans sortir du canvas.</li><li>Empêchez les flèches de faire défiler la page quand on joue.</li></ol><p class="projet-ok"><strong>C'est réussi si :</strong></p><ul class="err-list"><li>la raquette bouge sans laisser de traînée ;</li><li>elle s'arrête aux bords ;</li><li>la console (F12) n'affiche aucune erreur.</li></ul><details class="projet-sol"><summary>Voir une solution possible</summary><div class="code-block"><div class="code-head"><span>extrait de index.html</span><span class="code-tag">solution</span></div><pre><code>&lt;section&gt;
+  &lt;h2&gt;Essayer&lt;/h2&gt;
+  &lt;canvas id="jeu" width="320" height="180" tabindex="0"
+          style="background:#000"&gt;&lt;/canvas&gt;
+  &lt;p&gt;Cliquez sur le cadre, puis utilisez les flèches Haut et Bas.&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;script&gt;
+  const canvas = document.getElementById('jeu');
+  const ctx = canvas.getContext('2d');
+  const raquette = { x: 10, y: 65, largeur: 8, hauteur: 50, vitesse: 4 };
+  const touches = {};
+
+  canvas.addEventListener('keydown', (e) =&gt; {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      touches[e.key] = true;
+      e.preventDefault();
+    }
+  });
+  canvas.addEventListener('keyup', (e) =&gt; { touches[e.key] = false; });
+
+  function boucle() {
+    if (touches.ArrowUp) raquette.y -= raquette.vitesse;
+    if (touches.ArrowDown) raquette.y += raquette.vitesse;
+    raquette.y = Math.max(0, Math.min(canvas.height - raquette.hauteur, raquette.y));
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'white';
+    ctx.fillRect(raquette.x, raquette.y, raquette.largeur, raquette.hauteur);
+    requestAnimationFrame(boucle);
+  }
+  boucle();
+&lt;/script&gt;</code></pre></div></details><p class="projet-next">Bravo : votre fiche est terminée, publiée et jouable. Le cours Pong vous apprendra à en faire un vrai jeu.</p></div>
+<h2>Quiz de compréhension</h2><p>Validez les notions de ce chapitre : le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 10 : recommencez pour en voir d'autres.</p><div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Comment fixer la taille de dessin d'un canvas ?</legend><button class="qz-opt" data-ok="1" type="button">Avec les attributs width et height</button><button class="qz-opt" data-ok="0" type="button">Avec la balise size</button><button class="qz-opt" data-ok="0" type="button">Uniquement en CSS</button><button class="qz-opt" data-ok="0" type="button">Avec l'attribut src</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Les attributs width et height définissent la taille réelle de la toile, en pixels. Une taille fixée seulement en CSS étire le dessin.</p></fieldset><fieldset class="qz-q"><legend>2. Où se trouve le point (0, 0) d'un canvas ?</legend><button class="qz-opt" data-ok="0" type="button">Au centre</button><button class="qz-opt" data-ok="0" type="button">En bas à gauche</button><button class="qz-opt" data-ok="1" type="button">En haut à gauche</button><button class="qz-opt" data-ok="0" type="button">En bas à droite</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>L'origine est en haut à gauche ; y augmente vers le bas.</p></fieldset><fieldset class="qz-q"><legend>3. Pourquoi placer le script après la balise canvas ?</legend><button class="qz-opt" data-ok="0" type="button">Pour que la page charge plus vite</button><button class="qz-opt" data-ok="1" type="button">Pour que le script trouve la toile déjà présente</button><button class="qz-opt" data-ok="0" type="button">C'est obligatoire en HTML5</button><button class="qz-opt" data-ok="0" type="button">Pour cacher le script</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Le navigateur lit la page de haut en bas : si le script passait avant, getElementById ne trouverait pas encore le canvas.</p></fieldset><fieldset class="qz-q"><legend>4. Que fait requestAnimationFrame(boucle) ?</legend><button class="qz-opt" data-ok="0" type="button">Elle arrête l'animation</button><button class="qz-opt" data-ok="1" type="button">Elle rappelle boucle à l'image suivante</button><button class="qz-opt" data-ok="0" type="button">Elle efface le canvas</button><button class="qz-opt" data-ok="0" type="button">Elle dessine un rectangle</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Elle demande au navigateur d'exécuter boucle juste avant d'afficher l'image suivante, environ 60 fois par seconde.</p></fieldset><fieldset class="qz-q"><legend>5. Pourquoi un carré qui bouge laisse-t-il une traînée derrière lui ?</legend><button class="qz-opt" data-ok="0" type="button">requestAnimationFrame est trop lent</button><button class="qz-opt" data-ok="0" type="button">Le canvas n'a pas de taille</button><button class="qz-opt" data-ok="0" type="button">La couleur fillStyle est mal écrite</button><button class="qz-opt" data-ok="1" type="button">Le canvas n'est pas effacé (clearRect) avant de redessiner</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Chaque image dessine par-dessus la précédente ; on efface d'abord avec ctx.clearRect(0, 0, largeur, hauteur).</p></fieldset><fieldset class="qz-q"><legend>6. Quelle méthode dessine un rectangle plein sur un canvas ?</legend><button class="qz-opt" data-ok="1" type="button">fillRect</button><button class="qz-opt" data-ok="0" type="button">drawRect</button><button class="qz-opt" data-ok="0" type="button">rect.fill</button><button class="qz-opt" data-ok="0" type="button">strokeLine</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>ctx.fillRect(x, y, largeur, hauteur) dessine un rectangle rempli de la couleur fillStyle.</p></fieldset><fieldset class="qz-q"><legend>7. Quelle propriété choisit la couleur de remplissage ?</legend><button class="qz-opt" data-ok="1" type="button">fillStyle</button><button class="qz-opt" data-ok="0" type="button">color</button><button class="qz-opt" data-ok="0" type="button">background</button><button class="qz-opt" data-ok="0" type="button">fillColor</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>ctx.fillStyle = 'red' s'applique aux dessins suivants.</p></fieldset><fieldset class="qz-q"><legend>8. Dans un canvas, vers où augmente la coordonnée y ?</legend><button class="qz-opt" data-ok="1" type="button">Vers le bas</button><button class="qz-opt" data-ok="0" type="button">Vers le haut</button><button class="qz-opt" data-ok="0" type="button">Vers la droite</button><button class="qz-opt" data-ok="0" type="button">Elle ne change jamais</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>L'origine (0, 0) est en haut à gauche ; y grandit en descendant.</p></fieldset><fieldset class="qz-q"><legend>9. À quoi sert e.preventDefault() dans un gestionnaire keydown ?</legend><button class="qz-opt" data-ok="1" type="button">Empêcher l'action normale de la touche, comme le défilement avec les flèches</button><button class="qz-opt" data-ok="0" type="button">Arrêter le jeu</button><button class="qz-opt" data-ok="0" type="button">Effacer le canvas</button><button class="qz-opt" data-ok="0" type="button">Ignorer toutes les touches</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Sans lui, les flèches font défiler la page pendant la partie.</p></fieldset><fieldset class="qz-q"><legend>10. Quelle valeur faut-il passer à getContext pour dessiner en 2D ?</legend><button class="qz-opt" data-ok="1" type="button">'2d'</button><button class="qz-opt" data-ok="0" type="button">'2D'</button><button class="qz-opt" data-ok="0" type="button">'flat'</button><button class="qz-opt" data-ok="0" type="button">'canvas'</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>La valeur est en minuscules ; avec '2D', getContext renvoie null.</p></fieldset><p aria-live="polite" class="qz-score" hidden="" role="status"></p><button class="qz-retry" hidden="" type="button">Recommencer le quiz</button></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="09-mettre-en-ligne.html">← Chapitre 9</a><a class="btn btn-primary" href="../index.html">Sommaire du cours →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer="" src="../../../js/course-progress-v23.js"></script>
+<script defer="" src="../../../js/activity-sync.js"></script>
+<script defer="" src="../../../js/learning-activities-entry-v24.js"></script>
+<script defer="" src="../../../js/nav-auth.js"></script>
+</body>
+</html>
