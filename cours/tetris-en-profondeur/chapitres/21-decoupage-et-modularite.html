@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Chapitre 21 — Découpage et modularité · Tetris — SpriteWorks</title>
+  <link rel="stylesheet" href="../../../css/style.css" />
+  <script>window.SW_MODULE = 7; window.SW_MODULE_TITLE = "Architecture et qualité du code";</script>
+  <script src="../gate.js" defer></script>
+  <link rel="stylesheet" href="../playground.css" />
+  <link rel="stylesheet" href="../live.css" />
+  <script src="../playground.js" defer></script>
+  <script src="../quiz.js" defer></script>
+  <script src="../live.js" defer></script>
+  <script src="../progress.js" defer></script>
+  <script src="../autosave.js" defer></script>
+  <script src="../stepper.js" defer></script>
+  <script src="../sandbox.js" defer></script>
+  <script src="../classdiag.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header>
+    <div class="nav-container">
+      <a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="site-nav" aria-label="Navigation principale"><ul>
+        <li><a href="../../../index.html">Accueil</a></li><li><a href="../../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+        <li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../projets.html">Projets</a></li>
+        <li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../connexion.html">Connexion</a></li>
+        <li><a href="../../../soutenir.html" class="nav-support">Soutenir</a></li>
+      </ul></nav>
+    </div>
+  </header>
+  <main id="contenu">
+    <section class="catalog-section course-page lesson"><div class="section-container">
+      <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+      <div class="section-header"><div><span class="section-kicker">Architecture · Chapitre 21 · 45 min</span>
+        <h1>Découpage et modularité</h1>
+        <p class="section-subtitle">Transformer un Tetris monolithique en un ensemble de modules cohérents, testables et faciles à faire évoluer.</p>
+      </div></div>
+      <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain">
+        <li>Identifier les responsabilités qui doivent être séparées dans un jeu Tetris.</li>
+        <li>Définir des modules avec une API claire et limiter les dépendances.</li>
+        <li>Organiser le projet avec les modules JavaScript ES (import / export).</li>
+        <li>Tester la logique indépendamment du Canvas et du navigateur.</li>
+      </ul></div>
+
+      <h2>1. Pourquoi découper le jeu ?</h2>
+      <p>Au début, placer le plateau, les pièces, les collisions, les entrées clavier et le dessin dans un seul fichier paraît rapide. Mais chaque nouvelle fonctionnalité oblige à relire et modifier une grande partie du programme. Les bugs deviennent difficiles à localiser et une modification du rendu peut casser la logique de collision.</p>
+      <p>La modularité consiste à regrouper le code par <strong>responsabilité</strong>. Un module possède un rôle précis, expose quelques fonctions publiques et cache ses détails internes. L'objectif n'est pas de créer le plus de fichiers possible : c'est de réduire le nombre de raisons pour lesquelles une partie du code doit changer.</p>
+      <figure class="diagram"><svg viewBox="0 0 760 270" role="img" aria-label="Comparaison entre un fichier monolithique et des modules spécialisés" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto">
+        <rect width="760" height="270" rx="10" fill="#0f1411"/>
+        <text x="180" y="30" fill="#e5c07b" font-size="15" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700">Avant : monolithe</text>
+        <rect x="45" y="48" width="270" height="174" rx="8" fill="#161d19" stroke="#e5c07b" stroke-width="2"/>
+        <text x="180" y="78" fill="#d8e6df" font-size="14" text-anchor="middle" font-family="monospace">tetris.js</text>
+        <text x="180" y="108" fill="#8aa096" font-size="12" text-anchor="middle" font-family="system-ui,sans-serif">état · règles · clavier</text>
+        <text x="180" y="132" fill="#8aa096" font-size="12" text-anchor="middle" font-family="system-ui,sans-serif">collisions · rotations · score</text>
+        <text x="180" y="156" fill="#8aa096" font-size="12" text-anchor="middle" font-family="system-ui,sans-serif">Canvas · interface · audio</text>
+        <text x="180" y="190" fill="#e5c07b" font-size="11" text-anchor="middle" font-family="system-ui,sans-serif">tout est fortement couplé</text>
+        <path d="M340 135 H410" stroke="#2aa379" stroke-width="3" fill="none"/><path d="M400 127 L410 135 L400 143" stroke="#2aa379" stroke-width="3" fill="none"/>
+        <text x="580" y="30" fill="#2aa379" font-size="15" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700">Après : modules</text>
+        <g font-family="monospace" font-size="11" text-anchor="middle">
+          <rect x="445" y="48" width="130" height="42" rx="5" fill="#18251e" stroke="#2aa379"/><text x="510" y="74" fill="#d8e6df">game.js</text>
+          <rect x="600" y="48" width="130" height="42" rx="5" fill="#18251e" stroke="#2aa379"/><text x="665" y="74" fill="#d8e6df">board.js</text>
+          <rect x="445" y="108" width="130" height="42" rx="5" fill="#18251e" stroke="#2aa379"/><text x="510" y="134" fill="#d8e6df">pieces.js</text>
+          <rect x="600" y="108" width="130" height="42" rx="5" fill="#18251e" stroke="#2aa379"/><text x="665" y="134" fill="#d8e6df">input.js</text>
+          <rect x="445" y="168" width="130" height="42" rx="5" fill="#18251e" stroke="#2aa379"/><text x="510" y="194" fill="#d8e6df">renderer.js</text>
+          <rect x="600" y="168" width="130" height="42" rx="5" fill="#18251e" stroke="#2aa379"/><text x="665" y="194" fill="#d8e6df">scoring.js</text>
+        </g>
+        <text x="585" y="242" fill="#8aa096" font-size="11" text-anchor="middle" font-family="system-ui,sans-serif">interfaces explicites · dépendances maîtrisées</text>
+      </svg><figcaption><strong>Idée clé.</strong> Le point d'entrée orchestre les modules ; il ne réimplémente pas leurs règles.</figcaption></figure>
+
+      <h2>2. Définir les responsabilités</h2>
+      <p>Voici un découpage possible. Il n'est pas obligatoire de reproduire exactement cette liste : choisissez des modules qui correspondent aux responsabilités réelles de votre jeu.</p>
+      <div class="code-block"><div class="code-head"><span>Arborescence proposée</span><span class="code-tag">projet</span></div><pre><code>tetris/
+├── index.html
+├── style.css
+└── src/
+    ├── main.js          # point d'entrée, assemblage
+    ├── config.js        # dimensions et constantes
+    ├── state.js         # état initial et transitions
+    ├── board.js         # plateau, fusion, lignes
+    ├── pieces.js        # formes, création, rotation
+    ├── collision.js     # tests de collision
+    ├── randomizer.js    # générateur 7-bag
+    ├── scoring.js       # score, combo, niveaux
+    ├── input.js         # clavier et répétition
+    ├── renderer.js      # dessin Canvas
+    ├── ui.js            # score, messages, menus
+    └── audio.js         # effets sonores</code></pre></div>
+      <table class="data-table">
+        <thead><tr><th>Module</th><th>Responsabilité</th><th>Exemples d'API</th></tr></thead>
+        <tbody>
+          <tr><td><code>board.js</code></td><td>Manipuler la grille sans connaître le Canvas.</td><td><code>createBoard</code>, <code>clearLines</code>, <code>mergePiece</code></td></tr>
+          <tr><td><code>pieces.js</code></td><td>Décrire les tétriminos et leurs rotations.</td><td><code>createPiece</code>, <code>rotateMatrix</code></td></tr>
+          <tr><td><code>collision.js</code></td><td>Déterminer si une position est valide.</td><td><code>collides</code>, <code>canMove</code></td></tr>
+          <tr><td><code>scoring.js</code></td><td>Calculer les points à partir d'un événement.</td><td><code>scoreLockEvent</code>, <code>levelForLines</code></td></tr>
+          <tr><td><code>renderer.js</code></td><td>Afficher un état, sans décider des règles.</td><td><code>drawBoard</code>, <code>drawPiece</code></td></tr>
+          <tr><td><code>input.js</code></td><td>Traduire les touches en commandes de jeu.</td><td><code>readInput</code>, <code>bindControls</code></td></tr>
+        </tbody>
+      </table>
+      <p><strong>Règle de séparation :</strong> <code>board.js</code> ne doit pas appeler <code>ctx.fillRect()</code> ; <code>renderer.js</code> ne doit pas décider si une pièce peut traverser un bloc. La logique décrit ce qui est vrai dans le jeu, le rendu décrit comment le montrer.</p>
+
+      <h2>3. Concevoir une API courte et stable</h2>
+      <p>Un module doit exposer les opérations dont les autres parties ont réellement besoin. Ses structures internes peuvent rester privées. Exemple de module de plateau :</p>
+      <div class="code-block"><div class="code-head"><span>src/board.js</span><span class="code-tag">export</span></div><pre><code>export function createBoard(rows, cols) {
+  return Array.from({ length: rows }, () =&gt; Array(cols).fill(null));
+}
+
+export function isRowFull(row) {
+  return row.every(cell =&gt; cell !== null);
+}
+
+export function clearFullRows(board, cols) {
+  const remaining = board.filter(row =&gt; !isRowFull(row));
+  const removed = board.length - remaining.length;
+
+  while (remaining.length &lt; board.length) {
+    remaining.unshift(Array(cols).fill(null));
+  }
+  return { board: remaining, removed };
+}</code></pre></div>
+      <p>La fonction <code>isRowFull</code> est un détail réutilisable du module. Les autres modules n'ont pas besoin de connaître la manière dont le tableau est filtré : ils utilisent seulement <code>clearFullRows</code> et son résultat.</p>
+
+      <h2>4. Utiliser les modules JavaScript ES</h2>
+      <p>Les navigateurs modernes comprennent <code>import</code> et <code>export</code>. Le fichier HTML charge uniquement le point d'entrée avec <code>type="module"</code> :</p>
+      <div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">HTML</span></div><pre><code>&lt;canvas id="game" width="300" height="600"&gt;&lt;/canvas&gt;
+&lt;script type="module" src="./src/main.js"&gt;&lt;/script&gt;</code></pre></div>
+      <div class="code-block"><div class="code-head"><span>src/main.js</span><span class="code-tag">imports</span></div><pre><code>import { createBoard, clearFullRows } from "./board.js";
+import { createPiece } from "./pieces.js";
+import { collides } from "./collision.js";
+import { drawGame } from "./renderer.js";
+
+const board = createBoard(20, 10);
+let activePiece = createPiece("T");
+
+// main.js orchestre les opérations : il ne redéfinit pas leurs algorithmes.</code></pre></div>
+      <div class="callout check"><strong>À retenir.</strong> Avec les modules ES, utilisez des chemins relatifs explicites (souvent avec <code>.js</code>). Ouvrez le projet via un serveur HTTP local : les modules ne fonctionnent généralement pas correctement depuis une URL <code>file://</code>.</div>
+
+      <h2>5. Limiter les dépendances</h2>
+      <p>Une dépendance apparaît lorsqu'un module importe ou utilise un autre module. Une architecture saine évite les dépendances circulaires : <code>board.js</code> ne doit pas importer <code>renderer.js</code> pendant que <code>renderer.js</code> importe <code>board.js</code>.</p>
+      <figure class="diagram"><svg viewBox="0 0 760 250" role="img" aria-label="Flux de dépendances orienté vers le cœur du jeu" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;height:auto">
+        <rect width="760" height="250" rx="10" fill="#0f1411"/>
+        <g font-family="system-ui,sans-serif" text-anchor="middle">
+          <rect x="20" y="85" width="145" height="60" rx="7" fill="#18251e" stroke="#61afef"/><text x="92" y="111" fill="#d8e6df" font-size="13">Interface</text><text x="92" y="129" fill="#8aa096" font-size="10">input / ui</text>
+          <rect x="215" y="85" width="155" height="60" rx="7" fill="#18251e" stroke="#2aa379"/><text x="292" y="111" fill="#d8e6df" font-size="13">Orchestration</text><text x="292" y="129" fill="#8aa096" font-size="10">game / main</text>
+          <rect x="420" y="85" width="145" height="60" rx="7" fill="#18251e" stroke="#e5c07b"/><text x="492" y="111" fill="#d8e6df" font-size="13">Règles</text><text x="492" y="129" fill="#8aa096" font-size="10">board / scoring</text>
+          <rect x="615" y="85" width="125" height="60" rx="7" fill="#18251e" stroke="#ba68c8"/><text x="677" y="111" fill="#d8e6df" font-size="13">Données</text><text x="677" y="129" fill="#8aa096" font-size="10">state / config</text>
+          <path d="M165 115 H210 M370 115 H415 M565 115 H610" stroke="#8aa096" stroke-width="2" fill="none"/>
+          <path d="M202 109 L210 115 L202 121 M407 109 L415 115 L407 121 M602 109 L610 115 L602 121" stroke="#8aa096" stroke-width="2" fill="none"/>
+          <text x="380" y="195" fill="#8aa096" font-size="12">Le rendu consomme l'état ; les règles ne dépendent pas du Canvas.</text>
+          <text x="380" y="218" fill="#2aa379" font-size="12" font-weight="700">Les dépendances suivent une direction lisible.</text>
+        </g>
+      </svg><figcaption>Les flèches représentent le sens des dépendances ; le rendu et l'interface restent à l'extérieur des règles métier.</figcaption></figure>
+      <p>Pour éviter le couplage, transmettez les données nécessaires en paramètres. Préférez <code>drawBoard(ctx, board)</code> à une fonction qui lit directement une variable globale <code>game</code>. Une fonction explicite est plus facile à réutiliser et à tester.</p>
+
+      <h2>6. Exercice : isoler le calcul du niveau</h2>
+      <p>Le calcul du niveau ne dépend ni du clavier ni du Canvas. Il mérite une fonction autonome. Complétez <code>levelForLines(totalLines)</code> : le niveau commence à 1 et augmente d'un cran toutes les 10 lignes.</p>
+      <div class="pg"><div class="pg-head"><span>Éditeur JavaScript — modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div>
+        <textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="18" aria-label="Code JavaScript modifiable">// Cette fonction appartient à scoring.js.
+// Elle ne doit dépendre ni du DOM ni du Canvas.
+function levelForLines(totalLines) {
+  // TODO : niveau 1 au départ, +1 toutes les 10 lignes.
+}
+
+// Tests : ne modifiez pas cette partie.
+function assertEqual(actual, expected, label) {
+  const ok = actual === expected;
+  console.log((ok ? "✔ " : "✘ ") + label +
+    (ok ? "" : " — obtenu " + actual + ", attendu " + expected));
+}
+
+assertEqual(levelForLines(0), 1, "début de partie");
+assertEqual(levelForLines(9), 1, "avant le seuil");
+assertEqual(levelForLines(10), 2, "premier seuil");
+assertEqual(levelForLines(29), 3, "deuxième seuil");
+assertEqual(levelForLines(40), 5, "quatrième seuil");</textarea>
+        <div class="pg-out" aria-live="polite"></div>
+      </div>
+      <details class="exo-hint"><summary>Indice</summary><p>Utilisez <code>Math.floor(totalLines / 10)</code> pour compter les seuils déjà franchis, puis ajoutez 1.</p></details>
+      <details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>scoring.js</span><span class="code-tag">corrigé</span></div><pre><code>export function levelForLines(totalLines) {
+  return 1 + Math.floor(totalLines / 10);
+}</code></pre></div><p>La fonction est déterministe : une même entrée produit toujours le même résultat. Elle peut être testée sans démarrer une partie.</p></details>
+
+      <h2>7. Tester chaque module séparément</h2>
+      <p>Une fonction de logique pure peut être testée avec quelques entrées représentatives : valeur normale, limite et cas invalide. Les tests de <code>board.js</code> n'ont pas besoin de créer un élément Canvas. Les tests de <code>renderer.js</code>, eux, vérifient l'affichage à part.</p>
+      <div class="code-block"><div class="code-head"><span>Exemple de test ciblé</span><span class="code-tag">JavaScript</span></div><pre><code>import { levelForLines } from "./scoring.js";
+
+console.assert(levelForLines(0) === 1, "niveau initial");
+console.assert(levelForLines(10) === 2, "seuil de 10 lignes");
+console.assert(levelForLines(25) === 3, "seuil de 20 lignes");</code></pre></div>
+      <p>Une fois les modules testés individuellement, vérifiez leur assemblage : déplacement, rotation, verrouillage, suppression des lignes, score et rendu. Ce sont deux niveaux de tests complémentaires.</p>
+
+      <h2>8. Plan de refactorisation sans tout casser</h2>
+      <ol>
+        <li><strong>Créer une copie de travail.</strong> Gardez une version jouable avant de déplacer le code.</li>
+        <li><strong>Extraire les constantes.</strong> Dimensions, couleurs et vitesses dans <code>config.js</code>.</li>
+        <li><strong>Extraire une fonction pure.</strong> Commencez par le score ou le calcul du niveau.</li>
+        <li><strong>Déplacer le plateau et les pièces.</strong> Gardez les mêmes paramètres et résultats.</li>
+        <li><strong>Séparer rendu et logique.</strong> Le Canvas ne doit plus décider des collisions.</li>
+        <li><strong>Remplacer progressivement les appels.</strong> Utilisez les imports/exports et testez après chaque étape.</li>
+      </ol>
+      <div class="callout check"><strong>Critère de réussite.</strong> Le jeu se comporte comme avant, mais chaque responsabilité peut être comprise et testée sans charger tout le projet. Un bon découpage réduit les effets de bord ; il ne consiste pas à multiplier les fichiers artificiellement.</div>
+
+      <h2>Quiz de compréhension</h2>
+      <div class="qz">
+        <fieldset class="qz-q"><legend>1. Quel est le principal objectif de la modularité ?</legend>
+          <button type="button" class="qz-opt" data-ok="0">Avoir un fichier par fonction, sans exception</button>
+          <button type="button" class="qz-opt" data-ok="1">Séparer les responsabilités et limiter le couplage</button>
+          <button type="button" class="qz-opt" data-ok="0">Éviter tous les tests</button>
+          <button type="button" class="qz-opt" data-ok="0">Rendre chaque variable globale</button>
+          <p class="qz-exp" hidden><strong class="qz-verdict"></strong>Un module cohérent possède un rôle clair et une interface limitée.</p>
+        </fieldset>
+        <fieldset class="qz-q"><legend>2. Quel module doit décider si une pièce entre en collision avec le plateau ?</legend>
+          <button type="button" class="qz-opt" data-ok="0">renderer.js</button>
+          <button type="button" class="qz-opt" data-ok="0">audio.js</button>
+          <button type="button" class="qz-opt" data-ok="1">collision.js</button>
+          <button type="button" class="qz-opt" data-ok="0">ui.js</button>
+          <p class="qz-exp" hidden><strong class="qz-verdict"></strong>La détection de collision relève des règles du jeu, pas du dessin.</p>
+        </fieldset>
+        <fieldset class="qz-q"><legend>3. Comment charger le point d'entrée d'une application avec les modules ES ?</legend>
+          <button type="button" class="qz-opt" data-ok="0">&lt;script src="main.js"&gt;</button>
+          <button type="button" class="qz-opt" data-ok="1">&lt;script type="module" src="main.js"&gt;</button>
+          <button type="button" class="qz-opt" data-ok="0">&lt;module src="main.js"&gt;</button>
+          <button type="button" class="qz-opt" data-ok="0">&lt;script export src="main.js"&gt;</button>
+          <p class="qz-exp" hidden><strong class="qz-verdict"></strong>L'attribut type="module" active import et export dans le navigateur.</p>
+        </fieldset>
+        <fieldset class="qz-q"><legend>4. Pourquoi tester scoring.js sans Canvas ?</legend>
+          <button type="button" class="qz-opt" data-ok="0">Le Canvas est obligatoire uniquement au démarrage</button>
+          <button type="button" class="qz-opt" data-ok="0">Pour accélérer le rendu graphique</button>
+          <button type="button" class="qz-opt" data-ok="1">Parce que le calcul du score ne devrait pas dépendre du rendu</button>
+          <button type="button" class="qz-opt" data-ok="0">Pour supprimer les paramètres</button>
+          <p class="qz-exp" hidden><strong class="qz-verdict"></strong>Une logique isolée se teste plus simplement et dans davantage de contextes.</p>
+        </fieldset>
+        <p class="qz-score" role="status" aria-live="polite" hidden></p>
+        <button type="button" class="qz-retry" hidden>Recommencer le quiz</button>
+      </div>
+      <div class="lesson-nav"><a class="btn btn-outline" href="../index.html">&larr; Sommaire du cours</a><a class="btn btn-primary" href="../index.html">Retour au cours &rarr;</a></div>
+    </div></section>
+  </main>
+  <footer><div class="footer-inner">
+    <div class="footer-brand"><a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+      <p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+      <a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a>
+    </div>
+    <nav class="footer-cols" aria-label="Pied de page">
+      <div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+      <div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+      <div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+    </nav>
+    <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+  </div></footer>
+  <script src="../../../js/course-progress-v23.js" defer></script>
+  <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+  <script src="../../../js/nav-auth.js" defer></script>
+</body>
+</html>
