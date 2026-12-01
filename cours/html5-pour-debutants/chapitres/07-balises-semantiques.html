@@ -160,20 +160,39 @@
 &lt;footer&gt;&lt;p&gt;SpriteWorks Academy&lt;/p&gt;&lt;/footer&gt;</code></pre></div><div class="callout exercise"><strong>Défi progressif. </strong>Repérez dans votre page les zones d’en-tête, navigation, contenu principal et pied de page. Remplacez les conteneurs génériques quand une balise sémantique décrit mieux leur rôle.</div><div class="callout errors"><strong>Point de vigilance. </strong>Une balise sémantique n’améliore pas automatiquement l’accessibilité si son contenu reste mal organisé. La structure, les intitulés et l’ordre de lecture comptent aussi.</div></section><h2>Exercice pratique exécutable</h2>
 <div class="exo">
 <p class="exo-title">Organiser une page avec les balises sémantiques</p>
-<p>Construisez la structure générale d’un site : en-tête, navigation, contenu principal, article et pied de page.</p>
-<div class="hp" data-checks='[{"selector":"header","label":"La zone d’en-tête header est présente"},{"selector":"nav","label":"La navigation nav est présente"},{"selector":"main","label":"Le contenu principal main est présent"},{"selector":"main article","label":"Un article est placé dans main"},{"selector":"footer","label":"Le pied de page footer est présent"}]'>
+<p>Construisez la structure générale d’un site : en-tête, navigation, contenu principal, une section thématique avec son titre, un article et pied de page.</p>
+<div class="hp" data-checks='[{"selector":"header","label":"La zone d’en-tête header est présente"},{"selector":"nav[aria-label]","label":"La navigation possède un nom accessible"},{"selector":"main","label":"Le contenu principal main est présent"},{"selector":"main section > h2","label":"Une section thématique possède un titre h2"},{"selector":"main article","label":"Un article autonome est placé dans main"},{"selector":"footer","label":"Le pied de page footer est présent"}]'>
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
-<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;!-- Ajoutez les zones sémantiques demandées --&gt;
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;header&gt;
+  &lt;h1&gt;Mon site&lt;/h1&gt;
+&lt;/header&gt;
+&lt;nav aria-label="Navigation principale"&gt;
+  &lt;a href="#accueil"&gt;Accueil&lt;/a&gt;
+&lt;/nav&gt;
+&lt;main id="accueil"&gt;
+  &lt;section&gt;
+    &lt;h2&gt;Bienvenue&lt;/h2&gt;
+    &lt;p&gt;Découvrez mon site.&lt;/p&gt;
+  &lt;/section&gt;
+  &lt;article&gt;
+    &lt;h2&gt;Un contenu autonome&lt;/h2&gt;
+    &lt;p&gt;Cet article peut être lu séparément.&lt;/p&gt;
+  &lt;/article&gt;
+&lt;/main&gt;
+&lt;footer&gt;© 2026 Mon site&lt;/footer&gt;
 
 </textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice"></iframe></div>
 <div aria-live="polite" class="pg-out"></div>
 </div>
 <p>Complétez le code, cliquez sur « Exécuter et tester », puis vérifiez que tous les tests affichent ✔. Vous pouvez modifier le code autant de fois que nécessaire.</p>
-<details class="exo-hint"><summary>Indice</summary><p>Utilisez header, nav, main, article et footer. Chaque balise indique le rôle de sa zone.</p></details>
+<details class="exo-hint"><summary>Indice</summary><p>Utilisez header, nav, main, section avec un titre h2, article et footer. Donnez aussi un nom accessible à nav avec aria-label.</p></details>
 <details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;header&gt;&lt;h1&gt;Mon site&lt;/h1&gt;&lt;/header&gt;
-&lt;nav&gt;&lt;a href="#accueil"&gt;Accueil&lt;/a&gt;&lt;/nav&gt;
-&lt;main id="accueil"&gt;&lt;article&gt;&lt;h2&gt;Bienvenue&lt;/h2&gt;&lt;p&gt;Mon premier article.&lt;/p&gt;&lt;/article&gt;&lt;/main&gt;
+&lt;nav aria-label="Navigation principale"&gt;&lt;a href="#accueil"&gt;Accueil&lt;/a&gt;&lt;/nav&gt;
+&lt;main id="accueil"&gt;
+  &lt;section&gt;&lt;h2&gt;Bienvenue&lt;/h2&gt;&lt;p&gt;Découvrez mon site.&lt;/p&gt;&lt;/section&gt;
+  &lt;article&gt;&lt;h2&gt;Un contenu autonome&lt;/h2&gt;&lt;p&gt;Cet article peut être lu séparément.&lt;/p&gt;&lt;/article&gt;
+&lt;/main&gt;
 &lt;footer&gt;© 2026 Mon site&lt;/footer&gt;</code></pre></div></details>
 </div>
 <h2 id="mini-projet">Mini-projet fil rouge · étape 7/10 : Structurer la page</h2>
