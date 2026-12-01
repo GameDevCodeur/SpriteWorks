@@ -214,7 +214,7 @@ tbody th {
 <div class="exo">
 <p class="exo-title">Construire un tableau de données accessible</p>
 <p>Le squelette contient déjà deux en-têtes de colonne. Complétez la légende <code>caption</code>, puis vérifiez que la ligne de données possède un en-tête de ligne <code>th scope="row"</code> et une cellule de valeur <code>td</code>.</p>
-<div class="hp" data-checks='[{"selector":"table &gt; caption","label":"Le tableau possède une légende"},{"selector":"thead th[scope=col]:nth-child(2)","label":"Les colonnes sont annoncées avec scope=col"},{"selector":"tbody tr th[scope=row]","label":"La ligne possède un en-tête avec scope=row"},{"selector":"tbody tr td:nth-child(1)","label":"La ligne contient une cellule de valeur"}]'>
+<div class="hp" data-checks='[{"selector":"table &gt; caption","label":"Le tableau possède une légende"},{"selector":"thead th[scope=col]:nth-child(2)","label":"Les colonnes sont annoncées avec scope=col"},{"selector":"tbody tr th[scope=row]","label":"La ligne possède un en-tête avec scope=row"},{"selector":"tbody tr > td","label":"La ligne contient une cellule de valeur"}]'>
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;table&gt;
   &lt;!-- Ajoutez une légende caption --&gt;
