@@ -39,11 +39,11 @@
 <section class="catalog-section course-page lesson">
 <div class="section-container">
 <a class="back-link" href="../index.html">← Sommaire du cours</a>
-<div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 2 sur 10 · 20 min</span><h1>Titres, paragraphes et mise en valeur du texte</h1><p class="section-subtitle">Premier fichier HTML5 et structure d'une page</p></div></div>
-<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Structurer un texte avec les titres <code>&lt;h1&gt;</code> à <code>&lt;h6&gt;</code></li><li>Écrire des paragraphes et des sauts de ligne</li><li>Mettre en valeur et commenter son code</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>.</p></div>
+<div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 2 sur 10 · 25 min</span><h1>Titres, paragraphes et mise en valeur du texte</h1><p class="section-subtitle">Premier fichier HTML5 et structure d'une page</p></div></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Construire une hiérarchie de titres cohérente, de <code>&lt;h1&gt;</code> à <code>&lt;h6&gt;</code></li><li>Organiser le texte en paragraphes et choisir le bon usage de <code>&lt;br&gt;</code> et <code>&lt;hr&gt;</code></li><li>Distinguer importance, emphase et présentation visuelle</li><li>Utiliser les citations, les entités HTML et les commentaires</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>.</p></div>
 <p>Le HTML sert à donner du <strong>sens</strong> au texte. <br/>On n'écrit pas un titre en gros caractères : on le déclare comme titre, et le navigateur l'affiche en conséquence.</p>
 <h2>1. Les titres</h2>
-<p>Il existe six niveaux de titres, de <code>&lt;h1&gt;</code> (le plus important) à <code>&lt;h6&gt;</code> (le moins important). <br/>Règle d'or : <strong>un seul <code>&lt;h1&gt;</code> par page</strong>, puis des <code>&lt;h2&gt;</code> pour les grandes parties, des <code>&lt;h3&gt;</code> pour leurs sous-parties, sans sauter de niveau.</p>
+<p>Il existe six niveaux de titres : <code>&lt;h1&gt;</code> désigne le titre de premier niveau et <code>&lt;h6&gt;</code> le sixième niveau. Ils décrivent le plan du document, pas la taille souhaitée. Dans une page classique, on utilise généralement un <code>&lt;h1&gt;</code> pour son sujet principal, puis des <code>&lt;h2&gt;</code> pour les grandes parties et des <code>&lt;h3&gt;</code> pour les sous-parties. <strong>Ne choisissez jamais un niveau uniquement pour obtenir une taille de texte.</strong> Une hiérarchie logique est préférable ; ne sautez pas un niveau sans raison.</p>
 <div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;h1&gt;Les chats&lt;/h1&gt;
 &lt;h2&gt;Leur histoire&lt;/h2&gt;
 &lt;h3&gt;Les chats de l'Égypte antique&lt;/h3&gt;
@@ -55,7 +55,7 @@
 &lt;h2&gt;Leur caractère&lt;/h2&gt;
 &lt;p&gt;Les chats sont indépendants et curieux.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;" style="height:337px" title="Résultat de l'exemple"></iframe></div>
 <h2>2. Paragraphes et sauts de ligne</h2>
-<p>Le texte courant se place dans des <code>&lt;p&gt;</code>. Attention : le navigateur ignore les retours à la ligne et les espaces multiples de votre fichier. Pour un saut de ligne forcé, on utilise <code>&lt;br&gt;</code> ; pour une ligne de séparation, <code>&lt;hr&gt;</code>.</p>
+<p>Le texte courant se place dans des <code>&lt;p&gt;</code> : chaque paragraphe forme un bloc qui porte une idée. Dans le code source, les retours à la ligne et les espaces successifs sont généralement réduits à un seul espace à l'affichage. <code>&lt;br&gt;</code> force un retour à la ligne à l'intérieur d'un même bloc (une adresse ou un poème, par exemple). <code>&lt;hr&gt;</code> représente une séparation thématique entre deux parties ; ce n'est pas un outil pour dessiner une simple bordure décorative.</p>
 <div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;p&gt;Ce texte est écrit
 sur deux lignes dans le fichier,
 mais il s'affiche sur une seule.&lt;/p&gt;
@@ -73,7 +73,7 @@ mais il s'affiche sur une seule.&lt;/p&gt;
 &lt;hr&gt;
 &lt;p&gt;Un nouveau paragraphe après la ligne de séparation.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;" style="height:248px" title="Résultat de l'exemple"></iframe></div>
 <h2>3. Mettre en valeur</h2>
-<ul class="plain"><li><code>&lt;strong&gt;</code> : importance forte (affiché en gras).</li><li><code>&lt;em&gt;</code> : mise en relief, accent d'insistance (affiché en italique).</li><li><code>&lt;mark&gt;</code> : surlignage.</li><li><code>&lt;small&gt;</code> : mention secondaire, petits caractères.</li><li><code>&lt;blockquote&gt;</code> : longue citation ; <code>&lt;q&gt;</code> : courte citation dans une phrase.</li></ul>
+<ul class="plain"><li><code>&lt;strong&gt;</code> : indique qu'un passage est important ; le navigateur l'affiche généralement en gras.</li><li><code>&lt;em&gt;</code> : marque une emphase dans la phrase ; le navigateur l'affiche généralement en italique.</li><li><code>&lt;b&gt;</code> et <code>&lt;i&gt;</code> attirent l'attention ou distinguent un passage sans lui donner automatiquement l'importance de <code>strong</code> ou l'emphase de <code>em</code>.</li><li><code>&lt;mark&gt;</code> : met en évidence un passage pertinent dans le contexte.</li><li><code>&lt;small&gt;</code> : représente une remarque secondaire, comme une mention légale.</li><li><code>&lt;blockquote&gt;</code> : citation longue présentée à part ; <code>&lt;q&gt;</code> : courte citation intégrée à une phrase.</li></ul>
 <div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;p&gt;Il est &lt;strong&gt;interdit&lt;/strong&gt; de fumer ici.&lt;/p&gt;
 &lt;p&gt;Je n'ai &lt;em&gt;jamais&lt;/em&gt; dit cela.&lt;/p&gt;
 &lt;p&gt;Retenez ce &lt;mark&gt;mot important&lt;/mark&gt;.&lt;/p&gt;
@@ -84,8 +84,18 @@ mais il s'affiche sur une seule.&lt;/p&gt;
 &lt;p&gt;Retenez ce &lt;mark&gt;mot important&lt;/mark&gt;.&lt;/p&gt;
 &lt;blockquote&gt;Apprendre sans réfléchir est vain ; réfléchir sans apprendre est dangereux.&lt;/blockquote&gt;
 &lt;p&gt;&lt;small&gt;© 2026 – Tous droits réservés&lt;/small&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;" style="height:262px" title="Résultat de l'exemple"></iframe></div>
-<h2>4. Caractères spéciaux et commentaires</h2>
-<p>Les chevrons <code>&lt;</code> et <code>&gt;</code> servent aux balises. Pour afficher ces symboles à l'écran, on écrit leur <strong>entité</strong>, un code qui commence par <code>&amp;</code> et finit par <code>;</code> : <code>&amp;lt;</code> pour <code>&lt;</code>, <code>&amp;gt;</code> pour <code>&gt;</code> et <code>&amp;amp;</code> pour <code>&amp;</code>. Deux autres entités servent souvent : <code>&amp;copy;</code> affiche le symbole <code>©</code> du copyright (vous le retrouverez dans les pieds de page des chapitres 7 et 8), et <code>&amp;nbsp;</code> est une <strong>espace insécable</strong>, qui empêche le navigateur de couper la ligne à cet endroit (entre un nombre et son unité, par exemple). Un <strong>commentaire</strong> est une note pour vous-même : le navigateur l'ignore.</p>
+<h2>4.1. Choisir la bonne balise de citation</h2>
+<p>Une citation doit être identifiable comme telle. Utilisez <code>&lt;q&gt;</code> pour quelques mots cités dans une phrase et <code>&lt;blockquote&gt;</code> pour un passage autonome. Si vous connaissez la source, vous pouvez la préciser avec l'attribut <code>cite</code> (qui contient une URL) et afficher le nom de l'auteur dans le texte.</p>
+<div class="code-block"><div class="code-head"><span>Exemple de citation</span><span class="code-tag">HTML</span></div><pre><code>&lt;p&gt;Comme le rappelle cette phrase : &lt;q&gt;le jeu est une forme d'apprentissage&lt;/q&gt;.&lt;/p&gt;
+&lt;figure&gt;
+  &lt;blockquote cite="https://example.com/article"&gt;
+    &lt;p&gt;Un bon niveau apprend une règle, puis donne l'occasion de l'expérimenter.&lt;/p&gt;
+  &lt;/blockquote&gt;
+  &lt;figcaption&gt;— Une note de conception&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre></div>
+<p>L'attribut <code>cite</code> ne crée pas automatiquement un lien visible : il fournit une information sur la source. Pour rendre la source consultable, vous apprendrez à créer un lien au chapitre suivant.</p>
+<h2>4.2. Les entités et les commentaires : les bons réflexes</h2>
+<p>Les chevrons <code>&lt;</code> et <code>&gt;</code> servent aux balises. Pour afficher ces symboles à l'écran, on écrit leur <strong>entité</strong>, un code qui commence par <code>&amp;</code> et finit par <code>;</code> : <code>&amp;lt;</code> pour <code>&lt;</code>, <code>&amp;gt;</code> pour <code>&gt;</code> et <code>&amp;amp;</code> pour <code>&amp;</code>. Deux autres entités servent souvent : <code>&amp;copy;</code> affiche le symbole <code>©</code> du copyright (vous le retrouverez dans les pieds de page des chapitres 7 et 8), et <code>&amp;nbsp;</code> est une <strong>espace insécable</strong>, qui empêche le navigateur de couper la ligne à cet endroit (entre un nombre et son unité, par exemple). Un <strong>commentaire</strong> est une note destinée aux personnes qui lisent le code : il n'est pas affiché dans la page. Attention : un commentaire n'est pas un mécanisme de sécurité ; son contenu reste visible dans le code source.</p>
 <div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;!-- Ceci est un commentaire : il n'apparaît pas à l'écran --&gt;
 &lt;p&gt;Pour créer un paragraphe, on écrit &amp;lt;p&amp;gt;Mon texte&amp;lt;/p&amp;gt;.&lt;/p&gt;
 &lt;p&gt;Tom &amp;amp; Jerry&lt;/p&gt;
@@ -96,6 +106,7 @@ mais il s'affiche sur une seule.&lt;/p&gt;
 &lt;p&gt;Tom &amp;amp; Jerry&lt;/p&gt;
 &lt;p&gt;Prix : 12&amp;nbsp;€ · Distance : 5&amp;nbsp;km&lt;/p&gt;
 &lt;p&gt;&amp;copy; 2026 – Mon site&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;" style="height:240px" title="Résultat de l'exemple"></iframe></div>
+<div class="callout check"><strong>Repère rapide : sens ou apparence ?</strong><ul class="plain"><li>Une information essentielle : <code>&lt;strong&gt;</code>.</li><li>Un mot sur lequel on insiste : <code>&lt;em&gt;</code>.</li><li>Une apparence (couleur, taille, graisse) sans signification particulière : CSS.</li><li>Une citation : <code>&lt;q&gt;</code> ou <code>&lt;blockquote&gt;</code> selon sa longueur.</li></ul></div>
 <div class="callout check"><strong>Ce que vous devez voir.</strong> <br/>Les titres apparaissent en tailles décroissantes, les paragraphes se renvoient à la ligne tout seuls, et les entités affichent bien les symboles <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code> et <code>©</code>. Réduisez la largeur de la fenêtre : « 12 € » et « 5 km » ne sont jamais coupés en fin de ligne.</div>
 <div class="callout exercise"><strong>À vous de jouer.</strong> <br/>Écrivez la présentation d'un animal ou d'un loisir de votre choix avec un <code>&lt;h1&gt;</code>, deux <code>&lt;h2&gt;</code>, trois paragraphes et au moins un mot en <code>&lt;strong&gt;</code> et un en <code>&lt;em&gt;</code>.</div>
 <div class="callout errors"><strong>Erreurs fréquentes</strong><ul class="err-list"><li>Choisir un titre pour sa taille (un <code>&lt;h4&gt;</code> parce qu'il est petit) : le niveau suit le plan du texte, la taille se règle en CSS. Ne sautez pas de niveau.</li><li>Taper plusieurs espaces ou retours à la ligne dans le code : le navigateur les réduit à un seul espace. Pour séparer deux blocs, créez deux <code>&lt;p&gt;</code>.</li><li>Empiler des <code>&lt;br&gt;</code> pour espacer les paragraphes : <code>&lt;br&gt;</code> sert seulement à un retour à la ligne à l'intérieur d'un texte (adresse, poème).</li><li>Écrire <code>&lt;</code> tel quel dans le texte : le navigateur croit qu'une balise commence. Écrivez <code>&amp;lt;</code>.</li></ul></div>
