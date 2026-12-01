@@ -192,3 +192,7 @@
 .pr-btn[data-auto] { cursor: default; opacity: 1; }
 .lesson-nav a.pr-next-locked { opacity: .6; }
 .pr-info.pr-flash { outline: 2px solid #ecc984; outline-offset: 4px; border-radius: 4px; }
+
+.recap-table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.recap-table th, .recap-table td { padding: .5rem .75rem; border: 1px solid var(--border, #ccc); text-align: left; }
+.recap-table thead th { background: rgba(0,0,0,.05); }
