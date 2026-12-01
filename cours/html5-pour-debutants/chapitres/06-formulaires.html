@@ -39,9 +39,9 @@
 <section class="catalog-section course-page lesson">
 <div class="section-container">
 <a class="back-link" href="../index.html">← Sommaire du cours</a>
-<div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 6 sur 10 · 25 min</span><h1>Les formulaires</h1><p class="section-subtitle">Formulaires et balises sémantiques</p></div></div>
+<div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 6 sur 10 · 30 min</span><h1>Les formulaires</h1><p class="section-subtitle">Formulaires et balises sémantiques</p></div></div>
 <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Créer un formulaire avec ses champs</li><li>Associer chaque champ à un libellé</li><li>Profiter de la validation intégrée de HTML5</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>.</p></div>
-<p>Les formulaires permettent à l'utilisateur de saisir des informations : inscription, recherche, commentaire... Ils sont entourés de la balise <code>&lt;form&gt;</code>. (Envoyer réellement les données demande un programme côté serveur, que ce cours n'aborde pas : nous nous concentrons sur la construction du formulaire.) Deux attributs de <code>&lt;form&gt;</code> indiquent tout de même où et comment partiront les données : <code>action</code>, l'adresse du programme qui les recevra, et <code>method</code>. Avec <code>method="get"</code>, les données s'ajoutent à l'adresse de la page (pratique pour une recherche) ; avec <code>method="post"</code>, elles sont envoyées à part (pour un message ou un mot de passe). Dans l'exercice, <code>action="#"</code> signifie « cette même page » : de quoi s'entraîner sans serveur.</p>
+<p>Les formulaires permettent à l'utilisateur de saisir des informations : inscription, recherche, commentaire... Ils sont entourés de la balise <code>&lt;form&gt;</code>. (Envoyer réellement les données demande un programme côté serveur, que ce cours n'aborde pas : nous nous concentrons sur la construction du formulaire.) Deux attributs de <code>&lt;form&gt;</code> indiquent tout de même où et comment partiront les données : <code>action</code>, l'adresse du programme qui les recevra, et <code>method</code>. Avec <code>method="get"</code>, les données s'ajoutent à l'adresse de la page : c’est pratique pour une recherche, mais les valeurs deviennent visibles dans l’URL et l’historique. Avec <code>method="post"</code>, elles sont placées dans le corps de la requête ; cela ne chiffre pas les données à lui seul : un site doit utiliser HTTPS. N’utilisez jamais GET pour envoyer un mot de passe. Dans l'exercice, <code>action="#"</code> signifie « cette même page » : de quoi s'entraîner sans serveur.</p>
 <h2>1. Champs de saisie et libellés</h2>
 <p>Le champ le plus courant est <code>&lt;input&gt;</code>. Son attribut <code>type</code> détermine sa nature. Chaque champ doit avoir un <strong>libellé</strong> <code>&lt;label&gt;</code>, relié au champ par l'égalité <code>for</code> = <code>id</code>. Cliquer sur le libellé active alors le champ, et les lecteurs d'écran annoncent le bon texte.</p>
 <div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;form&gt;
@@ -206,6 +206,34 @@
   &lt;/p&gt;
   &lt;button type="submit"&gt;S'inscrire&lt;/button&gt;
 &lt;/form&gt;</code></pre></div>
+<h3>Compléter la validation et guider la saisie</h3>
+<p>Quelques attributs améliorent la saisie sans remplacer la vérification côté serveur :</p>
+<ul class="plain">
+<li><code>minlength</code> et <code>maxlength</code> limitent la longueur d’un texte ; <code>min</code> et <code>max</code> encadrent une valeur numérique ou une date.</li>
+<li><code>pattern</code> impose un format à l’aide d’une expression régulière. Ajoutez toujours un libellé et une explication du format attendu : le navigateur ne devine pas le sens de la règle.</li>
+<li><code>autocomplete</code> indique le type d’information attendu, par exemple <code>name</code>, <code>email</code> ou <code>new-password</code>.</li>
+<li><code>inputmode</code> suggère un clavier mobile adapté, par exemple <code>numeric</code> pour un code composé de chiffres. Il ne valide pas la valeur.</li>
+</ul>
+<div class="code-block"><div class="code-head"><span>Exemple : pseudo et code de joueur</span><span class="code-tag">HTML5</span></div><pre><code>&lt;form action="#" method="post"&gt;
+  &lt;p&gt;
+    &lt;label for="pseudo-jeu"&gt;Pseudo (3 à 16 caractères)&lt;/label&gt;
+    &lt;input id="pseudo-jeu" name="pseudo"
+           type="text" minlength="3" maxlength="16"
+           autocomplete="nickname" required&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;label for="code-joueur"&gt;Code joueur (4 chiffres)&lt;/label&gt;
+    &lt;input id="code-joueur" name="code"
+           inputmode="numeric" pattern="[0-9]{4}"
+           maxlength="4" required
+           aria-describedby="aide-code"&gt;
+    &lt;small id="aide-code"&gt;Saisissez exactement quatre chiffres.&lt;/small&gt;
+  &lt;/p&gt;
+  &lt;button type="submit"&gt;Valider&lt;/button&gt;
+&lt;/form&gt;</code></pre></div>
+<p><strong>Attention :</strong> <code>pattern</code> vérifie une forme, pas l’existence ni la validité métier d’une donnée. Toute donnée reçue doit être contrôlée côté serveur.</p>
+<h3>Les attributs autocomplete et les boutons</h3>
+<p>Utilisez des valeurs <code>autocomplete</code> adaptées pour aider le navigateur à remplir les champs. Un bouton placé dans un formulaire agit par défaut comme un bouton d’envoi : précisez <code>type="button"</code> pour une action qui ne doit pas soumettre le formulaire, et <code>type="reset"</code> uniquement si réinitialiser tous les champs est réellement souhaité.</p>
 <div class="callout"><strong>À savoir.</strong> Dans le cadre isolé des exemples de ce cours, l'envoi est désactivé. Copiez le code ci-dessus dans votre fichier <code>index.html</code> et cliquez sur le bouton avec un champ vide : le navigateur affichera son message de validation.</div>
 <div class="callout check"><strong>Ce que vous devez voir.</strong> Chaque champ a son libellé ; cliquer sur un libellé place le curseur dans le champ ; le sélecteur de date et le curseur de volume apparaissent.</div>
 <div class="callout exercise"><strong>À vous de jouer.</strong> Créez un formulaire d'inscription à un club : nom, e-mail, date de naissance, niveau (boutons radio), activités (cases à cocher) et un bouton. Rendez le nom et l'e-mail obligatoires.</div>
@@ -219,22 +247,22 @@
 &lt;/form&gt;</code></pre></div><div class="callout exercise"><strong>Défi progressif. </strong>Ajoutez un champ « âge » de type number, avec min="7" et max="99". Vérifiez que le label est relié au bon id et que le champ possède un name.</div><div class="callout errors"><strong>Point de vigilance. </strong>Ne placez jamais un mot de passe, une clé API ou une donnée privée dans le code HTML. Le contenu envoyé par le navigateur peut être lu et modifié par l’utilisateur.</div></section><h2>Exercice pratique exécutable</h2>
 <div class="exo">
 <p class="exo-title">Créer un formulaire avec validation HTML5</p>
-<p>Ajoutez un formulaire contenant un champ e-mail obligatoire, un libellé associé et un bouton d’envoi.</p>
-<div class="hp" data-checks='[{"selector":"form label[for=\"email\"]","label":"Le champ possède un label associé"},{"selector":"form input#email[type=\"email\"][required]","label":"Le champ e-mail est obligatoire et typé"},{"selector":"form button[type=\"submit\"]","label":"Le bouton d’envoi est présent"}]'>
+<p>Ajoutez un formulaire contenant un champ e-mail obligatoire, un libellé associé, l’autocomplétion adaptée et un bouton d’envoi.</p>
+<div class="hp" data-checks='[{"selector":"form label[for=\"email\"]","label":"Le champ possède un label associé"},{"selector":"form input#email[type=\"email\"][required][autocomplete=\"email\"]","label":"Le champ e-mail est obligatoire, typé et prêt pour l’autocomplétion"},{"selector":"form button[type=\"submit\"]","label":"Le bouton d’envoi est présent"}]'>
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;form action="#" method="post"&gt;
   &lt;!-- Ajoutez un label associé à l’identifiant email --&gt;
-  &lt;!-- Ajoutez un input type email, id email et required --&gt;
+  &lt;!-- Ajoutez un input type email, id email, name email, required et autocomplete email --&gt;
   &lt;!-- Ajoutez un bouton de type submit --&gt;
 &lt;/form&gt;</textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice"></iframe></div>
 <div aria-live="polite" class="pg-out"></div>
 </div>
 <p>Complétez le code, cliquez sur « Exécuter et tester », puis vérifiez que tous les tests affichent ✔. Vous pouvez modifier le code autant de fois que nécessaire.</p>
-<details class="exo-hint"><summary>Indice</summary><p>Le for du label doit correspondre à l’id du champ. Utilisez type="email" et required.</p></details>
+<details class="exo-hint"><summary>Indice</summary><p>Le for du label doit correspondre à l’id du champ. Utilisez type="email", required et autocomplete="email".</p></details>
 <details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;form action="#" method="post"&gt;
   &lt;label for="email"&gt;Votre adresse e-mail&lt;/label&gt;
-  &lt;input type="email" id="email" name="email" required&gt;
+  &lt;input type="email" id="email" name="email" autocomplete="email" required&gt;
   &lt;button type="submit"&gt;Envoyer&lt;/button&gt;
 &lt;/form&gt;</code></pre></div></details>
 </div>
