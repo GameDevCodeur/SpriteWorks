@@ -39,10 +39,10 @@
 <section class="catalog-section course-page lesson">
 <div class="section-container">
 <a class="back-link" href="../index.html">← Sommaire du cours</a>
-<div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 4 sur 10 · 20 min</span><h1>Images, audio et vidéo</h1><p class="section-subtitle">Texte, listes, liens, images et tableaux</p></div></div>
-<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Insérer une image avec <code>&lt;img&gt;</code></li><li>Rédiger un texte alternatif utile</li><li>Découvrir les balises <code>&lt;audio&gt;</code> et <code>&lt;video&gt;</code></li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>.</p></div>
+<div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 4 sur 10 · 30 min</span><h1>Images, audio et vidéo</h1><p class="section-subtitle">Texte, listes, liens, images et tableaux</p></div></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Insérer des images avec <code>&lt;img&gt;</code>, <code>&lt;picture&gt;</code> et des sources adaptées</li><li>Rédiger un texte alternatif pertinent et distinguer images informatives et décoratives</li><li>Optimiser le chargement, les dimensions et les formats des images</li><li>Intégrer audio et vidéo avec plusieurs sources, commandes et sous-titres</li><li>Appliquer les bonnes pratiques d'accessibilité et de performance</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>.</p></div>
 <h2>1. La balise img</h2>
-<p>On insère une image avec <code>&lt;img&gt;</code>, un élément vide. Deux attributs sont <strong>obligatoires</strong> : <code>src</code> (le chemin du fichier image) et <code>alt</code> (un texte qui décrit l'image). On ajoute souvent <code>width</code> pour fixer la largeur en pixels.</p>
+<p>On insère une image avec <code>&lt;img&gt;</code>, un élément vide (il n'a pas de balise fermante). L'attribut <code>src</code> indique le fichier à charger et <code>alt</code> fournit une alternative textuelle. Cette alternative n'est pas toujours une description visuelle : elle dépend du rôle de l'image dans la page. Pour une image informative, décrivez l'information utile ; pour une image décorative, utilisez <code>alt=""</code>. Ajoutez aussi <code>width</code> et <code>height</code> pour réserver l'espace nécessaire.</p>
 <div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;img src="photo.jpg" alt="Un chat noir assis sur un canapé gris" width="200"&gt;</code></pre></div>
 <div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;img src=&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240'%3E%3Crect width='400' height='240' fill='%232aa379'/%3E%3Ccircle cx='200' cy='110' r='60' fill='%23ffffff'/%3E%3Ctext x='200' y='215' font-size='24' text-anchor='middle' fill='%23ffffff' font-family='Arial'%3EPhoto%3C/text%3E%3C/svg%3E&quot; alt=&quot;Un chat noir assis sur un canapé gris&quot; width=&quot;200&quot;&gt;&lt;/body&gt;&lt;/html&gt;" style="height:173px" title="Résultat de l'exemple"></iframe></div>
 <div class="callout"><strong>À savoir.</strong> Dans l'exemple ci-dessus, le navigateur remplace <code>photo.jpg</code> par une petite image intégrée, car il n'y a pas de fichier dans cette page de cours. Chez vous, placez une vraie image dans le dossier de votre site et écrivez son nom dans <code>src</code>.</div>
@@ -54,8 +54,14 @@
 <div class="callout"><strong>À savoir.</strong> Gardez les proportions de l'image : pour une photo de 800 × 600, <code>width="400"</code> va avec <code>height="300"</code>. Avec une hauteur fausse, l'image serait déformée.</div>
 <h2>2. Pourquoi le texte alternatif est essentiel</h2>
 <ul class="plain"><li>Il est lu à voix haute par les lecteurs d'écran, pour les personnes aveugles ou malvoyantes.</li><li>Il s'affiche à la place de l'image si elle ne se charge pas.</li><li>Il aide les moteurs de recherche à comprendre l'image.</li><li>Écrivez une description utile et courte. Si l'image est purement décorative, laissez <code>alt=""</code> (vide).</li></ul>
+<h3>Comprendre le rôle du texte alternatif</h3>
+<p>Posez-vous cette question : si je retire l'image, quelle information manque au lecteur ? C'est cette information qu'il faut transmettre dans <code>alt</code>. Évitez les formulations redondantes comme « image de » ou « photo de » lorsque le contexte indique déjà qu'il s'agit d'une image.</p>
+<ul class="plain"><li><strong>Image informative :</strong> <code>alt="Écran de victoire affichant le score de 1200 points"</code>.</li><li><strong>Image décorative :</strong> <code>alt=""</code>, pour que les lecteurs d'écran puissent l'ignorer.</li><li><strong>Image-lien :</strong> l'alternative décrit l'action ou la destination du lien, pas seulement l'apparence du visuel.</li><li><strong>Graphique complexe :</strong> fournissez aussi les données ou une explication détaillée dans le texte de la page.</li></ul>
 <h2>3. Les formats et les chemins</h2>
 <ul class="plain"><li><strong>JPEG</strong> (<code>.jpg</code>) : photos. <strong>PNG</strong> : images avec transparence. <strong>WebP</strong> : léger et moderne. <strong>SVG</strong> : dessins vectoriels qui restent nets à toute taille.</li><li>Rangez vos images dans un dossier <code>images/</code> et écrivez <code>src="images/chat.jpg"</code>.</li><li>Évitez les espaces, les accents et les majuscules dans les noms de fichiers : <code>chat-noir.jpg</code> plutôt que <code>Chat Noir.JPG</code>.</li></ul>
+<h3>Préparer les fichiers avant de les intégrer</h3>
+<ul class="plain"><li><strong>JPEG :</strong> adapté aux photographies, sans transparence.</li><li><strong>PNG :</strong> utile pour les images avec transparence ou certains visuels nécessitant une compression sans perte.</li><li><strong>WebP et AVIF :</strong> formats modernes souvent plus légers ; gardez une solution de repli si nécessaire.</li><li><strong>SVG :</strong> idéal pour les icônes et illustrations vectorielles simples.</li></ul>
+<p>Redimensionnez les images à une résolution cohérente avec leur usage et compressez-les avant publication. Pour les images importantes visibles dès l'arrivée sur la page, évitez le chargement différé ; réservez <code>loading="lazy"</code> aux images situées plus bas dans le contenu. Ne mettez pas <code>loading="lazy"</code> sur le visuel principal qui apparaît immédiatement à l'écran.</p>
 <div class="callout"><strong>Et les droits ?</strong> Une image trouvée sur Internet appartient à son auteur : on ne peut pas la reprendre librement. Utilisez vos propres photos, ou des images sous licence libre (Wikimedia Commons, Unsplash, Pixabay…), et indiquez l'auteur quand la licence le demande, par exemple dans une légende.</div>
 <h2>4. Légender une image avec figure</h2>
 <p>Pour associer une image à une légende, on utilise <code>&lt;figure&gt;</code> et <code>&lt;figcaption&gt;</code> :</p>
@@ -67,15 +73,42 @@
   &lt;img src=&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240'%3E%3Crect width='400' height='240' fill='%2356b6c2'/%3E%3Crect y='150' width='400' height='90' fill='%2398c379'/%3E%3Ccircle cx='320' cy='60' r='30' fill='%23e5c07b'/%3E%3C/svg%3E&quot; alt=&quot;Un paysage vert&quot; width=&quot;200&quot;&gt;
   &lt;figcaption&gt;Figure 1 : un paysage de printemps.&lt;/figcaption&gt;
 &lt;/figure&gt;&lt;/body&gt;&lt;/html&gt;" style="height:229px" title="Résultat de l'exemple"></iframe></div>
-<h2>5. Audio et vidéo</h2>
-<p>HTML5 a introduit <code>&lt;audio&gt;</code> et <code>&lt;video&gt;</code>, qui jouent des sons et des films sans extension supplémentaire. L'attribut <code>controls</code> affiche les boutons de lecture. Le texte placé à l'intérieur s'affiche si le navigateur ne sait pas lire le média.</p>
-<div class="code-block"><div class="code-head"><span>exemple</span><span class="code-tag">HTML</span></div><pre><code>&lt;audio src="musique.mp3" controls&gt;
-  Votre navigateur ne sait pas lire l'audio.
+<h2>5. Images adaptatives : picture, srcset et sizes</h2>
+<p>Une même image n'a pas besoin d'être téléchargée dans la même résolution sur un téléphone et sur un grand écran. <code>srcset</code> propose plusieurs fichiers et <code>sizes</code> aide le navigateur à choisir la ressource adaptée à la largeur d'affichage. Le navigateur sélectionne lui-même la version la plus pertinente.</p>
+<div class="code-block"><div class="code-head"><span>Plusieurs résolutions pour une image</span><span class="code-tag">HTML</span></div><pre><code>&lt;img
+  src="images/jeu-800.jpg"
+  srcset="images/jeu-400.jpg 400w,
+          images/jeu-800.jpg 800w,
+          images/jeu-1200.jpg 1200w"
+  sizes="(max-width: 600px) 100vw, 800px"
+  alt="Le héros explore une forêt au premier niveau"
+  width="1200" height="675"&gt;</code></pre></div>
+<p>Si vous souhaitez proposer un format moderne avec une solution de repli, utilisez <code>&lt;picture&gt;</code> et un ou plusieurs éléments <code>&lt;source&gt;</code>. L'élément <code>&lt;img&gt;</code> placé à la fin reste indispensable : il fournit la solution de repli et porte le texte alternatif.</p>
+<div class="code-block"><div class="code-head"><span>Format moderne avec repli JPEG</span><span class="code-tag">HTML</span></div><pre><code>&lt;picture&gt;
+  &lt;source srcset="images/jeu.avif" type="image/avif"&gt;
+  &lt;source srcset="images/jeu.webp" type="image/webp"&gt;
+  &lt;img src="images/jeu.jpg"
+       alt="Le héros explore une forêt au premier niveau"
+       width="800" height="450"&gt;
+&lt;/picture&gt;</code></pre></div>
+<div class="callout"><strong>À retenir.</strong> <code>srcset</code> et <code>sizes</code> servent principalement à proposer différentes résolutions. <code>picture</code> permet notamment de proposer différents formats ou cadrages. Ne chargez pas systématiquement une image géante que vous affichez en petit.</div>
+<h2>6. Audio et vidéo</h2>
+<p>Les éléments <code>&lt;audio&gt;</code> et <code>&lt;video&gt;</code> intègrent des médias directement dans la page. L'attribut <code>controls</code> affiche les commandes natives : lecture, pause, volume et, pour la vidéo, barre de progression. Privilégiez plusieurs éléments <code>&lt;source&gt;</code> si vous proposez plusieurs formats. Le texte placé entre les balises sert de solution de repli pour les navigateurs qui ne prennent pas en charge l'élément.</p>
+<div class="code-block"><div class="code-head"><span>Audio et vidéo avec plusieurs sources</span><span class="code-tag">HTML</span></div><pre><code>&lt;audio controls preload="metadata"&gt;
+  &lt;source src="media/musique.ogg" type="audio/ogg"&gt;
+  &lt;source src="media/musique.mp3" type="audio/mpeg"&gt;
+  Votre navigateur ne peut pas lire cet audio.
+  &lt;a href="media/musique.mp3"&gt;Télécharger le fichier audio&lt;/a&gt;.
 &lt;/audio&gt;
 
-&lt;video src="film.mp4" controls width="400"&gt;
-  Votre navigateur ne sait pas lire la vidéo.
+&lt;video controls width="640" height="360"
+       poster="images/apercu-video.jpg" preload="metadata"&gt;
+  &lt;source src="media/demo.webm" type="video/webm"&gt;
+  &lt;source src="media/demo.mp4" type="video/mp4"&gt;
+  Votre navigateur ne peut pas lire cette vidéo.
 &lt;/video&gt;</code></pre></div>
+<p><code>poster</code> affiche une image avant le lancement de la vidéo. <code>preload="metadata"</code> demande au navigateur de récupérer en priorité les informations utiles (durée, dimensions) plutôt que de télécharger immédiatement tout le média. Ce paramètre reste une indication : le navigateur garde la décision finale.</p>
+<div class="callout"><strong>Évitez la lecture automatique.</strong> Une vidéo ou un son qui démarre sans action peut surprendre, gêner et poser des problèmes d'accessibilité. Laissez le contrôle à la personne qui visite la page ; si une vidéo est muette et démarre automatiquement pour une raison précise, prévoyez toujours des commandes visibles.</div>
 <p>Pour qu'une vidéo soit comprise sans le son (par une personne sourde, ou dans un train), ajoutez des <strong>sous-titres</strong> avec la balise <code>&lt;track&gt;</code>, placée dans <code>&lt;video&gt;</code>. Elle pointe vers un fichier texte au format <strong>WebVTT</strong> (<code>.vtt</code>), qui associe chaque phrase à un moment de la vidéo. Le bouton des sous-titres apparaît alors dans les commandes du lecteur.</p>
 <div class="code-block"><div class="code-head"><span>exemple</span><span class="code-tag">HTML</span></div><pre><code>&lt;video src="film.mp4" controls width="400"&gt;
   &lt;track src="sous-titres.vtt" kind="subtitles" srclang="fr" label="Français" default&gt;
@@ -88,8 +121,9 @@ Bonjour et bienvenue dans cette vidéo !
 
 00:00:04.500 --&gt; 00:00:08.000
 Aujourd'hui, nous créons une page web.</code></pre></div>
-<div class="callout check"><strong>Ce que vous devez voir.</strong> L'image s'affiche à la taille demandée, avec sa légende en dessous quand vous utilisez <code>&lt;figure&gt;</code>.</div>
-<div class="callout exercise"><strong>À vous de jouer.</strong> Ajoutez à votre page une vraie image de votre choix dans un dossier <code>images/</code>, avec un <code>alt</code> pertinent. Puis renommez volontairement le fichier : que voyez-vous ? C'est le texte alternatif au travail.</div>
+<div class="callout"><strong>Sous-titres et accessibilité.</strong> Pour une vidéo avec des dialogues, proposez des sous-titres synchronisés avec <code>&lt;track kind="captions"&gt;</code> lorsque le fichier contient aussi les sons utiles (musique, bruitages). <code>kind="subtitles"</code> convient à une traduction ou à une transcription des paroles. Pour un contenu audio seul, fournissez une transcription textuelle accessible à proximité du lecteur.</div>
+<div class="callout check"><strong>Ce que vous devez voir.</strong> L'image s'affiche à la taille demandée, avec sa légende en dessous quand vous utilisez <code>&lt;figure&gt;</code>. Les exemples audio et vidéo affichent les commandes du navigateur ; les médias réels apparaîtront lorsque vous aurez placé les fichiers correspondants dans le dossier du projet.</div>
+<div class="callout exercise"><strong>À vous de jouer.</strong> Ajoutez à votre page une image dans un dossier <code>images/</code>, avec un <code>alt</code> pertinent, ainsi que ses dimensions réelles. Ajoutez une légende avec <code>figure</code> et <code>figcaption</code>. Testez ensuite un nom de fichier incorrect pour observer le rôle de l'alternative textuelle. Enfin, essayez une vidéo avec une image d'aperçu et des sous-titres.</div>
 <div class="callout errors"><strong>Erreurs fréquentes</strong><ul class="err-list"><li>Le chemin ou la casse ne correspond pas : <code>Photo.JPG</code> et <code>photo.jpg</code> sont deux fichiers différents une fois en ligne.</li><li>Oublier <code>alt</code>, ou écrire « image de… » : décrivez ce que l'image apporte. Pour une image purement décorative, écrivez <code>alt=""</code>.</li><li>Afficher en petit une photo de plusieurs mégaoctets : la page devient lente. Réduisez l'image avant de la mettre dans le dossier.</li><li>Oublier <code>controls</code> sur une vidéo ou un son : rien ne permet de le lancer.</li></ul></div>
 <section class="progressive-deepening"><h2>Approfondissement progressif</h2><p>Une image doit avoir une fonction compréhensible même si elle ne se charge pas. Le texte alternatif dépend du contexte : il décrit l’information utile, pas nécessairement chaque détail visuel.</p><h3>Des médias accessibles et fiables</h3><ol class="plain"><li><strong>Rédiger le bon alt. </strong>Pour une image informative, décrivez brièvement son information. Pour une image purement décorative, utilisez alt="" afin qu’elle soit ignorée par les lecteurs d’écran.</li><li><strong>Stabiliser l’affichage. </strong>Les attributs width et height permettent au navigateur de réserver l’espace de l’image. loading="lazy" peut différer le chargement des images situées plus bas dans une longue page.</li><li><strong>Vérifier les chemins. </strong>Un chemin images/jeu.png est relatif au fichier HTML. Respectez les majuscules et minuscules : certains hébergeurs les distinguent.</li><li><strong>Laisser le contrôle au visiteur. </strong>Pour audio et video, ajoutez controls. Prévoyez des sous-titres pour les vidéos parlées et une solution de repli si le navigateur ne lit pas le format.</li></ol><div class="code-block"><div class="code-head"><span>Exemple guidé</span><span class="code-tag">à adapter</span></div><pre><code>&lt;figure&gt;
   &lt;img src="images/jeu.png"
