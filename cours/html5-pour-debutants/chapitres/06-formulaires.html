@@ -247,19 +247,19 @@
 &lt;/form&gt;</code></pre></div><div class="callout exercise"><strong>Défi progressif. </strong>Ajoutez un champ « âge » de type number, avec min="7" et max="99". Vérifiez que le label est relié au bon id et que le champ possède un name.</div><div class="callout errors"><strong>Point de vigilance. </strong>Ne placez jamais un mot de passe, une clé API ou une donnée privée dans le code HTML. Le contenu envoyé par le navigateur peut être lu et modifié par l’utilisateur.</div></section><h2>Exercice pratique exécutable</h2>
 <div class="exo">
 <p class="exo-title">Créer un formulaire avec validation HTML5</p>
-<p>Ajoutez un formulaire contenant un champ e-mail obligatoire, un libellé associé, l’autocomplétion adaptée et un bouton d’envoi.</p>
-<div class="hp" data-checks='[{"selector":"form label[for=\"email\"]","label":"Le champ possède un label associé"},{"selector":"form input#email[type=\"email\"][required][autocomplete=\"email\"]","label":"Le champ e-mail est obligatoire, typé et prêt pour l’autocomplétion"},{"selector":"form button[type=\"submit\"]","label":"Le bouton d’envoi est présent"}]'>
+<p>Ajoutez un formulaire contenant un champ e-mail obligatoire, un libellé associé, un attribut name="email", l’autocomplétion adaptée et un bouton d’envoi.</p>
+<div class="hp" data-checks='[{"selector":"form label[for=\"email\"]","label":"Le champ possède un label associé"},{"selector":"form input#email[name=\"email\"][type=\"email\"][required][autocomplete=\"email\"]","label":"Le champ e-mail possède name, le bon type, required et autocomplete"},{"selector":"form button[type=\"submit\"]","label":"Le bouton d’envoi est présent"}]'>
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;form action="#" method="post"&gt;
   &lt;!-- Ajoutez un label associé à l’identifiant email --&gt;
-  &lt;!-- Ajoutez un input type email, id email, name email, required et autocomplete email --&gt;
+  &lt;!-- Ajoutez un input avec id et name email, type email, required et autocomplete email --&gt;
   &lt;!-- Ajoutez un bouton de type submit --&gt;
 &lt;/form&gt;</textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice"></iframe></div>
 <div aria-live="polite" class="pg-out"></div>
 </div>
-<p>Complétez le code, cliquez sur « Exécuter et tester », puis vérifiez que tous les tests affichent ✔. Vous pouvez modifier le code autant de fois que nécessaire.</p>
-<details class="exo-hint"><summary>Indice</summary><p>Le for du label doit correspondre à l’id du champ. Utilisez type="email", required et autocomplete="email".</p></details>
+<p>Complétez le code, cliquez sur « Exécuter et tester », puis vérifiez que les quatre critères sont validés : label associé, attributs du champ e-mail et bouton d’envoi. Vous pouvez modifier le code autant de fois que nécessaire.</p>
+<details class="exo-hint"><summary>Indice</summary><p>Le for du label doit correspondre à l’id du champ. Le champ doit aussi avoir name="email", type="email", required et autocomplete="email".</p></details>
 <details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;form action="#" method="post"&gt;
   &lt;label for="email"&gt;Votre adresse e-mail&lt;/label&gt;
   &lt;input type="email" id="email" name="email" autocomplete="email" required&gt;
