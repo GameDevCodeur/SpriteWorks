@@ -47,7 +47,8 @@
 <ul class="plain"><li><code>id</code> : un identifiant, pour que le JavaScript retrouve la toile.</li><li><code>width</code> et <code>height</code> : la taille de la toile, en pixels. Donnez-les en attributs HTML : une taille fixée seulement en CSS étirerait le dessin et le rendrait flou.</li><li>Le texte placé entre <code>&lt;canvas&gt;</code> et <code>&lt;/canvas&gt;</code> est un <strong>contenu de repli</strong>, affiché seulement si le navigateur ne sait pas dessiner.</li></ul>
 <h2>2. Dessiner avec quelques lignes de JavaScript</h2>
 <p>Une balise <code>&lt;script&gt;</code> contient du JavaScript, le langage qui rend les pages actives. Placez-la <strong>après</strong> le canvas, juste avant <code>&lt;/body&gt;</code> : le script doit trouver la toile déjà présente dans la page.</p>
-<div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">à essayer</span></div><pre><code>&lt;canvas id="jeu" width="320" height="160"&gt;
+<div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">à essayer</span></div><pre><code>&lt;canvas id="jeu" width="320" height="160" role="img"
+        aria-label="Animation d’un carré orange qui se déplace"&gt;
   Votre navigateur ne sait pas afficher le canvas.
 &lt;/canvas&gt;
 
@@ -263,7 +264,7 @@
   &lt;h1&gt;Ma première animation&lt;/h1&gt;
 
   &lt;!-- Ajoutez ici une balise canvas d'identifiant "jeu", de 320 × 160 pixels,
-       avec un petit texte de repli entre ses balises --&gt;
+       avec role="img", aria-label et un petit texte de repli --&gt;
 
 
   &lt;script&gt;
