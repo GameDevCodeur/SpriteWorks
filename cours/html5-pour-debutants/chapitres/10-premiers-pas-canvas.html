@@ -93,28 +93,38 @@
   const canvas = document.getElementById('jeu');
   const ctx = canvas.getContext('2d');
 
-  let x = 40;          // position horizontale du carré
-  let vitesse = 2;     // pixels parcourus à chaque image
+  let x = 40;                  // position horizontale du carré
+  let vitesse = 120;            // pixels par seconde
+  let dernierTemps = 0;
 
-  function boucle() {
-    // 1. Mettre à jour : on déplace le carré, et on le fait rebondir sur les bords
-    x = x + vitesse;
-    if (x &lt; 0 || x + 24 &gt; canvas.width) {
-      vitesse = -vitesse;
+  function boucle(temps) {
+    // deltaTime : temps écoulé depuis l'image précédente, en secondes
+    const deltaTime = dernierTemps ? (temps - dernierTemps) / 1000 : 0;
+    dernierTemps = temps;
+
+    // 1. Mettre à jour : mouvement indépendant de la fréquence d'affichage
+    x += vitesse * deltaTime;
+
+    // 2. Rebondir et corriger la position pour rester dans la toile
+    if (x &lt; 0) {
+      x = 0;
+      vitesse = Math.abs(vitesse);
+    } else if (x + 24 &gt; canvas.width) {
+      x = canvas.width - 24;
+      vitesse = -Math.abs(vitesse);
     }
 
-    // 2. Dessiner : on efface tout, puis on redessine la scène
+    // 3. Dessiner : effacer puis redessiner la scène
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#36c48d';
     ctx.fillRect(0, 140, canvas.width, 20);
     ctx.fillStyle = '#f0bb5a';
     ctx.fillRect(x, 116, 24, 24);
 
-    // 3. Recommencer à la prochaine image (environ 60 fois par seconde)
     requestAnimationFrame(boucle);
   }
 
-  boucle();
+  requestAnimationFrame(boucle);
 &lt;/script&gt;</code></pre></div>
 <div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{margin:12px;background:#fff}canvas{border:1px solid #ccd;background:#0f1312}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
 &lt;canvas id=&quot;jeu&quot; width=&quot;320&quot; height=&quot;160&quot;&gt;&lt;/canvas&gt;
@@ -123,28 +133,38 @@
   const canvas = document.getElementById('jeu');
   const ctx = canvas.getContext('2d');
 
-  let x = 40;          // position horizontale du carré
-  let vitesse = 2;     // pixels parcourus à chaque image
+  let x = 40;                  // position horizontale du carré
+  let vitesse = 120;            // pixels par seconde
+  let dernierTemps = 0;
 
-  function boucle() {
-    // 1. Mettre à jour : on déplace le carré, et on le fait rebondir sur les bords
-    x = x + vitesse;
-    if (x &lt; 0 || x + 24 &gt; canvas.width) {
-      vitesse = -vitesse;
+  function boucle(temps) {
+    // deltaTime : temps écoulé depuis l'image précédente, en secondes
+    const deltaTime = dernierTemps ? (temps - dernierTemps) / 1000 : 0;
+    dernierTemps = temps;
+
+    // 1. Mettre à jour : mouvement indépendant de la fréquence d'affichage
+    x += vitesse * deltaTime;
+
+    // 2. Rebondir et corriger la position pour rester dans la toile
+    if (x &lt; 0) {
+      x = 0;
+      vitesse = Math.abs(vitesse);
+    } else if (x + 24 &gt; canvas.width) {
+      x = canvas.width - 24;
+      vitesse = -Math.abs(vitesse);
     }
 
-    // 2. Dessiner : on efface tout, puis on redessine la scène
+    // 3. Dessiner : effacer puis redessiner la scène
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#36c48d';
     ctx.fillRect(0, 140, canvas.width, 20);
     ctx.fillStyle = '#f0bb5a';
     ctx.fillRect(x, 116, 24, 24);
 
-    // 3. Recommencer à la prochaine image (environ 60 fois par seconde)
     requestAnimationFrame(boucle);
   }
 
-  boucle();
+  requestAnimationFrame(boucle);
 &lt;/script&gt;
 &lt;/body&gt;&lt;/html&gt;" style="height:210px" title="Résultat de l'exemple"></iframe></div>
 <div class="callout check"><strong>Ce que vous devez voir.</strong> Le carré orange glisse de gauche à droite sur le sol vert, rebondit sur le bord, repart dans l'autre sens, et ainsi de suite sans s'arrêter.</div>
@@ -170,6 +190,13 @@
   });
   window.addEventListener('keyup', function (e) {
     touches[e.key] = false;
+  });
+
+  // Si la fenêtre perd le focus, aucune touche ne doit rester bloquée.
+  window.addEventListener('blur', function () {
+    for (const touche in touches) {
+      touches[touche] = false;
+    }
   });
 
   function boucle() {
@@ -212,6 +239,13 @@
     touches[e.key] = false;
   });
 
+  // Si la fenêtre perd le focus, aucune touche ne doit rester bloquée.
+  window.addEventListener('blur', function () {
+    for (const touche in touches) {
+      touches[touche] = false;
+    }
+  });
+
   function boucle() {
     // 1. Mettre à jour selon les touches
     if (touches['ArrowLeft'])  x = x - 3;
@@ -237,6 +271,47 @@
 <h2>5. Et ensuite ?</h2>
 <p>Ce que vous venez d'écrire est le cœur de <strong>tous les jeux vidéo</strong> : une boucle qui met à jour le monde, puis le dessine, des dizaines de fois par seconde. Vous avez même ajouté les commandes du joueur : il ne manque plus que les collisions et le score.</p>
 <ul class="plain"><li><a href="../../tetris-html5-css-js/index.html">Créer un Tetris en HTML5, CSS et JavaScript</a> (débutant) : un prologue reprend les bases de JavaScript, puis vous construisez le jeu pas à pas.</li><li><a href="../../pong-en-profondeur/index.html">Pong en profondeur</a> (intermédiaire) : raquettes, balle, physique et intelligence artificielle sur ce même canvas.</li></ul>
+<h2>6. Mettre l'animation en pause</h2>
+<p>Une boucle lancée avec <code>requestAnimationFrame</code> continue tant qu'on lui demande une nouvelle image. Pour la suspendre, mémorisez l'identifiant retourné par cette méthode et appelez <code>cancelAnimationFrame</code>. Le bouton ci-dessous permet de mettre en pause puis de reprendre l'animation. La reprise réinitialise le temps précédent pour éviter un grand saut de position.</p>
+<div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">à essayer</span></div><pre><code>&lt;canvas id="jeu" width="320" height="160"&gt;&lt;/canvas&gt;
+&lt;button id="pause" type="button"&gt;Pause&lt;/button&gt;
+&lt;script&gt;
+  const canvas = document.getElementById('jeu');
+  const ctx = canvas.getContext('2d');
+  const bouton = document.getElementById('pause');
+  let x = 40, vitesse = 120, dernierTemps = 0;
+  let animationId = 0, enPause = false;
+
+  function boucle(temps) {
+    const dt = dernierTemps ? (temps - dernierTemps) / 1000 : 0;
+    dernierTemps = temps;
+    x += vitesse * dt;
+    if (x &lt; 0) { x = 0; vitesse = Math.abs(vitesse); }
+    if (x + 24 &gt; canvas.width) {
+      x = canvas.width - 24;
+      vitesse = -Math.abs(vitesse);
+    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#f0bb5a';
+    ctx.fillRect(x, 60, 24, 24);
+    animationId = requestAnimationFrame(boucle);
+  }
+
+  bouton.addEventListener('click', () =&gt; {
+    if (enPause) {
+      enPause = false;
+      dernierTemps = 0; // évite un saut après la pause
+      bouton.textContent = 'Pause';
+      animationId = requestAnimationFrame(boucle);
+    } else {
+      enPause = true;
+      cancelAnimationFrame(animationId);
+      bouton.textContent = 'Reprendre';
+    }
+  });
+  animationId = requestAnimationFrame(boucle);
+&lt;/script&gt;</code></pre></div>
+<div class="callout check"><strong>À retenir.</strong> <code>requestAnimationFrame</code> planifie une image ; <code>cancelAnimationFrame</code> annule une image planifiée. Pour une animation continue, on conserve l'identifiant du dernier appel.</div>
 <div class="callout errors"><strong>Erreurs fréquentes</strong><ul class="err-list"><li>Fixer la taille du canvas seulement en CSS : le dessin est étiré et flou. Donnez <code>width</code> et <code>height</code> à la balise.</li><li>Écrire <code>getContext('2D')</code> avec une majuscule : le résultat est <code>null</code>. La valeur attendue est <code>'2d'</code>.</li><li>Oublier <code>clearRect</code> dans la boucle : le carré laisse une traînée derrière lui.</li><li>Placer le script avant la balise canvas : <code>getElementById</code> renvoie <code>null</code>. La console (F12) affiche alors une erreur en rouge.</li></ul></div>
 <section class="progressive-deepening"><h2>Approfondissement progressif</h2><p>Canvas fournit une surface de dessin en pixels. HTML crée cette surface ; JavaScript récupère son contexte 2D et dessine à l’intérieur. C’est une première étape vers les jeux, mais le canvas ne remplace pas la structure HTML de l’interface.</p><h3>Comprendre le cycle de dessin d’un canvas</h3><ol class="plain"><li><strong>Définir la résolution. </strong>Les attributs width et height définissent la taille interne du canvas. Les dimensions CSS changent sa taille affichée et peuvent étirer le dessin si les proportions ne correspondent pas.</li><li><strong>Récupérer le contexte 2D. </strong>Appelez getContext("2d") après avoir récupéré l’élément. Le contexte expose les méthodes de dessin comme fillRect, clearRect et beginPath.</li><li><strong>Animer avec requestAnimationFrame. </strong>Une animation suit généralement trois étapes : mettre à jour l’état, effacer l’image précédente, dessiner la nouvelle image. requestAnimationFrame demande au navigateur de planifier le prochain affichage.</li><li><strong>Prévoir les commandes et le repli. </strong>Écoutez les événements clavier sans bloquer les touches utilisées par le navigateur inutilement. Gardez un texte de repli dans canvas et fournissez des commandes ou informations accessibles hors du dessin.</li></ol><div class="code-block"><div class="code-head"><span>Exemple guidé</span><span class="code-tag">à adapter</span></div><pre><code>&lt;canvas id="jeu" width="320" height="160"&gt;
   Votre navigateur ne prend pas en charge canvas.
