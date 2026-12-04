@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 11 — Détecter les collisions et créer un score · HTML5 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<script>window.SW_MODULE = 4; window.SW_MODULE_TITLE = "Projet final, mise en ligne et premiers pas vers le jeu";</script>
+<link href="../live.css" rel="stylesheet"/>
+<link href="../playground.css" rel="stylesheet"/>
+<script defer src="../html-playground.js"></script>
+<script defer src="../quiz.js"></script><script defer src="../progress.js"></script><script defer src="../gate.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header><div class="nav-container">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav"><ul>
+<li><a href="../../../index.html">Accueil</a></li><li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../projets.html">Projets</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../connexion.html">Connexion</a></li><li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul></nav></div></header>
+<main id="contenu"><section class="catalog-section course-page lesson"><div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 11 sur 11 · 30 min</span><h1>Détecter les collisions et créer un score</h1><p class="section-subtitle">Les bases du gameplay : toucher une cible, compter les points et recommencer</p></div></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain">
+<li>Comprendre la collision entre deux rectangles (AABB).</li><li>Détecter le contact entre le joueur et une cible dans une boucle Canvas.</li><li>Afficher un score dans la page et faire réapparaître une cible.</li><li>Éviter de compter plusieurs fois le même contact.</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>.</p></div>
+<p>Dans le chapitre précédent, vous avez animé un carré et appris à le diriger. Un jeu devient intéressant quand le joueur peut interagir avec le monde : ramasser un objet, toucher un adversaire ou déclencher un bonus. Nous allons créer une petite scène où le carré bleu doit attraper une cible jaune.</p>
+<h2>1. Qu’est-ce qu’une collision ?</h2>
+<p>Pour commencer, nous simplifions chaque objet en un rectangle invisible autour de son dessin : sa <strong>boîte englobante</strong>. Deux rectangles se touchent ou se chevauchent si leurs côtés ne sont pas séparés. Cette méthode, appelée collision AABB (Axis-Aligned Bounding Box), est simple et fréquente dans les jeux 2D.</p>
+<div class="code-block"><div class="code-head"><span>JavaScript</span><span class="code-tag">fonction à comprendre</span></div><pre><code>function rectanglesEnCollision(a, b) {
+  return a.x &lt; b.x + b.largeur &amp;&amp;
+         a.x + a.largeur &gt; b.x &amp;&amp;
+         a.y &lt; b.y + b.hauteur &amp;&amp;
+         a.y + a.hauteur &gt; b.y;
+}</code></pre></div>
+<ul class="plain"><li>La première comparaison vérifie que le bord gauche de A est avant le bord droit de B.</li><li>La deuxième vérifie que le bord droit de A dépasse le bord gauche de B.</li><li>Les deux dernières font la même vérification sur l’axe vertical.</li><li>Si les quatre conditions sont vraies, les rectangles se chevauchent. Si un bord touche exactement l’autre, cette version considère qu’il n’y a pas de chevauchement.</li></ul>
+<h2>2. Une scène interactive</h2>
+<p>Déplacez le carré bleu avec les flèches du clavier dans l’aperçu. Lorsque vous attrapez la cible jaune, le score augmente et la cible change de position. Le score est écrit dans un élément HTML : il reste ainsi lisible en dehors du canvas.</p>
+<div class="demo"><div class="demo-head">Mini-jeu : attrape la cible</div><iframe sandbox="allow-scripts" title="Mini-jeu Canvas de détection de collision" style="height:300px" srcdoc="&lt;!doctype html&gt;&lt;html lang='fr'&gt;&lt;head&gt;&lt;meta charset='utf-8'&gt;&lt;style&gt;body{font:16px Arial;margin:12px;color:#222}canvas{background:#101820;border:1px solid #ccd;max-width:100%}p{margin:8px 0}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;Score : &lt;strong id='score' aria-live='polite'&gt;0&lt;/strong&gt; — flèches pour bouger&lt;/p&gt;&lt;canvas id='jeu' width='320' height='180' aria-label='Carré bleu à déplacer pour toucher la cible jaune'&gt;Mini-jeu de collision&lt;/canvas&gt;&lt;script&gt;
+const canvas=document.getElementById('jeu'),ctx=canvas.getContext('2d'),scoreEl=document.getElementById('score');
+const joueur={x:12,y:75,largeur:22,hauteur:22,vitesse:150}, cible={x:230,y:70,largeur:18,hauteur:18}, touches={};
+let score=0,dernier=0;
+function rectanglesEnCollision(a,b){return a.x&lt;b.x+b.largeur&amp;&amp;a.x+a.largeur&gt;b.x&amp;&amp;a.y&lt;b.y+b.hauteur&amp;&amp;a.y+a.hauteur&gt;b.y;}
+addEventListener('keydown',e=&gt;{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){touches[e.key]=true;e.preventDefault();}});
+addEventListener('keyup',e=&gt;touches[e.key]=false);addEventListener('blur',()=&gt;{for(const k in touches)touches[k]=false;});
+function boucle(t){const dt=dernier?(t-dernier)/1000:0;dernier=t;
+if(touches.ArrowLeft)joueur.x-=joueur.vitesse*dt;if(touches.ArrowRight)joueur.x+=joueur.vitesse*dt;
+if(touches.ArrowUp)joueur.y-=joueur.vitesse*dt;if(touches.ArrowDown)joueur.y+=joueur.vitesse*dt;
+joueur.x=Math.max(0,Math.min(canvas.width-joueur.largeur,joueur.x));joueur.y=Math.max(0,Math.min(canvas.height-joueur.hauteur,joueur.y));
+if(rectanglesEnCollision(joueur,cible)){score++;scoreEl.textContent=score;cible.x=Math.random()*(canvas.width-cible.largeur);cible.y=Math.random()*(canvas.height-cible.hauteur);}
+ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#f0bb5a';ctx.fillRect(cible.x,cible.y,cible.largeur,cible.hauteur);ctx.fillStyle='#36a2f0';ctx.fillRect(joueur.x,joueur.y,joueur.largeur,joueur.hauteur);requestAnimationFrame(boucle);}
+requestAnimationFrame(boucle);
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+<h2>3. Lire et adapter le code</h2>
+<p>La collision est testée à chaque image après le déplacement du joueur et avant le dessin. Dès que la fonction renvoie <code>true</code>, nous ajoutons un point et repositionnons la cible. Dans un jeu plus avancé, on pourrait jouer un son, déclencher une animation ou retirer un objet de la scène.</p>
+<div class="callout check"><strong>À retenir.</strong> L’ordre courant est : lire les commandes → déplacer les objets → vérifier les collisions → mettre à jour le score et l’état → dessiner la scène.</div>
+<h2>4. Éviter les erreurs courantes</h2>
+<div class="callout errors"><strong>Erreurs fréquentes</strong><ul class="err-list">
+<li>Tester la collision avant de mettre à jour les positions : la détection utilise alors l’ancienne position.</li><li>Oublier une des quatre comparaisons : les rectangles peuvent être déclarés en collision alors qu’ils sont séparés.</li><li>Incrémenter le score chaque image pendant que les objets se chevauchent : la cible doit être déplacée, retirée ou marquée comme déjà collectée.</li><li>Ne pas borner le joueur aux dimensions du canvas : il peut sortir de la zone de jeu.</li><li>Rendre le score visible uniquement dans le dessin : une information HTML séparée peut être plus accessible et plus facile à actualiser.</li></ul></div>
+<h2>5. Exercice pratique exécutable</h2>
+<div class="exo"><p class="exo-title">Préparer l’interface de votre mini-jeu</p>
+<p>Ajoutez le canvas et l’affichage du score. Les tests vérifient les identifiants, les dimensions, le texte de repli et l’annonce du score.</p><p class="muted-note">L’atelier exécute votre HTML dans un cadre isolé.</p>
+<div class="hp" data-checks='[{"selector":"canvas#jeu","label":"Le canvas portant l’identifiant jeu existe"},{"selector":"canvas#jeu[width=\"320\"][height=\"180\"]","label":"Le canvas a une résolution de 320 × 180"},{"selector":"canvas#jeu:not(:empty)","label":"Un texte de repli est présent dans le canvas"},{"selector":"canvas#jeu[aria-label]","label":"Le canvas possède une description accessible"},{"selector":"#score[aria-live]","label":"Le score possède une zone de mise à jour annoncée"}]'>
+<div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;title&gt;Mon mini-jeu&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Attrape la cible&lt;/h1&gt;
+  &lt;p&gt;Score : &lt;strong id="score" aria-live="polite"&gt;0&lt;/strong&gt;&lt;/p&gt;
+  &lt;!-- Insérez le canvas de jeu ici --&gt;
+&lt;/body&gt;
+&lt;/html&gt;</textarea>
+<div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="allow-scripts" title="Aperçu HTML de l’exercice"></iframe></div><div aria-live="polite" class="pg-out"></div></div>
+<p>Ajoutez le canvas, puis cliquez sur « Exécuter et tester ». Les cinq tests doivent afficher ✔.</p>
+<details class="exo-hint"><summary>Indice</summary><p>Utilisez <code>&lt;canvas id="jeu" width="320" height="180" aria-label="Zone de jeu"&gt;Votre navigateur ne prend pas en charge canvas.&lt;/canvas&gt;</code>.</p></details>
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;canvas id="jeu" width="320" height="180" aria-label="Zone de jeu"&gt;
+  Votre navigateur ne prend pas en charge canvas.
+&lt;/canvas&gt;</code></pre></div></details>
+</div>
+<h2>6. Mini-projet fil rouge · étape 11/11 : Ajouter une cible et un score</h2>
+<div class="callout projet"><strong>La fiche de votre jeu</strong><p>Complétez la raquette et l’animation commencées dans les chapitres précédents en ajoutant un objet à récupérer.</p><ol class="projet-steps"><li>Créez un objet cible avec <code>x</code>, <code>y</code>, <code>largeur</code> et <code>hauteur</code>.</li><li>Écrivez <code>rectanglesEnCollision(a, b)</code> avec les quatre comparaisons AABB.</li><li>Augmentez le score lorsqu’une collision est détectée.</li><li>Déplacez la cible après la collecte afin que le joueur puisse marquer de nouveau.</li><li>Affichez le score dans un élément HTML avec <code>aria-live="polite"</code>.</li></ol><p class="projet-ok"><strong>C’est réussi si :</strong></p><ul class="err-list"><li>le joueur ne sort pas du canvas ;</li><li>un contact avec la cible augmente le score d’un point ;</li><li>la cible réapparaît ailleurs ;</li><li>la console du navigateur n’affiche aucune erreur.</li></ul></div>
+<h2>7. Et ensuite ?</h2>
+<p>Vous connaissez désormais les éléments essentiels d’un petit jeu 2D : une toile, une boucle d’animation, les commandes, les collisions et un score. Pour aller plus loin, explorez le jeu complet et ses systèmes de gameplay.</p>
+<ul class="plain"><li><a href="../../tetris-html5-css-js/index.html">Créer un Tetris en HTML5, CSS et JavaScript</a> : mettre en pratique les déplacements et les collisions de pièces.</li><li><a href="../../pong-en-profondeur/index.html">Pong en profondeur</a> : approfondir la balle, les raquettes, la physique et le score.</li></ul>
+<div class="callout check"><strong>Bravo !</strong> Vous avez terminé le parcours HTML5 débutant et ajouté les premières règles de gameplay à votre canvas.</div>
+</div></section></main>
+<footer><div class="footer-inner"><div class="footer-brand"><a href="../../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a><p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p><a href="../../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a></div>
+<nav class="footer-cols" aria-label="Pied de page"><div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div><div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div><div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div></nav><div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div></div></footer>
+<script src="../../js/course-progress-v23.js" defer></script><script src="../../js/learning-activities-entry-v24.js" defer></script><script src="../../js/nav-auth.js" defer></script>
+</body></html>
