@@ -41,10 +41,36 @@
     });
     emptyState.style.display = visible ? 'none' : 'block';
   }
+  function formatDuration(minutes) {
+    const hours = Math.floor(minutes / 60);
+    const mins = String(minutes % 60).padStart(2, '0');
+    return `${hours} h ${mins}`;
+  }
+  function updateDurationSummary() {
+    const cards = Array.from(grid.querySelectorAll('.course-card'));
+    const planned = cards.filter(card => card.classList.contains('is-coming-soon'));
+    const partial = cards.filter(card => card.dataset.durationScope === 'partial');
+    const complete = cards.filter(card => !card.classList.contains('is-coming-soon') && card.dataset.durationScope !== 'partial');
+    const sum = list => list.reduce((total, card) => total + (Number(card.dataset.durationMinutes) || 0), 0);
+    const completeMinutes = sum(complete);
+    const partialMinutes = sum(partial);
+    const plannedMinutes = sum(planned);
+    const setText = (id, value) => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value;
+    };
+    setText('durationComplete', `${complete.length} formations · ${formatDuration(completeMinutes)}`);
+    setText('durationPartial', partial.length
+      ? `10 chapitres disponibles / 20 prévus · ${formatDuration(partialMinutes)} estimées`
+      : 'Aucune formation partiellement publiée');
+    setText('durationPlanned', `${planned.length} formations · ${formatDuration(plannedMinutes)}`);
+    setText('durationTotal', formatDuration(completeMinutes + partialMinutes + plannedMinutes));
+  }
   function updateCount() {
     const total = grid.querySelectorAll('.course-card').length;
     const all = document.querySelector('.filter-btn[data-level="all"]');
     if (all) all.textContent = `Tous les niveaux (${total})`;
+    updateDurationSummary();
   }
   levelButtons.forEach(btn => btn.addEventListener('click', () => {
     levelButtons.forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentLevel = btn.dataset.level; filterCourses();
@@ -62,7 +88,7 @@
     const action = soon
       ? `<a href="${href}" class="btn btn-outline">Voir le programme prévu</a>`
       : `<a href="${href}" class="btn btn-primary" data-course-start="${esc(course.slug)}">Découvrir le cours</a>`;
-    return `<article class="course-card${soon ? ' is-coming-soon' : ''}" data-level="${level}" data-title="${esc(course.title)}"${soon ? ' data-status="coming-soon"' : ''}>
+    return `<article class="course-card${soon ? ' is-coming-soon' : ''}" data-level="${level}" data-title="${esc(course.title)}" data-duration-minutes="${duration}"${soon ? ' data-status="coming-soon"' : ''}>
       <div class="course-top"><span class="course-badge level-${level}">${LEVELS[level]}</span>${pill}</div>
       <h3>${esc(course.title)}</h3><p>${esc(description)}</p>
       <div class="course-meta"><span>${esc(course.category || 'Développement de jeux')}</span><span>${soon ? 'En préparation' : durationText}</span></div>

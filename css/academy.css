@@ -61,3 +61,13 @@
 .sw-progress span{background:linear-gradient(90deg,var(--sw-green-deep),var(--sw-green))}
 .sw-form-actions .btn{height:auto;min-height:2.9rem}
 @media(max-width:650px){.academy-hero{padding:1.75rem 1.25rem}}
+
+/* Catalogue : récapitulatif des durées calculé depuis les cartes de formation. */
+.catalog-duration-summary{display:grid;gap:.85rem;margin:1.25rem 0 1.5rem}
+.catalog-duration-summary h2{font-size:1.15rem;margin:0}
+.catalog-duration-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem}
+.catalog-duration-stat{padding:.8rem 1rem;border:1px solid var(--border-subtle);border-radius:12px;background:var(--bg-card)}
+.catalog-duration-stat strong{display:block;font-size:.88rem}
+.catalog-duration-stat span{display:block;margin-top:.35rem;font-size:1.08rem;font-weight:800;color:var(--accent)}
+.catalog-duration-total{margin:0;font-weight:700}
+.catalog-duration-note{margin:0;color:var(--text-muted);font-size:.85rem}
