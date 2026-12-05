@@ -47,7 +47,10 @@
     if (raw.startsWith('chapitres/')) {
       const [path, num] = raw.split('#');
       const base = lessonLabel(path);
-      if (kind === 'exercise') return num && num !== '1' ? `${base} · exercice ${num}` : base;
+      if (kind === 'exercise') {
+        if (num && num.startsWith('bonus-')) return `${base} · exercice bonus ${num.slice(6)}`;
+        return num && num !== '1' ? `${base} · exercice ${num}` : base;
+      }
       return `Quiz · ${base}`;
     }
     return raw || (kind === 'exercise' ? 'Exercice' : 'Quiz');

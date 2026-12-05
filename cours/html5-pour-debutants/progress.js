@@ -17,6 +17,8 @@
     var parts = [];
     if (r.nExo) { var d = Object.keys(r.exo || {}).length; parts.push((r.nExo > 1 ? 'exercices ' : 'exercice ') + (d >= r.nExo ? '✔' : d + '/' + r.nExo)); }
     if (r.nQuiz) parts.push(r.quiz ? 'quiz ' + r.quiz.s + '/' + r.quiz.t : 'quiz à faire');
+    var nb = Object.keys(r.bonus || {}).length;
+    if (nb) parts.push('bonus ' + nb + '/' + (r.nBonus || nb));
     return parts.join(' · ');
   }
   function complete(r) {
@@ -29,7 +31,7 @@
   if (slugMatch) {                                   // page de chapitre
     var slug = slugMatch[1], nav = document.querySelector('.lesson-nav');
     if (!nav) return;
-    var exos = document.querySelectorAll('.exo'), quiz = document.querySelector('.qz');
+    var exos = document.querySelectorAll('.exo:not(.exo-bonus)'), bonus = document.querySelectorAll('.exo.exo-bonus'), quiz = document.querySelector('.qz');
     var wrap = document.createElement('div'); wrap.className = 'pr-wrap';
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-outline pr-btn';
     btn.disabled = true; btn.setAttribute('data-auto', '1');
@@ -39,7 +41,7 @@
     var info = document.createElement('p'); info.className = 'pr-info'; info.setAttribute('role', 'status');
     wrap.appendChild(btn); wrap.appendChild(info); nav.parentNode.insertBefore(wrap, nav);
 
-    function rec() { var all = load(RKEY); var r = all[slug] || {}; r.nExo = exos.length; r.nQuiz = quiz ? 1 : 0; return { all: all, r: r }; }
+    function rec() { var all = load(RKEY); var r = all[slug] || {}; r.nExo = exos.length; r.nQuiz = quiz ? 1 : 0; r.nBonus = bonus.length; return { all: all, r: r }; }
     function paint() {
       var done = isDone(load(KEY), slug), r = load(RKEY)[slug];
       btn.textContent = done ? '✔ Chapitre validé' : '🔒 Chapitre pas encore validé';
@@ -90,6 +92,23 @@
       new MutationObserver(function () { clearTimeout(timer); timer = setTimeout(check, 600); })
         .observe(out, { childList: true, subtree: true, characterData: true });
     });
+    bonus.forEach(function (ex, i) {                 // exercices bonus : enregistrés, sans effet sur la validation
+      var out = ex.querySelector('.pg-out'); if (!out) return;
+      var timer = null;
+      function check() {
+        var t = out.textContent;
+        if (t.indexOf('✔') !== -1 && t.indexOf('✘') === -1 && !/erreur|error/i.test(t)) {
+          var o = rec(); o.r.bonus = o.r.bonus || {};
+          if (!o.r.bonus[i]) {
+            o.r.bonus[i] = Date.now(); commit(o);
+            var code = Array.prototype.map.call(ex.querySelectorAll('textarea'), function (ta) { return ta.value; }).join('\n\n/* ---- */\n\n');
+            try { window.dispatchEvent(new CustomEvent('sw:exercise-passed', { detail: { exerciseId: 'chapitres/' + slug + '#bonus-' + (i + 1), code: code } })); } catch (e) {}
+          }
+        }
+      }
+      new MutationObserver(function () { clearTimeout(timer); timer = setTimeout(check, 600); })
+        .observe(out, { childList: true, subtree: true, characterData: true });
+    });
     if (quiz) {                                      // meilleur score au quiz
       var score = quiz.querySelector('.qz-score');
       new MutationObserver(function () {
@@ -127,6 +146,37 @@
       if (sum) { var sp = document.createElement('span'); sp.className = 'pr-detail'; sp.textContent = sum; a.querySelector('.chap-time').insertAdjacentElement('beforebegin', sp); }
       if (isDone(d, s)) { done++; a.classList.add('pr-chap-done'); a.insertAdjacentHTML('afterbegin', '<span class="pr-check" aria-label="terminé">✔</span>'); }
     });
+    // Bouton « Commencer / Reprendre » en haut du sommaire : première étape non faite, dans l'ordre du programme
+    // (test d'entrée de module ou chapitre). Les étapes précédentes étant faites, elle est forcément accessible.
+    (function resumeButton() {
+      var meta = document.querySelector('.course-meta');
+      if (!meta || document.querySelector('.pr-resume')) return;
+      var rows = document.querySelectorAll('.chapter-list a[data-test], .chapter-list a[data-module]');
+      var target = null, started = false;
+      Array.prototype.forEach.call(rows, function (a) {
+        var test = a.getAttribute('data-test'), ok;
+        if (test) ok = passed(test);
+        else ok = isDone(d, a.getAttribute('href').replace(/^chapitres\//, '').replace(/\.html$/, ''));
+        if (ok) started = true;
+        else if (!target) target = a;
+      });
+      var wrap = document.createElement('div'); wrap.className = 'pr-resume';
+      var link = document.createElement('a'); link.className = 'btn btn-primary';
+      var note = document.createElement('p'); note.className = 'pr-resume-note';
+      var title = function (a) { var t = a.querySelector('.chap-title'); return t ? t.textContent.trim() : a.textContent.trim(); };
+      if (!target) {
+        link.href = 'fiches-memo.html'; link.textContent = 'Revoir les fiches mémo';
+        note.textContent = 'Bravo, tout le cours est validé. Vous pouvez passer l\'examen de certification ou réviser avec les fiches mémo.';
+      } else {
+        link.href = target.getAttribute('href');
+        var num = target.getAttribute('data-module') ? 'Chapitre ' + parseInt(link.getAttribute('href').replace(/^chapitres\//, ''), 10) + ' · ' : '';
+        link.textContent = (started ? 'Reprendre : ' : 'Commencer : ') + num + title(target) + ' →';
+        note.textContent = started ? 'Prochaine étape non terminée du programme (' + done + ' chapitre' + (done > 1 ? 's' : '') + ' validé' + (done > 1 ? 's' : '') + ' sur ' + links.length + ').'
+          : 'Le cours commence par un court test d\'entrée de 5 questions.';
+      }
+      wrap.appendChild(link); wrap.appendChild(note);
+      meta.insertAdjacentElement('afterend', wrap);
+    })();
     var box = document.getElementById('progression');
     if (box) {
       var pct = Math.round(100 * done / links.length);

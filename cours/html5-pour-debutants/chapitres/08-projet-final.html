@@ -12,6 +12,7 @@
 <link href="../playground.css" rel="stylesheet"/>
 <script defer="" src="../html-playground.js"></script>
 <script defer="" src="../quiz.js"></script><script defer="" src="../progress.js"></script><script defer="" src="../gate.js"></script>
+<script defer="" src="../demo-autoheight.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -39,8 +40,8 @@
 <section class="catalog-section course-page lesson">
 <div class="section-container">
 <a class="back-link" href="../index.html">← Sommaire du cours</a>
-<div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 8 sur 10 · 30 min</span><h1>Projet final : ma page personnelle</h1><p class="section-subtitle">Projet final, mise en ligne et premiers pas vers le jeu</p></div></div>
-<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Assembler tout ce que vous avez appris</li><li>Découvrir les premières règles CSS</li><li>Vérifier la qualité de votre page</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>.</p></div>
+<div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 8 sur 11 · 30 min</span><h1>Projet final : ma page personnelle</h1><p class="section-subtitle">Projet final, mise en ligne et premiers pas vers le jeu</p></div></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Assembler tout ce que vous avez appris</li><li>Découvrir les premières règles CSS</li><li>Vérifier la qualité de votre page</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>. Pour réviser : la <a href="../fiches-memo.html#fiche-8">fiche mémo du chapitre</a>.</p></div>
 <p>Il est temps de mettre en pratique ! Vous allez créer une <strong>page de présentation personnelle</strong> qui réunit tout le cours : structure HTML5 et balises sémantiques, titres, textes, image, tableau, listes, liens et formulaire.</p>
 <h2>1. Une première touche de CSS</h2>
 <p>Le CSS change l'apparence du HTML. On l'écrit dans une balise <code>&lt;style&gt;</code> placée dans le <code>&lt;head&gt;</code>. Une règle CSS comporte un <strong>sélecteur</strong> (l'élément visé) et, entre accolades, des <strong>déclarations</strong> <code>propriété: valeur;</code>.</p>
@@ -397,7 +398,71 @@ h1 {
 &lt;/main&gt;
 &lt;footer&gt;© 2026&lt;/footer&gt;</code></pre></div></details>
 </div>
-<h2 id="mini-projet">Mini-projet fil rouge · étape 8/10 : Habiller la fiche</h2>
+<!-- v17-bonus -->
+<h3 class="exo-bonus-title">Pour aller plus loin : deux exercices bonus</h3>
+<p class="exo-bonus-intro">Facultatifs : ils ne comptent pas pour valider le chapitre, mais ils entraînent l'œil. Le premier contient des erreurs à corriger, le second se fait sans modèle. Vos réussites sont enregistrées sur votre compte si vous êtes connecté.</p>
+<div class="exo exo-bonus" data-bonus="1">
+<p class="exo-title"><span class="exo-badge">Bonus · Trouvez l’erreur</span> Brancher correctement le CSS</p>
+<p>Le CSS de cette page ne s'applique pas comme prévu : le lien vers la feuille de style utilise le mauvais attribut, le bloc de style est mal placé, et la classe est mal écrite dans le HTML.</p>
+<div class="hp" data-checks="[{&quot;selector&quot;: &quot;link[rel=\&quot;stylesheet\&quot;][href]&quot;, &quot;label&quot;: &quot;La feuille de style est liée avec href&quot;}, {&quot;selector&quot;: &quot;head &gt; style&quot;, &quot;label&quot;: &quot;Le bloc style est dans head&quot;}, {&quot;selector&quot;: &quot;body:not(:has(style))&quot;, &quot;label&quot;: &quot;Plus de bloc style dans body&quot;}, {&quot;selector&quot;: &quot;p.promo&quot;, &quot;label&quot;: &quot;Le paragraphe a la classe promo (sans point)&quot;}]">
+<div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="14" spellcheck="false">&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Ma fiche&lt;/title&gt;
+  &lt;link rel="stylesheet" src="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;style&gt; .promo { color: crimson; } &lt;/style&gt;
+  &lt;h1&gt;Space Pong&lt;/h1&gt;
+  &lt;p class=".promo"&gt;Gratuit ce week-end !&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</textarea>
+<div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice bonus"></iframe></div>
+<div aria-live="polite" class="pg-out"></div>
+</div>
+<details class="exo-hint"><summary>Indice</summary><p>Un lien de feuille de style s'écrit <code>&lt;link rel="stylesheet" href="style.css"&gt;</code>. Le point de <code>.promo</code> s'écrit seulement dans le CSS, pas dans l'attribut <code>class</code>.</p></details>
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Ma fiche&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;style&gt; .promo { color: crimson; } &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Space Pong&lt;/h1&gt;
+  &lt;p class="promo"&gt;Gratuit ce week-end !&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div></details>
+</div>
+<div class="exo exo-bonus" data-bonus="2">
+<p class="exo-title"><span class="exo-badge">Bonus · Défi</span> Des cartes de jeux</p>
+<p>Créez deux cartes de jeu : chacune est un <code>article</code> de classe <code>carte</code> avec un titre, une image décrite, un paragraphe et un lien de classe <code>bouton</code>. La deuxième carte porte aussi la classe <code>promo</code>. Dans l'onglet CSS, donnez une bordure et une marge intérieure à <code>.carte</code>.</p>
+<div class="hp" data-checks="[{&quot;selector&quot;: &quot;article.carte ~ article.carte&quot;, &quot;label&quot;: &quot;Deux cartes (article.carte)&quot;}, {&quot;selector&quot;: &quot;article.carte h2&quot;, &quot;label&quot;: &quot;Chaque carte a un titre&quot;}, {&quot;selector&quot;: &quot;article.carte img[alt]&quot;, &quot;label&quot;: &quot;Les images des cartes sont décrites&quot;}, {&quot;selector&quot;: &quot;article.carte p&quot;, &quot;label&quot;: &quot;Les cartes ont un paragraphe&quot;}, {&quot;selector&quot;: &quot;article.carte.promo&quot;, &quot;label&quot;: &quot;Une carte a aussi la classe promo&quot;}, {&quot;selector&quot;: &quot;article.carte a.bouton&quot;, &quot;label&quot;: &quot;Les cartes ont un lien de classe bouton&quot;}]">
+<div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="8" spellcheck="false">&lt;h1&gt;Mes jeux&lt;/h1&gt;
+&lt;!-- Deux article.carte --&gt;</textarea>
+<div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice bonus"></iframe></div>
+<div aria-live="polite" class="pg-out"></div>
+</div>
+<details class="exo-hint"><summary>Indice</summary><p>Plusieurs classes se séparent par une espace : <code>class="carte promo"</code>. En CSS : <code>.carte { border: 2px solid #2aa379; padding: 1rem; }</code>.</p></details>
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;h1&gt;Mes jeux&lt;/h1&gt;
+&lt;article class="carte"&gt;
+  &lt;h2&gt;Pong&lt;/h2&gt;
+  &lt;img src="pong.png" alt="Deux raquettes et une balle"&gt;
+  &lt;p&gt;Le classique de 1972.&lt;/p&gt;
+  &lt;a class="bouton" href="pong.html"&gt;Jouer&lt;/a&gt;
+&lt;/article&gt;
+&lt;article class="carte promo"&gt;
+  &lt;h2&gt;Tetris&lt;/h2&gt;
+  &lt;img src="tetris.png" alt="Des blocs qui tombent"&gt;
+  &lt;p&gt;Gratuit ce week-end.&lt;/p&gt;
+  &lt;a class="bouton" href="tetris.html"&gt;Jouer&lt;/a&gt;
+&lt;/article&gt;</code></pre></div></details>
+</div>
+<h2 id="mini-projet">Mini-projet fil rouge · étape 8/11 : Habiller la fiche</h2>
 <div class="callout projet"><strong>La fiche de votre jeu</strong><p>Donnez un style commun à vos deux pages avec une feuille de style externe.</p><ol class="projet-steps"><li>Créez <code>style.css</code> dans <code>fiche-jeu</code> et reliez-le aux deux pages avec <code>&lt;link&gt;</code>.</li><li>Choisissez une police et des couleurs pour <code>body</code> et les titres.</li><li>Donnez une bordure aux cellules du tableau.</li><li>Créez une classe <code>.carte</code> (fond, marge intérieure, coins arrondis) et appliquez-la à la figure et au formulaire.</li></ol><p class="projet-ok"><strong>C'est réussi si :</strong></p><ul class="err-list"><li>les deux pages ont le même style ;</li><li>modifier une couleur dans <code>style.css</code> change les deux pages ;</li><li>aucun attribut <code>style</code> dans le HTML.</li></ul><details class="projet-sol"><summary>Voir une solution possible</summary><div class="code-block"><div class="code-head"><span>fiche-jeu/style.css</span><span class="code-tag">solution</span></div><pre><code>body {
   font-family: Arial, sans-serif;
   max-width: 760px;

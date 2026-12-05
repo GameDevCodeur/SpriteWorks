@@ -1,0 +1,24 @@
+Fichiers modifiés ou nouveaux par rapport au dépôt GameDevCodeur/SpriteWorks (commit : fusion de la PR #15).
+À copier tels quels par-dessus le dépôt, en gardant les dossiers. Rien à supprimer.
+
+ - cours/html5-pour-debutants/chapitres/01-premier-fichier-html5.html
+ - cours/html5-pour-debutants/chapitres/02-titres-et-textes.html
+ - cours/html5-pour-debutants/chapitres/03-listes-et-liens.html
+ - cours/html5-pour-debutants/chapitres/04-images-et-medias.html
+ - cours/html5-pour-debutants/chapitres/05-tableaux.html
+ - cours/html5-pour-debutants/chapitres/06-formulaires.html
+ - cours/html5-pour-debutants/chapitres/07-balises-semantiques.html
+ - cours/html5-pour-debutants/chapitres/08-projet-final.html
+ - cours/html5-pour-debutants/chapitres/09-mettre-en-ligne.html
+ - cours/html5-pour-debutants/chapitres/10-premiers-pas-canvas.html
+ - cours/html5-pour-debutants/chapitres/11-collisions-et-score.html
+ - cours/html5-pour-debutants/cours.json
+ - cours/html5-pour-debutants/demo-autoheight.js
+ - cours/html5-pour-debutants/fiches-memo.css
+ - cours/html5-pour-debutants/fiches-memo.html
+ - cours/html5-pour-debutants/fiches-memo.js
+ - cours/html5-pour-debutants/glossaire.html
+ - cours/html5-pour-debutants/index.html
+ - cours/html5-pour-debutants/live.css
+ - cours/html5-pour-debutants/progress.js
+ - js/dashboard-v29.js

@@ -12,6 +12,7 @@
 <link href="../playground.css" rel="stylesheet"/>
 <script defer="" src="../html-playground.js"></script>
 <script defer="" src="../quiz.js"></script><script defer="" src="../progress.js"></script><script defer="" src="../gate.js"></script>
+<script defer="" src="../demo-autoheight.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -39,8 +40,8 @@
 <section class="catalog-section course-page lesson">
 <div class="section-container">
 <a class="back-link" href="../index.html">← Sommaire du cours</a>
-<div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 10 sur 10 · 25 min</span><h1>Premiers pas avec <code>canvas</code> : votre première animation</h1><p class="section-subtitle">Projet final, mise en ligne et premiers pas vers le jeu</p></div></div>
-<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Insérer une zone de dessin avec <code>&lt;canvas&gt;</code></li><li>Dessiner des rectangles avec quelques lignes de JavaScript</li><li>Animer un objet avec <code>requestAnimationFrame</code>, comme dans un jeu</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>.</p></div>
+<div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 10 sur 11 · 25 min</span><h1>Premiers pas avec <code>canvas</code> : votre première animation</h1><p class="section-subtitle">Projet final, mise en ligne et premiers pas vers le jeu</p></div></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Insérer une zone de dessin avec <code>&lt;canvas&gt;</code></li><li>Dessiner des rectangles avec quelques lignes de JavaScript</li><li>Animer un objet avec <code>requestAnimationFrame</code>, comme dans un jeu</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>. Pour réviser : la <a href="../fiches-memo.html#fiche-10">fiche mémo du chapitre</a>.</p></div>
 <p>Les pages que vous avez écrites jusqu'ici sont faites de textes, d'images et de formulaires. HTML5 apporte aussi une balise faite pour dessiner pixel par pixel : <code>&lt;canvas&gt;</code>. C'est elle qui affiche les jeux des cours <em>Pong</em> et <em>Tetris</em>. Dans ce chapitre, vous allez y dessiner une petite scène, puis la faire bouger avec quelques lignes de JavaScript.</p>
 <h2>1. La balise canvas</h2>
 <p><code>&lt;canvas&gt;</code> réserve dans la page une zone de dessin vide, comme une toile. Trois attributs suffisent :</p>
@@ -372,7 +373,84 @@
   Votre navigateur ne sait pas afficher le canvas.
 &lt;/canvas&gt;</code></pre></div></details>
 </div>
-<h2 id="mini-projet">Mini-projet fil rouge · étape 10/10 : Rendre la fiche jouable</h2>
+<!-- v17-bonus -->
+<h3 class="exo-bonus-title">Pour aller plus loin : deux exercices bonus</h3>
+<p class="exo-bonus-intro">Facultatifs : ils ne comptent pas pour valider le chapitre, mais ils entraînent l'œil. Le premier contient des erreurs à corriger, le second se fait sans modèle. Vos réussites sont enregistrées sur votre compte si vous êtes connecté.</p>
+<div class="exo exo-bonus" data-bonus="1">
+<p class="exo-title"><span class="exo-badge">Bonus · Trouvez l’erreur</span> Pourquoi le carré ne s'affiche pas ?</p>
+<p>Ce script devrait dessiner un carré rouge, mais rien n'apparaît : regardez où le script est placé, comment l'identifiant du canvas est écrit, et ses dimensions.</p>
+<div class="hp" data-checks="[{&quot;selector&quot;: &quot;canvas#jeu&quot;, &quot;label&quot;: &quot;L’identifiant est exactement jeu (en minuscules)&quot;}, {&quot;selector&quot;: &quot;canvas#jeu[width][height]&quot;, &quot;label&quot;: &quot;Le canvas a ses dimensions (width et height)&quot;}, {&quot;selector&quot;: &quot;canvas#jeu ~ script&quot;, &quot;label&quot;: &quot;Le script est placé après le canvas&quot;}, {&quot;selector&quot;: &quot;head:not(:has(script))&quot;, &quot;label&quot;: &quot;Plus de script dans head&quot;}]">
+<div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="18" spellcheck="false">&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Carré rouge&lt;/title&gt;
+  &lt;style&gt;canvas { border: 1px solid #ccd; }&lt;/style&gt;
+  &lt;script&gt;
+    const canvas = document.getElementById('jeu');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'red';
+    ctx.fillRect(20, 20, 50, 50);
+  &lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;canvas id="Jeu"&gt;&lt;/canvas&gt;
+&lt;/body&gt;
+&lt;/html&gt;</textarea>
+<div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="allow-scripts" title="Aperçu HTML de l’exercice bonus"></iframe></div>
+<div aria-live="polite" class="pg-out"></div>
+</div>
+<details class="exo-hint"><summary>Indice</summary><p>Le script s'exécute dès qu'il est lu : s'il est dans <code>head</code>, le canvas n'existe pas encore. Déplacez-le juste avant <code>&lt;/body&gt;</code>. <code>getElementById</code> respecte les majuscules.</p></details>
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Carré rouge&lt;/title&gt;
+  &lt;style&gt;canvas { border: 1px solid #ccd; }&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;canvas id="jeu" width="200" height="120"&gt;&lt;/canvas&gt;
+  &lt;script&gt;
+    const canvas = document.getElementById('jeu');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'red';
+    ctx.fillRect(20, 20, 50, 50);
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div></details>
+</div>
+<div class="exo exo-bonus" data-bonus="2">
+<p class="exo-title"><span class="exo-badge">Bonus · Défi</span> Dessiner un décor</p>
+<p>Créez un canvas <code>decor</code> de 320 × 160 pixels avec un texte de repli, puis un script qui dessine un ciel bleu, un sol vert et un soleil jaune (trois rectangles suffisent). Vérifiez le résultat dans l'aperçu.</p>
+<div class="hp" data-checks="[{&quot;selector&quot;: &quot;canvas#decor[width=\&quot;320\&quot;][height=\&quot;160\&quot;]&quot;, &quot;label&quot;: &quot;Un canvas decor de 320 × 160 pixels&quot;}, {&quot;selector&quot;: &quot;canvas#decor:not(:empty)&quot;, &quot;label&quot;: &quot;Le canvas contient un texte de repli&quot;}, {&quot;selector&quot;: &quot;canvas#decor ~ script&quot;, &quot;label&quot;: &quot;Le script est placé après le canvas&quot;}]">
+<div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="11" spellcheck="false">&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Mon décor&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;!-- Le canvas, puis le script --&gt;
+&lt;/body&gt;
+&lt;/html&gt;</textarea>
+<div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="allow-scripts" title="Aperçu HTML de l’exercice bonus"></iframe></div>
+<div aria-live="polite" class="pg-out"></div>
+</div>
+<details class="exo-hint"><summary>Indice</summary><p>Pour chaque couleur : <code>ctx.fillStyle = 'skyblue';</code> puis <code>ctx.fillRect(x, y, largeur, hauteur);</code>. Le sol commence par exemple à <code>y = 120</code>.</p></details>
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;canvas id="decor" width="320" height="160"&gt;Votre navigateur ne sait pas afficher le canvas.&lt;/canvas&gt;
+&lt;script&gt;
+  const ctx = document.getElementById('decor').getContext('2d');
+  ctx.fillStyle = 'skyblue';
+  ctx.fillRect(0, 0, 320, 120);
+  ctx.fillStyle = 'green';
+  ctx.fillRect(0, 120, 320, 40);
+  ctx.fillStyle = 'gold';
+  ctx.fillRect(250, 20, 40, 40);
+&lt;/script&gt;</code></pre></div></details>
+</div>
+<h2 id="mini-projet">Mini-projet fil rouge · étape 10/11 : Rendre la fiche jouable</h2>
 <div class="callout projet"><strong>La fiche de votre jeu</strong><p>Dernière étape : une raquette que le visiteur déplace au clavier, comme dans Pong.</p><ol class="projet-steps"><li>Ajoutez une section « Essayer » avec un <code>&lt;canvas&gt;</code> de 320 × 180.</li><li>Dessinez une raquette (un rectangle) sur le bord gauche.</li><li>Faites-la monter et descendre avec les flèches Haut et Bas, sans sortir du canvas.</li><li>Empêchez les flèches de faire défiler la page quand on joue.</li></ol><p class="projet-ok"><strong>C'est réussi si :</strong></p><ul class="err-list"><li>la raquette bouge sans laisser de traînée ;</li><li>elle s'arrête aux bords ;</li><li>la console (F12) n'affiche aucune erreur.</li></ul><details class="projet-sol"><summary>Voir une solution possible</summary><div class="code-block"><div class="code-head"><span>extrait de index.html</span><span class="code-tag">solution</span></div><pre><code>&lt;section&gt;
   &lt;h2&gt;Essayer&lt;/h2&gt;
   &lt;canvas id="jeu" width="320" height="180" tabindex="0"
@@ -407,7 +485,7 @@
   boucle();
 &lt;/script&gt;</code></pre></div></details><p class="projet-next">Bravo : votre fiche est terminée, publiée et jouable. Le cours Pong vous apprendra à en faire un vrai jeu.</p></div>
 <h2>Quiz de compréhension</h2><p>Validez les notions de ce chapitre : le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 10 : recommencez pour en voir d'autres.</p><div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Comment fixer la taille de dessin d'un canvas ?</legend><button class="qz-opt" data-ok="1" type="button">Avec les attributs width et height</button><button class="qz-opt" data-ok="0" type="button">Avec la balise size</button><button class="qz-opt" data-ok="0" type="button">Uniquement en CSS</button><button class="qz-opt" data-ok="0" type="button">Avec l'attribut src</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Les attributs width et height définissent la taille réelle de la toile, en pixels. Une taille fixée seulement en CSS étire le dessin.</p></fieldset><fieldset class="qz-q"><legend>2. Où se trouve le point (0, 0) d'un canvas ?</legend><button class="qz-opt" data-ok="0" type="button">Au centre</button><button class="qz-opt" data-ok="0" type="button">En bas à gauche</button><button class="qz-opt" data-ok="1" type="button">En haut à gauche</button><button class="qz-opt" data-ok="0" type="button">En bas à droite</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>L'origine est en haut à gauche ; y augmente vers le bas.</p></fieldset><fieldset class="qz-q"><legend>3. Pourquoi placer le script après la balise canvas ?</legend><button class="qz-opt" data-ok="0" type="button">Pour que la page charge plus vite</button><button class="qz-opt" data-ok="1" type="button">Pour que le script trouve la toile déjà présente</button><button class="qz-opt" data-ok="0" type="button">C'est obligatoire en HTML5</button><button class="qz-opt" data-ok="0" type="button">Pour cacher le script</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Le navigateur lit la page de haut en bas : si le script passait avant, getElementById ne trouverait pas encore le canvas.</p></fieldset><fieldset class="qz-q"><legend>4. Que fait requestAnimationFrame(boucle) ?</legend><button class="qz-opt" data-ok="0" type="button">Elle arrête l'animation</button><button class="qz-opt" data-ok="1" type="button">Elle rappelle boucle à l'image suivante</button><button class="qz-opt" data-ok="0" type="button">Elle efface le canvas</button><button class="qz-opt" data-ok="0" type="button">Elle dessine un rectangle</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Elle demande au navigateur d'exécuter boucle juste avant d'afficher l'image suivante, environ 60 fois par seconde.</p></fieldset><fieldset class="qz-q"><legend>5. Pourquoi un carré qui bouge laisse-t-il une traînée derrière lui ?</legend><button class="qz-opt" data-ok="0" type="button">requestAnimationFrame est trop lent</button><button class="qz-opt" data-ok="0" type="button">Le canvas n'a pas de taille</button><button class="qz-opt" data-ok="0" type="button">La couleur fillStyle est mal écrite</button><button class="qz-opt" data-ok="1" type="button">Le canvas n'est pas effacé (clearRect) avant de redessiner</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Chaque image dessine par-dessus la précédente ; on efface d'abord avec ctx.clearRect(0, 0, largeur, hauteur).</p></fieldset><fieldset class="qz-q"><legend>6. Quelle méthode dessine un rectangle plein sur un canvas ?</legend><button class="qz-opt" data-ok="1" type="button">fillRect</button><button class="qz-opt" data-ok="0" type="button">drawRect</button><button class="qz-opt" data-ok="0" type="button">rect.fill</button><button class="qz-opt" data-ok="0" type="button">strokeLine</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>ctx.fillRect(x, y, largeur, hauteur) dessine un rectangle rempli de la couleur fillStyle.</p></fieldset><fieldset class="qz-q"><legend>7. Quelle propriété choisit la couleur de remplissage ?</legend><button class="qz-opt" data-ok="1" type="button">fillStyle</button><button class="qz-opt" data-ok="0" type="button">color</button><button class="qz-opt" data-ok="0" type="button">background</button><button class="qz-opt" data-ok="0" type="button">fillColor</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>ctx.fillStyle = 'red' s'applique aux dessins suivants.</p></fieldset><fieldset class="qz-q"><legend>8. Dans un canvas, vers où augmente la coordonnée y ?</legend><button class="qz-opt" data-ok="1" type="button">Vers le bas</button><button class="qz-opt" data-ok="0" type="button">Vers le haut</button><button class="qz-opt" data-ok="0" type="button">Vers la droite</button><button class="qz-opt" data-ok="0" type="button">Elle ne change jamais</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>L'origine (0, 0) est en haut à gauche ; y grandit en descendant.</p></fieldset><fieldset class="qz-q"><legend>9. À quoi sert e.preventDefault() dans un gestionnaire keydown ?</legend><button class="qz-opt" data-ok="1" type="button">Empêcher l'action normale de la touche, comme le défilement avec les flèches</button><button class="qz-opt" data-ok="0" type="button">Arrêter le jeu</button><button class="qz-opt" data-ok="0" type="button">Effacer le canvas</button><button class="qz-opt" data-ok="0" type="button">Ignorer toutes les touches</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>Sans lui, les flèches font défiler la page pendant la partie.</p></fieldset><fieldset class="qz-q"><legend>10. Quelle valeur faut-il passer à getContext pour dessiner en 2D ?</legend><button class="qz-opt" data-ok="1" type="button">'2d'</button><button class="qz-opt" data-ok="0" type="button">'2D'</button><button class="qz-opt" data-ok="0" type="button">'flat'</button><button class="qz-opt" data-ok="0" type="button">'canvas'</button><p class="qz-exp" hidden=""><strong class="qz-verdict"></strong>La valeur est en minuscules ; avec '2D', getContext renvoie null.</p></fieldset><p aria-live="polite" class="qz-score" hidden="" role="status"></p><button class="qz-retry" hidden="" type="button">Recommencer le quiz</button></div>
-<div class="lesson-nav"><a class="btn btn-outline" href="09-mettre-en-ligne.html">← Chapitre 9</a><a class="btn btn-primary" href="../index.html">Sommaire du cours →</a></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="09-mettre-en-ligne.html">← Chapitre 9</a><a class="btn btn-primary" href="11-collisions-et-score.html">Chapitre 11 →</a></div>
 </div>
 </section>
 </main>

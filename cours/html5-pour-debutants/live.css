@@ -196,3 +196,14 @@
 .recap-table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
 .recap-table th, .recap-table td { padding: .5rem .75rem; border: 1px solid var(--border, #ccc); text-align: left; }
 .recap-table thead th { background: rgba(0,0,0,.05); }
+/* Sommaire : bouton Commencer / Reprendre */
+.pr-resume { margin: 1.25rem 0 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.pr-resume .btn { white-space: normal; text-align: left; }
+.pr-resume-note { margin: 0; color: var(--sw-text-muted, #9aa8a0); font-size: .9rem; flex: 1 1 220px; }
+
+/* Exercices bonus */
+.exo-bonus-title { margin-top: 2rem; }
+.exo-bonus-intro { color: var(--sw-text-muted, #9aa8a0); }
+.exo.exo-bonus { border-color: #8fb8ff; background: rgba(143, 184, 255, 0.06); }
+.exo.exo-bonus .exo-title { color: #b9d1ff; }
+.exo-badge { display: inline-block; margin-right: .4rem; padding: .05rem .5rem; border: 1px solid currentColor; border-radius: 999px; font-size: .72rem; letter-spacing: .03em; text-transform: uppercase; vertical-align: 1px; }

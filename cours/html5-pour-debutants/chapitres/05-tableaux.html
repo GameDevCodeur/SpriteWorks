@@ -12,6 +12,7 @@
 <link href="../playground.css" rel="stylesheet"/>
 <script defer="" src="../html-playground.js"></script>
 <script defer="" src="../quiz.js"></script><script defer="" src="../progress.js"></script><script defer="" src="../gate.js"></script>
+<script defer="" src="../demo-autoheight.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -39,8 +40,8 @@
 <section class="catalog-section course-page lesson">
 <div class="section-container">
 <a class="back-link" href="../index.html">← Sommaire du cours</a>
-<div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 5 sur 10 · 30 min</span><h1>Les tableaux de données</h1><p class="section-subtitle">Texte, listes, liens, images et tableaux</p></div></div>
-<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Construire un tableau sémantique avec <code>table</code>, <code>caption</code>, <code>thead</code>, <code>tbody</code> et <code>tfoot</code></li><li>Associer correctement les cellules de données à leurs en-têtes avec <code>scope</code>, <code>id</code> et <code>headers</code></li><li>Fusionner des cellules avec <code>colspan</code> et <code>rowspan</code> sans casser la structure</li><li>Présenter un tableau lisible et utilisable sur mobile grâce au CSS</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>.</p></div>
+<div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 5 sur 11 · 30 min</span><h1>Les tableaux de données</h1><p class="section-subtitle">Texte, listes, liens, images et tableaux</p></div></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Construire un tableau sémantique avec <code>table</code>, <code>caption</code>, <code>thead</code>, <code>tbody</code> et <code>tfoot</code></li><li>Associer correctement les cellules de données à leurs en-têtes avec <code>scope</code>, <code>id</code> et <code>headers</code></li><li>Fusionner des cellules avec <code>colspan</code> et <code>rowspan</code> sans casser la structure</li><li>Présenter un tableau lisible et utilisable sur mobile grâce au CSS</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>. Pour réviser : la <a href="../fiches-memo.html#fiche-5">fiche mémo du chapitre</a>.</p></div>
 <p>Un tableau HTML sert à présenter des <strong>données qui ont des relations en lignes et en colonnes</strong> : horaires, tarifs, statistiques, caractéristiques d'un jeu... Il ne sert pas à placer les blocs d'une page : pour cela, utilisez Flexbox ou Grid en CSS. Avant de coder, vérifiez que le lecteur doit réellement comparer des informations selon des lignes et des colonnes.</p>
 <h2>1. Les balises d'un tableau</h2>
 <ul class="plain"><li><code>&lt;table&gt;</code> : le tableau entier.</li><li><code>&lt;tr&gt;</code> (<em>table row</em>) : une ligne.</li><li><code>&lt;th&gt;</code> (<em>table header</em>) : une cellule d'en-tête, en gras et centrée par défaut.</li><li><code>&lt;td&gt;</code> (<em>table data</em>) : une cellule de données.</li><li><code>&lt;caption&gt;</code> : le titre du tableau.</li></ul>
@@ -252,7 +253,64 @@ tbody th {
   &lt;/tbody&gt;
 &lt;/table&gt;</code></pre></div></details>
 </div>
-<h2 id="mini-projet">Mini-projet fil rouge · étape 5/10 : Le tableau des commandes</h2>
+<!-- v17-bonus -->
+<h3 class="exo-bonus-title">Pour aller plus loin : deux exercices bonus</h3>
+<p class="exo-bonus-intro">Facultatifs : ils ne comptent pas pour valider le chapitre, mais ils entraînent l'œil. Le premier contient des erreurs à corriger, le second se fait sans modèle. Vos réussites sont enregistrées sur votre compte si vous êtes connecté.</p>
+<div class="exo exo-bonus" data-bonus="1">
+<p class="exo-title"><span class="exo-badge">Bonus · Trouvez l’erreur</span> Donner du sens à un tableau</p>
+<p>Ce tableau de scores n'a ni légende, ni en-têtes : la première ligne utilise des cellules ordinaires au lieu de cellules d'en-tête.</p>
+<div class="hp" data-checks="[{&quot;selector&quot;: &quot;table &gt; caption&quot;, &quot;label&quot;: &quot;Le tableau a une légende (caption)&quot;}, {&quot;selector&quot;: &quot;thead th[scope=\&quot;col\&quot;] ~ th[scope=\&quot;col\&quot;]&quot;, &quot;label&quot;: &quot;Les en-têtes de colonnes sont des th scope=\&quot;col\&quot; dans thead&quot;}, {&quot;selector&quot;: &quot;tbody td&quot;, &quot;label&quot;: &quot;Les données sont dans tbody&quot;}]">
+<div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="11" spellcheck="false">&lt;table&gt;
+  &lt;tr&gt;
+    &lt;td&gt;Joueur&lt;/td&gt;
+    &lt;td&gt;Score&lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td&gt;Alex&lt;/td&gt;
+    &lt;td&gt;1200&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;</textarea>
+<div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice bonus"></iframe></div>
+<div aria-live="polite" class="pg-out"></div>
+</div>
+<details class="exo-hint"><summary>Indice</summary><p>Placez la première ligne dans <code>&lt;thead&gt;</code> avec des <code>&lt;th scope="col"&gt;</code>, et le reste dans <code>&lt;tbody&gt;</code>.</p></details>
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;table&gt;
+  &lt;caption&gt;Meilleurs scores&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;&lt;th scope="col"&gt;Joueur&lt;/th&gt;&lt;th scope="col"&gt;Score&lt;/th&gt;&lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;&lt;td&gt;Alex&lt;/td&gt;&lt;td&gt;1200&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</code></pre></div></details>
+</div>
+<div class="exo exo-bonus" data-bonus="2">
+<p class="exo-title"><span class="exo-badge">Bonus · Défi</span> Le tableau du tournoi</p>
+<p>Construisez le tableau d'un tournoi : légende, trois colonnes (Joueur, Victoires, Points), trois joueurs dont le nom est un en-tête de ligne, et une ligne de total dont la première cellule s'étend sur deux colonnes.</p>
+<div class="hp" data-checks="[{&quot;selector&quot;: &quot;table &gt; caption&quot;, &quot;label&quot;: &quot;Le tableau a une légende&quot;}, {&quot;selector&quot;: &quot;thead th[scope=\&quot;col\&quot;] ~ th[scope=\&quot;col\&quot;] ~ th[scope=\&quot;col\&quot;]&quot;, &quot;label&quot;: &quot;Trois en-têtes de colonnes&quot;}, {&quot;selector&quot;: &quot;tbody tr ~ tr ~ tr&quot;, &quot;label&quot;: &quot;Trois lignes de joueurs&quot;}, {&quot;selector&quot;: &quot;tbody th[scope=\&quot;row\&quot;]&quot;, &quot;label&quot;: &quot;Le nom du joueur est un en-tête de ligne&quot;}, {&quot;selector&quot;: &quot;tfoot [colspan=\&quot;2\&quot;]&quot;, &quot;label&quot;: &quot;La ligne de total fusionne deux colonnes&quot;}]">
+<div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="8" spellcheck="false">&lt;!-- Votre tableau : caption, thead, tbody, tfoot --&gt;</textarea>
+<div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice bonus"></iframe></div>
+<div aria-live="polite" class="pg-out"></div>
+</div>
+<details class="exo-hint"><summary>Indice</summary><p>Une ligne de joueur : <code>&lt;tr&gt;&lt;th scope="row"&gt;Alex&lt;/th&gt;&lt;td&gt;3&lt;/td&gt;&lt;td&gt;45&lt;/td&gt;&lt;/tr&gt;</code>. La fusion : <code>&lt;td colspan="2"&gt;Total&lt;/td&gt;</code>.</p></details>
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;table&gt;
+  &lt;caption&gt;Tournoi de Pong&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;&lt;th scope="col"&gt;Joueur&lt;/th&gt;&lt;th scope="col"&gt;Victoires&lt;/th&gt;&lt;th scope="col"&gt;Points&lt;/th&gt;&lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;&lt;th scope="row"&gt;Alex&lt;/th&gt;&lt;td&gt;3&lt;/td&gt;&lt;td&gt;45&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;th scope="row"&gt;Sam&lt;/th&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;38&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;th scope="row"&gt;Lou&lt;/th&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tbody&gt;
+  &lt;tfoot&gt;
+    &lt;tr&gt;&lt;td colspan="2"&gt;Total des points&lt;/td&gt;&lt;td&gt;103&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tfoot&gt;
+&lt;/table&gt;</code></pre></div></details>
+</div>
+<h2 id="mini-projet">Mini-projet fil rouge · étape 5/11 : Le tableau des commandes</h2>
 <div class="callout projet"><strong>La fiche de votre jeu</strong><p>Les joueurs veulent savoir quelles touches utiliser : un tableau est parfait pour ça.</p><ol class="projet-steps"><li>Ajoutez une partie <code>&lt;h2&gt;</code> « Commandes ».</li><li>Créez un tableau avec un titre <code>&lt;caption&gt;</code> et deux colonnes : Touche et Action.</li><li>Placez les en-têtes dans <code>&lt;thead&gt;</code> avec <code>scope="col"</code>, et au moins trois lignes dans <code>&lt;tbody&gt;</code>.</li></ol><p class="projet-ok"><strong>C'est réussi si :</strong></p><ul class="err-list"><li>chaque ligne a deux cellules ;</li><li>les en-têtes sont des <code>&lt;th&gt;</code> ;</li><li>le tableau a un titre.</li></ul><details class="projet-sol"><summary>Voir une solution possible</summary><div class="code-block"><div class="code-head"><span>extrait de index.html</span><span class="code-tag">solution</span></div><pre><code>&lt;h2&gt;Commandes&lt;/h2&gt;
 &lt;table&gt;
   &lt;caption&gt;Commandes du joueur de gauche&lt;/caption&gt;
