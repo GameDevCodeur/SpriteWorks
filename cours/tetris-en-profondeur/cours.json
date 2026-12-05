@@ -1,0 +1,25 @@
+{
+  "slug": "tetris-en-profondeur",
+  "title": "Tetris en profondeur : concevoir un moteur de jeu complet en HTML5, CSS et JavaScript",
+  "level": "advanced",
+  "description": "Concevez un moteur Tetris complet : plateau, tétriminos, collisions, rotations SRS, générateur 7-bag, boucle de jeu, commandes, score et architecture logicielle.",
+  "available_chapters": 10,
+  "planned_chapters": 20,
+  "duration_minutes": 1002,
+  "duration_scope": "Parcours complet estimé ; seuls 10 chapitres sont actuellement publiés dans cette branche.",
+  "meta": [
+    "10 chapitres disponibles / 20 prévus",
+    "16h 42 estimées pour le parcours complet",
+    "Canvas · JavaScript · POO"
+  ],
+  "syllabus": [
+    "Module 0 : Avant de commencer (test d'entrée)",
+    "Module 1 : Concevoir et dessiner",
+    "Module 2 : Pièces, collisions et rotations",
+    "Module 3 : Hasard, temps et entrées",
+    "Module 4 : Règles, finitions et projet final",
+    "Module 5 : Programmation orientée objet",
+    "Module 6 : Déboguer, fiabiliser et optimiser",
+    "Module 7 : Aller plus loin"
+  ]
+}
