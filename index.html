@@ -4,13 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>document.documentElement.classList.add('js')</script>
-  <title>SpriteWorks — Apprenez à créer vos propres jeux vidéo</title>
-  <meta name="description" content="Formations gratuites en français pour apprendre à programmer des jeux vidéo : HTML5, CSS, JavaScript, Pong, Tetris, programmation orientée objet." />
+  <title>SpriteWorks Academy — Apprenez à créer vos propres jeux vidéo</title>
+  <meta name="description" content="SpriteWorks Academy : formations gratuites, cours pratiques, quiz et exercices pour apprendre à programmer et créer vos propres jeux vidéo." />
   <link rel="icon" href="./favicon.ico">
   <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/home.css" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SpriteWorks Academy — Apprenez à créer vos propres jeux vidéo" />
+  <meta property="og:description" content="Formations pratiques, quiz et exercices interactifs pour apprendre à programmer des jeux vidéo." />
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -19,7 +22,7 @@
     <div class="nav-container">
       <a href="index.html" class="brand">
         <span class="brand-badge">SW</span>
-        <span>SpriteWorks</span>
+        <span>SpriteWorks Academy</span>
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
       <nav id="site-nav" aria-label="Navigation principale">
@@ -42,14 +45,13 @@
     <section class="hero" id="accueil">
       <div class="hero-inner">
         <div class="hero-content">
-          <span class="section-kicker">Formations gratuites · en français</span>
+          <span class="section-kicker">SpriteWorks Academy · Apprendre en construisant</span>
           <h1>Apprenez à programmer vos propres <span class="hero-accent">jeux vidéo</span></h1>
           <p>
-            Des cours pas à pas, du premier fichier HTML jusqu'au moteur de Tetris complet.
-            Vous lisez, vous modifiez le code directement dans la page, et vous voyez le jeu prendre vie.
+            Des formations progressives pour apprendre à créer vos propres jeux vidéo. Étudiez le code, expérimentez dans le navigateur, validez vos acquis avec des quiz et des exercices corrigés, puis construisez vos propres projets.
           </p>
           <div class="cta-group">
-            <a href="catalogue.html" class="btn btn-primary btn-lg">Voir les formations</a>
+            <a href="catalogue.html" class="btn btn-primary btn-lg">Explorer les formations</a>
             <a href="cours/html5-pour-debutants/index.html" class="btn btn-outline btn-lg">Je débute : par où commencer ?</a>
           </div>
         </div>
@@ -60,11 +62,12 @@
     <section class="home-stats" aria-label="SpriteWorks en chiffres">
       <ul class="home-stats-inner">
         <li><strong>7</strong><span>formations disponibles</span></li>
-        <li><strong>75</strong><span>chapitres publiés</span></li>
-        <li><strong>40 h+</strong><span>de cours et d'exercices</span></li>
-        <li><strong>0 €</strong><span>sans abonnement ni publicité</span></li>
+        <li><strong>66</strong><span>chapitres disponibles*</span></li>
+        <li><strong>43 h+</strong><span>de contenu estimé</span></li>
+        <li><strong>100 %</strong><span>des formations accessibles gratuitement</span></li>
       </ul>
     </section>
+      <p class="section-container" style="text-align:center;color:var(--sw-text-muted);font-size:.8rem;margin:.75rem auto 0;">* Total des chapitres actuellement proposés dans les formations du catalogue ; certains cours sont encore en développement.</p>
 
     <!-- Formations phares -->
     <section class="home-section">
@@ -83,7 +86,7 @@
             <div class="course-top"><span class="course-badge level-beginner">Débutant</span><span class="free-pill">Gratuit</span></div>
             <h3>HTML5 : créer sa première page web</h3>
             <p>Structure, textes, liens, images, tableaux, formulaires et balises sémantiques, jusqu'à votre première page personnelle, publiée en ligne.</p>
-            <div class="course-meta"><span>10 chapitres</span><span>3 h 40</span><span>HTML5 / CSS</span></div>
+            <div class="course-meta"><span>11 chapitres</span><span>4 h 15</span><span>HTML5 / CSS</span></div>
             <div class="course-actions"><a href="cours/html5-pour-debutants/index.html" class="btn btn-primary">Commencer</a></div>
           </article>
           <article class="course-card" data-level="intermediate">
@@ -96,9 +99,9 @@
           <article class="course-card" data-level="advanced">
             <div class="course-top"><span class="course-badge level-advanced">Avancé</span><span class="free-pill">Gratuit</span></div>
             <h3>Tetris en profondeur</h3>
-            <p>Un vrai moteur de Tetris de A à Z : rotations SRS, générateur 7-bag, DAS/ARR, T-spins, tests automatisés, puis sa réécriture en POO.</p>
-            <div class="course-meta"><span>20 chapitres</span><span>16 h 42</span><span>Canvas · POO</span></div>
-            <div class="course-actions"><a href="cours/tetris-en-profondeur/index.html" class="btn btn-primary">Commencer</a></div>
+            <p>Un moteur de Tetris étudié en profondeur : rotations SRS, générateur 7-bag, DAS/ARR, T-spins, tests automatisés et architecture POO. Le chapitre 21 aborde le découpage et la modularité du code.</p>
+            <div class="course-meta"><span>10 chapitres disponibles + chapitre 21</span><span>16 h 42 estimées</span><span>Canvas · POO</span></div>
+            <div class="course-actions"><a href="cours/tetris-en-profondeur/index.html" class="btn btn-primary">Découvrir le cours</a><a href="cours/tetris-en-profondeur/chapitres/21-decoupage-et-modularite.html" class="btn btn-outline">Chapitre 21 : modularité</a></div>
           </article>
         </div>
       </div>
@@ -109,7 +112,7 @@
       <div class="section-container">
         <div class="section-header">
           <div>
-            <span class="section-kicker">La méthode</span>
+            <span class="section-kicker">La méthode Academy</span>
             <h2>On apprend en codant, pas en regardant</h2>
           </div>
         </div>
@@ -122,12 +125,12 @@
           <li>
             <span class="home-step-num">02</span>
             <h3>Vérifiez ce que vous avez compris</h3>
-            <p>Quiz, exercices corrigés automatiquement et tests d'entrée vous disent où vous en êtes avant d'aller plus loin.</p>
+            <p>Quiz de connaissances, exercices interactifs corrigés automatiquement et tests d’entrée vous aident à vérifier vos acquis et à progresser étape par étape.</p>
           </li>
           <li>
             <span class="home-step-num">03</span>
             <h3>Suivez votre progression</h3>
-            <p>Avec un compte gratuit, vos chapitres terminés sont enregistrés et vous reprenez où vous vous étiez arrêté, sur tous vos appareils.</p>
+            <p>Avec votre espace personnel gratuit, votre progression par chapitre est sauvegardée et vous reprenez vos cours là où vous les avez laissés.</p>
           </li>
         </ol>
       </div>
@@ -205,9 +208,9 @@
       <div class="section-container">
         <div class="home-support">
           <div>
-            <span class="section-kicker">Gratuit, pour de bon</span>
-            <h2>Tous les cours sont gratuits, et le resteront</h2>
-            <p>Pas d'abonnement, pas de publicité, pas de contenu verrouillé derrière un paiement. Si SpriteWorks vous aide, vous pouvez soutenir le projet par un don du montant de votre choix.</p>
+            <span class="section-kicker">L’esprit SpriteWorks Academy</span>
+            <h2>Apprenez à votre rythme, construisez pour de vrai</h2>
+            <p>Les formations sont accessibles gratuitement. Progressez avec des cours concrets, des quiz, des exercices interactifs et des projets complets. Aucun abonnement n’est nécessaire pour apprendre.</p>
           </div>
           <div class="cta-group">
             <a href="inscription.html" class="btn btn-primary btn-lg">Créer un compte gratuit</a>
@@ -231,7 +234,7 @@
         <div><h2>Ressources</h2><ul><li><a href="blog.html">Blog &amp; astuces</a></li><li><a href="faq.html">FAQ</a></li><li><a href="a-propos.html">À propos</a></li></ul></div>
         <div><h2>Compte</h2><ul><li><a href="inscription.html">Créer un compte</a></li><li><a href="mon-espace.html">Mon espace</a></li><li><a href="soutenir.html">Faire un don</a></li></ul></div>
       </nav>
-      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+      <div class="footer-bottom"><span>&copy; 2026 SpriteWorks Academy</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
     </div>
   </footer>
 
