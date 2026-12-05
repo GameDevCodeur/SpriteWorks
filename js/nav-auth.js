@@ -1,3 +1,21 @@
+/* Favicon commun : résout l'icône depuis l'emplacement réel de ce script.
+   Fonctionne aussi dans les pages profondes et lors d'un déploiement en sous-dossier. */
+(function () {
+  'use strict';
+  var script = document.currentScript;
+  var iconHref = script && script.src
+    ? new URL('../favicon.ico', script.src).href
+    : new URL('/favicon.ico', window.location.href).href;
+  var icon = document.querySelector('link[rel~="icon"]');
+  if (!icon) {
+    icon = document.createElement('link');
+    icon.rel = 'icon';
+    document.head.appendChild(icon);
+  }
+  icon.type = 'image/x-icon';
+  icon.href = iconHref;
+})();
+
 /* SpriteWorks — lien Connexion / Déconnexion dans la navigation.
    Chargé sur toutes les pages. Lit la session Supabase enregistrée dans le
    navigateur, sans charger la bibliothèque tant qu'on ne clique pas. */
