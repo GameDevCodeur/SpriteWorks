@@ -126,9 +126,12 @@
     var d = load(KEY), R = load(RKEY), done = 0;
     var TKEY = 'spriteworks-tests:' + COURSE, TESTS = load(TKEY);
     function reqOf(n) { return n === 1 ? 'test-entree' : 'm' + n; }
-    function passed(id) { return !!(TESTS[id] && TESTS[id].pass); }
+    // Les liens du sommaire utilisent « test-module-N », tandis que modtest.js
+    // enregistre la réussite sous « mN » (data-test-id). On normalise les deux formats.
+    function testKey(id) { return /^test-module-\d+$/.test(id) ? 'm' + id.replace('test-module-', '') : id; }
+    function passed(id) { id = testKey(id); return !!(TESTS[id] && TESTS[id].pass); }
     document.querySelectorAll('.chapter-list a[data-test]').forEach(function (a) {      // lignes de tests : résultat
-      var t = TESTS[a.getAttribute('data-test')], c = a.querySelector('.chap-time'), sp = document.createElement('span');
+      var t = TESTS[testKey(a.getAttribute('data-test'))], c = a.querySelector('.chap-time'), sp = document.createElement('span');
       sp.className = 'pr-detail'; sp.textContent = t ? (t.pass ? '✔ réussi ' : 'à réussir ') + t.s + '/' + t.t : 'à réussir';
       c.insertAdjacentElement('beforebegin', sp);
     });
