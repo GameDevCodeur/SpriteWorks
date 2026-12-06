@@ -74,6 +74,23 @@ img {
   border-bottom-color: var(--accent);
 }
 
+/* Un indicateur visible pour la navigation au clavier */
+.nav a:focus-visible,
+.button:focus-visible,
+.card__link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Évite que l'en-tête sticky masque les ancres */
+html {
+  scroll-padding-top: 5rem;
+}
+
+.site-header {
+  z-index: 10;
+}
+
 /* ===== 4. Section d'accueil ===== */
 .hero {
   max-width: 48rem;
@@ -180,5 +197,10 @@ img {
   .card,
   .nav a {
     transition: none;
+  }
+
+  .button:hover,
+  .card:hover {
+    transform: none;
   }
 }
