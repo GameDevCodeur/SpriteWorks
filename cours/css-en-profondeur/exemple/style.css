@@ -1,206 +1,238 @@
-/* ===== 1. Variables (thème clair par défaut) ===== */
+/* Projet fil rouge : fiche du jeu Pong — CSS en profondeur */
+
+/* 1. Variables et thème */
 :root {
-  --bg: #ffffff;
-  --bg-alt: #f1f5f3;
-  --text: #1d201f;
-  --accent: #2aa379;
-  --accent-dark: #1d6e52;
-  --radius: 12px;
-  --shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  color-scheme: light;
+  --couleur-fond: #eef3f1;
+  --couleur-surface: #ffffff;
+  --couleur-texte: #202a35;
+  --couleur-texte-doux: #52616b;
+  --couleur-accent: #176b55;
+  --couleur-accent-sombre: #104b3d;
+  --couleur-bordure: #d8e2df;
+  --espace: 1rem;
+  --arrondi: 1rem;
+  --ombre: 0 1rem 2.5rem rgb(20 50 42 / 10%);
 }
 
-/* Thème sombre automatique selon les préférences du système */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #131615;
-    --bg-alt: #1c2120;
-    --text: #f2f5f4;
-    --shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-  }
-}
-
-/* ===== 2. Base et remise à zéro ===== */
+/* 2. Base et modèle de boîte */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 1rem;
+}
+
 body {
+  min-height: 100vh;
   margin: 0;
-  font-family: system-ui, sans-serif;
-  line-height: 1.6;
-  background: var(--bg);
-  color: var(--text);
+  padding: clamp(1rem, 4vw, 3rem);
+  background: var(--couleur-fond);
+  color: var(--couleur-texte);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.65;
 }
 
-img {
-  max-width: 100%;
+a {
+  color: var(--couleur-accent);
 }
 
-/* ===== 3. En-tête et navigation (Flexbox) ===== */
-.site-header {
-  position: sticky;
-  top: 0;
+/* 3. Carte principale et positionnement */
+.fiche-jeu {
+  position: relative;
+  width: min(100%, 68rem);
+  margin-inline: auto;
+  padding: clamp(1.25rem, 5vw, 3.5rem);
+  overflow: hidden;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: calc(var(--arrondi) * 1.25);
+  background: var(--couleur-surface);
+  box-shadow: var(--ombre);
+}
+
+.entete-fiche {
+  position: relative;
+  padding: clamp(1rem, 4vw, 2rem) 0 2rem;
+  border-bottom: 1px solid var(--couleur-bordure);
+}
+
+.surtitre {
+  margin: 0 0 .5rem;
+  color: var(--couleur-accent);
+  font-size: .8rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(3.5rem, 12vw, 7rem);
+  line-height: .95;
+  letter-spacing: -.07em;
+}
+
+.accroche {
+  max-width: 42rem;
+  margin: 1rem 0 1.5rem;
+  color: var(--couleur-texte-doux);
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+}
+
+.badge-annee {
+  position: absolute;
+  top: 1.5rem;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.5rem;
+  padding: .5rem .85rem;
+  border-radius: 999px;
+  background: var(--couleur-accent);
+  color: #fff;
+  font-weight: 800;
+}
+
+/* 4. Navigation : Flexbox, états et transitions */
+.navigation-fiche {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem clamp(1rem, 5vw, 3rem);
-  background: var(--bg-alt);
+  gap: .65rem;
 }
 
-.logo {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--accent);
+.navigation-fiche a {
+  padding: .55rem .9rem;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: 999px;
+  color: var(--couleur-texte);
+  font-size: .9rem;
+  font-weight: 650;
   text-decoration: none;
+  transition: color .2s ease, background-color .2s ease, border-color .2s ease, transform .2s ease;
 }
 
-.nav {
-  display: flex;
-  gap: 1.25rem;
+.navigation-fiche a:hover {
+  transform: translateY(-2px);
+  border-color: var(--couleur-accent);
+  background: var(--couleur-accent);
+  color: #fff;
 }
 
-.nav a {
-  color: var(--text);
-  text-decoration: none;
-  border-bottom: 2px solid transparent;
-  transition: border-color 0.2s;
-}
-
-.nav a:hover {
-  border-bottom-color: var(--accent);
-}
-
-/* Un indicateur visible pour la navigation au clavier */
-.nav a:focus-visible,
-.button:focus-visible,
-.card__link:focus-visible {
-  outline: 3px solid var(--accent);
+.navigation-fiche a:focus-visible {
+  outline: 3px solid #e0a52b;
   outline-offset: 3px;
 }
 
-/* Évite que l'en-tête sticky masque les ancres */
-html {
-  scroll-padding-top: 5rem;
+/* 5. Sections de contenu */
+.section-fiche {
+  padding-block: 2rem;
+  border-bottom: 1px solid var(--couleur-bordure);
 }
 
-.site-header {
-  z-index: 10;
-}
-
-/* ===== 4. Section d'accueil ===== */
-.hero {
-  max-width: 48rem;
-  margin-inline: auto;
-  padding: clamp(3rem, 10vw, 6rem) clamp(1rem, 5vw, 3rem);
-  text-align: center;
-}
-
-.hero h1 {
+.section-fiche h2 {
   margin: 0 0 1rem;
-  font-size: clamp(2rem, 6vw, 3.5rem);
-  line-height: 1.15;
+  color: var(--couleur-accent-sombre);
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  line-height: 1.2;
 }
 
-.hero__accent {
-  color: var(--accent);
+.section-fiche p {
+  max-width: 68ch;
 }
 
-.button {
-  display: inline-block;
-  padding: 0.75rem 1.5rem;
-  border-radius: 999px;
-  background: var(--accent);
-  color: #ffffff;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background 0.2s, transform 0.2s;
-}
-
-.button:hover {
-  background: var(--accent-dark);
-  transform: translateY(-2px);
-}
-
-/* ===== 5. Sections et cartes (Grid) ===== */
-.section {
-  padding: 3rem clamp(1rem, 5vw, 3rem);
-}
-
-.section--alt {
-  background: var(--bg-alt);
-}
-
-.section h2 {
-  margin-top: 0;
-}
-
-.cards {
+.section-regles ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1.5rem;
+  gap: .65rem;
+  padding-inline-start: 1.25rem;
 }
 
-.card {
-  padding: 1.5rem;
-  border-radius: var(--radius);
-  background: var(--bg-alt);
-  box-shadow: var(--shadow);
-  transition: transform 0.25s;
+/* 6. Grille responsive de la fiche technique */
+.fiche-technique {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--espace);
 }
 
-.card:hover {
-  transform: translateY(-4px);
+.fiche-technique article {
+  padding: 1.1rem;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--arrondi);
+  background: #f7faf8;
+  transition: transform .2s ease, box-shadow .2s ease;
 }
 
-.card__title {
-  margin-top: 0;
-  color: var(--accent);
+.fiche-technique article:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 .5rem 1.25rem rgb(20 50 42 / 9%);
 }
 
-.card__link {
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: none;
+.fiche-technique h3 {
+  margin: 0 0 .25rem;
+  color: var(--couleur-texte-doux);
+  font-size: .8rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
 }
 
-/* ===== 6. Services (Flexbox) ===== */
-.services {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  padding: 0;
-  list-style: none;
+.fiche-technique article p {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 750;
 }
 
-.services li {
-  flex: 1 1 200px;
-  padding: 1rem;
-  border-radius: var(--radius);
-  background: var(--bg);
+/* 7. Pied de fiche */
+.pied-fiche {
+  padding-top: 1.5rem;
+  color: var(--couleur-texte-doux);
+  font-size: .9rem;
 }
 
-/* ===== 7. Pied de page ===== */
-.site-footer {
-  padding: 2rem;
-  text-align: center;
-  background: var(--accent-dark);
-  color: #ffffff;
-}
-
-/* ===== 8. Accessibilité : réduire les animations si demandé ===== */
-@media (prefers-reduced-motion: reduce) {
-  .button,
-  .card,
-  .nav a {
-    transition: none;
+/* 8. Mobile et préférences d'accessibilité */
+@media (max-width: 40rem) {
+  body {
+    padding: .65rem;
   }
 
-  .button:hover,
-  .card:hover {
-    transform: none;
+  .fiche-jeu {
+    padding: 1.1rem;
+    border-radius: .75rem;
+  }
+
+  .entete-fiche {
+    padding-top: 3.5rem;
+  }
+
+  .badge-annee {
+    top: .25rem;
+    left: 0;
+    right: auto;
+  }
+
+  .navigation-fiche {
+    gap: .5rem;
+  }
+
+  .navigation-fiche a {
+    padding: .5rem .7rem;
+    font-size: .85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

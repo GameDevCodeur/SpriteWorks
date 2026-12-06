@@ -3,59 +3,54 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Studio Pixel – Portfolio</title>
+  <meta name="description" content="Fiche de présentation du jeu Pong, créé par Atari en 1972.">
+  <title>Pong — Fiche du jeu | SpriteWorks</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="site-header">
-    <a class="logo" href="#">Studio Pixel</a>
-    <nav class="nav">
-      <a href="#projets">Projets</a>
-      <a href="#services">Services</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </header>
+  <main class="fiche-jeu">
+    <header class="entete-fiche">
+      <p class="surtitre">Jeu vidéo classique</p>
+      <span class="badge-annee">1972</span>
+      <h1>Pong</h1>
+      <p class="accroche">Le jeu qui a fait entrer le tennis de table dans les salles d'arcade.</p>
+      <nav class="navigation-fiche" aria-label="Dans cette fiche">
+        <a href="#presentation">Présentation</a>
+        <a href="#regles">Règles du jeu</a>
+        <a href="#fiche-technique">Fiche technique</a>
+      </nav>
+    </header>
 
-  <main>
-    <section class="hero">
-      <h1>Des jeux et des sites qui <span class="hero__accent">donnent envie</span></h1>
-      <p>Nous créons des expériences web rapides, accessibles et soignées.</p>
-      <a class="button" href="#contact">Démarrer un projet</a>
+    <section id="presentation" class="section-fiche">
+      <h2>Présentation</h2>
+      <p><strong>Pong</strong> est un jeu d'arcade de sport électronique développé par Atari. Son principe reprend le tennis de table : deux raquettes se font face, une balle traverse l'écran et chaque joueur tente de marquer en dépassant la raquette adverse.</p>
+      <p>Avec ses règles simples et son mode deux joueurs, Pong est devenu l'un des titres emblématiques des débuts du jeu vidéo commercial.</p>
     </section>
 
-    <section class="section" id="projets">
-      <h2>Nos projets</h2>
-      <div class="cards">
-        <article class="card">
-          <h3 class="card__title">Tetris Néon</h3>
-          <p>Un puzzle de blocs jouable dans le navigateur.</p>
-          <a class="card__link" href="#">Voir le projet &rarr;</a>
-        </article>
-        <article class="card">
-          <h3 class="card__title">Cryptes d'Émeraude</h3>
-          <p>Un donjon procédural en 2D avec combats et inventaire.</p>
-          <a class="card__link" href="#">Voir le projet &rarr;</a>
-        </article>
-        <article class="card">
-          <h3 class="card__title">Raycaster 90s</h3>
-          <p>Un labyrinthe pseudo-3D inspiré des jeux rétro.</p>
-          <a class="card__link" href="#">Voir le projet &rarr;</a>
-        </article>
+    <section id="regles" class="section-fiche section-regles">
+      <h2>Règles du jeu</h2>
+      <ul>
+        <li>Déplacez votre raquette verticalement pour intercepter la balle.</li>
+        <li>Renvoyez la balle vers le côté opposé.</li>
+        <li>Marquez un point lorsque l'adversaire ne parvient pas à la renvoyer.</li>
+      </ul>
+    </section>
+
+    <section id="fiche-technique" class="section-fiche">
+      <h2>Fiche technique</h2>
+      <div class="fiche-technique">
+        <article><h3>Année</h3><p>1972</p></article>
+        <article><h3>Éditeur</h3><p>Atari</p></article>
+        <article><h3>Genre</h3><p>Sport / arcade</p></article>
+        <article><h3>Joueurs</h3><p>1 à 2 joueurs</p></article>
+        <article><h3>Créateur</h3><p>Allan Alcorn</p></article>
+        <article><h3>Inspiration</h3><p>Tennis de table</p></article>
       </div>
     </section>
 
-    <section class="section section--alt" id="services">
-      <h2>Nos services</h2>
-      <ul class="services">
-        <li><strong>Sites web</strong><br>Vitrines et portfolios sur mesure.</li>
-        <li><strong>Jeux HTML5</strong><br>Jeux 2D jouables sans installation.</li>
-        <li><strong>Formation</strong><br>Ateliers pour apprendre à coder.</li>
-      </ul>
-    </section>
+    <footer class="pied-fiche">
+      <p>Une fiche de jeu réalisée au fil des formations HTML5 et CSS de SpriteWorks.</p>
+    </footer>
   </main>
-
-  <footer class="site-footer" id="contact">
-    <p>Contact : bonjour@example.com</p>
-  </footer>
 </body>
 </html>

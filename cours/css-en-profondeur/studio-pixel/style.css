@@ -1,0 +1,206 @@
+/* ===== 1. Variables (thème clair par défaut) ===== */
+:root {
+  --bg: #ffffff;
+  --bg-alt: #f1f5f3;
+  --text: #1d201f;
+  --accent: #2aa379;
+  --accent-dark: #1d6e52;
+  --radius: 12px;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Thème sombre automatique selon les préférences du système */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131615;
+    --bg-alt: #1c2120;
+    --text: #f2f5f4;
+    --shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* ===== 2. Base et remise à zéro ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+  background: var(--bg);
+  color: var(--text);
+}
+
+img {
+  max-width: 100%;
+}
+
+/* ===== 3. En-tête et navigation (Flexbox) ===== */
+.site-header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 5vw, 3rem);
+  background: var(--bg-alt);
+}
+
+.logo {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.nav a {
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.nav a:hover {
+  border-bottom-color: var(--accent);
+}
+
+/* Un indicateur visible pour la navigation au clavier */
+.nav a:focus-visible,
+.button:focus-visible,
+.card__link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Évite que l'en-tête sticky masque les ancres */
+html {
+  scroll-padding-top: 5rem;
+}
+
+.site-header {
+  z-index: 10;
+}
+
+/* ===== 4. Section d'accueil ===== */
+.hero {
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: clamp(3rem, 10vw, 6rem) clamp(1rem, 5vw, 3rem);
+  text-align: center;
+}
+
+.hero h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  line-height: 1.15;
+}
+
+.hero__accent {
+  color: var(--accent);
+}
+
+.button {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.button:hover {
+  background: var(--accent-dark);
+  transform: translateY(-2px);
+}
+
+/* ===== 5. Sections et cartes (Grid) ===== */
+.section {
+  padding: 3rem clamp(1rem, 5vw, 3rem);
+}
+
+.section--alt {
+  background: var(--bg-alt);
+}
+
+.section h2 {
+  margin-top: 0;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+.card {
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--bg-alt);
+  box-shadow: var(--shadow);
+  transition: transform 0.25s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+}
+
+.card__title {
+  margin-top: 0;
+  color: var(--accent);
+}
+
+.card__link {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ===== 6. Services (Flexbox) ===== */
+.services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.services li {
+  flex: 1 1 200px;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+/* ===== 7. Pied de page ===== */
+.site-footer {
+  padding: 2rem;
+  text-align: center;
+  background: var(--accent-dark);
+  color: #ffffff;
+}
+
+/* ===== 8. Accessibilité : réduire les animations si demandé ===== */
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .card,
+  .nav a {
+    transition: none;
+  }
+
+  .button:hover,
+  .card:hover {
+    transform: none;
+  }
+}
