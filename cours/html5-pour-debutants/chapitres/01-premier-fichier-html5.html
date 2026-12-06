@@ -179,8 +179,8 @@ ouvrante           de        fermante
 <p class="exo-bonus-intro">Facultatifs : ils ne comptent pas pour valider le chapitre, mais ils entraînent l'œil. Le premier contient des erreurs à corriger, le second se fait sans modèle. Vos réussites sont enregistrées sur votre compte si vous êtes connecté.</p>
 <div class="exo exo-bonus" data-bonus="1">
 <p class="exo-title"><span class="exo-badge">Bonus · Trouvez l’erreur</span> Réparer une page mal construite</p>
-<p>Cette page s'affiche, mais elle contient trois erreurs : la langue n'est pas déclarée, l'encodage manque, et le titre de l'onglet n'est pas à sa place.</p>
-<div class="hp" data-checks="[{&quot;selector&quot;: &quot;html[lang=\&quot;fr\&quot;]&quot;, &quot;label&quot;: &quot;La langue française est déclarée&quot;}, {&quot;selector&quot;: &quot;head &gt; meta[charset]&quot;, &quot;label&quot;: &quot;L’encodage est déclaré dans head&quot;}, {&quot;selector&quot;: &quot;head &gt; title&quot;, &quot;label&quot;: &quot;Le titre de l’onglet est dans head&quot;}, {&quot;selector&quot;: &quot;body:not(:has(title))&quot;, &quot;label&quot;: &quot;Plus aucun title dans body&quot;}, {&quot;selector&quot;: &quot;body &gt; h1&quot;, &quot;label&quot;: &quot;Le titre visible est toujours là&quot;}]">
+<p>Cette page s'affiche, mais elle contient quatre erreurs à corriger : la langue n'est pas déclarée, l'encodage manque, le titre de l'onglet n'est pas à sa place, et le contenu visible n'est pas regroupé dans un élément main.</p>
+<div class="hp" data-checks="[{&quot;selector&quot;: &quot;html[lang=\&quot;fr\&quot;]&quot;, &quot;label&quot;: &quot;La langue française est déclarée&quot;}, {&quot;selector&quot;: &quot;head &gt; meta[charset]&quot;, &quot;label&quot;: &quot;L’encodage est déclaré dans head&quot;}, {&quot;selector&quot;: &quot;head &gt; title&quot;, &quot;label&quot;: &quot;Le titre de l’onglet est dans head&quot;}, {&quot;selector&quot;: &quot;body:not(:has(title))&quot;, &quot;label&quot;: &quot;Plus aucun title dans body&quot;}, {&quot;selector&quot;: &quot;body &gt; main&quot;, &quot;label&quot;: &quot;Le contenu principal est regroupé dans main&quot;}, {&quot;selector&quot;: &quot;body &gt; main &gt; h1&quot;, &quot;label&quot;: &quot;Le titre visible est toujours là, dans main&quot;}]">
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="11" spellcheck="false">&lt;!DOCTYPE html&gt;
 &lt;html&gt;
@@ -195,7 +195,7 @@ ouvrante           de        fermante
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice bonus"></iframe></div>
 <div aria-live="polite" class="pg-out"></div>
 </div>
-<details class="exo-hint"><summary>Indice</summary><p>Le <code>&lt;title&gt;</code> et le <code>&lt;meta charset&gt;</code> vont dans <code>&lt;head&gt;</code> ; <code>lang="fr"</code> se place sur <code>&lt;html&gt;</code>.</p></details>
+<details class="exo-hint"><summary>Indice</summary><p>Le <code>&lt;title&gt;</code> et le <code>&lt;meta charset&gt;</code> vont dans <code>&lt;head&gt;</code> ; <code>lang="fr"</code> se place sur <code>&lt;html&gt;</code>. Regroupez aussi le titre visible et le paragraphe dans <code>&lt;main&gt;</code>, à l’intérieur de <code>&lt;body&gt;</code>.</p></details>
 <details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;!DOCTYPE html&gt;
 &lt;html lang="fr"&gt;
 &lt;head&gt;
@@ -204,8 +204,10 @@ ouvrante           de        fermante
   &lt;title&gt;Ma page de jeu&lt;/title&gt;
 &lt;/head&gt;
 &lt;body&gt;
-  &lt;h1&gt;Bienvenue&lt;/h1&gt;
-  &lt;p&gt;Ceci est ma page.&lt;/p&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Bienvenue&lt;/h1&gt;
+    &lt;p&gt;Ceci est ma page.&lt;/p&gt;
+  &lt;/main&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre></div></details>
 </div>
