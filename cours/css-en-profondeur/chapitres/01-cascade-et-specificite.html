@@ -6,6 +6,8 @@
   <script>document.documentElement.classList.add('js')</script>
   <title>Chapitre 1 — Comment fonctionne le CSS : syntaxe, cascade et spécificité · CSS — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../live.css" />
+  <link rel="stylesheet" href="../live.css" />
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -97,6 +99,7 @@ p.intro { color: orange; }
         <div class="callout"><strong>À savoir.</strong> <strong>Astuce DevTools.</strong> Faites un clic droit sur un élément, « Inspecter » : l'onglet « Styles » liste toutes les règles qui s'appliquent, celles qui sont <s>barrées</s> ayant perdu la cascade. C'est l'outil n°1 pour comprendre un conflit.</div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Dans la première démonstration, les paragraphes sont bleu, orange, rouge puis sarcelle. Rien n'a été « mal écrit » : la spécificité et l'ordre expliquent chaque couleur.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Sans exécuter le code : prédisez la couleur d'un <code>&lt;p class="a" id="b"&gt;</code> avec les règles <code>#b { color: red }</code>, <code>p.a { color: blue }</code> et <code>.a { color: green !important }</code>. Puis vérifiez dans un fichier. (Indice : <code>!important</code> passe avant la spécificité.)</div>
+        <div id="css-activities" data-chapter="01-cascade-et-specificite" data-title="Les fondations : cascade, sélecteurs et typographie" data-step="1"></div>
         <div class="lesson-nav"><a class="btn btn-outline" href="../index.html">&larr; Sommaire</a><a class="btn btn-primary" href="02-selecteurs-avances.html">Chapitre 2 &rarr;</a></div>
       </div>
     </section>
@@ -121,6 +124,10 @@ p.intro { color: orange; }
   <script src="../../../js/course-progress-v23.js" defer></script>
 
   <script src="../../../js/learning-activities-entry-v24.js" defer></script>
+
+
+<script>window.SW_MODULE = 1; window.SW_MODULE_TITLE = "Les fondations : cascade, sélecteurs et typographie";</script>
+<script src="../css-activities.js" defer></script><script src="../quiz.js" defer></script><script src="../progress.js" defer></script><script src="../gate.js" defer></script><script src="../../../js/activity-sync.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
 </body>
 </html>

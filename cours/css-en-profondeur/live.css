@@ -1,0 +1,30 @@
+/* Activités du cours CSS — reprend la présentation des activités HTML5 SpriteWorks. */
+
+/* Exercices interactifs */
+.exo { margin: 1.5rem 0; padding: 1rem 1.1rem; border: 1px solid #ecc984; border-left-width: 4px; border-radius: 6px; background: rgba(229, 192, 123, 0.06); }
+.exo h2 { margin-top: 0; color: #ecc984; }
+.exo label { display: block; margin: .7rem 0 .35rem; font-weight: 700; }
+.exo .css-code { display: block; width: 100%; min-height: 120px; box-sizing: border-box; resize: vertical; padding: .8rem 1rem; border: 1px solid rgba(255,255,255,.18); border-radius: 6px; background: #0b0f0d; color: #d8e6df; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+.exo .css-run { margin: .7rem 0; }
+.exo .pg-out { padding: .55rem .85rem; border-radius: 6px; background: rgba(0,0,0,.18); }
+.exo details { margin: .5rem 0 0; border: 1px solid rgba(255, 255, 255, .14); border-radius: 6px; background: rgba(0, 0, 0, .18); }
+.exo summary { cursor: pointer; padding: .55rem .8rem; font-weight: 600; }
+.exo details > :not(summary) { margin-left: .8rem; margin-right: .8rem; }
+.exo details > :last-child { margin-bottom: .8rem; }
+
+/* Quiz — styles harmonisés avec le cours HTML5 */
+.qz { margin: 1.25rem 0 2rem; padding: 1rem 1.1rem; border: 1px solid var(--accent, #2aa379); border-radius: 6px; background: rgba(42, 163, 121, 0.06); }
+.qz-q { margin: 0 0 1.2rem; padding: 0; border: 0; }
+.qz-q legend { padding: 0; margin-bottom: .5rem; font-weight: 700; }
+.qz-opt { display: block; width: 100%; margin: .3rem 0; padding: .5rem .8rem; text-align: left; font: inherit; color: inherit; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .2); border-radius: 6px; cursor: pointer; }
+.qz-opt:hover:not(:disabled) { border-color: var(--accent, #2aa379); background: rgba(42, 163, 121, .12); }
+.qz-opt:disabled { cursor: default; opacity: .75; }
+.qz-opt.qz-right { opacity: 1; border-color: #2aa379; background: rgba(42, 163, 121, .22); }
+.qz-opt.qz-wrong { opacity: 1; border-color: #e57373; background: rgba(229, 115, 115, .18); }
+.qz-exp { margin: .5rem 0 0; padding: .5rem .8rem; border-left: 3px solid #8497ab; background: rgba(255, 255, 255, .04); }
+.qz-score { font-weight: 700; margin: .5rem 0; }
+.qz-retry { font: inherit; padding: .45rem .9rem; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .3); background: transparent; color: inherit; cursor: pointer; }
+
+/* Tests d’entrée et messages de validation */
+.mt-result { margin-top: 1rem; padding: 1rem; border-radius: 10px; background: var(--surface-soft, rgba(255,255,255,.04)); }
+.mt-next { margin-left: .6rem; }
