@@ -59,10 +59,8 @@
     var bar = box.querySelector('.sw-v23-track'); if (bar) bar.setAttribute('aria-valuenow', String(pct));
     var resumeLink = box.querySelector('.sw-v23-resume'); if (resumeLink && !lessonId) { var lastLesson = localStorage.getItem(lastKey); resumeLink.href = lastLesson ? lessonUrl(lastLesson) : (state.lessons[0] ? lessonUrl(state.lessons[0]) : '#'); }
     var label = box.querySelector('[data-sw-count]'); if (label) label.textContent = done + ' / ' + state.lessons.length + ' chapitres terminés · ' + pct + ' %';
-    var btn = box.querySelector('[data-sw-complete]'); if (btn && !btn.dataset.legacy) { btn.textContent = state.completed[lessonId] ? '✓ Chapitre terminé (annuler)' : 'Marquer ce chapitre comme terminé'; btn.classList.toggle('primary', !state.completed[lessonId]); }
     var status = box.querySelector('.sw-v23-status'); if (status && statusText) status.textContent = statusText;
-    // Cours à 0 % : rien à afficher. Sur la page du cours, la boîte est masquée ;
-    // sur un chapitre, seul le bouton « Marquer ce chapitre comme terminé » reste visible.
+    // Cours à 0 % : rien à afficher. Aucun bouton manuel : la validation est automatique.
     if (lessonId) box.classList.toggle('is-empty', pct === 0);
     else box.hidden = pct === 0;
   }
@@ -78,10 +76,10 @@
     if (r.error) throw r.error;
     return r.data;
   }
-  // Après un clic sur « terminé » / « annuler » dans un chapitre.
+  // Synchronise une validation automatique déclenchée par les critères pédagogiques du chapitre.
   async function syncCurrent() {
-    if (!state.user || !state.db || !lessonId) return;
-    await rpc('sw_set_lesson_completed', { p_course: courseId, p_lesson: lessonId, p_completed: !!state.completed[lessonId] });
+    if (!state.user || !state.db || !lessonId || !state.completed[lessonId]) return;
+    await rpc('sw_set_lesson_completed', { p_course: courseId, p_lesson: lessonId, p_completed: true });
   }
   // Au chargement : ajoute la progression locale au compte (sans rien retirer) et note la dernière page ouverte.
   async function syncAll() {
@@ -139,21 +137,11 @@
       }
     }
   }
-  // Bouton « Marquer comme terminé » de progress.js : il a été dessiné avant le chargement du compte.
+  // Les anciens boutons de validation manuelle ne sont plus utilisés.
+  // progress.js reste responsable de la validation automatique (quiz + exercices).
   function syncLegacyButton() {
     var legacy = lessonId && document.querySelector('.pr-btn');
-    if (!legacy) return;
-    var done = !!state.completed[lessonId];
-    if (legacy.hasAttribute('data-auto')) {      // validation automatique (cours HTML5) : progress.js gère l'affichage
-      if (done && !localCompleted()[lessonId]) { var dd = readLocal(); dd[lessonId.replace(/^chapitres\//, '')] = Date.now(); writeLocal(dd); }
-      if (window.SWProgressPaint) window.SWProgressPaint();
-      return;
-    }
-    legacy.textContent = done ? '✔ Chapitre terminé (annuler)' : 'Marquer comme terminé';
-    legacy.setAttribute('aria-pressed', done ? 'true' : 'false');
-    legacy.classList.toggle('pr-done', done);
-    // Garde progress.js cohérent au prochain clic (il lit l'état dans le stockage local).
-    if (done && !localCompleted()[lessonId]) { var d = readLocal(); d[lessonId.replace(/^chapitres\//, '')] = Date.now(); writeLocal(d); }
+    if (legacy) { var wrap = legacy.closest('.pr-wrap'); if (wrap) wrap.remove(); else legacy.remove(); }
   }
   // Chapitre 0 (prologue, fichier « chapitres/00-… ») : facultatif. Pas de boîte « Votre progression »,
   // et il est exclu du décompte (filtre dans getLessons), comme côté serveur (course_lessons).
@@ -162,16 +150,8 @@
   function render() {
     var box;
     if (lessonId) {
-      var legacy = document.querySelector('.pr-btn');
+      syncLegacyButton();
       box = makeBox();
-      var actions = box.querySelector('.sw-v23-actions');
-      if (legacy) {
-        legacy.dataset.legacy = 'true';
-        actions.appendChild(legacy);
-        legacy.addEventListener('click', function () { setTimeout(function () { state.completed[lessonId] = legacy.classList.contains('pr-done') || /terminé/.test(legacy.textContent); if (!state.completed[lessonId]) delete state.completed[lessonId]; syncCurrent().then(function () { paint(box, 'Progression synchronisée.'); }).catch(function (e) { paint(box, 'Erreur de synchronisation : ' + e.message); }); paint(box); }, 50); });
-      } else {
-        var btn = document.createElement('button'); btn.type = 'button'; btn.dataset.swComplete = 'true'; btn.addEventListener('click', function () { setComplete(!state.completed[lessonId], box); }); actions.appendChild(btn);
-      }
       window.addEventListener('sw:chapter-complete', function () {
         state.completed[lessonId] = true;
         syncCurrent().then(function () { paint(box, state.user ? 'Chapitre validé et enregistré sur votre compte.' : 'Chapitre validé sur cet appareil. Connectez-vous pour le retrouver ailleurs.'); })
