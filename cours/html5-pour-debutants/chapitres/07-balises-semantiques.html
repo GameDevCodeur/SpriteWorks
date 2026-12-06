@@ -245,14 +245,16 @@
 <p>Cette page n'est faite que de <code>div</code> : un lecteur d'écran ne sait pas où sont le menu, le contenu principal et le pied de page.</p>
 <div class="hp" data-checks="[{&quot;selector&quot;: &quot;header&quot;, &quot;label&quot;: &quot;L’en-tête utilise header&quot;}, {&quot;selector&quot;: &quot;header nav&quot;, &quot;label&quot;: &quot;Le menu utilise nav, dans header&quot;}, {&quot;selector&quot;: &quot;main h1&quot;, &quot;label&quot;: &quot;Le contenu principal utilise main&quot;}, {&quot;selector&quot;: &quot;main article h2&quot;, &quot;label&quot;: &quot;La fiche de jeu utilise article&quot;}, {&quot;selector&quot;: &quot;footer&quot;, &quot;label&quot;: &quot;Le pied de page utilise footer&quot;}]">
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
-<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="9" spellcheck="false">&lt;div class="haut"&gt;
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="9" spellcheck="false">&lt;main&gt;
+&lt;div class="haut"&gt;
   &lt;div class="menu"&gt;&lt;a href="#"&gt;Accueil&lt;/a&gt; &lt;a href="#"&gt;Jeux&lt;/a&gt;&lt;/div&gt;
 &lt;/div&gt;
 &lt;div class="contenu"&gt;
   &lt;h1&gt;Mes jeux&lt;/h1&gt;
   &lt;div class="article"&gt;&lt;h2&gt;Pong&lt;/h2&gt;&lt;p&gt;Le premier grand succès.&lt;/p&gt;&lt;/div&gt;
 &lt;/div&gt;
-&lt;div class="bas"&gt;© 2026&lt;/div&gt;</textarea>
+&lt;div class="bas"&gt;© 2026&lt;/div&gt;
+&lt;/main&gt;</textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice bonus"></iframe></div>
 <div aria-live="polite" class="pg-out"></div>
 </div>
@@ -271,7 +273,9 @@
 <p>Construisez une page qui commence par un lien d'évitement vers le contenu, avec un en-tête et son menu, un contenu principal identifié par <code>id="contenu"</code> contenant une section titrée, un encadré <code>aside</code>, un pied de page, et un vrai bouton « Jouer ».</p>
 <div class="hp" data-checks="[{&quot;selector&quot;: &quot;body &gt; a[href=\&quot;#contenu\&quot;]:first-child&quot;, &quot;label&quot;: &quot;La page commence par un lien vers #contenu&quot;}, {&quot;selector&quot;: &quot;header nav&quot;, &quot;label&quot;: &quot;Un menu nav dans header&quot;}, {&quot;selector&quot;: &quot;main#contenu&quot;, &quot;label&quot;: &quot;main porte l’identifiant contenu&quot;}, {&quot;selector&quot;: &quot;main section h2&quot;, &quot;label&quot;: &quot;Une section titrée dans main&quot;}, {&quot;selector&quot;: &quot;aside&quot;, &quot;label&quot;: &quot;Un encadré aside&quot;}, {&quot;selector&quot;: &quot;footer&quot;, &quot;label&quot;: &quot;Un pied de page&quot;}, {&quot;selector&quot;: &quot;button&quot;, &quot;label&quot;: &quot;Un vrai bouton (button)&quot;}]">
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
-<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="8" spellcheck="false">&lt;!-- Commencez par le lien d'évitement --&gt;</textarea>
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="8" spellcheck="false">&lt;main&gt;
+&lt;!-- Commencez par le lien d'évitement --&gt;
+&lt;/main&gt;</textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice bonus"></iframe></div>
 <div aria-live="polite" class="pg-out"></div>
 </div>
