@@ -54,7 +54,7 @@
 <p>Dans VS Code, l'extension gratuite <strong>Live Server</strong> fait ce rechargement pour vous. Ouvrez l'onglet des extensions (<kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>X</kbd>), cherchez « Live Server » et installez-la. Faites ensuite un clic droit sur <code>index.html</code> puis « Open with Live Server » : la page s'ouvre à une adresse du type <code>http://127.0.0.1:5500/index.html</code> et se met à jour à chaque enregistrement.</p>
 <div class="callout"><strong>À savoir.</strong> Cette adresse n'existe que sur votre ordinateur : personne d'autre ne peut l'ouvrir. Mettre la page en ligne pour tout le monde, c'est l'objet du chapitre 9.</div>
 <h2>2. La structure minimale d'une page</h2>
-<p>Copiez ce code dans <code>index.html</code>, enregistrez, puis double-cliquez sur le fichier : il s'ouvre dans votre navigateur.</p>
+<p>Copiez ce code dans <code>index.html</code>, enregistrez, puis double-cliquez sur le fichier : il s'ouvre dans votre navigateur. Le contenu principal visible de la page se place dans l'élément sémantique <code>&lt;main&gt;</code>, lui-même à l'intérieur de <code>&lt;body&gt;</code>.</p>
 <div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">à essayer</span></div><pre><code>&lt;!DOCTYPE html&gt;
 &lt;html lang="fr"&gt;
   &lt;head&gt;
@@ -63,8 +63,10 @@
     &lt;title&gt;Ma première page&lt;/title&gt;
   &lt;/head&gt;
   &lt;body&gt;
-    &lt;h1&gt;Bonjour le monde !&lt;/h1&gt;
-    &lt;p&gt;Ceci est ma première page HTML5.&lt;/p&gt;
+    &lt;main&gt;
+      &lt;h1&gt;Bonjour le monde !&lt;/h1&gt;
+      &lt;p&gt;Ceci est ma première page HTML5.&lt;/p&gt;
+    &lt;/main&gt;
   &lt;/body&gt;
 &lt;/html&gt;</code></pre></div>
 <div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;
@@ -75,13 +77,15 @@
     &lt;title&gt;Ma première page&lt;/title&gt;
   &lt;/head&gt;
   &lt;body&gt;
-    &lt;h1&gt;Bonjour le monde !&lt;/h1&gt;
-    &lt;p&gt;Ceci est ma première page HTML5.&lt;/p&gt;
+    &lt;main&gt;
+      &lt;h1&gt;Bonjour le monde !&lt;/h1&gt;
+      &lt;p&gt;Ceci est ma première page HTML5.&lt;/p&gt;
+    &lt;/main&gt;
   &lt;/body&gt;
 &lt;/html&gt;' style="height:120px" title="Résultat de l'exemple"></iframe></div>
 <p>Chaque ligne a un rôle :</p>
-<ul class="plain"><li><code>&lt;!DOCTYPE html&gt;</code> annonce au navigateur qu'il s'agit d'une page HTML5. Elle se place toujours en première ligne.</li><li><code>&lt;html lang="fr"&gt;</code> entoure toute la page ; <code>lang="fr"</code> indique qu'elle est en français (utile pour les lecteurs d'écran et les moteurs de recherche).</li><li><code>&lt;head&gt;</code> contient les informations <em>sur</em> la page, qui ne s'affichent pas dans la fenêtre.</li><li><code>&lt;meta charset="UTF-8"&gt;</code> permet d'afficher correctement les accents et les caractères spéciaux.</li><li><code>&lt;meta name="viewport" ...&gt;</code> adapte la page aux écrans de téléphone.</li><li><code>&lt;title&gt;</code> est le titre affiché dans l'onglet du navigateur.</li><li><code>&lt;body&gt;</code> contient tout ce qui s'affiche dans la fenêtre.</li></ul>
-<div class="callout"><strong>L'image à retenir.</strong> Une page HTML se lit comme une poupée russe : <code>&lt;html&gt;</code> contient <code>&lt;head&gt;</code> et <code>&lt;body&gt;</code>, qui contiennent eux-mêmes des éléments. Chaque élément a <strong>un seul parent</strong> et peut avoir des enfants. Si vous perdez le fil d'une page, dessinez cette hiérarchie sur papier avant de coder.</div>
+<ul class="plain"><li><code>&lt;!DOCTYPE html&gt;</code> annonce au navigateur qu'il s'agit d'une page HTML5. Elle se place toujours en première ligne.</li><li><code>&lt;html lang="fr"&gt;</code> entoure toute la page ; <code>lang="fr"</code> indique qu'elle est en français (utile pour les lecteurs d'écran et les moteurs de recherche).</li><li><code>&lt;head&gt;</code> contient les informations <em>sur</em> la page, qui ne s'affichent pas dans la fenêtre.</li><li><code>&lt;meta charset="UTF-8"&gt;</code> permet d'afficher correctement les accents et les caractères spéciaux.</li><li><code>&lt;meta name="viewport" ...&gt;</code> adapte la page aux écrans de téléphone.</li><li><code>&lt;title&gt;</code> est le titre affiché dans l'onglet du navigateur.</li><li><code>&lt;body&gt;</code> contient le contenu de la page ; son contenu principal est généralement regroupé dans <code>&lt;main&gt;</code>.</li><li><code>&lt;main&gt;</code> délimite le contenu principal propre à cette page, à l'intérieur de <code>&lt;body&gt;</code> (en général, un seul élément <code>&lt;main&gt;</code> visible par page).</li></ul>
+<div class="callout"><strong>L'image à retenir.</strong> Une page HTML se lit comme une poupée russe : <code>&lt;html&gt;</code> contient <code>&lt;head&gt;</code> et <code>&lt;body&gt;</code> ; <code>&lt;body&gt;</code> contient généralement <code>&lt;main&gt;</code>, qui regroupe le contenu principal de la page. Chaque élément a <strong>un seul parent</strong> et peut avoir des enfants. Si vous perdez le fil d'une page, dessinez cette hiérarchie sur papier avant de coder.</div>
 <h2>3. Anatomie d'une balise</h2>
 <p>Le HTML se compose de <strong>balises</strong> entre chevrons. Décomposons un élément complet :</p>
 <div class="code-block"><div class="code-head"><span>anatomie d'un élément</span><span class="code-tag">à retenir</span></div><pre><code>&lt;p class="intro"&gt;Bonjour !&lt;/p&gt;
@@ -112,14 +116,15 @@ ouvrante           de        fermante
 <tr><td><code>&lt;head&gt;</code></td><td>Informations sur le document</td><td>Non</td></tr>
 <tr><td><code>&lt;meta charset="UTF-8"&gt;</code></td><td>Encodage des caractères</td><td>Non</td></tr>
 <tr><td><code>&lt;title&gt;</code></td><td>Titre de l'onglet</td><td>Dans l'onglet seulement</td></tr>
-<tr><td><code>&lt;body&gt;</code></td><td>Contenu de la page</td><td>Non (conteneur)</td></tr>
+<tr><td><code>&lt;body&gt;</code></td><td>Contient le contenu de la page</td><td>Non (conteneur)</td></tr>
+<tr><td><code>&lt;main&gt;</code></td><td>Regroupe le contenu principal de la page</td><td>Non (conteneur sémantique)</td></tr>
 <tr><td><code>&lt;h1&gt;</code></td><td>Titre principal visible</td><td>Oui</td></tr>
 <tr><td><code>&lt;p&gt;</code></td><td>Paragraphe</td><td>Oui</td></tr>
 <tr><td><code>&lt;br&gt;</code></td><td>Saut de ligne</td><td>Oui</td></tr>
 <tr><td><code>&lt;!-- --&gt;</code></td><td>Commentaire</td><td>Non</td></tr>
 </tbody>
 </table>
-<section class="progressive-deepening"><h2>Approfondissement progressif</h2><p>Une page HTML se lit comme un arbre : le document contient html, qui sépare les métadonnées (head) du contenu visible (body). Avant d’ajouter des éléments, vérifiez toujours que vous savez dans quelle partie ils doivent se trouver.</p><h3>Lire la structure avant de coder</h3><ol class="plain"><li><strong>Repérer les zones. </strong>Placez dans head les informations sur le document (titre, encodage, affichage mobile). Placez dans body les titres, paragraphes, images et liens que le visiteur doit voir.</li><li><strong>Respecter l’imbrication. </strong>Une balise ouverte à l’intérieur d’une autre doit être fermée avant sa balise parente. Indentez le code pour rendre cette structure visible.</li><li><strong>Tester une modification à la fois. </strong>Changez le title, rechargez, puis changez le h1. Cette petite expérience montre la différence entre le nom de l’onglet et le titre affiché dans la page.</li></ol><div class="code-block"><div class="code-head"><span>Exemple guidé</span><span class="code-tag">à adapter</span></div><pre><code>&lt;!doctype html&gt;
+<section class="progressive-deepening"><h2>Approfondissement progressif</h2><p>Une page HTML se lit comme un arbre : le document contient html, qui sépare les métadonnées (head) du contenu visible (body). Le contenu principal est regroupé dans main, à l’intérieur de body. Avant d’ajouter des éléments, vérifiez toujours que vous savez dans quelle partie ils doivent se trouver.</p><h3>Lire la structure avant de coder</h3><ol class="plain"><li><strong>Repérer les zones. </strong>Placez dans head les informations sur le document (titre, encodage, affichage mobile). Placez dans body les titres, paragraphes, images et liens que le visiteur doit voir.</li><li><strong>Respecter l’imbrication. </strong>Une balise ouverte à l’intérieur d’une autre doit être fermée avant sa balise parente. Indentez le code pour rendre cette structure visible.</li><li><strong>Tester une modification à la fois. </strong>Changez le title, rechargez, puis changez le h1. Cette petite expérience montre la différence entre le nom de l’onglet et le titre affiché dans la page.</li></ol><div class="code-block"><div class="code-head"><span>Exemple guidé</span><span class="code-tag">à adapter</span></div><pre><code>&lt;!doctype html&gt;
 &lt;html lang="fr"&gt;
 &lt;head&gt;
   &lt;meta charset="UTF-8"&gt;
@@ -127,15 +132,17 @@ ouvrante           de        fermante
   &lt;title&gt;Fiche de jeu&lt;/title&gt;
 &lt;/head&gt;
 &lt;body&gt;
-  &lt;h1&gt;Mon jeu préféré&lt;/h1&gt;
-  &lt;p&gt;Une courte présentation.&lt;/p&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Mon jeu préféré&lt;/h1&gt;
+    &lt;p&gt;Une courte présentation.&lt;/p&gt;
+  &lt;/main&gt;
 &lt;/body&gt;
-&lt;/html&gt;</code></pre></div><div class="callout exercise"><strong>Défi progressif. </strong>Ajoutez un deuxième paragraphe dans body, puis vérifiez dans l’inspecteur qu’il est bien placé comme enfant de body et non dans head.</div><div class="callout errors"><strong>Point de vigilance. </strong>Ne confondez pas title (titre de l’onglet) et h1 (titre principal visible). Un document peut s’afficher même s’il contient des erreurs : l’absence d’erreur visuelle ne garantit pas un HTML bien structuré — d’où l’intérêt du validateur W3C vu plus haut.</div></section>
+&lt;/html&gt;</code></pre></div><div class="callout exercise"><strong>Défi progressif. </strong>Ajoutez un deuxième paragraphe dans main, puis vérifiez dans l’inspecteur qu’il est bien placé comme enfant de main, elle-même dans body et non dans head.</div><div class="callout errors"><strong>Point de vigilance. </strong>Ne confondez pas title (titre de l’onglet) et h1 (titre principal visible). Un document peut s’afficher même s’il contient des erreurs : l’absence d’erreur visuelle ne garantit pas un HTML bien structuré — d’où l’intérêt du validateur W3C vu plus haut.</div></section>
 <h2>Exercice pratique exécutable</h2>
 <div class="exo">
 <p class="exo-title">Construire la structure minimale d’une page</p>
 <p>Complétez le document HTML pour obtenir une page valide : déclaration HTML5, langue française, encodage, titre d’onglet et contenu visible.</p>
-<div class="hp" data-checks='[{"selector":"html[lang=\"fr\"]","label":"La langue française est déclarée"},{"selector":"head &gt; meta[charset]","label":"L’encodage UTF-8 est déclaré"},{"selector":"head &gt; title","label":"Le titre de l’onglet existe"},{"selector":"body &gt; h1","label":"Le titre principal est présent"},{"selector":"body &gt; p","label":"Le paragraphe visible est présent"}]'>
+<div class="hp" data-checks='[{"selector":"html[lang=\"fr\"]","label":"La langue française est déclarée"},{"selector":"head &gt; meta[charset]","label":"L’encodage UTF-8 est déclaré"},{"selector":"head &gt; title","label":"Le titre de l’onglet existe"},{"selector":"body &gt; main","label":"Le contenu principal est regroupé dans main"},{"selector":"body &gt; main &gt; h1","label":"Le titre principal est présent dans main"},{"selector":"body &gt; main &gt; p","label":"Le paragraphe visible est présent dans main"}]'>
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;!DOCTYPE html&gt;
 &lt;html lang="fr"&gt;
@@ -144,14 +151,16 @@ ouvrante           de        fermante
   &lt;!-- Ajoutez un élément title --&gt;
 &lt;/head&gt;
 &lt;body&gt;
-  &lt;!-- Ajoutez un h1 et un paragraphe --&gt;
+  &lt;main&gt;
+  &lt;!-- Ajoutez un h1 et un paragraphe dans main --&gt;
+&lt;/main&gt;
 &lt;/body&gt;
 &lt;/html&gt;</textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice"></iframe></div>
 <div aria-live="polite" class="pg-out"></div>
 </div>
 <p>Complétez le code, cliquez sur « Exécuter et tester », puis vérifiez que tous les tests affichent ✔. Vous pouvez modifier le code autant de fois que nécessaire.</p>
-<details class="exo-hint"><summary>Indice</summary><p>Ajoutez <code>&lt;meta charset="UTF-8"&gt;</code> puis <code>&lt;title&gt;Ma première page&lt;/title&gt;</code> dans head, ensuite un h1 et un p dans body.</p></details>
+<details class="exo-hint"><summary>Indice</summary><p>Ajoutez <code>&lt;meta charset="UTF-8"&gt;</code> puis <code>&lt;title&gt;Ma première page&lt;/title&gt;</code> dans head, ensuite un élément <code>&lt;main&gt;</code> dans body, avec un h1 et un p à l’intérieur.</p></details>
 <details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;!DOCTYPE html&gt;
 &lt;html lang="fr"&gt;
 &lt;head&gt;
@@ -160,8 +169,10 @@ ouvrante           de        fermante
   &lt;title&gt;Ma première page&lt;/title&gt;
 &lt;/head&gt;
 &lt;body&gt;
-  &lt;h1&gt;Bonjour le monde !&lt;/h1&gt;
-  &lt;p&gt;Ma première page HTML5.&lt;/p&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Bonjour le monde !&lt;/h1&gt;
+    &lt;p&gt;Ma première page HTML5.&lt;/p&gt;
+  &lt;/main&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre></div></details>
 </div>
@@ -170,8 +181,8 @@ ouvrante           de        fermante
 <p class="exo-bonus-intro">Facultatifs : ils ne comptent pas pour valider le chapitre, mais ils entraînent l'œil. Le premier contient des erreurs à corriger, le second se fait sans modèle. Vos réussites sont enregistrées sur votre compte si vous êtes connecté.</p>
 <div class="exo exo-bonus" data-bonus="1">
 <p class="exo-title"><span class="exo-badge">Bonus · Trouvez l’erreur</span> Réparer une page mal construite</p>
-<p>Cette page s'affiche, mais elle contient trois erreurs : la langue n'est pas déclarée, l'encodage manque, et le titre de l'onglet n'est pas à sa place.</p>
-<div class="hp" data-checks="[{&quot;selector&quot;: &quot;html[lang=\&quot;fr\&quot;]&quot;, &quot;label&quot;: &quot;La langue française est déclarée&quot;}, {&quot;selector&quot;: &quot;head &gt; meta[charset]&quot;, &quot;label&quot;: &quot;L’encodage est déclaré dans head&quot;}, {&quot;selector&quot;: &quot;head &gt; title&quot;, &quot;label&quot;: &quot;Le titre de l’onglet est dans head&quot;}, {&quot;selector&quot;: &quot;body:not(:has(title))&quot;, &quot;label&quot;: &quot;Plus aucun title dans body&quot;}, {&quot;selector&quot;: &quot;body &gt; h1&quot;, &quot;label&quot;: &quot;Le titre visible est toujours là&quot;}]">
+<p>Cette page s'affiche, mais elle contient quatre erreurs à corriger : la langue n'est pas déclarée, l'encodage manque, le titre de l'onglet n'est pas à sa place, et le contenu visible n'est pas regroupé dans un élément main.</p>
+<div class="hp" data-checks="[{&quot;selector&quot;: &quot;html[lang=\&quot;fr\&quot;]&quot;, &quot;label&quot;: &quot;La langue française est déclarée&quot;}, {&quot;selector&quot;: &quot;head &gt; meta[charset]&quot;, &quot;label&quot;: &quot;L’encodage est déclaré dans head&quot;}, {&quot;selector&quot;: &quot;head &gt; title&quot;, &quot;label&quot;: &quot;Le titre de l’onglet est dans head&quot;}, {&quot;selector&quot;: &quot;body:not(:has(title))&quot;, &quot;label&quot;: &quot;Plus aucun title dans body&quot;}, {&quot;selector&quot;: &quot;body &gt; main&quot;, &quot;label&quot;: &quot;Le contenu principal est regroupé dans main&quot;}, {&quot;selector&quot;: &quot;body &gt; main &gt; h1&quot;, &quot;label&quot;: &quot;Le titre visible est toujours là, dans main&quot;}]">
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="11" spellcheck="false">&lt;!DOCTYPE html&gt;
 &lt;html&gt;
@@ -186,7 +197,7 @@ ouvrante           de        fermante
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice bonus"></iframe></div>
 <div aria-live="polite" class="pg-out"></div>
 </div>
-<details class="exo-hint"><summary>Indice</summary><p>Le <code>&lt;title&gt;</code> et le <code>&lt;meta charset&gt;</code> vont dans <code>&lt;head&gt;</code> ; <code>lang="fr"</code> se place sur <code>&lt;html&gt;</code>.</p></details>
+<details class="exo-hint"><summary>Indice</summary><p>Le <code>&lt;title&gt;</code> et le <code>&lt;meta charset&gt;</code> vont dans <code>&lt;head&gt;</code> ; <code>lang="fr"</code> se place sur <code>&lt;html&gt;</code>. Regroupez aussi le titre visible et le paragraphe dans <code>&lt;main&gt;</code>, à l’intérieur de <code>&lt;body&gt;</code>.</p></details>
 <details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;!DOCTYPE html&gt;
 &lt;html lang="fr"&gt;
 &lt;head&gt;
@@ -195,21 +206,23 @@ ouvrante           de        fermante
   &lt;title&gt;Ma page de jeu&lt;/title&gt;
 &lt;/head&gt;
 &lt;body&gt;
-  &lt;h1&gt;Bienvenue&lt;/h1&gt;
-  &lt;p&gt;Ceci est ma page.&lt;/p&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Bienvenue&lt;/h1&gt;
+    &lt;p&gt;Ceci est ma page.&lt;/p&gt;
+  &lt;/main&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre></div></details>
 </div>
 <div class="exo exo-bonus" data-bonus="2">
 <p class="exo-title"><span class="exo-badge">Bonus · Défi</span> Écrire une page complète de mémoire</p>
 <p>Sans regarder le cours, écrivez une page complète : déclaration HTML5, langue, encodage, affichage mobile, titre d'onglet, un titre principal et deux paragraphes.</p>
-<div class="hp" data-checks="[{&quot;selector&quot;: &quot;html[lang=\&quot;fr\&quot;]&quot;, &quot;label&quot;: &quot;La langue française est déclarée&quot;}, {&quot;selector&quot;: &quot;head &gt; meta[charset]&quot;, &quot;label&quot;: &quot;L’encodage est déclaré&quot;}, {&quot;selector&quot;: &quot;head &gt; meta[name=\&quot;viewport\&quot;]&quot;, &quot;label&quot;: &quot;L’affichage mobile est réglé (viewport)&quot;}, {&quot;selector&quot;: &quot;head &gt; title&quot;, &quot;label&quot;: &quot;Le titre de l’onglet existe&quot;}, {&quot;selector&quot;: &quot;body &gt; h1&quot;, &quot;label&quot;: &quot;Le titre principal est présent&quot;}, {&quot;selector&quot;: &quot;body &gt; p ~ p&quot;, &quot;label&quot;: &quot;Il y a au moins deux paragraphes&quot;}]">
+<div class="hp" data-checks="[{&quot;selector&quot;: &quot;html[lang=\&quot;fr\&quot;]&quot;, &quot;label&quot;: &quot;La langue française est déclarée&quot;}, {&quot;selector&quot;: &quot;head &gt; meta[charset]&quot;, &quot;label&quot;: &quot;L’encodage est déclaré&quot;}, {&quot;selector&quot;: &quot;head &gt; meta[name=\&quot;viewport\&quot;]&quot;, &quot;label&quot;: &quot;L’affichage mobile est réglé (viewport)&quot;}, {&quot;selector&quot;: &quot;head &gt; title&quot;, &quot;label&quot;: &quot;Le titre de l’onglet existe&quot;}, {&quot;selector&quot;: &quot;body &gt; main&quot;, &quot;label&quot;: &quot;Le contenu est regroupé dans main&quot;}, {&quot;selector&quot;: &quot;body &gt; main &gt; h1&quot;, &quot;label&quot;: &quot;Le titre principal est présent&quot;}, {&quot;selector&quot;: &quot;body &gt; main &gt; p ~ p&quot;, &quot;label&quot;: &quot;Il y a au moins deux paragraphes dans main&quot;}]">
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="8" spellcheck="false">&lt;!-- Écrivez votre page complète ici, de la première à la dernière ligne --&gt;</textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice bonus"></iframe></div>
 <div aria-live="polite" class="pg-out"></div>
 </div>
-<details class="exo-hint"><summary>Indice</summary><p>Reprenez dans l'ordre : <code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;html lang="fr"&gt;</code>, <code>&lt;head&gt;</code> (deux <code>meta</code> et <code>title</code>), puis <code>&lt;body&gt;</code>.</p></details>
+<details class="exo-hint"><summary>Indice</summary><p>Reprenez dans l'ordre : <code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;html lang="fr"&gt;</code>, <code>&lt;head&gt;</code> (deux <code>meta</code> et <code>title</code>), puis <code>&lt;body&gt;</code> contenant <code>&lt;main&gt;</code>, le <code>&lt;h1&gt;</code> et les paragraphes.</p></details>
 <details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;!DOCTYPE html&gt;
 &lt;html lang="fr"&gt;
 &lt;head&gt;
@@ -218,14 +231,16 @@ ouvrante           de        fermante
   &lt;title&gt;Mon jeu préféré&lt;/title&gt;
 &lt;/head&gt;
 &lt;body&gt;
-  &lt;h1&gt;Pong&lt;/h1&gt;
-  &lt;p&gt;Un jeu de raquettes sorti en 1972.&lt;/p&gt;
-  &lt;p&gt;On y joue à deux, chacun avec sa raquette.&lt;/p&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Pong&lt;/h1&gt;
+    &lt;p&gt;Un jeu de raquettes sorti en 1972.&lt;/p&gt;
+    &lt;p&gt;On y joue à deux, chacun avec sa raquette.&lt;/p&gt;
+  &lt;/main&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre></div></details>
 </div>
 <h2 id="mini-projet">Mini-projet fil rouge · étape 1/11 : Créer la fiche</h2>
-<div class="callout projet"><strong>La fiche de votre jeu</strong><p>Tout au long du cours, vous allez construire la page de présentation d'un jeu que vous aimez (dans les solutions : Pong). Chaque chapitre y ajoute une étape.</p><ol class="projet-steps"><li>Créez un dossier <code>fiche-jeu</code>, puis un fichier <code>index.html</code> à l'intérieur.</li><li>Écrivez la structure minimale d'une page HTML5, en français et en UTF-8.</li><li>Donnez à l'onglet le titre « Fiche : » suivi du nom du jeu.</li><li>Dans le <code>&lt;body&gt;</code>, ajoutez un <code>&lt;h1&gt;</code> avec le nom du jeu et un paragraphe d'une phrase.</li><li>Ouvrez la page, puis l'inspecteur (F12) : retrouvez votre <code>&lt;h1&gt;</code> dans l'arbre des balises.</li><li>Validez votre fichier sur le <a href="https://validator.w3.org/#validate_by_upload" rel="noopener" target="_blank">validateur W3C</a> : la liste des erreurs doit être vide.</li></ol><p class="projet-ok"><strong>C'est réussi si :</strong></p><ul class="err-list"><li>le titre de l'onglet est correct ;</li><li>les accents s'affichent bien ;</li><li>l'inspecteur montre <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code> et <code>&lt;body&gt;</code> ;</li><li>le validateur W3C ne signale aucune erreur.</li></ul><details class="projet-sol"><summary>Voir une solution possible</summary><div class="code-block"><div class="code-head"><span>fiche-jeu/index.html</span><span class="code-tag">solution</span></div><pre><code>&lt;!DOCTYPE html&gt;
+<div class="callout projet"><strong>La fiche de votre jeu</strong><p>Tout au long du cours, vous allez construire la page de présentation d'un jeu que vous aimez (dans les solutions : Pong). Chaque chapitre y ajoute une étape.</p><ol class="projet-steps"><li>Créez un dossier <code>fiche-jeu</code>, puis un fichier <code>index.html</code> à l'intérieur.</li><li>Écrivez la structure minimale d'une page HTML5, en français et en UTF-8.</li><li>Donnez à l'onglet le titre « Fiche : » suivi du nom du jeu.</li><li>Dans le <code>&lt;body&gt;</code>, ajoutez un <code>&lt;main&gt;</code> qui contient un <code>&lt;h1&gt;</code> avec le nom du jeu et un paragraphe d'une phrase.</li><li>Ouvrez la page, puis l'inspecteur (F12) : retrouvez votre <code>&lt;h1&gt;</code> dans l'arbre des balises.</li><li>Validez votre fichier sur le <a href="https://validator.w3.org/#validate_by_upload" rel="noopener" target="_blank">validateur W3C</a> : la liste des erreurs doit être vide.</li></ol><p class="projet-ok"><strong>C'est réussi si :</strong></p><ul class="err-list"><li>le titre de l'onglet est correct ;</li><li>les accents s'affichent bien ;</li><li>l'inspecteur montre <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code>, <code>&lt;body&gt;</code> et le <code>&lt;main&gt;</code> qui contient le titre et le paragraphe ;</li><li>le validateur W3C ne signale aucune erreur.</li></ul><details class="projet-sol"><summary>Voir une solution possible</summary><div class="code-block"><div class="code-head"><span>fiche-jeu/index.html</span><span class="code-tag">solution</span></div><pre><code>&lt;!DOCTYPE html&gt;
 &lt;html lang="fr"&gt;
 &lt;head&gt;
   &lt;meta charset="UTF-8"&gt;
