@@ -24,7 +24,7 @@
   a.textContent='Faire le quiz et les exercices →';
   aside.appendChild(p); aside.appendChild(a);
   if(document.querySelector('.lesson .callout.gate')) return; /* module verrouillé */
-  if(/\/chapitres\//.test(location.pathname)) return; /* pas de carte dans les chapitres */
+  if(/\/chapitres\//.test(location.pathname) || /10-projet-final\.html$/.test(location.pathname)) return; /* pas de carte dans les chapitres ni sur le projet final */
   var nav=document.querySelector('.lesson-nav');
   var header=document.querySelector('main .section-header');
   var main=document.querySelector('main');
