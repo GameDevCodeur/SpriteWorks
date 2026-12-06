@@ -26,6 +26,7 @@
 <div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 11 sur 11 · 30 min</span><h1>Détecter les collisions et créer un score</h1><p class="section-subtitle">Les bases du gameplay : toucher une cible, compter les points et recommencer</p></div></div>
 <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain">
 <li>Comprendre la collision entre deux rectangles (AABB).</li><li>Détecter le contact entre le joueur et une cible dans une boucle Canvas.</li><li>Afficher un score dans la page et faire réapparaître une cible.</li><li>Éviter de compter plusieurs fois le même contact.</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>. Pour réviser : la <a href="../fiches-memo.html#fiche-11">fiche mémo du chapitre</a>.</p></div>
+<div class="callout info"><strong>Structure sémantique à conserver</strong><p>Le contenu principal visible de cette page (le sujet du chapitre, ses sections et les exemples qui constituent le contenu) se place dans <code>&lt;main&gt;</code>, à l’intérieur de <code>&lt;body&gt;&lt;main&gt;</code>. La navigation du site et son en-tête restent en dehors de <code>&lt;main&gt;</code>. Dans les exemples complets et les aperçus, gardez cette structure ; les fragments HTML présentés ci-dessous sont à insérer dans la zone <code>&lt;main&gt;</code>.</p></div>
 <p>Dans le chapitre précédent, vous avez animé un carré et appris à le diriger. Un jeu devient intéressant quand le joueur peut interagir avec le monde : ramasser un objet, toucher un adversaire ou déclencher un bonus. Nous allons créer une petite scène où le carré bleu doit attraper une cible jaune.</p>
 <h2>1. Qu’est-ce qu’une collision ?</h2>
 <p>Pour commencer, nous simplifions chaque objet en un rectangle invisible autour de son dessin : sa <strong>boîte englobante</strong>. Deux rectangles se touchent ou se chevauchent si leurs côtés ne sont pas séparés. Cette méthode, appelée collision AABB (Axis-Aligned Bounding Box), est simple et fréquente dans les jeux 2D.</p>
@@ -38,7 +39,7 @@
 <ul class="plain"><li>La première comparaison vérifie que le bord gauche de A est avant le bord droit de B.</li><li>La deuxième vérifie que le bord droit de A dépasse le bord gauche de B.</li><li>Les deux dernières font la même vérification sur l’axe vertical.</li><li>Si les quatre conditions sont vraies, les rectangles se chevauchent. Si un bord touche exactement l’autre, cette version considère qu’il n’y a pas de chevauchement.</li></ul>
 <h2>2. Une scène interactive</h2>
 <p>Déplacez le carré bleu avec les flèches du clavier dans l’aperçu. Lorsque vous attrapez la cible jaune, le score augmente et la cible change de position. Le score est écrit dans un élément HTML : il reste ainsi lisible en dehors du canvas.</p>
-<div class="demo"><div class="demo-head">Mini-jeu : attrape la cible</div><iframe sandbox="allow-scripts" title="Mini-jeu Canvas de détection de collision" style="height:300px" srcdoc="&lt;!doctype html&gt;&lt;html lang='fr'&gt;&lt;head&gt;&lt;meta charset='utf-8'&gt;&lt;style&gt;body{font:16px Arial;margin:12px;color:#222}canvas{background:#101820;border:1px solid #ccd;max-width:100%}p{margin:8px 0}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;Score : &lt;strong id='score' aria-live='polite'&gt;0&lt;/strong&gt; — flèches pour bouger&lt;/p&gt;&lt;canvas id='jeu' width='320' height='180' aria-label='Carré bleu à déplacer pour toucher la cible jaune'&gt;Mini-jeu de collision&lt;/canvas&gt;&lt;script&gt;
+<div class="demo"><div class="demo-head">Mini-jeu : attrape la cible</div><iframe sandbox="allow-scripts" title="Mini-jeu Canvas de détection de collision" style="height:300px" srcdoc="&lt;!doctype html&gt;&lt;html lang='fr'&gt;&lt;head&gt;&lt;meta charset='utf-8'&gt;&lt;style&gt;body{font:16px Arial;margin:12px;color:#222}canvas{background:#101820;border:1px solid #ccd;max-width:100%}p{margin:8px 0}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;p&gt;Score : &lt;strong id='score' aria-live='polite'&gt;0&lt;/strong&gt; — flèches pour bouger&lt;/p&gt;&lt;canvas id='jeu' width='320' height='180' aria-label='Carré bleu à déplacer pour toucher la cible jaune'&gt;Mini-jeu de collision&lt;/canvas&gt;&lt;script&gt;
 const canvas=document.getElementById('jeu'),ctx=canvas.getContext('2d'),scoreEl=document.getElementById('score');
 const joueur={x:12,y:75,largeur:22,hauteur:22,vitesse:150}, cible={x:230,y:70,largeur:18,hauteur:18}, touches={};
 let score=0,dernier=0;
@@ -52,7 +53,7 @@ joueur.x=Math.max(0,Math.min(canvas.width-joueur.largeur,joueur.x));joueur.y=Mat
 if(rectanglesEnCollision(joueur,cible)){score++;scoreEl.textContent=score;cible.x=Math.random()*(canvas.width-cible.largeur);cible.y=Math.random()*(canvas.height-cible.hauteur);}
 ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#f0bb5a';ctx.fillRect(cible.x,cible.y,cible.largeur,cible.hauteur);ctx.fillStyle='#36a2f0';ctx.fillRect(joueur.x,joueur.y,joueur.largeur,joueur.hauteur);requestAnimationFrame(boucle);}
 requestAnimationFrame(boucle);
-&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+&lt;/script&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
 <h2>3. Lire et adapter le code</h2>
 <p>La collision est testée à chaque image après le déplacement du joueur et avant le dessin. Dès que la fonction renvoie <code>true</code>, nous ajoutons un point et repositionnons la cible. Dans un jeu plus avancé, on pourrait jouer un son, déclencher une animation ou retirer un objet de la scène.</p>
 <div class="callout check"><strong>À retenir.</strong> L’ordre courant est : lire les commandes → déplacer les objets → vérifier les collisions → mettre à jour le score et l’état → dessiner la scène.</div>
@@ -67,7 +68,7 @@ requestAnimationFrame(boucle);
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;!DOCTYPE html&gt;
 &lt;html lang="fr"&gt;
 &lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;title&gt;Mon mini-jeu&lt;/title&gt;&lt;/head&gt;
-&lt;body&gt;
+&lt;body&gt;&lt;main&gt;
   &lt;h1&gt;Attrape la cible&lt;/h1&gt;
   &lt;p&gt;Score : &lt;strong id="score" aria-live="polite"&gt;0&lt;/strong&gt;&lt;/p&gt;
   &lt;!-- Insérez le canvas de jeu ici --&gt;
