@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>document.documentElement.classList.add('js')</script>
-  <title>Chapitre 10 — Projet final et bonnes pratiques · CSS — SpriteWorks</title>
+  <title>Chapitre 10 — Projet final : la fiche Pong · CSS — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
   <link rel="stylesheet" href="../live.css" />
 </head>
@@ -36,85 +36,239 @@
     <section class="catalog-section course-page lesson">
       <div class="section-container">
         <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
-        <div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 10 sur 10 · 40 min</span><h1>Projet final et bonnes pratiques</h1><p class="section-subtitle">Projet final et bonnes pratiques</p></div></div>
-        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Assembler toutes les notions du cours dans un site complet</li><li>Structurer et nommer son CSS proprement</li><li>Vérifier la qualité de sa feuille de style</li></ul></div>
-        <p>Place à la pratique : vous allez finaliser la fiche du jeu <strong>Pong</strong> commencée dans le cours « HTML5 : créer sa première page web ». Vous ne repartez pas de zéro : conservez le dossier <code>fiche-jeu</code>, votre fichier <code>index.html</code> et la feuille <code>style.css</code> enrichie depuis le chapitre 1.</p>
-        <h2>2. Reprendre le projet HTML5</h2>
-        <p>Ouvrez votre fiche Pong dans le navigateur. Vérifiez que la feuille <code>style.css</code> est bien reliée dans le <code>&lt;head&gt;</code>. Les étapes précédentes ont progressivement ajouté une navigation, une typographie, une carte principale, un badge « 1972 », des alignements Flexbox, une grille d'informations, un affichage mobile et des interactions accessibles.</p>
-        <div class="callout projet"><strong>Votre livrable final</strong><ul class="plain"><li>Une seule fiche de jeu, consacrée à Pong, dans le dossier <code>fiche-jeu</code>.</li><li>Un HTML sémantique et valide, avec le contenu principal dans <code>&lt;main&gt;</code>.</li><li>Une feuille <code>style.css</code> organisée en variables, base, composants et media queries.</li><li>Une navigation utilisable au clavier et des contrastes lisibles.</li><li>Une mise en page qui fonctionne sur mobile comme sur grand écran.</li></ul></div>
-        <p>Comparez votre résultat à la fiche commencée au chapitre HTML5 : le contenu reste le même, c’est sa présentation qui s’est enrichie au fil du cours CSS.</p>
-        <h2>3. Les points clés de la solution</h2>
-        <ul class="plain"><li>Les couleurs et le rayon sont des <strong>variables</strong> : le thème sombre redéfinit seulement quelques variables dans une media query <code>prefers-color-scheme</code>.</li><li>Le <strong>reset</strong> <code>box-sizing: border-box</code> et <code>body { margin: 0 }</code> donne une base prévisible.</li><li>L'en-tête utilise <strong>Flexbox</strong> (<code>justify-content: space-between</code>, <code>flex-wrap</code>) et reste visible en haut grâce à <code>position: sticky</code>.</li><li>Les cartes utilisent <strong>Grid</strong> avec <code>repeat(auto-fit, minmax(220px, 1fr))</code> : la grille s'adapte sans media query.</li><li>Les paddings et les titres utilisent <strong><code>clamp()</code></strong> pour grandir avec l'écran.</li><li>Les effets de survol passent par <strong>transition</strong> sur <code>transform</code>, désactivés si l'utilisateur préfère moins d'animations.</li></ul>
-        <h2>4. Vérifier son travail</h2>
-        <ul class="plain"><li>Ouvrez les <strong>DevTools</strong> (F12) : inspectez chaque composant et réduisez la largeur avec le mode appareil mobile.</li><li>Contrôlez le <strong>contraste</strong> des textes (l'onglet « Accessibilité » des DevTools signale les contrastes insuffisants).</li><li>Testez au <strong>clavier</strong> : la touche Tab doit passer sur chaque lien, avec un contour de focus visible (ne le supprimez jamais sans le remplacer).</li><li>Passez la feuille dans le <strong>validateur CSS du W3C</strong> pour repérer les erreurs de syntaxe.</li></ul>
-        <div class="callout check"><strong>Ce que vous devez voir.</strong> Une fiche Pong cohérente et responsive : le titre et la navigation restent lisibles, le badge « 1972 » ne masque aucun contenu, les informations sont organisées en grille et la page reste utilisable au clavier comme sur mobile.</div>
-        <div class="callout exercise"><strong>À vous de jouer.</strong> Personnalisez la page : changez <code>--accent</code> pour votre couleur préférée, ajoutez une quatrième carte et une section « Contact » avec un formulaire stylé (Flexbox ou Grid). Ajoutez une variante <code>.button--outline</code> (bouton transparent avec bordure).</div>
-        <h2>5. CSS moderne : écrire des feuilles plus robustes</h2>
-        <p>Les navigateurs récents proposent des outils qui simplifient les feuilles de style. Ils ne remplacent pas les fondamentaux : ils permettent de mieux organiser les règles et de les adapter au contexte réel des composants.</p>
-        <h3>Les couches de cascade avec <code>@layer</code></h3>
-        <p>Les couches permettent de définir explicitement l'ordre de priorité entre grandes familles de styles. Pour les déclarations normales, une couche déclarée plus tard est prioritaire sur une couche déclarée plus tôt ; les styles non placés dans une couche nommée passent avant les couches nommées. Déclarez l'ordre au début du fichier pour éviter les surprises.</p>
-        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>@layer reset, base, components, utilities;
+        <div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 10 sur 10 · 40 min</span><h1>Projet final : finaliser la fiche Pong</h1><p class="section-subtitle">Assembler, vérifier et améliorer le projet commencé en HTML5</p></div></div>
 
-@layer reset {
-  *, *::before, *::after { box-sizing: border-box; }
+        <div class="callout goals">
+          <strong>Objectifs du chapitre</strong>
+          <ul class="plain">
+            <li>Finaliser la fiche du jeu Pong commencée dans la formation HTML5.</li>
+            <li>Organiser une feuille CSS claire et facile à maintenir.</li>
+            <li>Vérifier l'affichage, l'accessibilité et le responsive.</li>
+            <li>Découvrir quelques fonctionnalités CSS modernes en les appliquant à cette fiche.</li>
+          </ul>
+        </div>
+
+        <p>Ce chapitre clôt le parcours commencé dans <strong>« HTML5 : créer sa première page web »</strong>. Votre projet final est toujours le même : <strong>la fiche du jeu Pong</strong>. Vous allez terminer sa présentation avec les notions CSS étudiées dans les neuf chapitres précédents. Ne créez pas un nouveau site et ne remplacez pas votre projet par un portfolio : reprenez le dossier <code>fiche-jeu</code> et faites évoluer les fichiers existants.</p>
+
+        <h2>1. Reprendre exactement le projet HTML5</h2>
+        <p>Ouvrez le dossier <code>fiche-jeu</code> créé pendant la formation HTML5. Gardez votre fichier <code>index.html</code> : il contient déjà le contenu de la fiche Pong. Vérifiez que le fichier <code>style.css</code> est bien relié dans la section <code>&lt;head&gt;</code> :</p>
+        <div class="code-block"><div class="code-head"><span>index.html — dans head</span><span class="code-tag">HTML</span></div><pre><code>&lt;link rel="stylesheet" href="style.css"&gt;</code></pre></div>
+        <p>Votre page doit conserver une structure sémantique : un en-tête, une navigation si vous l'avez ajoutée, puis le contenu principal dans <code>&lt;main&gt;</code>. Les titres doivent suivre une hiérarchie logique et les informations sur le jeu doivent rester compréhensibles sans CSS.</p>
+
+        <div class="callout projet">
+          <strong>Le livrable final : une seule fiche Pong</strong>
+          <ul class="plain">
+            <li>Le dossier <code>fiche-jeu</code> issu de la formation HTML5 est conservé.</li>
+            <li>Le fichier <code>index.html</code> contient la fiche du jeu Pong, avec une structure HTML sémantique.</li>
+            <li>Le fichier <code>style.css</code> contient les styles construits au fil des dix étapes.</li>
+            <li>La navigation et les interactions sont utilisables au clavier.</li>
+            <li>La fiche reste lisible sur un petit écran comme sur un grand écran.</li>
+          </ul>
+        </div>
+
+        <h2>2. Faire le bilan des neuf étapes précédentes</h2>
+        <p>Avant d'ajouter quoi que ce soit, parcourez votre fiche et vérifiez que les notions suivantes sont bien présentes. Si une étape manque, corrigez-la dans votre projet existant.</p>
+        <ul class="plain">
+          <li><strong>Cascade et spécificité :</strong> les règles ciblent les bons éléments sans multiplier inutilement les sélecteurs complexes.</li>
+          <li><strong>Sélecteurs avancés :</strong> les états de survol et de focus des liens sont traités, notamment avec <code>:hover</code> et <code>:focus-visible</code>.</li>
+          <li><strong>Typographie et couleurs :</strong> les textes sont lisibles, les tailles cohérentes et les lignes confortables à lire.</li>
+          <li><strong>Modèle de boîte :</strong> <code>box-sizing: border-box</code>, marges et espacements évitent les débordements.</li>
+          <li><strong>Positionnement :</strong> le badge « 1972 » accompagne le titre sans masquer les informations.</li>
+          <li><strong>Flexbox :</strong> la navigation et les groupes d'informations s'alignent et peuvent revenir à la ligne.</li>
+          <li><strong>Grid :</strong> les informations de la fiche technique sont organisées dans une grille adaptable.</li>
+          <li><strong>Responsive :</strong> la fiche ne provoque pas de défilement horizontal sur mobile.</li>
+          <li><strong>Variables et transitions :</strong> les valeurs récurrentes sont centralisées et les effets respectent la préférence de réduction des animations.</li>
+        </ul>
+
+        <h2>3. Organiser la feuille de style</h2>
+        <p>Une feuille CSS devient plus facile à relire lorsque ses règles sont regroupées dans un ordre prévisible. Vous pouvez adopter cette organisation dans <code>style.css</code> sans changer le HTML :</p>
+        <div class="code-block"><div class="code-head"><span>style.css — organisation possible</span><span class="code-tag">CSS</span></div><pre><code>/* 1. Variables et thème */
+:root {
+  --couleur-texte: #202a35;
+  --couleur-fond: #f4f7f6;
+  --couleur-accent: #176b55;
+  --espace: 1rem;
+  --arrondi: 1rem;
 }
+
+/* 2. Base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--couleur-texte);
+  background: var(--couleur-fond);
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+/* 3. Structure et composants de la fiche */
+.fiche-jeu {
+  position: relative;
+  width: min(100% - 2rem, 64rem);
+  margin: 2rem auto;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  border-radius: var(--arrondi);
+}
+
+.fiche-technique {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--espace);
+}
+
+/* 4. États interactifs */
+a:focus-visible {
+  outline: 3px solid var(--couleur-accent);
+  outline-offset: 3px;
+}
+
+/* 5. Adaptations aux écrans */
+@media (max-width: 40rem) {
+  .fiche-jeu {
+    margin-block: 1rem;
+  }
+}</code></pre></div>
+        <p>Ce code est un exemple d'organisation, pas un remplacement automatique de votre feuille. Conservez les sélecteurs et les règles qui correspondent réellement à votre HTML. Si votre conteneur principal ne porte pas la classe <code>fiche-jeu</code>, adaptez le sélecteur à la classe ou à l'identifiant déjà présent dans votre fichier.</p>
+
+        <h2>4. Vérifier le résultat dans le navigateur</h2>
+        <p>Ouvrez <code>index.html</code> dans votre navigateur et contrôlez la fiche à plusieurs tailles. Ne vous contentez pas de vérifier qu'elle « ressemble » à l'exemple : vérifiez aussi qu'elle reste utilisable.</p>
+        <ul class="plain">
+          <li><strong>Affichage :</strong> le titre Pong, le badge « 1972 » et les informations ne se chevauchent pas.</li>
+          <li><strong>Responsive :</strong> testez notamment une largeur de 320 px, puis une tablette et un écran large. Aucun élément ne doit imposer un défilement horizontal.</li>
+          <li><strong>Clavier :</strong> utilisez Tab et Maj + Tab. Tous les liens interactifs doivent recevoir le focus dans un ordre logique et avec un indicateur visible.</li>
+          <li><strong>Contrastes :</strong> vérifiez que les textes restent lisibles sur leur arrière-plan. Ne communiquez pas une information uniquement par la couleur.</li>
+          <li><strong>Structure :</strong> désactivez temporairement le CSS. Le contenu doit rester compréhensible et les titres doivent conserver leur ordre logique.</li>
+          <li><strong>Outils :</strong> consultez la console des DevTools et le validateur CSS du W3C pour repérer les erreurs.</li>
+        </ul>
+        <div class="callout check"><strong>Résultat attendu.</strong> Vous obtenez toujours la fiche Pong du cours HTML5, mais sa présentation est désormais aboutie : navigation claire, badge d'année bien placé, informations organisées, typographie cohérente et affichage adapté aux mobiles.</div>
+
+        <h2>5. Défi final : améliorer la fiche sans changer de projet</h2>
+        <p>Choisissez au moins trois améliorations dans la liste ci-dessous. Toutes doivent enrichir la fiche Pong existante : n'ajoutez pas une page de portfolio, un formulaire de contact ou des cartes sans rapport avec le jeu.</p>
+        <ul class="plain">
+          <li>Personnalisez les couleurs de la fiche en modifiant les variables CSS de <code>:root</code>, tout en conservant un contraste suffisant.</li>
+          <li>Améliorez la présentation des informations de Pong avec <code>gap</code>, Flexbox ou Grid.</li>
+          <li>Ajoutez un état <code>:hover</code> et un état <code>:focus-visible</code> cohérents aux liens de navigation.</li>
+          <li>Vérifiez que le badge « 1972 » ne recouvre jamais le titre sur petit écran.</li>
+          <li>Ajoutez une illustration du jeu uniquement si elle possède un texte alternatif pertinent et si elle ne remplace pas une information essentielle.</li>
+          <li>Réduisez ou supprimez les transitions lorsque l'utilisateur active la préférence système de réduction des animations.</li>
+        </ul>
+        <p>Après chaque modification, rechargez la page et vérifiez à nouveau les versions mobile et clavier. Le but est d'améliorer progressivement le même projet, pas d'accumuler des effets visuels.</p>
+
+        <h2>6. CSS moderne appliqué à la fiche Pong</h2>
+        <p>Les fonctionnalités suivantes sont des prolongements. Elles ne sont pas nécessaires pour valider le projet final. Utilisez-les si vous comprenez déjà les bases et si elles apportent un bénéfice concret à votre fiche.</p>
+
+        <h3>Les couches de cascade avec <code>@layer</code></h3>
+        <p>Les couches permettent de déclarer l'ordre de priorité entre des familles de règles. Voici un exemple simple pour séparer les styles de base et ceux de la fiche :</p>
+        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>@layer base, fiche;
 
 @layer base {
-  body { margin: 0; font-family: system-ui, sans-serif; }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+  }
 }
 
-@layer components {
-  .card { padding: 1.5rem; border-radius: 1rem; }
-}
+@layer fiche {
+  .fiche-jeu {
+    width: min(100% - 2rem, 64rem);
+    margin-inline: auto;
+  }
 
-@layer utilities {
-  .text-center { text-align: center; }
+  .fiche-technique {
+    display: grid;
+    gap: 1rem;
+  }
 }</code></pre></div>
+        <p>Dans cet exemple, les règles de la couche <code>fiche</code> sont prioritaires sur celles de <code>base</code> pour les déclarations normales. Les règles non placées dans une couche nommée ont toutefois priorité sur les déclarations normales des couches nommées : évitez de mélanger les deux organisations sans raison.</p>
+
         <h3>Les propriétés logiques</h3>
-        <p><code>margin-inline</code>, <code>padding-block</code>, <code>inset-inline-start</code> et <code>border-block-end</code> décrivent les directions du flux plutôt que la gauche, la droite, le haut ou le bas. Elles rendent les composants plus faciles à adapter aux langues qui s'écrivent de droite à gauche ou aux mises en page verticales.</p>
-        <div class="code-block"><div class="code-head"><span>Composant adaptable</span><span class="code-tag">CSS</span></div><pre><code>.article {
-  padding-block: 1.5rem;
-  padding-inline: 2rem;
-  border-inline-start: 4px solid var(--accent);
+        <p>Les propriétés logiques décrivent les directions du flux plutôt que de parler systématiquement de gauche et de droite. Elles facilitent notamment l'adaptation à d'autres langues :</p>
+        <div class="code-block"><div class="code-head"><span>Espacements de la fiche</span><span class="code-tag">CSS</span></div><pre><code>.fiche-jeu {
+  padding-block: 2rem;
+  padding-inline: 1.5rem;
   margin-inline: auto;
+  border-inline-start: 4px solid var(--couleur-accent);
 }</code></pre></div>
+
         <h3>Les container queries</h3>
-        <p>Une media query observe la fenêtre. Une container query observe la taille d'un conteneur : c'est utile lorsqu'un même composant apparaît dans une colonne étroite ou dans une zone large.</p>
-        <div class="code-block"><div class="code-head"><span>Carte qui réagit à son conteneur</span><span class="code-tag">CSS</span></div><pre><code>.cards-region {
+        <p>Une media query observe la fenêtre du navigateur. Une container query observe la largeur d'un conteneur. C'est utile si une fiche technique est affichée dans des zones de largeur différente :</p>
+        <div class="code-block"><div class="code-head"><span>Informations de Pong adaptables à leur conteneur</span><span class="code-tag">CSS</span></div><pre><code>.zone-fiche-technique {
   container-type: inline-size;
 }
 
-.card {
+.fiche-technique {
   display: grid;
+  grid-template-columns: 1fr;
   gap: 1rem;
 }
 
 @container (min-width: 36rem) {
-  .card {
-    grid-template-columns: 10rem 1fr;
-    align-items: center;
+  .fiche-technique {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }</code></pre></div>
+        <p>Pour utiliser cet exemple, placez la grille dans un élément qui possède la classe <code>zone-fiche-technique</code>. Une container query ne peut observer que le conteneur défini à cet effet ou un conteneur ancêtre approprié.</p>
+
         <h3>Imbrication native et <code>:has()</code></h3>
-        <p>L'imbrication native permet de regrouper les règles d'un composant. Le symbole <code>&amp;</code> représente le sélecteur parent. Utilisez-la avec mesure : une structure trop imbriquée reste difficile à maintenir.</p>
-        <div class="code-block"><div class="code-head"><span>Imbrication native</span><span class="code-tag">CSS</span></div><pre><code>.button {
-  background: var(--accent);
-  color: white;
+        <p>L'imbrication native regroupe les états d'un même composant. Le symbole <code>&amp;</code> représente le sélecteur parent :</p>
+        <div class="code-block"><div class="code-head"><span>Navigation de la fiche</span><span class="code-tag">CSS</span></div><pre><code>.navigation-fiche {
+  a {
+    color: var(--couleur-accent);
+    text-decoration-thickness: 0.08em;
 
-  &:hover {
-    background: var(--accent-dark);
-  }
+    &:hover {
+      text-decoration-thickness: 0.16em;
+    }
 
-  &:focus-visible {
-    outline: 3px solid currentColor;
-    outline-offset: 3px;
+    &:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
   }
 }</code></pre></div>
-        <div class="callout check"><strong>À retenir.</strong> Choisissez les outils selon le problème : cascade en couches pour organiser les priorités, propriétés logiques pour l'internationalisation, container queries pour les composants réutilisables. Vérifiez la compatibilité des fonctionnalités avec les navigateurs ciblés.</div>
-        <h2>Pour aller plus loin</h2>
-        <ul class="plain"><li><strong>JavaScript</strong> : rendre vos pages interactives. Le cours « Créer un Tetris en HTML5, CSS et JavaScript » en est une excellente suite.</li><li><strong>CSS moderne</strong> : <code>@layer</code>, imbrication native, <code>:has()</code>, <code>aspect-ratio</code>, <code>subgrid</code>.</li><li><strong>Outils</strong> : préprocesseurs (Sass), frameworks utilitaires (Tailwind) : une fois les bases solides, ils deviennent faciles à prendre en main.</li></ul>
-        <div id="css-activities" data-chapter="10-projet-final" data-title="Projet final et bonnes pratiques" data-step="10"></div>
-        <div class="lesson-nav"><a class="btn btn-outline" href="09-variables-transitions-animations.html">&larr; Chapitre 9</a><a class="btn btn-primary" href="../exemple/index.html">Consulter l'exemple CSS &rarr;</a></div>
+        <p>La pseudo-classe <code>:has()</code> permet de sélectionner un élément en fonction de son contenu. Par exemple, vous pouvez mettre en évidence une section de la fiche lorsqu'elle contient un lien :</p>
+        <div class="code-block"><div class="code-head"><span>Section contenant un lien</span><span class="code-tag">CSS</span></div><pre><code>.fiche-jeu section:has(a) {
+  border-inline-start: 3px solid var(--couleur-accent);
+  padding-inline-start: 1rem;
+}</code></pre></div>
+        <p>Ces syntaxes modernes sont facultatives. Vérifiez leur compatibilité avec les navigateurs que vous souhaitez prendre en charge et gardez une version simple lorsque l'effet n'est pas indispensable.</p>
+
+        <div class="callout check"><strong>À retenir.</strong> Le projet final reste la fiche Pong. Les couches, propriétés logiques, container queries, imbrications et <code>:has()</code> sont des outils supplémentaires : adoptez-les seulement lorsqu'ils rendent votre feuille plus claire ou votre interface plus robuste.</div>
+
+        <h2>7. Valider le projet final</h2>
+        <p>Votre fiche est terminée lorsque vous pouvez cocher tous les points suivants :</p>
+        <ul class="plain">
+          <li>Le dossier et les fichiers HTML5 d'origine ont été conservés.</li>
+          <li>Le contenu principal de la fiche Pong est dans <code>&lt;main&gt;</code>.</li>
+          <li>La feuille <code>style.css</code> est correctement chargée.</li>
+          <li>Les informations sur le jeu sont structurées et faciles à parcourir.</li>
+          <li>La navigation fonctionne au clavier et le focus est visible.</li>
+          <li>La fiche est lisible à 320 px de largeur et sur grand écran.</li>
+          <li>Les contrastes sont suffisants et les animations respectent <code>prefers-reduced-motion</code>.</li>
+          <li>La console ne signale pas d'erreur liée à votre page et le CSS ne contient pas d'erreur de syntaxe.</li>
+        </ul>
+        <div class="callout projet"><strong>Bravo !</strong> Vous avez suivi un parcours continu : HTML5 vous a permis de construire la fiche Pong, puis les dix chapitres de CSS vous ont appris à la mettre en forme, à l'organiser et à la rendre responsive et accessible. C'est cette fiche Pong qui constitue votre projet final.</div>
+
+        <h2>Pour poursuivre</h2>
+        <ul class="plain">
+          <li><strong>JavaScript :</strong> donnez vie à vos pages avec le cours « Créer un Tetris en HTML5, CSS et JavaScript ».</li>
+          <li><strong>Exemple CSS complémentaire :</strong> consultez <a href="../exemple/index.html">Studio Pixel</a> pour observer d'autres techniques de mise en page. Cet exemple est indépendant et ne remplace pas votre projet Pong.</li>
+          <li><strong>CSS moderne :</strong> approfondissez <code>@layer</code>, les container queries, <code>:has()</code> et <code>subgrid</code>.</li>
+        </ul>
+
+        <div id="css-activities" data-chapter="10-projet-final" data-title="Projet final : finaliser la fiche Pong" data-step="10"></div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="09-variables-transitions-animations.html">&larr; Chapitre 9</a><a class="btn btn-primary" href="../exemple/index.html">Voir l'exemple CSS complémentaire &rarr;</a></div>
       </div>
     </section>
   </main>
@@ -136,10 +290,9 @@
   </footer>
 
   <script src="../../../js/course-progress-v23.js" defer></script>
-
   <script src="../../../js/learning-activities-entry-v24.js" defer></script>
-<script>window.SW_MODULE = 4; window.SW_MODULE_TITLE = "Projet final et bonnes pratiques";</script>
-<script src="../css-activities.js" defer></script><script src="../quiz.js" defer></script><script src="../progress.js" defer></script><script src="../gate.js" defer></script><script src="../../../js/activity-sync.js" defer></script>
-<script src="../../../js/nav-auth.js" defer></script>
+  <script>window.SW_MODULE = 4; window.SW_MODULE_TITLE = "Projet final et bonnes pratiques";</script>
+  <script src="../css-activities.js" defer></script><script src="../quiz.js" defer></script><script src="../progress.js" defer></script><script src="../gate.js" defer></script><script src="../../../js/activity-sync.js" defer></script>
+  <script src="../../../js/nav-auth.js" defer></script>
 </body>
 </html>
