@@ -43,10 +43,11 @@
 <a class="back-link" href="../index.html">← Sommaire du cours</a>
 <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 5 sur 11 · 30 min</span><h1>Les tableaux de données</h1><p class="section-subtitle">Texte, listes, liens, images et tableaux</p></div></div>
 <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Construire un tableau sémantique avec <code>table</code>, <code>caption</code>, <code>thead</code>, <code>tbody</code> et <code>tfoot</code></li><li>Associer correctement les cellules de données à leurs en-têtes avec <code>scope</code>, <code>id</code> et <code>headers</code></li><li>Fusionner des cellules avec <code>colspan</code> et <code>rowspan</code> sans casser la structure</li><li>Présenter un tableau lisible et utilisable sur mobile grâce au CSS</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>. Pour réviser : la <a href="../fiches-memo.html#fiche-5">fiche mémo du chapitre</a>.</p></div>
+<div class="callout info"><strong>Structure sémantique à conserver</strong><p>Le contenu principal visible de cette page (le sujet du chapitre, ses sections et les exemples qui constituent le contenu) se place dans <code>&lt;main&gt;</code>, à l’intérieur de <code>&lt;body&gt;&lt;main&gt;</code>. La navigation du site et son en-tête restent en dehors de <code>&lt;main&gt;</code>. Dans les exemples complets et les aperçus, gardez cette structure ; les fragments HTML présentés ci-dessous sont à insérer dans la zone <code>&lt;main&gt;</code>.</p></div>
 <p>Un tableau HTML sert à présenter des <strong>données qui ont des relations en lignes et en colonnes</strong> : horaires, tarifs, statistiques, caractéristiques d'un jeu... Il ne sert pas à placer les blocs d'une page : pour cela, utilisez Flexbox ou Grid en CSS. Avant de coder, vérifiez que le lecteur doit réellement comparer des informations selon des lignes et des colonnes.</p>
 <h2>1. Les balises d'un tableau</h2>
 <ul class="plain"><li><code>&lt;table&gt;</code> : le tableau entier.</li><li><code>&lt;tr&gt;</code> (<em>table row</em>) : une ligne.</li><li><code>&lt;th&gt;</code> (<em>table header</em>) : une cellule d'en-tête, en gras et centrée par défaut.</li><li><code>&lt;td&gt;</code> (<em>table data</em>) : une cellule de données.</li><li><code>&lt;caption&gt;</code> : le titre du tableau.</li></ul>
-<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;table class="table-demo"&gt;
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;&lt;main&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;table class="table-demo"&gt;
   &lt;caption&gt;Mes notes&lt;/caption&gt;
   &lt;tr&gt;
     &lt;th&gt;Matière&lt;/th&gt;
@@ -61,7 +62,7 @@
     &lt;td&gt;16&lt;/td&gt;
   &lt;/tr&gt;
 &lt;/table&gt;</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;table class="table-demo"&gt;
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;table class="table-demo"&gt;
   &lt;caption&gt;Mes notes&lt;/caption&gt;
   &lt;tr&gt;
     &lt;th&gt;Matière&lt;/th&gt;
@@ -75,11 +76,11 @@
     &lt;td&gt;Maths&lt;/td&gt;
     &lt;td&gt;16&lt;/td&gt;
   &lt;/tr&gt;
-&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;' style="height:164px" title="Résultat de l'exemple"></iframe></div>
+&lt;/table&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;' style="height:164px" title="Résultat de l'exemple"></iframe></div>
 <div class="callout"><strong>À savoir.</strong> L'attribut <code>class="table-demo"</code> n'est ici que pour voir les bordures. Dans un vrai site, on les dessine en CSS (vous le verrez au chapitre 8).</div>
 <h2>2. Organiser un tableau plus long</h2>
 <p>Pour les gros tableaux, on regroupe les lignes avec <code>&lt;thead&gt;</code> (l'en-tête), <code>&lt;tbody&gt;</code> (le corps) et <code>&lt;tfoot&gt;</code> (le pied). Cela aide les lecteurs d'écran et permet de styler chaque zone.</p>
-<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;table class="table-demo"&gt;
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;&lt;main&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;table class="table-demo"&gt;
   &lt;caption&gt;Prix des fruits&lt;/caption&gt;
   &lt;thead&gt;
     &lt;tr&gt;&lt;th&gt;Fruit&lt;/th&gt;&lt;th&gt;Prix au kilo&lt;/th&gt;&lt;/tr&gt;
@@ -92,7 +93,7 @@
     &lt;tr&gt;&lt;td colspan="2"&gt;Prix indicatifs&lt;/td&gt;&lt;/tr&gt;
   &lt;/tfoot&gt;
 &lt;/table&gt;</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;table class="table-demo"&gt;
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;table class="table-demo"&gt;
   &lt;caption&gt;Prix des fruits&lt;/caption&gt;
   &lt;thead&gt;
     &lt;tr&gt;&lt;th&gt;Fruit&lt;/th&gt;&lt;th&gt;Prix au kilo&lt;/th&gt;&lt;/tr&gt;
@@ -104,21 +105,21 @@
   &lt;tfoot&gt;
     &lt;tr&gt;&lt;td colspan="2"&gt;Prix indicatifs&lt;/td&gt;&lt;/tr&gt;
   &lt;/tfoot&gt;
-&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;' style="height:194px" title="Résultat de l'exemple"></iframe></div>
+&lt;/table&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;' style="height:194px" title="Résultat de l'exemple"></iframe></div>
 <h2>3. Préciser ce que décrit un en-tête : scope</h2>
 <p>Un lecteur d'écran lit le tableau cellule par cellule. Pour qu'il annonce « Mardi, Fermeture : 20 h », il doit savoir à quoi se rapporte chaque <code>&lt;th&gt;</code>. C'est le rôle de l'attribut <code>scope</code> : <code>scope="col"</code> pour un en-tête de <strong>colonne</strong>, <code>scope="row"</code> pour un en-tête de <strong>ligne</strong>. L'affichage ne change pas, mais le tableau devient compréhensible sans le voir.</p>
-<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;table class="table-demo"&gt;
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;&lt;main&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;table class="table-demo"&gt;
   &lt;caption&gt;Horaires du club&lt;/caption&gt;
   &lt;tr&gt;&lt;th scope="col"&gt;Jour&lt;/th&gt;&lt;th scope="col"&gt;Ouverture&lt;/th&gt;&lt;th scope="col"&gt;Fermeture&lt;/th&gt;&lt;/tr&gt;
   &lt;tr&gt;&lt;th scope="row"&gt;Lundi&lt;/th&gt;&lt;td&gt;9 h&lt;/td&gt;&lt;td&gt;18 h&lt;/td&gt;&lt;/tr&gt;
   &lt;tr&gt;&lt;th scope="row"&gt;Mardi&lt;/th&gt;&lt;td&gt;10 h&lt;/td&gt;&lt;td&gt;20 h&lt;/td&gt;&lt;/tr&gt;
 &lt;/table&gt;</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;table class="table-demo"&gt;
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;table class="table-demo"&gt;
   &lt;caption&gt;Horaires du club&lt;/caption&gt;
   &lt;tr&gt;&lt;th scope="col"&gt;Jour&lt;/th&gt;&lt;th scope="col"&gt;Ouverture&lt;/th&gt;&lt;th scope="col"&gt;Fermeture&lt;/th&gt;&lt;/tr&gt;
   &lt;tr&gt;&lt;th scope="row"&gt;Lundi&lt;/th&gt;&lt;td&gt;9 h&lt;/td&gt;&lt;td&gt;18 h&lt;/td&gt;&lt;/tr&gt;
   &lt;tr&gt;&lt;th scope="row"&gt;Mardi&lt;/th&gt;&lt;td&gt;10 h&lt;/td&gt;&lt;td&gt;20 h&lt;/td&gt;&lt;/tr&gt;
-&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;' style="height:200px" title="Résultat de l'exemple"></iframe></div>
+&lt;/table&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;' style="height:200px" title="Résultat de l'exemple"></iframe></div>
 <div class="callout"><strong>À savoir.</strong> Les en-têtes de ligne sont aussi des <code>&lt;th&gt;</code> : ici, « Lundi » et « Mardi » décrivent leur ligne. Vous retrouverez <code>scope</code> dans la solution de l'exercice de ce chapitre.</div>
 <h2>4. Fusionner des cellules</h2>
 <p><code>colspan="2"</code> fait occuper à une cellule la place de deux colonnes. De la même façon, <code>rowspan="2"</code> fait occuper à une cellule la place de deux lignes. La cellule fusionnée remplace les cellules qu'elle recouvre : il faut donc ajuster le nombre de cellules des lignes concernées. Ces attributs modifient la structure du tableau, pas seulement son apparence.</p>
