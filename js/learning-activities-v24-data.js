@@ -29,7 +29,7 @@ window.SpriteWorksActivitiesV24 = {
       required:[
         '\\.carte\\s*\\{',
         'padding\\s*:\\s*16px;',
-        'border\\s*:\\s*1px\\s+solid;',
+        'border\\s*:\\s*1px\\s+solid(?:\\s+[^;{}]+)?\\s*;?',
         'border-radius\\s*:\\s*8px;',
         '}'
       ],
