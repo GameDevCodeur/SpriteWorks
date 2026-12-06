@@ -14,6 +14,8 @@
 
     var before = load()[id];
     if (before && before.pass) {
+      var retryButton = quiz.querySelector('.qz-retry');
+      if (retryButton) retryButton.hidden = true;
       out.innerHTML = '<strong>✔ Test déjà réussi</strong> (meilleur score : ' + before.s + ' / ' + before.t + '). L\'accès est débloqué.' + nextBtn();
       out.hidden = false;
     }
@@ -24,6 +26,8 @@
       d[id] = { s: Math.max(prev.s || 0, s), t: t, pass: !!(prev.pass || passed) };
       save(d);
       if (passed) {
+        var retryButton = quiz.querySelector('.qz-retry');
+        if (retryButton) retryButton.hidden = true;
         out.innerHTML = '<strong>✔ Test réussi : ' + s + ' / ' + t + '.</strong> L\'accès est débloqué.' + nextBtn();
       } else {
         var wrong = [];
