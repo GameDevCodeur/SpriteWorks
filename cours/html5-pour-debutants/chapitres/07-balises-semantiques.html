@@ -43,6 +43,7 @@
 <a class="back-link" href="../index.html">← Sommaire du cours</a>
 <div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 7 sur 11 · 20 min</span><h1>Les balises sémantiques de HTML5</h1><p class="section-subtitle">Formulaires et balises sémantiques</p></div></div>
 <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Structurer une page avec <code>header</code>, <code>nav</code>, <code>main</code> et <code>footer</code></li><li>Distinguer <code>section</code>, <code>article</code> et <code>aside</code></li><li>Savoir quand utiliser <code>div</code> et <code>span</code></li><li>Rendre sa page utilisable au clavier, lisible et dotée d'un lien d'évitement</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>. Pour réviser : la <a href="../fiches-memo.html#fiche-7">fiche mémo du chapitre</a>.</p></div>
+<div class="callout info"><strong>Structure sémantique à conserver</strong><p>Le contenu principal visible de cette page (le sujet du chapitre, ses sections et les exemples qui constituent le contenu) se place dans <code>&lt;main&gt;</code>, à l’intérieur de <code>&lt;body&gt;&lt;main&gt;</code>. La navigation du site et son en-tête restent en dehors de <code>&lt;main&gt;</code>. Dans les exemples complets et les aperçus, gardez cette structure ; les fragments HTML présentés ci-dessous sont à insérer dans la zone <code>&lt;main&gt;</code>.</p></div>
 <p>Avant HTML5, on découpait les pages avec des <code>&lt;div&gt;</code> anonymes. HTML5 apporte des balises <strong>sémantiques</strong> : leur nom dit à quoi sert leur contenu. C'est meilleur pour l'accessibilité, pour le référencement et pour la lisibilité de votre code.</p>
 <h2>1. Les grandes zones d'une page</h2>
 <ul class="plain"><li><code>&lt;header&gt;</code> : l'en-tête (logo, titre du site, parfois la navigation).</li><li><code>&lt;nav&gt;</code> : un bloc de liens de navigation.</li><li><code>&lt;main&gt;</code> : le contenu principal et unique de la page (un seul par page).</li><li><code>&lt;section&gt;</code> : une partie thématique, en général avec son titre.</li><li><code>&lt;article&gt;</code> : un contenu autonome qui garderait un sens seul (article de blog, commentaire, fiche produit).</li><li><code>&lt;aside&gt;</code> : un contenu secondaire en marge (encart, publicité, liens connexes).</li><li><code>&lt;footer&gt;</code> : le pied de page (mentions légales, contact, copyright).</li></ul>
@@ -60,7 +61,7 @@
       }
     &lt;/style&gt;
   &lt;/head&gt;
-  &lt;body&gt;
+  &lt;body&gt;&lt;main&gt;
     &lt;header&gt;
       &lt;h1&gt;Mon blog&lt;/h1&gt;
       &lt;nav&gt;
@@ -106,7 +107,7 @@
       }
     &lt;/style&gt;
   &lt;/head&gt;
-  &lt;body&gt;
+  &lt;body&gt;&lt;main&gt;
     &lt;header&gt;
       &lt;h1&gt;Mon blog&lt;/h1&gt;
       &lt;nav&gt;
@@ -155,7 +156,7 @@
 <p>Un texte gris clair sur fond blanc fatigue tout le monde et devient illisible au soleil ou pour une vue faible. Les règles d'accessibilité (<abbr title="Web Content Accessibility Guidelines">WCAG</abbr>) demandent un <strong>rapport de contraste</strong> d'au moins 4,5 pour 1 pour le texte courant, et 3 pour 1 pour les grands titres. Dans Chrome, l'inspecteur l'affiche quand vous survolez un texte avec l'outil de sélection.</p>
 <h3>Le lien d'évitement</h3>
 <p>Au clavier, il faut traverser tout le menu avant d'atteindre le contenu, et cela à chaque page. Un <strong>lien d'évitement</strong>, placé tout en haut, mène directement à <code>&lt;main&gt;</code>. Il reste caché jusqu'à ce qu'on appuie sur <kbd>Tab</kbd>. Le site SpriteWorks en possède un : appuyez sur <kbd>Tab</kbd> au chargement de n'importe quelle page pour le voir.</p>
-<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;a class="evitement" href="#contenu"&gt;Aller au contenu&lt;/a&gt;
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;&lt;main&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;a class="evitement" href="#contenu"&gt;Aller au contenu&lt;/a&gt;
 &lt;header&gt;
   &lt;nav&gt;
     &lt;a href="#"&gt;Accueil&lt;/a&gt; · &lt;a href="#"&gt;Le jeu&lt;/a&gt; · &lt;a href="#"&gt;Contact&lt;/a&gt;
@@ -175,7 +176,7 @@
   background: #fff;
   padding: .5rem;
 }</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}.evitement {  position: absolute;  left: -999px;}.evitement:focus {  left: 1rem;  top: 1rem;  background: #fff;  padding: .5rem;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;a class=&quot;evitement&quot; href=&quot;#contenu&quot;&gt;Aller au contenu&lt;/a&gt;
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}.evitement {  position: absolute;  left: -999px;}.evitement:focus {  left: 1rem;  top: 1rem;  background: #fff;  padding: .5rem;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;a class=&quot;evitement&quot; href=&quot;#contenu&quot;&gt;Aller au contenu&lt;/a&gt;
 &lt;header&gt;
   &lt;nav&gt;
     &lt;a href=&quot;#&quot;&gt;Accueil&lt;/a&gt; · &lt;a href=&quot;#&quot;&gt;Le jeu&lt;/a&gt; · &lt;a href=&quot;#&quot;&gt;Contact&lt;/a&gt;
@@ -184,7 +185,7 @@
 &lt;main id=&quot;contenu&quot;&gt;
   &lt;h1&gt;Space Pong&lt;/h1&gt;
   &lt;p&gt;Cliquez dans ce cadre, puis appuyez sur Tab.&lt;/p&gt;
-&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;" style="height:210px" title="Résultat de l'exemple"></iframe></div>
+&lt;/main&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;" style="height:210px" title="Résultat de l'exemple"></iframe></div>
 <div class="callout check"><strong>Ce que vous devez voir.</strong> Le lien « Aller au contenu » est invisible. Cliquez dans le cadre, puis appuyez sur <kbd>Tab</kbd> : il apparaît en haut à gauche. Appuyez encore sur <kbd>Tab</kbd> : le focus passe aux liens du menu.</div>
 <div class="callout errors"><strong>Erreurs fréquentes</strong><ul class="err-list"><li>Mettre plusieurs <code>&lt;main&gt;</code> dans la page : il n'y en a qu'un, pour le contenu principal.</li><li>Remplacer toutes les <code>&lt;div&gt;</code> par des <code>&lt;section&gt;</code> : une section est une partie du contenu qui a son propre titre.</li><li>Entourer chaque lien d'un <code>&lt;nav&gt;</code> : réservez-le aux blocs de navigation importants (menu, sommaire).</li><li>Choisir une balise pour son apparence : choisissez-la pour son sens. L'apparence se règle en CSS.</li></ul></div>
 <section class="progressive-deepening"><h2>Approfondissement progressif</h2><p>Les balises sémantiques décrivent la fonction des différentes zones. Elles rendent le document plus facile à parcourir pour les visiteurs, les navigateurs et les technologies d’assistance.</p><h3>Donner du sens à la structure de la page</h3><ol class="plain"><li><strong>Identifier les grandes régions. </strong>header présente la page ou une section ; nav regroupe les liens de navigation ; main contient le contenu principal ; footer regroupe les informations de fin.</li><li><strong>Choisir entre article et section. </strong>article représente un contenu autonome qui pourrait être repris séparément. section regroupe un thème et devrait généralement posséder un titre.</li><li><strong>Réserver div et span aux besoins neutres. </strong>Ces éléments n’ajoutent pas de sens particulier. Utilisez-les lorsque vous avez besoin d’un conteneur pour le CSS ou JavaScript et qu’aucune balise sémantique ne convient.</li><li><strong>Penser navigation clavier. </strong>Gardez un ordre de lecture logique, des liens explicites et des titres hiérarchisés. Les éléments interactifs natifs sont généralement accessibles au clavier.</li></ol><div class="code-block"><div class="code-head"><span>Exemple guidé</span><span class="code-tag">à adapter</span></div><pre><code>&lt;header&gt;&lt;h1&gt;Pixel Quest&lt;/h1&gt;&lt;/header&gt;
@@ -290,7 +291,7 @@
 &lt;footer&gt;© 2026&lt;/footer&gt;</code></pre></div></details>
 </div>
 <h2 id="mini-projet">Mini-projet fil rouge · étape 7/11 : Structurer la page</h2>
-<div class="callout projet"><strong>La fiche de votre jeu</strong><p>Votre fiche contient beaucoup d'éléments : rangez-les dans les grandes zones de HTML5.</p><ol class="projet-steps"><li>Placez le <code>&lt;h1&gt;</code> dans un <code>&lt;header&gt;</code>, avec un <code>&lt;nav&gt;</code> qui contient les liens vers <code>index.html</code> et <code>credits.html</code>.</li><li>Regroupez les parties dans un seul <code>&lt;main&gt;</code>, chacune dans une <code>&lt;section&gt;</code> avec son <code>&lt;h2&gt;</code>.</li><li>Déplacez le paragraphe « © » dans un <code>&lt;footer&gt;</code>.</li><li>Faites la même structure dans <code>credits.html</code>.</li></ol><p class="projet-ok"><strong>C'est réussi si :</strong></p><ul class="err-list"><li>il n'y a qu'un <code>&lt;main&gt;</code> par page ;</li><li>chaque section commence par un titre ;</li><li>le menu est identique sur les deux pages.</li></ul><details class="projet-sol"><summary>Voir une solution possible</summary><div class="code-block"><div class="code-head"><span>squelette du &lt;body&gt;</span><span class="code-tag">solution</span></div><pre><code>&lt;header&gt;
+<div class="callout projet"><strong>La fiche de votre jeu</strong><p>Votre fiche contient beaucoup d'éléments : rangez-les dans les grandes zones de HTML5.</p><ol class="projet-steps"><li>Placez le <code>&lt;h1&gt;</code> dans un <code>&lt;header&gt;</code>, avec un <code>&lt;nav&gt;</code> qui contient les liens vers <code>index.html</code> et <code>credits.html</code>.</li><li>Regroupez les parties dans un seul <code>&lt;main&gt;</code>, chacune dans une <code>&lt;section&gt;</code> avec son <code>&lt;h2&gt;</code>.</li><li>Déplacez le paragraphe « © » dans un <code>&lt;footer&gt;</code>.</li><li>Faites la même structure dans <code>credits.html</code>.</li></ol><p class="projet-ok"><strong>C'est réussi si :</strong></p><ul class="err-list"><li>il n'y a qu'un <code>&lt;main&gt;</code> par page ;</li><li>chaque section commence par un titre ;</li><li>le menu est identique sur les deux pages.</li></ul><details class="projet-sol"><summary>Voir une solution possible</summary><div class="code-block"><div class="code-head"><span>squelette du &lt;body&gt;&lt;main&gt;</span><span class="code-tag">solution</span></div><pre><code>&lt;header&gt;
   &lt;h1&gt;Pong&lt;/h1&gt;
   &lt;nav&gt;
     &lt;ul&gt;

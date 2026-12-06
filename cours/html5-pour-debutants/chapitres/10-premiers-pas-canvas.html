@@ -43,6 +43,7 @@
 <a class="back-link" href="../index.html">← Sommaire du cours</a>
 <div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 10 sur 11 · 25 min</span><h1>Premiers pas avec <code>canvas</code> : votre première animation</h1><p class="section-subtitle">Projet final, mise en ligne et premiers pas vers le jeu</p></div></div>
 <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Insérer une zone de dessin avec <code>&lt;canvas&gt;</code></li><li>Dessiner des rectangles avec quelques lignes de JavaScript</li><li>Animer un objet avec <code>requestAnimationFrame</code>, comme dans un jeu</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>. Pour réviser : la <a href="../fiches-memo.html#fiche-10">fiche mémo du chapitre</a>.</p></div>
+<div class="callout info"><strong>Structure sémantique à conserver</strong><p>Le contenu principal visible de cette page (le sujet du chapitre, ses sections et les exemples qui constituent le contenu) se place dans <code>&lt;main&gt;</code>, à l’intérieur de <code>&lt;body&gt;&lt;main&gt;</code>. La navigation du site et son en-tête restent en dehors de <code>&lt;main&gt;</code>. Dans les exemples complets et les aperçus, gardez cette structure ; les fragments HTML présentés ci-dessous sont à insérer dans la zone <code>&lt;main&gt;</code>.</p></div>
 <p>Les pages que vous avez écrites jusqu'ici sont faites de textes, d'images et de formulaires. HTML5 apporte aussi une balise faite pour dessiner pixel par pixel : <code>&lt;canvas&gt;</code>. C'est elle qui affiche les jeux des cours <em>Pong</em> et <em>Tetris</em>. Dans ce chapitre, vous allez y dessiner une petite scène, puis la faire bouger avec quelques lignes de JavaScript.</p>
 <h2>1. La balise canvas</h2>
 <p><code>&lt;canvas&gt;</code> réserve dans la page une zone de dessin vide, comme une toile. Trois attributs suffisent :</p>
@@ -67,7 +68,7 @@
   ctx.fillStyle = '#f0bb5a';          // le héros : un carré de 24 × 24
   ctx.fillRect(40, 116, 24, 24);
 &lt;/script&gt;</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{margin:12px;background:#fff}canvas{border:1px solid #ccd}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{margin:12px;background:#fff}canvas{border:1px solid #ccd}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;
 &lt;canvas id=&quot;jeu&quot; width=&quot;320&quot; height=&quot;160&quot;&gt;
   Votre navigateur ne sait pas afficher le canvas.
 &lt;/canvas&gt;
@@ -85,7 +86,7 @@
   ctx.fillStyle = '#f0bb5a';          // le héros : un carré de 24 × 24
   ctx.fillRect(40, 116, 24, 24);
 &lt;/script&gt;
-&lt;/body&gt;&lt;/html&gt;" style="height:210px" title="Résultat de l'exemple"></iframe></div>
+&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;" style="height:210px" title="Résultat de l'exemple"></iframe></div>
 <ul class="plain"><li><code>getContext('2d')</code> donne le « pinceau » qui dessine en deux dimensions.</li><li><code>fillStyle</code> choisit la couleur ; <code>fillRect(x, y, largeur, hauteur)</code> peint un rectangle.</li><li>L'origine <code>(0, 0)</code> est le <strong>coin en haut à gauche</strong>. L'axe <code>x</code> va vers la droite et l'axe <code>y</code> vers le <strong>bas</strong> : le sol, en <code>y = 140</code>, est donc en bas de la toile.</li></ul>
 <h2>3. Faire bouger le carré</h2>
 <p>Une animation, c'est une suite d'images affichées très vite. À chaque image, on <strong>met à jour</strong> la position du carré, on <strong>efface</strong> la toile, puis on <strong>redessine</strong> la scène. La fonction <code>requestAnimationFrame</code> demande au navigateur de rappeler notre fonction à l'image suivante, environ 60 fois par seconde.</p>
@@ -128,7 +129,7 @@
 
   requestAnimationFrame(boucle);
 &lt;/script&gt;</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{margin:12px;background:#fff}canvas{border:1px solid #ccd;background:#0f1312}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{margin:12px;background:#fff}canvas{border:1px solid #ccd;background:#0f1312}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;
 &lt;canvas id=&quot;jeu&quot; width=&quot;320&quot; height=&quot;160&quot;&gt;&lt;/canvas&gt;
 
 &lt;script&gt;
@@ -168,7 +169,7 @@
 
   requestAnimationFrame(boucle);
 &lt;/script&gt;
-&lt;/body&gt;&lt;/html&gt;" style="height:210px" title="Résultat de l'exemple"></iframe></div>
+&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;" style="height:210px" title="Résultat de l'exemple"></iframe></div>
 <div class="callout check"><strong>Ce que vous devez voir.</strong> Le carré orange glisse de gauche à droite sur le sol vert, rebondit sur le bord, repart dans l'autre sens, et ainsi de suite sans s'arrêter.</div>
 <div class="callout exercise"><strong>À vous de jouer.</strong> Changez la valeur de <code>vitesse</code> pour accélérer le carré, puis sa couleur. Pour aller plus loin : ajoutez une variable <code>y</code> et une seconde vitesse pour qu'il rebondisse aussi en haut et en bas.</div>
 <h2>4. Diriger le carré au clavier</h2>
@@ -221,7 +222,7 @@
 
   boucle();
 &lt;/script&gt;</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{margin:12px;background:#fff;font-family:Arial,sans-serif}canvas{border:1px solid #ccd;background:#0f1312}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;canvas id=&quot;jeu&quot; width=&quot;320&quot; height=&quot;160&quot;&gt;&lt;/canvas&gt;
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{margin:12px;background:#fff;font-family:Arial,sans-serif}canvas{border:1px solid #ccd;background:#0f1312}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;canvas id=&quot;jeu&quot; width=&quot;320&quot; height=&quot;160&quot;&gt;&lt;/canvas&gt;
 &lt;p&gt;Cliquez dans ce cadre, puis maintenez les flèches ← et →.&lt;/p&gt;
 
 &lt;script&gt;
@@ -267,7 +268,7 @@
   }
 
   boucle();
-&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" style="height:240px" title="Résultat de l'exemple"></iframe></div>
+&lt;/script&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;" style="height:240px" title="Résultat de l'exemple"></iframe></div>
 <div class="callout check"><strong>Ce que vous devez voir.</strong> Après un clic dans le cadre, le carré avance tant que vous maintenez une flèche, et s'arrête aux deux bords de la toile.</div>
 <div class="callout exercise"><strong>À vous de jouer.</strong> Faites sauter le carré avec la barre d'espace : ajoutez une variable <code>y</code> (116 au départ), diminuez-la quand <code>touches[' ']</code> est vrai, et faites-la redescendre jusqu'au sol quand la touche est relâchée.</div>
 <h2>5. Et ensuite ?</h2>
@@ -337,7 +338,7 @@
   &lt;title&gt;Mon premier canvas&lt;/title&gt;
   &lt;style&gt;canvas { background: #0f1312; border: 1px solid #ccd; }&lt;/style&gt;
 &lt;/head&gt;
-&lt;body&gt;
+&lt;body&gt;&lt;main&gt;
   &lt;h1&gt;Ma première animation&lt;/h1&gt;
 
   &lt;!-- Ajoutez ici une balise canvas d'identifiant "jeu", de 320 × 160 pixels,
@@ -395,7 +396,7 @@
     ctx.fillRect(20, 20, 50, 50);
   &lt;/script&gt;
 &lt;/head&gt;
-&lt;body&gt;
+&lt;body&gt;&lt;main&gt;
   &lt;canvas id="Jeu"&gt;&lt;/canvas&gt;
 &lt;/body&gt;
 &lt;/html&gt;</textarea>
@@ -410,7 +411,7 @@
   &lt;title&gt;Carré rouge&lt;/title&gt;
   &lt;style&gt;canvas { border: 1px solid #ccd; }&lt;/style&gt;
 &lt;/head&gt;
-&lt;body&gt;
+&lt;body&gt;&lt;main&gt;
   &lt;canvas id="jeu" width="200" height="120"&gt;&lt;/canvas&gt;
   &lt;script&gt;
     const canvas = document.getElementById('jeu');
@@ -432,7 +433,7 @@
   &lt;meta charset="UTF-8"&gt;
   &lt;title&gt;Mon décor&lt;/title&gt;
 &lt;/head&gt;
-&lt;body&gt;
+&lt;body&gt;&lt;main&gt;
   &lt;!-- Le canvas, puis le script --&gt;
 &lt;/body&gt;
 &lt;/html&gt;</textarea>

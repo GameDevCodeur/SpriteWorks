@@ -43,10 +43,11 @@
 <a class="back-link" href="../index.html">← Sommaire du cours</a>
 <div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 6 sur 11 · 30 min</span><h1>Les formulaires</h1><p class="section-subtitle">Formulaires et balises sémantiques</p></div></div>
 <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Créer un formulaire avec ses champs</li><li>Associer chaque champ à un libellé</li><li>Profiter de la validation intégrée de HTML5</li><li>Imposer un format de saisie avec <code>pattern</code></li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>. Pour réviser : la <a href="../fiches-memo.html#fiche-6">fiche mémo du chapitre</a>.</p></div>
+<div class="callout info"><strong>Structure sémantique à conserver</strong><p>Le contenu principal visible de cette page (le sujet du chapitre, ses sections et les exemples qui constituent le contenu) se place dans <code>&lt;main&gt;</code>, à l’intérieur de <code>&lt;body&gt;&lt;main&gt;</code>. La navigation du site et son en-tête restent en dehors de <code>&lt;main&gt;</code>. Dans les exemples complets et les aperçus, gardez cette structure ; les fragments HTML présentés ci-dessous sont à insérer dans la zone <code>&lt;main&gt;</code>.</p></div>
 <p>Les formulaires permettent à l'utilisateur de saisir des informations : inscription, recherche, commentaire... Ils sont entourés de la balise <code>&lt;form&gt;</code>. (Envoyer réellement les données demande un programme côté serveur, que ce cours n'aborde pas : nous nous concentrons sur la construction du formulaire.) Deux attributs de <code>&lt;form&gt;</code> indiquent tout de même où et comment partiront les données : <code>action</code>, l'adresse du programme qui les recevra, et <code>method</code>. Avec <code>method="get"</code>, les données s'ajoutent à l'adresse de la page : c’est pratique pour une recherche, mais les valeurs deviennent visibles dans l’URL et l’historique. Avec <code>method="post"</code>, elles sont placées dans le corps de la requête ; cela ne chiffre pas les données à lui seul : un site doit utiliser HTTPS. N’utilisez jamais GET pour envoyer un mot de passe. Dans l'exercice, <code>action="#"</code> signifie « cette même page » : de quoi s'entraîner sans serveur.</p>
 <h2>1. Champs de saisie et libellés</h2>
 <p>Le champ le plus courant est <code>&lt;input&gt;</code>. Son attribut <code>type</code> détermine sa nature. Chaque champ doit avoir un <strong>libellé</strong> <code>&lt;label&gt;</code>, relié au champ par l'égalité <code>for</code> = <code>id</code>. Cliquer sur le libellé active alors le champ, et les lecteurs d'écran annoncent le bon texte.</p>
-<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;form&gt;
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;&lt;main&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;form&gt;
   &lt;p&gt;
     &lt;label for="prenom"&gt;Prénom :&lt;/label&gt;
     &lt;input type="text" id="prenom" name="prenom" placeholder="Ex : Camille"&gt;
@@ -60,7 +61,7 @@
     &lt;input type="password" id="mdp" name="mdp"&gt;
   &lt;/p&gt;
 &lt;/form&gt;</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;form&gt;
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;form&gt;
   &lt;p&gt;
     &lt;label for="prenom"&gt;Prénom :&lt;/label&gt;
     &lt;input type="text" id="prenom" name="prenom" placeholder="Ex : Camille"&gt;
@@ -73,11 +74,11 @@
     &lt;label for="mdp"&gt;Mot de passe :&lt;/label&gt;
     &lt;input type="password" id="mdp" name="mdp"&gt;
   &lt;/p&gt;
-&lt;/form&gt;&lt;/body&gt;&lt;/html&gt;' style="height:182px" title="Résultat de l'exemple"></iframe></div>
+&lt;/form&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;' style="height:182px" title="Résultat de l'exemple"></iframe></div>
 <ul class="plain"><li><code>name</code> : le nom sous lequel la valeur est envoyée.</li><li><code>id</code> : identifiant unique, utilisé par le <code>&lt;label&gt;</code>.</li><li><code>placeholder</code> : texte d'aide grisé dans le champ vide.</li></ul>
 <h2>2. Les nouveaux types de champs de HTML5</h2>
 <p>HTML5 a ajouté de nombreux types : <code>email</code>, <code>number</code>, <code>date</code>, <code>range</code> (curseur), <code>color</code>, <code>url</code>, <code>tel</code>, <code>search</code>... Le navigateur adapte le clavier sur mobile et propose des sélecteurs adaptés.</p>
-<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;form&gt;
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;&lt;main&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;form&gt;
   &lt;p&gt;&lt;label for="age"&gt;Âge :&lt;/label&gt;
      &lt;input type="number" id="age" name="age" min="0" max="120"&gt;&lt;/p&gt;
   &lt;p&gt;&lt;label for="naissance"&gt;Date de naissance :&lt;/label&gt;
@@ -87,7 +88,7 @@
   &lt;p&gt;&lt;label for="couleur"&gt;Couleur préférée :&lt;/label&gt;
      &lt;input type="color" id="couleur" name="couleur"&gt;&lt;/p&gt;
 &lt;/form&gt;</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;form&gt;
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;form&gt;
   &lt;p&gt;&lt;label for="age"&gt;Âge :&lt;/label&gt;
      &lt;input type="number" id="age" name="age" min="0" max="120"&gt;&lt;/p&gt;
   &lt;p&gt;&lt;label for="naissance"&gt;Date de naissance :&lt;/label&gt;
@@ -96,9 +97,9 @@
      &lt;input type="range" id="volume" name="volume" min="0" max="10"&gt;&lt;/p&gt;
   &lt;p&gt;&lt;label for="couleur"&gt;Couleur préférée :&lt;/label&gt;
      &lt;input type="color" id="couleur" name="couleur"&gt;&lt;/p&gt;
-&lt;/form&gt;&lt;/body&gt;&lt;/html&gt;' style="height:227px" title="Résultat de l'exemple"></iframe></div>
+&lt;/form&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;' style="height:227px" title="Résultat de l'exemple"></iframe></div>
 <h2>3. Cases, boutons radio, listes et zone de texte</h2>
-<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;form&gt;
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;&lt;main&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;form&gt;
   &lt;p&gt;
     &lt;input type="checkbox" id="newsletter" name="newsletter"&gt;
     &lt;label for="newsletter"&gt;Je veux recevoir la newsletter&lt;/label&gt;
@@ -128,7 +129,7 @@
 
   &lt;button type="submit"&gt;Envoyer&lt;/button&gt;
 &lt;/form&gt;</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;form&gt;
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;form&gt;
   &lt;p&gt;
     &lt;input type="checkbox" id="newsletter" name="newsletter"&gt;
     &lt;label for="newsletter"&gt;Je veux recevoir la newsletter&lt;/label&gt;
@@ -157,11 +158,11 @@
   &lt;/p&gt;
 
   &lt;button type="submit"&gt;Envoyer&lt;/button&gt;
-&lt;/form&gt;&lt;/body&gt;&lt;/html&gt;' style="height:359px" title="Résultat de l'exemple"></iframe></div>
+&lt;/form&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;' style="height:359px" title="Résultat de l'exemple"></iframe></div>
 <ul class="plain"><li><code>checkbox</code> : case à cocher indépendante. <code>radio</code> : un seul choix possible dans un groupe, les boutons d'un même groupe partagent le même <code>name</code>.</li><li><code>&lt;select&gt;</code> et <code>&lt;option&gt;</code> : liste déroulante. <code>&lt;textarea&gt;</code> : saisie sur plusieurs lignes.</li><li><code>&lt;button type="submit"&gt;</code> : le bouton qui valide le formulaire.</li></ul>
 <h3>Regrouper des choix : fieldset et legend</h3>
 <p>Dans l'exemple ci-dessus, le texte « Votre niveau : » est un simple paragraphe. Un lecteur d'écran qui arrive sur le bouton « Débutant » ne sait pas à quelle question il répond. La bonne pratique est d'entourer un groupe de boutons radio ou de cases à cocher par <code>&lt;fieldset&gt;</code>, et de placer la question dans <code>&lt;legend&gt;</code>, juste au début. Le navigateur dessine un cadre autour du groupe, et la question est annoncée avec chaque choix.</p>
-<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;form&gt;
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;&lt;main&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;form&gt;
   &lt;fieldset&gt;
     &lt;legend&gt;Votre niveau&lt;/legend&gt;
     &lt;input type="radio" id="debutant" name="niveau" value="debutant"&gt;
@@ -178,7 +179,7 @@
     &lt;label for="code"&gt;Programmation&lt;/label&gt;
   &lt;/fieldset&gt;
 &lt;/form&gt;</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;form&gt;
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc='&lt;!DOCTYPE html&gt;&lt;html lang="fr"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;form&gt;
   &lt;fieldset&gt;
     &lt;legend&gt;Votre niveau&lt;/legend&gt;
     &lt;input type="radio" id="debutant" name="niveau" value="debutant"&gt;
@@ -194,7 +195,7 @@
     &lt;input type="checkbox" id="code" name="activites" value="code"&gt;
     &lt;label for="code"&gt;Programmation&lt;/label&gt;
   &lt;/fieldset&gt;
-&lt;/form&gt;&lt;/body&gt;&lt;/html&gt;' style="height:190px" title="Résultat de l'exemple"></iframe></div>
+&lt;/form&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;' style="height:190px" title="Résultat de l'exemple"></iframe></div>
 <h2>4. La validation intégrée</h2>
 <p>HTML5 vérifie certains champs pour vous. Ajoutez l'attribut <code>required</code> pour rendre un champ obligatoire : le navigateur bloque l'envoi et affiche un message. Les types <code>email</code>, <code>url</code>, ainsi que <code>min</code>, <code>max</code> et <code>minlength</code>, déclenchent aussi des contrôles automatiques.</p>
 <div class="code-block"><div class="code-head"><span>exemple</span><span class="code-tag">HTML</span></div><pre><code>&lt;form&gt;
@@ -244,7 +245,7 @@
 <p>L'attribut <code>pattern</code> décrit le <strong>format attendu</strong> d'un champ texte. Il s'écrit avec une petite syntaxe, les expressions régulières, dont il suffit de connaître quelques briques :</p>
 <ul><li><code>[0-9]</code> : un chiffre ; <code>[A-Za-z]</code> : une lettre sans accent ; <code>[A-Za-z0-9_]</code> : une lettre, un chiffre ou un tiret bas.</li><li><code>{5}</code> : exactement 5 fois ; <code>{3,15}</code> : entre 3 et 15 fois.</li></ul>
 <p>La valeur entière doit correspondre : <code>[0-9]{5}</code> accepte « 75001 » mais refuse « 7500 » et « 75001a ». Ajoutez un <code>title</code> qui explique le format : le navigateur l'affiche dans son message d'erreur. Enfin, <code>inputmode="numeric"</code> affiche le clavier des chiffres sur un téléphone.</p>
-<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;form&gt;
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;&lt;main&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;form&gt;
   &lt;p&gt;
     &lt;label for="cp"&gt;Code postal :&lt;/label&gt;
     &lt;input type="text" id="cp" name="cp" inputmode="numeric"
@@ -257,7 +258,7 @@
   &lt;/p&gt;
   &lt;button type="submit"&gt;Valider&lt;/button&gt;
 &lt;/form&gt;</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}input{padding:4px;border:2px solid #999;border-radius:4px}input:valid{border-color:#2e8b57}input:invalid{border-color:#c0392b}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;form&gt;
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}input{padding:4px;border:2px solid #999;border-radius:4px}input:valid{border-color:#2e8b57}input:invalid{border-color:#c0392b}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;form&gt;
   &lt;p&gt;
     &lt;label for=&quot;cp&quot;&gt;Code postal :&lt;/label&gt;
     &lt;input type=&quot;text&quot; id=&quot;cp&quot; name=&quot;cp&quot; inputmode=&quot;numeric&quot;
@@ -269,7 +270,7 @@
            pattern=&quot;[A-Za-z0-9_]{3,15}&quot; title=&quot;3 à 15 lettres sans accent, chiffres ou _&quot;&gt;
   &lt;/p&gt;
   &lt;button type=&quot;submit&quot;&gt;Valider&lt;/button&gt;
-&lt;/form&gt;&lt;/body&gt;&lt;/html&gt;" style="height:200px" title="Résultat de l'exemple"></iframe></div>
+&lt;/form&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;" style="height:200px" title="Résultat de l'exemple"></iframe></div>
 <div class="callout check"><strong>Ce que vous devez voir.</strong> Dans l'exemple, un peu de CSS colore la bordure : rouge tant que la valeur ne respecte pas le format, verte quand elle est correcte. Tapez « 750 » puis « 75001 » dans le code postal pour voir la bordure changer. Le pseudo, facultatif, est vert quand il est vide.</div>
 <div class="callout errors"><strong>Point de vigilance.</strong> <code>pattern</code> et <code>required</code> aident l'utilisateur, mais ils se contournent facilement : le serveur qui reçoit le formulaire doit toujours vérifier les données à nouveau.</div>
 <div class="callout errors"><strong>Erreurs fréquentes</strong><ul class="err-list"><li>Le <code>for</code> du label ne correspond pas à l'<code>id</code> du champ : un clic sur le libellé n'active plus le champ, et le lecteur d'écran ne sait plus ce qu'on demande.</li><li>Oublier l'attribut <code>name</code> : la valeur du champ n'est pas envoyée avec le formulaire.</li><li>Donner un <code>name</code> différent aux boutons radio d'un même groupe : on peut alors tous les cocher.</li><li>Croire que <code>required</code> protège le site : n'importe qui peut le retirer avec l'inspecteur. Le serveur doit toujours vérifier les données reçues.</li></ul></div>

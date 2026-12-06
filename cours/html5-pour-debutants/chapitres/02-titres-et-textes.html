@@ -43,22 +43,23 @@
 <a class="back-link" href="../index.html">← Sommaire du cours</a>
 <div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 2 sur 11 · 25 min</span><h1>Titres, paragraphes et mise en valeur du texte</h1><p class="section-subtitle">Premier fichier HTML5 et structure d'une page</p></div></div>
 <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Construire une hiérarchie de titres cohérente, de <code>&lt;h1&gt;</code> à <code>&lt;h6&gt;</code></li><li>Organiser le texte en paragraphes et choisir le bon usage de <code>&lt;br&gt;</code> et <code>&lt;hr&gt;</code></li><li>Distinguer importance, emphase et présentation visuelle</li><li>Utiliser les citations, les entités HTML et les commentaires</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>. Pour réviser : la <a href="../fiches-memo.html#fiche-2">fiche mémo du chapitre</a>.</p></div>
+<div class="callout info"><strong>Structure sémantique à conserver</strong><p>Le contenu principal visible de cette page (le sujet du chapitre, ses sections et les exemples qui constituent le contenu) se place dans <code>&lt;main&gt;</code>, à l’intérieur de <code>&lt;body&gt;&lt;main&gt;</code>. La navigation du site et son en-tête restent en dehors de <code>&lt;main&gt;</code>. Dans les exemples complets et les aperçus, gardez cette structure ; les fragments HTML présentés ci-dessous sont à insérer dans la zone <code>&lt;main&gt;</code>.</p></div>
 <p>Le HTML sert à donner du <strong>sens</strong> au texte. <br/>On n'écrit pas un titre en gros caractères : on le déclare comme titre, et le navigateur l'affiche en conséquence.</p>
 <h2>1. Les titres</h2>
 <p>Il existe six niveaux de titres : <code>&lt;h1&gt;</code> désigne le titre de premier niveau et <code>&lt;h6&gt;</code> le sixième niveau. Ils décrivent le plan du document, pas la taille souhaitée. Dans une page classique, on utilise généralement un <code>&lt;h1&gt;</code> pour son sujet principal, puis des <code>&lt;h2&gt;</code> pour les grandes parties et des <code>&lt;h3&gt;</code> pour les sous-parties. <strong>Ne choisissez jamais un niveau uniquement pour obtenir une taille de texte.</strong> Une hiérarchie logique est préférable ; ne sautez pas un niveau sans raison.</p>
-<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;h1&gt;Les chats&lt;/h1&gt;
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;&lt;main&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;h1&gt;Les chats&lt;/h1&gt;
 &lt;h2&gt;Leur histoire&lt;/h2&gt;
 &lt;h3&gt;Les chats de l'Égypte antique&lt;/h3&gt;
 &lt;h2&gt;Leur caractère&lt;/h2&gt;
 &lt;p&gt;Les chats sont indépendants et curieux.&lt;/p&gt;</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;h1&gt;Les chats&lt;/h1&gt;
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;h1&gt;Les chats&lt;/h1&gt;
 &lt;h2&gt;Leur histoire&lt;/h2&gt;
 &lt;h3&gt;Les chats de l'Égypte antique&lt;/h3&gt;
 &lt;h2&gt;Leur caractère&lt;/h2&gt;
-&lt;p&gt;Les chats sont indépendants et curieux.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;" style="height:337px" title="Résultat de l'exemple"></iframe></div>
+&lt;p&gt;Les chats sont indépendants et curieux.&lt;/p&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;" style="height:337px" title="Résultat de l'exemple"></iframe></div>
 <h2>2. Paragraphes et sauts de ligne</h2>
 <p>Le texte courant se place dans des <code>&lt;p&gt;</code> : chaque paragraphe forme un bloc qui porte une idée. Dans le code source, les retours à la ligne et les espaces successifs sont généralement réduits à un seul espace à l'affichage. <code>&lt;br&gt;</code> force un retour à la ligne à l'intérieur d'un même bloc (une adresse ou un poème, par exemple). <code>&lt;hr&gt;</code> représente une séparation thématique entre deux parties ; ce n'est pas un outil pour dessiner une simple bordure décorative.</p>
-<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;p&gt;Ce texte est écrit
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;&lt;main&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;p&gt;Ce texte est écrit
 sur deux lignes dans le fichier,
 mais il s'affiche sur une seule.&lt;/p&gt;
 &lt;p&gt;Adresse :&lt;br&gt;
@@ -66,26 +67,26 @@ mais il s'affiche sur une seule.&lt;/p&gt;
 75000 Paris&lt;/p&gt;
 &lt;hr&gt;
 &lt;p&gt;Un nouveau paragraphe après la ligne de séparation.&lt;/p&gt;</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;Ce texte est écrit
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;p&gt;Ce texte est écrit
 sur deux lignes dans le fichier,
 mais il s'affiche sur une seule.&lt;/p&gt;
 &lt;p&gt;Adresse :&lt;br&gt;
 12 rue des Lilas&lt;br&gt;
 75000 Paris&lt;/p&gt;
 &lt;hr&gt;
-&lt;p&gt;Un nouveau paragraphe après la ligne de séparation.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;" style="height:248px" title="Résultat de l'exemple"></iframe></div>
+&lt;p&gt;Un nouveau paragraphe après la ligne de séparation.&lt;/p&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;" style="height:248px" title="Résultat de l'exemple"></iframe></div>
 <h2>3. Mettre en valeur</h2>
 <ul class="plain"><li><code>&lt;strong&gt;</code> : indique qu'un passage est important ; le navigateur l'affiche généralement en gras.</li><li><code>&lt;em&gt;</code> : marque une emphase dans la phrase ; le navigateur l'affiche généralement en italique.</li><li><code>&lt;b&gt;</code> et <code>&lt;i&gt;</code> attirent l'attention ou distinguent un passage sans lui donner automatiquement l'importance de <code>strong</code> ou l'emphase de <code>em</code>.</li><li><code>&lt;mark&gt;</code> : met en évidence un passage pertinent dans le contexte.</li><li><code>&lt;small&gt;</code> : représente une remarque secondaire, comme une mention légale.</li><li><code>&lt;blockquote&gt;</code> : citation longue présentée à part ; <code>&lt;q&gt;</code> : courte citation intégrée à une phrase.</li></ul>
-<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;p&gt;Il est &lt;strong&gt;interdit&lt;/strong&gt; de fumer ici.&lt;/p&gt;
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;&lt;main&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;p&gt;Il est &lt;strong&gt;interdit&lt;/strong&gt; de fumer ici.&lt;/p&gt;
 &lt;p&gt;Je n'ai &lt;em&gt;jamais&lt;/em&gt; dit cela.&lt;/p&gt;
 &lt;p&gt;Retenez ce &lt;mark&gt;mot important&lt;/mark&gt;.&lt;/p&gt;
 &lt;blockquote&gt;Apprendre sans réfléchir est vain ; réfléchir sans apprendre est dangereux.&lt;/blockquote&gt;
 &lt;p&gt;&lt;small&gt;© 2026 – Tous droits réservés&lt;/small&gt;&lt;/p&gt;</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;Il est &lt;strong&gt;interdit&lt;/strong&gt; de fumer ici.&lt;/p&gt;
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;p&gt;Il est &lt;strong&gt;interdit&lt;/strong&gt; de fumer ici.&lt;/p&gt;
 &lt;p&gt;Je n'ai &lt;em&gt;jamais&lt;/em&gt; dit cela.&lt;/p&gt;
 &lt;p&gt;Retenez ce &lt;mark&gt;mot important&lt;/mark&gt;.&lt;/p&gt;
 &lt;blockquote&gt;Apprendre sans réfléchir est vain ; réfléchir sans apprendre est dangereux.&lt;/blockquote&gt;
-&lt;p&gt;&lt;small&gt;© 2026 – Tous droits réservés&lt;/small&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;" style="height:262px" title="Résultat de l'exemple"></iframe></div>
+&lt;p&gt;&lt;small&gt;© 2026 – Tous droits réservés&lt;/small&gt;&lt;/p&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;" style="height:262px" title="Résultat de l'exemple"></iframe></div>
 <h2>4.1. Choisir la bonne balise de citation</h2>
 <p>Une citation doit être identifiable comme telle. Utilisez <code>&lt;q&gt;</code> pour quelques mots cités dans une phrase et <code>&lt;blockquote&gt;</code> pour un passage autonome. Si vous connaissez la source, vous pouvez la préciser avec l'attribut <code>cite</code> (qui contient une URL) et afficher le nom de l'auteur dans le texte.</p>
 <div class="code-block"><div class="code-head"><span>Exemple de citation</span><span class="code-tag">HTML</span></div><pre><code>&lt;p&gt;Comme le rappelle cette phrase : &lt;q&gt;le jeu est une forme d'apprentissage&lt;/q&gt;.&lt;/p&gt;
@@ -98,16 +99,16 @@ mais il s'affiche sur une seule.&lt;/p&gt;
 <p>L'attribut <code>cite</code> ne crée pas automatiquement un lien visible : il fournit une information sur la source. Pour rendre la source consultable, vous apprendrez à créer un lien au chapitre suivant.</p>
 <h2>4.2. Les entités et les commentaires : les bons réflexes</h2>
 <p>Les chevrons <code>&lt;</code> et <code>&gt;</code> servent aux balises. Pour afficher ces symboles à l'écran, on écrit leur <strong>entité</strong>, un code qui commence par <code>&amp;</code> et finit par <code>;</code> : <code>&amp;lt;</code> pour <code>&lt;</code>, <code>&amp;gt;</code> pour <code>&gt;</code> et <code>&amp;amp;</code> pour <code>&amp;</code>. Deux autres entités servent souvent : <code>&amp;copy;</code> affiche le symbole <code>©</code> du copyright (vous le retrouverez dans les pieds de page des chapitres 7 et 8), et <code>&amp;nbsp;</code> est une <strong>espace insécable</strong>, qui empêche le navigateur de couper la ligne à cet endroit (entre un nombre et son unité, par exemple). Un <strong>commentaire</strong> est une note destinée aux personnes qui lisent le code : il n'est pas affiché dans la page. Attention : un commentaire n'est pas un mécanisme de sécurité ; son contenu reste visible dans le code source.</p>
-<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;!-- Ceci est un commentaire : il n'apparaît pas à l'écran --&gt;
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;&lt;main&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;!-- Ceci est un commentaire : il n'apparaît pas à l'écran --&gt;
 &lt;p&gt;Pour créer un paragraphe, on écrit &amp;lt;p&amp;gt;Mon texte&amp;lt;/p&amp;gt;.&lt;/p&gt;
 &lt;p&gt;Tom &amp;amp; Jerry&lt;/p&gt;
 &lt;p&gt;Prix : 12&amp;nbsp;€ · Distance : 5&amp;nbsp;km&lt;/p&gt;
 &lt;p&gt;&amp;copy; 2026 – Mon site&lt;/p&gt;</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;!-- Ceci est un commentaire : il n'apparaît pas à l'écran --&gt;
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;!-- Ceci est un commentaire : il n'apparaît pas à l'écran --&gt;
 &lt;p&gt;Pour créer un paragraphe, on écrit &amp;lt;p&amp;gt;Mon texte&amp;lt;/p&amp;gt;.&lt;/p&gt;
 &lt;p&gt;Tom &amp;amp; Jerry&lt;/p&gt;
 &lt;p&gt;Prix : 12&amp;nbsp;€ · Distance : 5&amp;nbsp;km&lt;/p&gt;
-&lt;p&gt;&amp;copy; 2026 – Mon site&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;" style="height:240px" title="Résultat de l'exemple"></iframe></div>
+&lt;p&gt;&amp;copy; 2026 – Mon site&lt;/p&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;" style="height:240px" title="Résultat de l'exemple"></iframe></div>
 <div class="callout check"><strong>Repère rapide : sens ou apparence ?</strong><ul class="plain"><li>Une information essentielle : <code>&lt;strong&gt;</code>.</li><li>Un mot sur lequel on insiste : <code>&lt;em&gt;</code>.</li><li>Une apparence (couleur, taille, graisse) sans signification particulière : CSS.</li><li>Une citation : <code>&lt;q&gt;</code> ou <code>&lt;blockquote&gt;</code> selon sa longueur.</li></ul></div>
 <div class="callout check"><strong>Ce que vous devez voir.</strong> <br/>Les titres apparaissent en tailles décroissantes, les paragraphes se renvoient à la ligne tout seuls, et les entités affichent bien les symboles <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code> et <code>©</code>. Réduisez la largeur de la fenêtre : « 12 € » et « 5 km » ne sont jamais coupés en fin de ligne.</div>
 <div class="callout exercise"><strong>À vous de jouer.</strong> <br/>Écrivez la présentation d'un animal ou d'un loisir de votre choix avec un <code>&lt;h1&gt;</code>, deux <code>&lt;h2&gt;</code>, trois paragraphes et au moins un mot en <code>&lt;strong&gt;</code> et un en <code>&lt;em&gt;</code>.</div>
@@ -115,20 +116,20 @@ mais il s'affiche sur une seule.&lt;/p&gt;
 <h2>5. D'autres balises de texte utiles</h2>
 <p>Quelques balises donnent un sens précis à un petit morceau de texte :</p>
 <ul><li><code>&lt;abbr&gt;</code> marque une <strong>abréviation</strong> ; son attribut <code>title</code> donne la forme complète, affichée au survol.</li><li><code>&lt;time&gt;</code> marque une <strong>date</strong> ou une heure ; l'attribut <code>datetime</code> l'écrit dans un format que les machines comprennent (<code>2026-12-15</code> : année, mois, jour). L'affichage ne change pas, mais les moteurs de recherche et les agendas savent la lire.</li><li><code>&lt;code&gt;</code> affiche un <strong>morceau de code</strong> dans une police où toutes les lettres ont la même largeur.</li><li><code>&lt;pre&gt;</code> (<em>preformatted</em>) conserve les espaces et les retours à la ligne tels qu'ils sont écrits : on l'utilise autour de <code>&lt;code&gt;</code> pour montrer plusieurs lignes de code.</li></ul>
-<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;p&gt;Le &lt;abbr title="HyperText Markup Language"&gt;HTML&lt;/abbr&gt; décrit le contenu des pages.&lt;/p&gt;
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;&lt;main&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;p&gt;Le &lt;abbr title="HyperText Markup Language"&gt;HTML&lt;/abbr&gt; décrit le contenu des pages.&lt;/p&gt;
 &lt;p&gt;Sortie du jeu : &lt;time datetime="2026-12-15"&gt;15 décembre 2026&lt;/time&gt;.&lt;/p&gt;
 &lt;p&gt;Pour un paragraphe, utilisez la balise &lt;code&gt;&amp;lt;p&amp;gt;&lt;/code&gt;.&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;&amp;lt;ul&amp;gt;
   &amp;lt;li&amp;gt;Pommes&amp;lt;/li&amp;gt;
   &amp;lt;li&amp;gt;Pain&amp;lt;/li&amp;gt;
 &amp;lt;/ul&amp;gt;&lt;/code&gt;&lt;/pre&gt;</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;Le &lt;abbr title=&quot;HyperText Markup Language&quot;&gt;HTML&lt;/abbr&gt; décrit le contenu des pages.&lt;/p&gt;
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;p&gt;Le &lt;abbr title=&quot;HyperText Markup Language&quot;&gt;HTML&lt;/abbr&gt; décrit le contenu des pages.&lt;/p&gt;
 &lt;p&gt;Sortie du jeu : &lt;time datetime=&quot;2026-12-15&quot;&gt;15 décembre 2026&lt;/time&gt;.&lt;/p&gt;
 &lt;p&gt;Pour un paragraphe, utilisez la balise &lt;code&gt;&amp;lt;p&amp;gt;&lt;/code&gt;.&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;&amp;lt;ul&amp;gt;
   &amp;lt;li&amp;gt;Pommes&amp;lt;/li&amp;gt;
   &amp;lt;li&amp;gt;Pain&amp;lt;/li&amp;gt;
-&amp;lt;/ul&amp;gt;&lt;/code&gt;&lt;/pre&gt;&lt;/body&gt;&lt;/html&gt;" style="height:250px" title="Résultat de l'exemple"></iframe></div>
+&amp;lt;/ul&amp;gt;&lt;/code&gt;&lt;/pre&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;" style="height:250px" title="Résultat de l'exemple"></iframe></div>
 <div class="callout"><strong>À savoir.</strong> Dans <code>&lt;code&gt;</code> et <code>&lt;pre&gt;</code>, les chevrons doivent toujours être écrits avec leurs entités <code>&amp;lt;</code> et <code>&amp;gt;</code> (section 4) : sinon le navigateur croit lire de vraies balises et n'affiche rien.</div>
 <div class="callout check"><strong>Ce que vous devez voir.</strong> Sur ordinateur, « HTML » affiche sa forme complète quand on le survole. La date s'affiche normalement. Le code apparaît dans une police à chasse fixe, et la liste dans <code>&lt;pre&gt;</code> garde son indentation.</div>
 <div class="callout errors"><strong>Erreurs fréquentes</strong><ul class="err-list"><li>Choisir un titre pour sa taille (un <code>&lt;h4&gt;</code> parce qu'il est petit) : le niveau suit le plan du texte, la taille se règle en CSS. Ne sautez pas de niveau.</li><li>Taper plusieurs espaces ou retours à la ligne dans le code : le navigateur les réduit à un seul espace. Pour séparer deux blocs, créez deux <code>&lt;p&gt;</code>.</li><li>Empiler des <code>&lt;br&gt;</code> pour espacer les paragraphes : <code>&lt;br&gt;</code> sert seulement à un retour à la ligne à l'intérieur d'un texte (adresse, poème).</li><li>Écrire <code>&lt;</code> tel quel dans le texte : le navigateur croit qu'une balise commence. Écrivez <code>&amp;lt;</code>.</li></ul></div>
@@ -203,7 +204,7 @@ mais il s'affiche sur une seule.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Inscription obligatoire&lt;/strong&gt; avant le &lt;time datetime="2026-12-15"&gt;15 décembre&lt;/time&gt;.&lt;/p&gt;</code></pre></div></details>
 </div>
 <h2 id="mini-projet">Mini-projet fil rouge · étape 2/11 : Rédiger la présentation</h2>
-<div class="callout projet"><strong>La fiche de votre jeu</strong><p>Votre fiche prend forme : donnez-lui un plan et du texte.</p><ol class="projet-steps"><li>Sous le <code>&lt;h1&gt;</code>, ajoutez deux parties avec un <code>&lt;h2&gt;</code> : « Présentation » et « Comment jouer ».</li><li>Écrivez au moins un paragraphe dans chaque partie.</li><li>Mettez le but du jeu en <code>&lt;strong&gt;</code> et un mot en <code>&lt;em&gt;</code>.</li><li>Terminez par un paragraphe « © 2026 » suivi de votre prénom, avec l'entité <code>&amp;copy;</code>.</li><li>Ajoutez un commentaire HTML qui indique la date de votre dernière modification.</li></ol><p class="projet-ok"><strong>C'est réussi si :</strong></p><ul class="err-list"><li>les niveaux de titres se suivent (h1 puis h2) ;</li><li>le symbole © s'affiche ;</li><li>le commentaire n'apparaît pas sur la page.</li></ul><details class="projet-sol"><summary>Voir une solution possible</summary><div class="code-block"><div class="code-head"><span>à ajouter dans le &lt;body&gt;</span><span class="code-tag">solution</span></div><pre><code>&lt;!-- Dernière modification : 30/11/2026 --&gt;
+<div class="callout projet"><strong>La fiche de votre jeu</strong><p>Votre fiche prend forme : donnez-lui un plan et du texte.</p><ol class="projet-steps"><li>Sous le <code>&lt;h1&gt;</code>, ajoutez deux parties avec un <code>&lt;h2&gt;</code> : « Présentation » et « Comment jouer ».</li><li>Écrivez au moins un paragraphe dans chaque partie.</li><li>Mettez le but du jeu en <code>&lt;strong&gt;</code> et un mot en <code>&lt;em&gt;</code>.</li><li>Terminez par un paragraphe « © 2026 » suivi de votre prénom, avec l'entité <code>&amp;copy;</code>.</li><li>Ajoutez un commentaire HTML qui indique la date de votre dernière modification.</li></ol><p class="projet-ok"><strong>C'est réussi si :</strong></p><ul class="err-list"><li>les niveaux de titres se suivent (h1 puis h2) ;</li><li>le symbole © s'affiche ;</li><li>le commentaire n'apparaît pas sur la page.</li></ul><details class="projet-sol"><summary>Voir une solution possible</summary><div class="code-block"><div class="code-head"><span>à ajouter dans le &lt;body&gt;&lt;main&gt;</span><span class="code-tag">solution</span></div><pre><code>&lt;!-- Dernière modification : 30/11/2026 --&gt;
 &lt;h2&gt;Présentation&lt;/h2&gt;
 &lt;p&gt;Pong imite une partie de &lt;em&gt;tennis de table&lt;/em&gt; vue de dessus.&lt;/p&gt;
 

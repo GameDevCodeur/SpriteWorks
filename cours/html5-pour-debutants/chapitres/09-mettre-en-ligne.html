@@ -43,6 +43,7 @@
 <a class="back-link" href="../index.html">← Sommaire du cours</a>
 <div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 9 sur 11 · 25 min</span><h1>Mettre sa page en ligne</h1><p class="section-subtitle">Projet final, mise en ligne et premiers pas vers le jeu</p></div></div>
 <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Comprendre la différence entre un fichier local et une adresse web</li><li>Préparer un dossier de site : <code>index.html</code>, noms de fichiers et chemins relatifs</li><li>Publier sa page avec GitHub Pages ou un hébergeur FTP, puis la vérifier</li><li>Soigner l'aperçu de partage (Open Graph) et mesurer la qualité avec Lighthouse</li></ul><p class="glossary-hint">Un mot inconnu ? Consultez le <a href="../glossaire.html">glossaire du cours</a>. Pour réviser : la <a href="../fiches-memo.html#fiche-9">fiche mémo du chapitre</a>.</p></div>
+<div class="callout info"><strong>Structure sémantique à conserver</strong><p>Le contenu principal visible de cette page (le sujet du chapitre, ses sections et les exemples qui constituent le contenu) se place dans <code>&lt;main&gt;</code>, à l’intérieur de <code>&lt;body&gt;&lt;main&gt;</code>. La navigation du site et son en-tête restent en dehors de <code>&lt;main&gt;</code>. Dans les exemples complets et les aperçus, gardez cette structure ; les fragments HTML présentés ci-dessous sont à insérer dans la zone <code>&lt;main&gt;</code>.</p></div>
 <p>Votre page fonctionne sur votre ordinateur. Pour l'instant, vous êtes le seul à pouvoir la voir : son adresse commence par <code>file:///</code> et pointe vers votre disque dur. Dans ce chapitre, vous allez la publier sur Internet et obtenir une vraie adresse en <code>https://</code>, que vous pourrez envoyer à n'importe qui.</p>
 <h2>1. Du fichier à l'adresse web</h2>
 <p>Une page en ligne est simplement un fichier HTML posé sur un <strong>serveur</strong> : un ordinateur allumé en permanence, relié à Internet, qui envoie vos fichiers à chaque visiteur. Louer de la place sur un serveur s'appelle un <strong>hébergement</strong>. Le <strong>nom de domaine</strong> (par exemple <code>mon-site.fr</code>) est l'adresse lisible qui y mène ; il est facultatif pour débuter.</p>
@@ -112,7 +113,7 @@
   &lt;meta charset="UTF-8"&gt;
   &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
 &lt;/head&gt;
-&lt;body&gt;
+&lt;body&gt;&lt;main&gt;
   &lt;h1&gt;Léa Martin&lt;/h1&gt;
   &lt;!-- Ces deux chemins ne fonctionneront pas une fois en ligne : corrigez-les --&gt;
   &lt;img src="C:\Users\lea\Bureau\Portrait Léa.JPG" alt="Portrait de Léa"&gt;
@@ -133,7 +134,7 @@
   &lt;meta name="description" content="Page personnelle de Léa : présentation, compétences et contact."&gt;
   &lt;link rel="icon" href="favicon.ico"&gt;
 &lt;/head&gt;
-&lt;body&gt;
+&lt;body&gt;&lt;main&gt;
   &lt;h1&gt;Léa Martin&lt;/h1&gt;
   &lt;img src="images/portrait.jpg" alt="Portrait de Léa"&gt;
   &lt;p&gt;&lt;a href="contact.html"&gt;Me contacter&lt;/a&gt;&lt;/p&gt;
@@ -156,7 +157,7 @@
   &lt;meta name="description"&gt;
   &lt;link rel="icon" src="favicon.ico"&gt;
 &lt;/head&gt;
-&lt;body&gt;
+&lt;body&gt;&lt;main&gt;
   &lt;img src="C:\Users\Alex\Images\logo.png" alt="Logo de Space Pong"&gt;
   &lt;a href="Contact.HTML"&gt;Contact&lt;/a&gt;
 &lt;/body&gt;
@@ -173,7 +174,7 @@
   &lt;meta name="description" content="Un Pong spatial jouable dans le navigateur."&gt;
   &lt;link rel="icon" href="favicon.ico"&gt;
 &lt;/head&gt;
-&lt;body&gt;
+&lt;body&gt;&lt;main&gt;
   &lt;img src="images/logo.png" alt="Logo de Space Pong"&gt;
   &lt;a href="contact.html"&gt;Contact&lt;/a&gt;
 &lt;/body&gt;
@@ -189,7 +190,7 @@
 &lt;head&gt;
   &lt;!-- À vous --&gt;
 &lt;/head&gt;
-&lt;body&gt;
+&lt;body&gt;&lt;main&gt;
   &lt;h1&gt;Space Pong&lt;/h1&gt;
 &lt;/body&gt;
 &lt;/html&gt;</textarea>
