@@ -77,9 +77,11 @@ requestAnimationFrame(boucle);
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="allow-scripts" title="Aperçu HTML de l’exercice"></iframe></div><div aria-live="polite" class="pg-out"></div></div>
 <p>Ajoutez le canvas, puis cliquez sur « Exécuter et tester ». Les cinq tests doivent afficher ✔.</p>
 <details class="exo-hint"><summary>Indice</summary><p>Utilisez <code>&lt;canvas id="jeu" width="320" height="180" aria-label="Zone de jeu"&gt;Votre navigateur ne prend pas en charge canvas.&lt;/canvas&gt;</code>.</p></details>
-<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;canvas id="jeu" width="320" height="180" aria-label="Zone de jeu"&gt;
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;main&gt;
+&lt;canvas id="jeu" width="320" height="180" aria-label="Zone de jeu"&gt;
   Votre navigateur ne prend pas en charge canvas.
-&lt;/canvas&gt;</code></pre></div></details>
+&lt;/canvas&gt;
+&lt;/main&gt;</code></pre></div></details>
 </div>
 <!-- v17-bonus -->
 <h3 class="exo-bonus-title">Pour aller plus loin : deux exercices bonus</h3>
@@ -89,37 +91,45 @@ requestAnimationFrame(boucle);
 <p>Cette page prépare le jeu, mais le script du chapitre cherche <code>jeu</code> alors que le canvas s’appelle autrement, le score n’est pas annoncé aux lecteurs d’écran et le même identifiant sert deux fois.</p>
 <div class="hp" data-checks="[{&quot;selector&quot;: &quot;canvas#jeu[width=\&quot;320\&quot;][height=\&quot;180\&quot;]&quot;, &quot;label&quot;: &quot;Le canvas s’appelle jeu et mesure 320 × 180&quot;}, {&quot;selector&quot;: &quot;#score[aria-live=\&quot;polite\&quot;]&quot;, &quot;label&quot;: &quot;Le score est annoncé avec aria-live=\&quot;polite\&quot;&quot;}, {&quot;selector&quot;: &quot;#meilleur&quot;, &quot;label&quot;: &quot;Le meilleur score a son propre identifiant&quot;}, {&quot;selector&quot;: &quot;body &gt; h1&quot;, &quot;label&quot;: &quot;Le titre est toujours là&quot;}]">
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
-<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="8" spellcheck="false">&lt;h1&gt;Attrape la cible&lt;/h1&gt;
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="8" spellcheck="false">&lt;main&gt;
+&lt;h1&gt;Attrape la cible&lt;/h1&gt;
 &lt;canvas id="Jeu" width="320" height="180"&gt;&lt;/canvas&gt;
 &lt;p&gt;Score : &lt;b id="score"&gt;0&lt;/b&gt;&lt;/p&gt;
-&lt;p&gt;Meilleur score : &lt;b id="score"&gt;0&lt;/b&gt;&lt;/p&gt;</textarea>
+&lt;p&gt;Meilleur score : &lt;b id="score"&gt;0&lt;/b&gt;&lt;/p&gt;
+&lt;/main&gt;</textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="allow-scripts" title="Aperçu HTML de l’exercice bonus"></iframe></div>
 <div aria-live="polite" class="pg-out"></div>
 </div>
 <details class="exo-hint"><summary>Indice</summary><p>Les identifiants sont sensibles à la casse : <code>Jeu</code> et <code>jeu</code> sont différents. Un <code>id</code> doit être unique dans la page : renommez l’un des deux scores <code>meilleur</code>.</p></details>
-<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;h1&gt;Attrape la cible&lt;/h1&gt;
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;main&gt;
+&lt;h1&gt;Attrape la cible&lt;/h1&gt;
 &lt;canvas id="jeu" width="320" height="180"&gt;&lt;/canvas&gt;
 &lt;p&gt;Score : &lt;b id="score" aria-live="polite"&gt;0&lt;/b&gt;&lt;/p&gt;
-&lt;p&gt;Meilleur score : &lt;b id="meilleur"&gt;0&lt;/b&gt;&lt;/p&gt;</code></pre></div></details>
+&lt;p&gt;Meilleur score : &lt;b id="meilleur"&gt;0&lt;/b&gt;&lt;/p&gt;
+&lt;/main&gt;</code></pre></div></details>
 </div>
 <div class="exo exo-bonus" data-bonus="2">
 <p class="exo-title"><span class="exo-badge">Bonus · Défi</span> Construire l’interface complète du jeu</p>
 <p>Sans modèle : un canvas <code>jeu</code> de 320 × 180, un score annoncé poliment, un compteur de vies et un bouton « Rejouer », puis une balise <code>script</code> pour la suite.</p>
 <div class="hp" data-checks="[{&quot;selector&quot;: &quot;canvas#jeu[width=\&quot;320\&quot;][height=\&quot;180\&quot;]&quot;, &quot;label&quot;: &quot;Le canvas jeu mesure 320 × 180&quot;}, {&quot;selector&quot;: &quot;#score[aria-live=\&quot;polite\&quot;]&quot;, &quot;label&quot;: &quot;Le score est annoncé avec aria-live=\&quot;polite\&quot;&quot;}, {&quot;selector&quot;: &quot;#vies&quot;, &quot;label&quot;: &quot;Un élément d’identifiant vies existe&quot;}, {&quot;selector&quot;: &quot;button#rejouer[type=\&quot;button\&quot;]&quot;, &quot;label&quot;: &quot;Le bouton Rejouer est de type button&quot;}, {&quot;selector&quot;: &quot;script&quot;, &quot;label&quot;: &quot;Une balise script est prête&quot;}]">
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
-<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="8" spellcheck="false">&lt;!-- Écrivez l’interface complète du jeu ici --&gt;</textarea>
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="8" spellcheck="false">&lt;main&gt;
+&lt;!-- Écrivez l’interface complète du jeu ici --&gt;
+&lt;/main&gt;</textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="allow-scripts" title="Aperçu HTML de l’exercice bonus"></iframe></div>
 <div aria-live="polite" class="pg-out"></div>
 </div>
 <details class="exo-hint"><summary>Indice</summary><p>Pensez à : <code>&lt;canvas id="jeu" width="320" height="180"&gt;</code>, un élément avec <code>id="score"</code> et <code>aria-live="polite"</code>, un autre avec <code>id="vies"</code>, <code>&lt;button id="rejouer" type="button"&gt;</code>, puis <code>&lt;script&gt;&lt;/script&gt;</code>.</p></details>
-<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;h1&gt;Attrape la cible&lt;/h1&gt;
+<details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;main&gt;
+&lt;h1&gt;Attrape la cible&lt;/h1&gt;
 &lt;canvas id="jeu" width="320" height="180"&gt;Votre navigateur ne prend pas en charge canvas.&lt;/canvas&gt;
 &lt;p&gt;Score : &lt;strong id="score" aria-live="polite"&gt;0&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;Vies : &lt;span id="vies"&gt;3&lt;/span&gt;&lt;/p&gt;
 &lt;button id="rejouer" type="button"&gt;Rejouer&lt;/button&gt;
 &lt;script&gt;
   // la boucle du jeu viendra ici
-&lt;/script&gt;</code></pre></div></details>
+&lt;/script&gt;
+&lt;/main&gt;</code></pre></div></details>
 </div>
 <h2>6. Mini-projet fil rouge · étape 11/11 : Ajouter une cible et un score</h2>
 <div class="callout projet"><strong>La fiche de votre jeu</strong><p>Complétez la raquette et l’animation commencées dans les chapitres précédents en ajoutant un objet à récupérer.</p><ol class="projet-steps"><li>Créez un objet cible avec <code>x</code>, <code>y</code>, <code>largeur</code> et <code>hauteur</code>.</li><li>Écrivez <code>rectanglesEnCollision(a, b)</code> avec les quatre comparaisons AABB.</li><li>Augmentez le score lorsqu’une collision est détectée.</li><li>Déplacez la cible après la collecte afin que le joueur puisse marquer de nouveau.</li><li>Affichez le score dans un élément HTML avec <code>aria-live="polite"</code>.</li></ol><p class="projet-ok"><strong>C’est réussi si :</strong></p><ul class="err-list"><li>le joueur ne sort pas du canvas ;</li><li>un contact avec la cible augmente le score d’un point ;</li><li>la cible réapparaît ailleurs ;</li><li>la console du navigateur n’affiche aucune erreur.</li></ul></div>
