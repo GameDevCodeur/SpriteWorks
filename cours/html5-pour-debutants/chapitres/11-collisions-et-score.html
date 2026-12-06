@@ -81,6 +81,7 @@ requestAnimationFrame(boucle);
 &lt;canvas id="jeu" width="320" height="180" aria-label="Zone de jeu"&gt;
   Votre navigateur ne prend pas en charge canvas.
 &lt;/canvas&gt;
+&lt;p&gt;Score : &lt;strong id="score" aria-live="polite"&gt;0&lt;/strong&gt;&lt;/p&gt;
 &lt;/main&gt;</code></pre></div></details>
 </div>
 <!-- v17-bonus -->
@@ -89,7 +90,7 @@ requestAnimationFrame(boucle);
 <div class="exo exo-bonus" data-bonus="1">
 <p class="exo-title"><span class="exo-badge">Bonus · Trouvez l’erreur</span> Réparer l’affichage du jeu</p>
 <p>Cette page prépare le jeu, mais le script du chapitre cherche <code>jeu</code> alors que le canvas s’appelle autrement, le score n’est pas annoncé aux lecteurs d’écran et le même identifiant sert deux fois.</p>
-<div class="hp" data-checks="[{&quot;selector&quot;: &quot;canvas#jeu[width=\&quot;320\&quot;][height=\&quot;180\&quot;]&quot;, &quot;label&quot;: &quot;Le canvas s’appelle jeu et mesure 320 × 180&quot;}, {&quot;selector&quot;: &quot;#score[aria-live=\&quot;polite\&quot;]&quot;, &quot;label&quot;: &quot;Le score est annoncé avec aria-live=\&quot;polite\&quot;&quot;}, {&quot;selector&quot;: &quot;#meilleur&quot;, &quot;label&quot;: &quot;Le meilleur score a son propre identifiant&quot;}, {&quot;selector&quot;: &quot;body &gt; h1&quot;, &quot;label&quot;: &quot;Le titre est toujours là&quot;}]">
+<div class="hp" data-checks="[{&quot;selector&quot;: &quot;canvas#jeu[width=\&quot;320\&quot;][height=\&quot;180\&quot;]&quot;, &quot;label&quot;: &quot;Le canvas s’appelle jeu et mesure 320 × 180&quot;}, {&quot;selector&quot;: &quot;#score[aria-live=\&quot;polite\&quot;]&quot;, &quot;label&quot;: &quot;Le score est annoncé avec aria-live=\&quot;polite\&quot;&quot;}, {&quot;selector&quot;: &quot;#meilleur&quot;, &quot;label&quot;: &quot;Le meilleur score a son propre identifiant&quot;}, {&quot;selector&quot;: &quot;main &gt; h1&quot;, &quot;label&quot;: &quot;Le titre est toujours là&quot;}]">
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="8" spellcheck="false">&lt;main&gt;
 &lt;h1&gt;Attrape la cible&lt;/h1&gt;

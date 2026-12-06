@@ -375,6 +375,12 @@
         aria-label="Animation d’un carré orange qui se déplace"&gt;
   Votre navigateur ne sait pas afficher le canvas.
 &lt;/canvas&gt;
+&lt;script&gt;
+  const canvas = document.getElementById('jeu');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = 'orange';
+  ctx.fillRect(20, 20, 40, 40);
+&lt;/script&gt;
 &lt;/main&gt;</code></pre></div></details>
 </div>
 <!-- v17-bonus -->
