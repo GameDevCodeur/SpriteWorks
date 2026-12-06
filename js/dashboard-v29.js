@@ -142,9 +142,10 @@
   function renderQuizHistory(rows, titles) {
     const target = $('dashboard-quizzes'); if (!target) return;
     target.replaceChildren();
-    if (!rows.length) { target.textContent = 'Aucune tentative de quiz enregistrée pour le moment.'; return; }
+    const generalRows = rows.filter(q => !String(q.quiz_id || '').startsWith('chapitres/'));
+    if (!generalRows.length) { target.textContent = 'Aucun quiz général ou test de module enregistré pour le moment. Les quiz des chapitres sont regroupés dans « Mes exercices ». '; return; }
     const list = node('ul', null, 'dashboard-history-list');
-    rows.slice(0, 8).forEach(q => {
+    generalRows.slice(0, 8).forEach(q => {
       const total = Number(q.total_questions) || 0;
       const percent = quizPercent(q);
       let label = 'Résultat indisponible';
@@ -160,19 +161,40 @@
     target.append(list);
   }
 
-  function renderExerciseHistory(rows, titles) {
+  function renderExerciseHistory(rows, quizzes, titles) {
     const target = $('dashboard-exercises'); if (!target) return;
     target.replaceChildren();
-    if (!rows.length) { target.textContent = 'Aucun exercice enregistré pour le moment.'; return; }
-    const list = node('ul', null, 'dashboard-history-list');
-    rows.slice(0, 8).forEach(ex => {
-      const li = node('li'); const details = node('div');
-      details.append(node('strong', titles[ex.course_id] || ex.course_id));
-      details.append(node('span', `${activityLabel(ex.exercise_id, 'exercise')} · ${dateText(ex.created_at)}`));
-      li.append(details, node('strong', ex.passed ? 'Réussi' : 'À retravailler', ex.passed ? 'is-success' : 'is-pending'));
-      list.append(li);
-    });
-    target.append(list);
+    const chapterQuizzes = (quizzes || []).filter(q => String(q.quiz_id || '').startsWith('chapitres/'));
+    const chapterExercises = (rows || []).filter(ex => String(ex.exercise_id || '').startsWith('chapitres/'));
+    const otherExercises = (rows || []).filter(ex => !String(ex.exercise_id || '').startsWith('chapitres/'));
+
+    function appendGroup(title, entries, kind) {
+      const section = node('section', null, 'dashboard-activity-group');
+      section.append(node('h3', title));
+      if (!entries.length) {
+        section.append(node('p', kind === 'quiz' ? 'Aucun quiz de chapitre enregistré.' : 'Aucun exercice de chapitre enregistré.'));
+      } else {
+        const list = node('ul', null, 'dashboard-history-list');
+        entries.slice(0, 8).forEach(item => {
+          const isQuiz = kind === 'quiz';
+          const id = isQuiz ? item.quiz_id : item.exercise_id;
+          const li = node('li');
+          const details = node('div');
+          details.append(node('strong', titles[item.course_id] || item.course_id));
+          details.append(node('span', activityLabel(id, isQuiz ? 'quiz' : 'exercise') + ' · ' + dateText(item.created_at)));
+          const percent = isQuiz ? quizPercent(item) : null;
+          const result = isQuiz ? (percent === null ? 'Résultat indisponible' : percent + ' %') : (item.passed ? 'Réussi' : 'À retravailler');
+          const resultClass = !isQuiz && item.passed ? 'is-success' : (!isQuiz && !item.passed ? 'is-pending' : '');
+          li.append(details, node('strong', result, resultClass));
+          list.append(li);
+        });
+        section.append(list);
+      }
+      target.append(section);
+    }
+    appendGroup('Quiz des chapitres', chapterQuizzes, 'quiz');
+    appendGroup('Exercices des chapitres', chapterExercises, 'exercise');
+    if (otherExercises.length) appendGroup('Autres exercices', otherExercises, 'exercise');
   }
 
   function renderCertificates(rows, titles) {
@@ -230,8 +252,8 @@
     const rows = core.data || [];
     const [lessons, quizzes, exercises, passedExercises, certificates, courses] = await Promise.all([
       optionalQuery(client.from('user_lesson_progress').select('course_id,lesson_id,completed_at,updated_at').eq('user_id', userId).order('updated_at', { ascending: false }).limit(1000), 'Chapitres validés', warnings),
-      optionalQuery(client.from('user_quiz_attempts').select('course_id,quiz_id,score,total_questions,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(8), 'Historique des quiz', warnings),
-      optionalQuery(client.from('user_exercise_submissions').select('course_id,exercise_id,passed,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(8), 'Historique des exercices', warnings),
+      optionalQuery(client.from('user_quiz_attempts').select('course_id,quiz_id,score,total_questions,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(30), 'Historique des quiz', warnings),
+      optionalQuery(client.from('user_exercise_submissions').select('course_id,exercise_id,passed,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(30), 'Historique des exercices', warnings),
       optionalQuery(client.from('user_exercise_submissions').select('course_id,exercise_id').eq('user_id', userId).eq('passed', true).limit(1000), 'Exercices réussis', warnings),
       optionalQuery(client.from('certificates').select('code,course_id,score,issued_at,revoked_at').eq('user_id', userId).order('issued_at', { ascending: false }).limit(12), 'Certificats', warnings),
       optionalQuery(client.from('courses').select('id,title'), 'Catalogue des formations', warnings)
@@ -241,7 +263,7 @@
     renderCourses(rows, titles);
     renderLessonHistory(lessons, titles);
     renderQuizHistory(quizzes, titles);
-    renderExerciseHistory(exercises, titles);
+    renderExerciseHistory(exercises, quizzes, titles);
     renderCertificates(certificates, titles);
 
     say('Synchronisation des récompenses…');
