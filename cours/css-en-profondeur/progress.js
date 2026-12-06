@@ -128,7 +128,7 @@
     function reqOf(n) { return n === 1 ? 'test-entree' : 'm' + n; }
     // Les liens du sommaire utilisent « test-module-N », tandis que modtest.js
     // enregistre la réussite sous « mN » (data-test-id). On normalise les deux formats.
-    function testKey(id) { return /^test-module-\\d+$/.test(id) ? 'm' + id.replace('test-module-', '') : id; }
+    function testKey(id) { return /^test-module-\d+$/.test(id) ? 'm' + id.replace('test-module-', '') : id; }
     function passed(id) { id = testKey(id); return !!(TESTS[id] && TESTS[id].pass); }
     document.querySelectorAll('.chapter-list a[data-test]').forEach(function (a) {      // lignes de tests : résultat
       var t = TESTS[testKey(a.getAttribute('data-test'))], c = a.querySelector('.chap-time'), sp = document.createElement('span');
