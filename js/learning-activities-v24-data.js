@@ -27,10 +27,10 @@ window.SpriteWorksActivitiesV24 = {
       prompt:'Écris une règle .carte qui donne un padding de 16px, une bordure de 1px solid et un border-radius de 8px.',
       starter:'.carte {\n  /* Tes propriétés ici */\n}',
       required:[
-        '\\\\.carte\\\\s*\\\\{',
-        'padding\\\\s*:\\\\s*16px;',
-        'border\\\\s*:\\\\s*1px\\\\s+solid;',
-        'border-radius\\\\s*:\\\\s*8px;',
+        '\\.carte\\s*\\{',
+        'padding\\s*:\\s*16px;',
+        'border\\s*:\\s*1px\\s+solid;',
+        'border-radius\\s*:\\s*8px;',
         '}'
       ],
       hints:[
