@@ -161,12 +161,15 @@
     target.append(list);
   }
 
-  function renderExerciseHistory(rows, quizzes, titles) {
+  function renderExerciseHistory(rows, quizzes, titles, passedExercises) {
     const target = $('dashboard-exercises'); if (!target) return;
     target.replaceChildren();
+    // Dès qu'un exercice est réussi, masquer toutes ses anciennes tentatives « À retravailler ».
+    const passedKeys = new Set((passedExercises || []).map(ex => `${ex.course_id}/${ex.exercise_id}`));
+    const visibleExercises = (rows || []).filter(ex => ex.passed || !passedKeys.has(`${ex.course_id}/${ex.exercise_id}`));
     const chapterQuizzes = (quizzes || []).filter(q => String(q.quiz_id || '').startsWith('chapitres/'));
-    const chapterExercises = (rows || []).filter(ex => String(ex.exercise_id || '').startsWith('chapitres/'));
-    const otherExercises = (rows || []).filter(ex => !String(ex.exercise_id || '').startsWith('chapitres/'));
+    const chapterExercises = visibleExercises.filter(ex => String(ex.exercise_id || '').startsWith('chapitres/'));
+    const otherExercises = visibleExercises.filter(ex => !String(ex.exercise_id || '').startsWith('chapitres/'));
 
     function appendGroup(title, entries, kind) {
       const section = node('section', null, 'dashboard-activity-group');
@@ -263,7 +266,7 @@
     renderCourses(rows, titles);
     renderLessonHistory(lessons, titles);
     renderQuizHistory(quizzes, titles);
-    renderExerciseHistory(exercises, quizzes, titles);
+    renderExerciseHistory(exercises, quizzes, titles, passedExercises);
     renderCertificates(certificates, titles);
 
     say('Synchronisation des récompenses…');
