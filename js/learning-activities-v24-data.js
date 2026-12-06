@@ -9,7 +9,7 @@ window.SpriteWorksActivitiesV24 = {
       {q:'Quel attribut indique la langue principale du document ?',o:['charset','name','lang','src'],a:2,why:'L’attribut lang sur <html> indique la langue du contenu.'},
       {q:'Quel élément définit le titre affiché dans l’onglet ?',o:['<h1>','<header>','<title>','<caption>'],a:2,why:'<title> se place dans <head> et définit le titre de l’onglet.'}
     ],
-    exercise:{id:'html-page',title:'Construire une page HTML minimale',kind:'html',prompt:'Écris une page qui contient un élément <main>, un titre principal « Mon premier jeu » et un paragraphe contenant « Je crée avec SpriteWorks ». Le titre et le paragraphe doivent être placés à l’intérieur de <main>.',starter:'<!DOCTYPE html>\\n<html lang="fr">\\n<head><meta charset="UTF-8"><title>Mon jeu</title></head>\\n<body>\\n  <main>\\n    <!-- Ajoute ton h1 et ton paragraphe ici -->\\n  </main>\\n</body>\\n</html>',checks:['main','main > h1','main > p'],checkText:['','Mon premier jeu','Je crée avec SpriteWorks'],hints:['Place un élément <main> dans <body> : il contiendra le contenu principal de la page.','À l’intérieur de <main>, ajoute un <h1> avec « Mon premier jeu » puis un <p> avec « Je crée avec SpriteWorks ».']}
+    exercise:{id:'html-page',title:'Construire une page HTML minimale',kind:'html',prompt:'Écris une page qui contient un élément <main>, un titre principal « Mon premier jeu » et un paragraphe contenant « Je crée avec SpriteWorks ». Le titre et le paragraphe doivent être placés à l’intérieur de <main>.',starter:'<!DOCTYPE html>\n<html lang="fr">\n<head><meta charset="UTF-8"><title>Mon jeu</title></head>\n<body>\n  <main>\n    <!-- Ajoute ton h1 et ton paragraphe ici -->\n  </main>\n</body>\n</html>',checks:['main','main > h1','main > p'],checkText:['','Mon premier jeu','Je crée avec SpriteWorks'],hints:['Place un élément <main> dans <body> : il contiendra le contenu principal de la page.','À l’intérieur de <main>, ajoute un <h1> avec « Mon premier jeu » puis un <p> avec « Je crée avec SpriteWorks ».']}
   },
   
   'css-en-profondeur': {
@@ -25,7 +25,7 @@ window.SpriteWorksActivitiesV24 = {
       title:'Styliser une carte',
       kind:'css',
       prompt:'Écris une règle .carte qui donne un padding de 16px, une bordure de 1px solid et un border-radius de 8px.',
-      starter:'.carte {\\n  /* Tes propriétés ici */\\n}',
+      starter:'.carte {\n  /* Tes propriétés ici */\n}',
       required:[
         '\\\\.carte\\\\s*\\\\{',
         'padding\\\\s*:\\\\s*16px;',
@@ -53,7 +53,7 @@ window.SpriteWorksActivitiesV24 = {
       title:'Écrire une fonction de calcul',
       kind:'js',
       prompt:'Écris une fonction additionner(a, b) qui retourne la somme de ses deux paramètres.',
-      starter:'function additionner(a, b) {\\n  // Retourne la somme\\n}',
+      starter:'function additionner(a, b) {\n  // Retourne la somme\n}',
       required: [
         'function\\\\s+additionner\\\\s*\\\\(\\\\s*a\\\\s*,\\\\s*b\\\\s*\\\\)',
         'return\\\\s+a\\\\s*\\\\+\\\\s*b\\\\s*;?'
@@ -78,7 +78,7 @@ window.SpriteWorksActivitiesV24 = {
       title:'Écrire la mise à jour horizontale',
       kind:'js',
       prompt:'Écris une fonction deplacerBalle(balle, dt) qui ajoute balle.vx * dt à balle.x.',
-      starter:'function deplacerBalle(balle, dt) {\\n  // Mets à jour balle.x\\n}',
+      starter:'function deplacerBalle(balle, dt) {\n  // Mets à jour balle.x\n}',
       required: [
         'function\\\\s+deplacerBalle\\\\s*\\\\(\\\\s*balle\\\\s*,\\\\s*dt\\\\s*\\\\)',
         'balle\\\\.x\\\\s*\\\\+=\\\\s*balle\\\\.vx\\\\s*\\\\*\\\\s*dt\\\\s*;'
@@ -104,7 +104,7 @@ window.SpriteWorksActivitiesV24 = {
       title: 'Vérifier une limite du plateau',
       kind: 'js',
       prompt: 'Écris une fonction estDansLimites(x, largeur) qui retourne true si x est supérieur ou égal à 0 et strictement inférieur à largeur.',
-      starter: 'function estDansLimites(x, largeur) {\\n  // Retourne un booléen\\n}',
+      starter: 'function estDansLimites(x, largeur) {\n  // Retourne un booléen\n}',
       required: 
       [
         'function\\\\s+estDansLimites\\\\s*\\\\(\\\\s*x\\\\s*,\\\\s*largeur\\\\s*\\\\)\\\\s*{',
