@@ -49,10 +49,72 @@
         <ul class="plain"><li>Ouvrez les <strong>DevTools</strong> (F12) : inspectez chaque composant et réduisez la largeur avec le mode appareil mobile.</li><li>Contrôlez le <strong>contraste</strong> des textes (l'onglet « Accessibilité » des DevTools signale les contrastes insuffisants).</li><li>Testez au <strong>clavier</strong> : la touche Tab doit passer sur chaque lien, avec un contour de focus visible (ne le supprimez jamais sans le remplacer).</li><li>Passez la feuille dans le <strong>validateur CSS du W3C</strong> pour repérer les erreurs de syntaxe.</li></ul>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Une page propre : en-tête collant, section d'accueil centrée, trois cartes en grille qui se soulèvent au survol, trois services alignés et un pied de page. En changeant le thème de votre système en sombre, les couleurs s'inversent toutes seules.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Personnalisez la page : changez <code>--accent</code> pour votre couleur préférée, ajoutez une quatrième carte et une section « Contact » avec un formulaire stylé (Flexbox ou Grid). Ajoutez une variante <code>.button--outline</code> (bouton transparent avec bordure).</div>
+        <h2>5. CSS moderne : écrire des feuilles plus robustes</h2>
+        <p>Les navigateurs récents proposent des outils qui simplifient les feuilles de style. Ils ne remplacent pas les fondamentaux : ils permettent de mieux organiser les règles et de les adapter au contexte réel des composants.</p>
+        <h3>Les couches de cascade avec <code>@layer</code></h3>
+        <p>Les couches permettent de définir explicitement l'ordre de priorité entre grandes familles de styles. Pour les déclarations normales, une couche déclarée plus tard est prioritaire sur une couche déclarée plus tôt ; les styles non placés dans une couche nommée passent avant les couches nommées. Déclarez l'ordre au début du fichier pour éviter les surprises.</p>
+        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>@layer reset, base, components, utilities;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+}
+
+@layer base {
+  body { margin: 0; font-family: system-ui, sans-serif; }
+}
+
+@layer components {
+  .card { padding: 1.5rem; border-radius: 1rem; }
+}
+
+@layer utilities {
+  .text-center { text-align: center; }
+}</code></pre></div>
+        <h3>Les propriétés logiques</h3>
+        <p><code>margin-inline</code>, <code>padding-block</code>, <code>inset-inline-start</code> et <code>border-block-end</code> décrivent les directions du flux plutôt que la gauche, la droite, le haut ou le bas. Elles rendent les composants plus faciles à adapter aux langues qui s'écrivent de droite à gauche ou aux mises en page verticales.</p>
+        <div class="code-block"><div class="code-head"><span>Composant adaptable</span><span class="code-tag">CSS</span></div><pre><code>.article {
+  padding-block: 1.5rem;
+  padding-inline: 2rem;
+  border-inline-start: 4px solid var(--accent);
+  margin-inline: auto;
+}</code></pre></div>
+        <h3>Les container queries</h3>
+        <p>Une media query observe la fenêtre. Une container query observe la taille d'un conteneur : c'est utile lorsqu'un même composant apparaît dans une colonne étroite ou dans une zone large.</p>
+        <div class="code-block"><div class="code-head"><span>Carte qui réagit à son conteneur</span><span class="code-tag">CSS</span></div><pre><code>.cards-region {
+  container-type: inline-size;
+}
+
+.card {
+  display: grid;
+  gap: 1rem;
+}
+
+@container (min-width: 36rem) {
+  .card {
+    grid-template-columns: 10rem 1fr;
+    align-items: center;
+  }
+}</code></pre></div>
+        <h3>Imbrication native et <code>:has()</code></h3>
+        <p>L'imbrication native permet de regrouper les règles d'un composant. Le symbole <code>&amp;</code> représente le sélecteur parent. Utilisez-la avec mesure : une structure trop imbriquée reste difficile à maintenir.</p>
+        <div class="code-block"><div class="code-head"><span>Imbrication native</span><span class="code-tag">CSS</span></div><pre><code>.button {
+  background: var(--accent);
+  color: white;
+
+  &:hover {
+    background: var(--accent-dark);
+  }
+
+  &:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+}</code></pre></div>
+        <div class="callout check"><strong>À retenir.</strong> Choisissez les outils selon le problème : cascade en couches pour organiser les priorités, propriétés logiques pour l'internationalisation, container queries pour les composants réutilisables. Vérifiez la compatibilité des fonctionnalités avec les navigateurs ciblés.</div>
         <h2>Pour aller plus loin</h2>
         <ul class="plain"><li><strong>JavaScript</strong> : rendre vos pages interactives. Le cours « Créer un Tetris en HTML5, CSS et JavaScript » en est une excellente suite.</li><li><strong>CSS moderne</strong> : <code>@layer</code>, imbrication native, <code>:has()</code>, <code>aspect-ratio</code>, <code>subgrid</code>.</li><li><strong>Outils</strong> : préprocesseurs (Sass), frameworks utilitaires (Tailwind) : une fois les bases solides, ils deviennent faciles à prendre en main.</li></ul>
         <div id="css-activities" data-chapter="10-projet-final" data-title="Projet final et bonnes pratiques" data-step="10"></div>
-        <div class="lesson-nav"><a class="btn btn-outline" href="09-variables-transitions-animations.html">&larr; Chapitre 9</a><a class="btn btn-primary" href="../exemple/index.html">Voir le projet terminé &rarr;</a></div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="09-variables-transitions-animations.html">&larr; Chapitre 9</a><a class="btn btn-primary" href="../exemple/index.html">Consulter l'exemple CSS &rarr;</a></div>
       </div>
     </section>
   </main>
