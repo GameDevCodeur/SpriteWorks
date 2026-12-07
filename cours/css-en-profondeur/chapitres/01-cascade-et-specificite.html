@@ -7,6 +7,7 @@
   <title>Chapitre 1 — Comment fonctionne le CSS : syntaxe, cascade et spécificité · CSS — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
   <link rel="stylesheet" href="../live.css" />
+  <link rel="stylesheet" href="exemples-html-css.css" />
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -47,54 +48,44 @@
         <h2>3. Calculer la spécificité</h2>
         <p>La spécificité se lit comme un score à trois chiffres. Un sélecteur d'<strong>identifiant</strong> (<code>#menu</code>) vaut 1-0-0, un sélecteur de <strong>classe, d'attribut ou de pseudo-classe</strong> (<code>.carte</code>, <code>[type="text"]</code>, <code>:hover</code>) vaut 0-1-0, un sélecteur d'<strong>élément</strong> (<code>p</code>, <code>h1</code>) vaut 0-0-1. On additionne, colonne par colonne, et on compare de gauche à droite. Un style en ligne normal est prioritaire sur les règles normales de la feuille de l'auteur, mais une déclaration auteur <code>!important</code> peut le dépasser : le style en ligne ne gagne donc pas « toujours ».</p>
         <ul class="plain"><li><code>p</code> → 0-0-1</li><li><code>.alerte</code> → 0-1-0</li><li><code>p.alerte</code> → 0-1-1</li><li><code>#special</code> → 1-0-0</li><li><code>nav ul li a:hover</code> → 0-1-4  (1 pseudo-classe, 4 éléments)</li></ul>
-        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>p { color: blue; }
-.intro { color: green; }
-p.intro { color: orange; }
-#special { color: red; }
-.autre { color: purple; }
-.autre { color: teal; }</code></pre></div>
-        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;p&gt;Paragraphe seul : bleu&lt;/p&gt;
+        <div class="css-example-editor" data-example="exemple-1">
+  <div class="cee-head"><strong>Exemple — cascade et spécificité</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;p&gt;Paragraphe seul : bleu&lt;/p&gt;
 &lt;p class="intro"&gt;Classe .intro : orange (p.intro est plus précis)&lt;/p&gt;
 &lt;p class="intro" id="special"&gt;Avec un id : rouge&lt;/p&gt;
-&lt;p class="autre"&gt;Même spécificité : la dernière règle gagne, donc sarcelle&lt;/p&gt;</code></pre></div>
-        <div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" title="Résultat de l'exemple" style="height:158px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
-p { color: blue; }
+&lt;p class="autre"&gt;Même spécificité : la dernière règle gagne, donc sarcelle&lt;/p&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">p { color: blue; }
 .intro { color: green; }
 p.intro { color: orange; }
 #special { color: red; }
 .autre { color: purple; }
-.autre { color: teal; }
-&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;Paragraphe seul : bleu&lt;/p&gt;
-&lt;p class=&quot;intro&quot;&gt;Classe .intro : orange (p.intro est plus précis)&lt;/p&gt;
-&lt;p class=&quot;intro&quot; id=&quot;special&quot;&gt;Avec un id : rouge&lt;/p&gt;
-&lt;p class=&quot;autre&quot;&gt;Même spécificité : la dernière règle gagne, donc sarcelle&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+.autre { color: teal; }</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Exemple — cascade et spécificité" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
         <h2>4. L'héritage</h2>
         <p>Certaines propriétés se transmettent automatiquement des parents aux enfants : surtout celles liées au <strong>texte</strong> (<code>color</code>, <code>font-family</code>, <code>font-size</code>, <code>line-height</code>...). D'autres, comme <code>margin</code>, <code>border</code> ou <code>background</code>, ne sont <em>pas</em> héritées. Trois mots-clés permettent de piloter ce comportement : <code>inherit</code> (reprendre la valeur du parent), <code>initial</code> (valeur par défaut du CSS) et <code>unset</code> (hérite si la propriété est héritable, sinon valeur initiale).</p>
-        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>.carte {
-  color: #1d6e52;
-  border: 2px solid #1d6e52;
-  padding: 8px;
-}
-.carte a {
-  color: inherit;
-}</code></pre></div>
-        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;div class="carte"&gt;
+        <div class="css-example-editor" data-example="exemple-2">
+  <div class="cee-head"><strong>Exemple — héritage CSS</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;div class="carte"&gt;
   &lt;p&gt;Le texte hérite de la couleur verte, mais pas de la bordure.&lt;/p&gt;
   &lt;a href="#"&gt;Ce lien reprend la couleur du parent&lt;/a&gt;
-&lt;/div&gt;</code></pre></div>
-        <div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" title="Résultat de l'exemple" style="height:110px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
-.carte {
+&lt;/div&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.carte {
   color: #1d6e52;
   border: 2px solid #1d6e52;
   padding: 8px;
 }
 .carte a {
   color: inherit;
-}
-&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;carte&quot;&gt;
-  &lt;p&gt;Le texte hérite de la couleur verte, mais pas de la bordure.&lt;/p&gt;
-  &lt;a href=&quot;#&quot;&gt;Ce lien reprend la couleur du parent&lt;/a&gt;
-&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+}</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Exemple — héritage CSS" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
         <div class="callout"><strong>À savoir.</strong> <strong>Astuce DevTools.</strong> Faites un clic droit sur un élément, « Inspecter » : l'onglet « Styles » liste toutes les règles qui s'appliquent, celles qui sont <s>barrées</s> ayant perdu la cascade. C'est l'outil n°1 pour comprendre un conflit.</div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Dans la première démonstration, les paragraphes sont bleu, orange, rouge puis sarcelle. Rien n'a été « mal écrit » : la spécificité et l'ordre expliquent chaque couleur.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Sans exécuter le code : prédisez la couleur d'un <code>&lt;p class="a" id="b"&gt;</code> avec les règles <code>#b { color: red }</code>, <code>p.a { color: blue }</code> et <code>.a { color: green !important }</code>. Puis vérifiez dans un fichier. (Indice : <code>!important</code> passe avant la spécificité.)</div>
@@ -137,7 +128,7 @@ p.intro { color: orange; }
 
 
 <script>window.SW_MODULE = 1; window.SW_MODULE_TITLE = "Les fondations : cascade, sélecteurs et typographie";</script>
-<script src="../css-activities.js" defer></script><script src="../quiz.js" defer></script><script src="../progress.js" defer></script><script src="../gate.js" defer></script><script src="../../../js/activity-sync.js" defer></script>
+<script src="exemples-html-css.js" defer></script><script src="../css-activities.js" defer></script><script src="../quiz.js" defer></script><script src="../progress.js" defer></script><script src="../gate.js" defer></script><script src="../../../js/activity-sync.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
 </body>
 </html>
