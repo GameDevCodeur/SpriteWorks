@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Démonstration progressive : faire évoluer la fiche Pong avec les dix notions de CSS en profondeur.">
+  <title>Atelier progressif — Fiche Pong | SpriteWorks</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #202a35; background: #f3f6f5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 1rem; line-height: 1.55; }
+    .atelier { max-width: 70rem; margin: 0 auto; }
+    .intro, .commandes, .code-panel { padding: 1rem; border: 1px solid #d8e2df; border-radius: .8rem; background: #fff; }
+    .intro { margin-bottom: 1rem; }
+    .intro h1 { margin: 0 0 .35rem; font-size: 1.35rem; }
+    .intro p { margin: 0; color: #52616b; }
+    .commandes { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+    .commandes button { padding: .55rem .85rem; border: 1px solid #176b55; border-radius: .5rem; background: #176b55; color: #fff; font: inherit; cursor: pointer; }
+    .commandes button:disabled { opacity: .45; cursor: not-allowed; }
+    .commandes button:focus-visible, summary:focus-visible { outline: 3px solid #d49b20; outline-offset: 3px; }
+    #etape-compteur { margin-left: auto; font-weight: 750; color: #176b55; }
+    .progression { width: 100%; height: .45rem; overflow: hidden; border-radius: 99px; background: #e5ece9; }
+    .progression span { display: block; width: 10%; height: 100%; background: #176b55; transition: width .2s ease; }
+    .fiche-jeu { background: white; }
+    .entete-fiche { padding: 1rem; }
+    .surtitre { margin: 0; }
+    h1 { color: #64748b; }
+    .titre-principal { color: #2aa379; }
+    #titre-jeu { color: #176b55; margin: .2rem 0; }
+    .accroche { margin: .5rem 0 1rem; }
+    .navigation-fiche a { display: inline-block; margin: .2rem .35rem .2rem 0; color: #176b55; }
+    .section-fiche { padding: 1rem; }
+    .section-fiche h2 { margin-top: 0; }
+    .fiche-technique article { padding: .5rem; }
+    .fiche-technique h3, .fiche-technique p { margin: .2rem 0; }
+    .pied-fiche { padding: 1rem; }
+    .code-panel { margin-top: 1rem; }
+    .code-panel summary { cursor: pointer; font-weight: 750; }
+    pre { max-height: 16rem; overflow: auto; margin: .8rem 0 0; padding: .85rem; border-radius: .5rem; background: #17212b; color: #f2f5f4; font: .82rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; }
+    .note-etape { margin: .65rem 0 0; color: #52616b; font-size: .92rem; }
+    /* Étape 1 — cascade et spécificité : les règles se départagent sur la fiche. */
+    [data-step="1"] .fiche-jeu, [data-step="2"] .fiche-jeu, [data-step="3"] .fiche-jeu, [data-step="4"] .fiche-jeu, [data-step="5"] .fiche-jeu, [data-step="6"] .fiche-jeu, [data-step="7"] .fiche-jeu, [data-step="8"] .fiche-jeu, [data-step="9"] .fiche-jeu, [data-step="10"] .fiche-jeu {
+      max-width: 68rem; margin: 1rem auto; border: 1px solid #d8e2df; border-radius: .8rem;
+    }
+
+    [data-step="1"] .entete-fiche, [data-step="2"] .entete-fiche, [data-step="3"] .entete-fiche, [data-step="4"] .entete-fiche, [data-step="5"] .entete-fiche, [data-step="6"] .entete-fiche, [data-step="7"] .entete-fiche, [data-step="8"] .entete-fiche, [data-step="9"] .entete-fiche, [data-step="10"] .entete-fiche { border-bottom: 1px solid #d8e2df; }
+    /* Étape 2 — combinateurs, attributs, pseudo-classes et pseudo-éléments. */
+    [data-step="2"] .navigation-fiche a, [data-step="3"] .navigation-fiche a, [data-step="4"] .navigation-fiche a, [data-step="5"] .navigation-fiche a, [data-step="6"] .navigation-fiche a, [data-step="7"] .navigation-fiche a, [data-step="8"] .navigation-fiche a, [data-step="9"] .navigation-fiche a, [data-step="10"] .navigation-fiche a { text-decoration: none; }
+    [data-step="2"] .navigation-fiche a:hover, [data-step="3"] .navigation-fiche a:hover, [data-step="4"] .navigation-fiche a:hover, [data-step="5"] .navigation-fiche a:hover, [data-step="6"] .navigation-fiche a:hover, [data-step="7"] .navigation-fiche a:hover, [data-step="8"] .navigation-fiche a:hover, [data-step="9"] .navigation-fiche a:hover, [data-step="10"] .navigation-fiche a:hover { text-decoration: underline; }
+    [data-step="2"] .navigation-fiche a:focus-visible, [data-step="3"] .navigation-fiche a:focus-visible, [data-step="4"] .navigation-fiche a:focus-visible, [data-step="5"] .navigation-fiche a:focus-visible, [data-step="6"] .navigation-fiche a:focus-visible, [data-step="7"] .navigation-fiche a:focus-visible, [data-step="8"] .navigation-fiche a:focus-visible, [data-step="9"] .navigation-fiche a:focus-visible, [data-step="10"] .navigation-fiche a:focus-visible { outline: 3px solid #d49b20; outline-offset: 3px; }
+    [data-step="2"] .section-fiche > h2::after, [data-step="3"] .section-fiche > h2::after, [data-step="4"] .section-fiche > h2::after, [data-step="5"] .section-fiche > h2::after, [data-step="6"] .section-fiche > h2::after, [data-step="7"] .section-fiche > h2::after, [data-step="8"] .section-fiche > h2::after, [data-step="9"] .section-fiche > h2::after, [data-step="10"] .section-fiche > h2::after { content: " "; display: block; width: 2.5rem; margin-top: .35rem; border-bottom: 3px solid #2aa379; }
+    /* Étape 3 — unités relatives, couleurs et typographie fluide. */
+    body[data-step="3"], body[data-step="4"], body[data-step="5"], body[data-step="6"], body[data-step="7"], body[data-step="8"], body[data-step="9"], body[data-step="10"] { font-size: 1rem; }
+    [data-step="3"] .fiche-jeu, [data-step="4"] .fiche-jeu, [data-step="5"] .fiche-jeu, [data-step="6"] .fiche-jeu, [data-step="7"] .fiche-jeu, [data-step="8"] .fiche-jeu, [data-step="9"] .fiche-jeu, [data-step="10"] .fiche-jeu { color: #202a35; font-family: system-ui, sans-serif; line-height: 1.65; }
+    [data-step="3"] #titre-jeu, [data-step="4"] #titre-jeu, [data-step="5"] #titre-jeu, [data-step="6"] #titre-jeu, [data-step="7"] #titre-jeu, [data-step="8"] #titre-jeu, [data-step="9"] #titre-jeu, [data-step="10"] #titre-jeu { font-size: clamp(2.5rem, 9vw, 5rem); line-height: 1; letter-spacing: -.06em; }
+    [data-step="3"] .accroche, [data-step="4"] .accroche, [data-step="5"] .accroche, [data-step="6"] .accroche, [data-step="7"] .accroche, [data-step="8"] .accroche, [data-step="9"] .accroche, [data-step="10"] .accroche { max-width: 42ch; color: #52616b; font-size: clamp(1rem, 2.5vw, 1.2rem); }
+    /* Étape 4 — modèle de boîte, largeur, marges et espacements. */
+    [data-step="4"] body, [data-step="5"] body, [data-step="6"] body, [data-step="7"] body, [data-step="8"] body, [data-step="9"] body, [data-step="10"] body { background: #eef3f1; }
+    [data-step="4"] .fiche-jeu, [data-step="5"] .fiche-jeu, [data-step="6"] .fiche-jeu, [data-step="7"] .fiche-jeu, [data-step="8"] .fiche-jeu, [data-step="9"] .fiche-jeu, [data-step="10"] .fiche-jeu { padding: clamp(1rem, 4vw, 2.5rem); box-shadow: 0 1rem 2rem rgb(20 50 42 / 10%); }
+    [data-step="4"] .section-fiche, [data-step="5"] .section-fiche, [data-step="6"] .section-fiche, [data-step="7"] .section-fiche, [data-step="8"] .section-fiche, [data-step="9"] .section-fiche, [data-step="10"] .section-fiche { padding: 1.5rem 0; border-bottom: 1px solid #d8e2df; }
+    [data-step="4"] .section-fiche p, [data-step="5"] .section-fiche p, [data-step="6"] .section-fiche p, [data-step="7"] .section-fiche p, [data-step="8"] .section-fiche p, [data-step="9"] .section-fiche p, [data-step="10"] .section-fiche p { max-width: 68ch; }
+    /* Étape 5 — repère relatif et badge absolu. */
+    [data-step="5"] .entete-fiche, [data-step="6"] .entete-fiche, [data-step="7"] .entete-fiche, [data-step="8"] .entete-fiche, [data-step="9"] .entete-fiche, [data-step="10"] .entete-fiche { position: relative; padding-top: 2.5rem; }
+    [data-step="5"] .badge-annee, [data-step="6"] .badge-annee, [data-step="7"] .badge-annee, [data-step="8"] .badge-annee, [data-step="9"] .badge-annee, [data-step="10"] .badge-annee { position: absolute; top: .7rem; right: .8rem; padding: .3rem .8rem; border-radius: 99px; background: #176b55; color: white; font-weight: 800; }
+    /* Étape 6 — Flexbox pour la navigation et les règles. */
+    [data-step="6"] .navigation-fiche, [data-step="7"] .navigation-fiche, [data-step="8"] .navigation-fiche, [data-step="9"] .navigation-fiche, [data-step="10"] .navigation-fiche { display: flex; flex-wrap: wrap; gap: .55rem; }
+    [data-step="6"] .navigation-fiche a, [data-step="7"] .navigation-fiche a, [data-step="8"] .navigation-fiche a, [data-step="9"] .navigation-fiche a, [data-step="10"] .navigation-fiche a { margin: 0; padding: .5rem .8rem; border: 1px solid #d8e2df; border-radius: 99px; }
+    [data-step="6"] .section-regles ul, [data-step="7"] .section-regles ul, [data-step="8"] .section-regles ul, [data-step="9"] .section-regles ul, [data-step="10"] .section-regles ul { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; padding-left: 1.2rem; }
+    /* Étape 7 — grille de cartes pour les caractéristiques du jeu. */
+    [data-step="7"] .fiche-technique, [data-step="8"] .fiche-technique, [data-step="9"] .fiche-technique, [data-step="10"] .fiche-technique { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1rem; }
+    [data-step="7"] .fiche-technique article, [data-step="8"] .fiche-technique article, [data-step="9"] .fiche-technique article, [data-step="10"] .fiche-technique article { padding: 1rem; border: 1px solid #d8e2df; border-radius: .8rem; background: #f7faf8; }
+    [data-step="7"] .fiche-technique h3, [data-step="8"] .fiche-technique h3, [data-step="9"] .fiche-technique h3, [data-step="10"] .fiche-technique h3 { color: #52616b; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
+    /* Étape 8 — adaptation au viewport étroit. */
+    @media (max-width: 42rem) {
+      [data-step="8"] .fiche-jeu, [data-step="9"] .fiche-jeu, [data-step="10"] .fiche-jeu { padding: 1rem; }
+      [data-step="8"] .entete-fiche, [data-step="9"] .entete-fiche, [data-step="10"] .entete-fiche { padding-top: 3.5rem; }
+      [data-step="8"] .badge-annee, [data-step="9"] .badge-annee, [data-step="10"] .badge-annee { left: .8rem; right: auto; }
+      [data-step="8"] .section-regles ul, [data-step="9"] .section-regles ul, [data-step="10"] .section-regles ul { display: block; }
+    }
+    /* Étape 9 — variables, transitions et mouvement réduit. */
+    [data-step="9"], [data-step="10"] { --accent: #176b55; --bordure: #d8e2df; --surface-douce: #f7faf8; }
+    [data-step="9"] .navigation-fiche a, [data-step="10"] .navigation-fiche a { transition: transform .18s ease, background-color .18s ease, color .18s ease; }
+    [data-step="9"] .navigation-fiche a:hover, [data-step="10"] .navigation-fiche a:hover { transform: translateY(-2px); background: var(--accent); color: #fff; }
+    [data-step="9"] .fiche-technique article, [data-step="10"] .fiche-technique article { transition: transform .18s ease, box-shadow .18s ease; }
+    [data-step="9"] .fiche-technique article:hover, [data-step="10"] .fiche-technique article:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgb(20 50 42 / 10%); }
+    [data-step="9"] .badge-annee, [data-step="10"] .badge-annee { animation: badge-entree .5s ease both; }
+    @keyframes badge-entree { from { opacity: 0; transform: translateY(-.4rem); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) {
+      [data-step="9"] *, [data-step="10"] * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+    /* Étape 10 — consolidation : la fiche est finalisée, lisible et sans dépendance au code du cours. */
+    [data-step="10"] .fiche-jeu { border-radius: 1.1rem; }
+    [data-step="10"] .section-fiche h2 { color: #104b3d; }
+    [data-step="10"] .pied-fiche { padding-top: 1.25rem; color: #52616b; font-size: .9rem; }
+    @media (max-width: 36rem) {
+      .commandes { align-items: stretch; }
+      #etape-compteur { width: 100%; margin-left: 0; }
+    }
+  </style>
+</head>
+<body data-step="1">
+  <main class="atelier">
+    <section class="intro" aria-labelledby="titre-atelier">
+      <h1 id="titre-atelier">Le projet Pong évolue avec le CSS</h1>
+      <p>La fiche reste la même. Avancez étape par étape pour voir chaque notion s'ajouter sans recommencer le projet.</p>
+    </section>
+    <nav class="commandes" aria-label="Navigation dans les étapes de la démonstration">
+      <button id="precedent" type="button" disabled>← Précédent</button>
+      <button id="suivant" type="button">Étape suivante →</button>
+      <button id="recommencer" type="button">Recommencer</button>
+      <strong id="etape-compteur" aria-live="polite">Étape 1 sur 10</strong>
+      <div class="progression" role="progressbar" aria-label="Progression de la démonstration" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1"><span id="barre-progression"></span></div>
+    </nav>
+    <section class="fiche-jeu" aria-labelledby="titre-jeu">
+      <header class="entete-fiche">
+        <p class="surtitre">Jeu vidéo classique</p>
+        <span class="badge-annee">1972</span>
+        <h1 id="titre-jeu" class="titre-principal">Pong</h1>
+        <p class="accroche">Le jeu qui a fait entrer le tennis de table dans les salles d'arcade.</p>
+        <nav class="navigation-fiche" aria-label="Dans cette fiche">
+          <a href="#presentation">Présentation</a>
+          <a href="#regles">Règles du jeu</a>
+          <a href="#fiche-technique">Fiche technique</a>
+        </nav>
+      </header>
+      <section id="presentation" class="section-fiche">
+        <h2>Présentation</h2>
+        <p><strong>Pong</strong> est un jeu d'arcade de sport électronique développé par Atari. Son principe reprend le tennis de table : deux raquettes se font face, une balle traverse l'écran et chaque joueur tente de marquer en dépassant la raquette adverse.</p>
+        <p>Avec ses règles simples et son mode deux joueurs, Pong est devenu l'un des titres emblématiques des débuts du jeu vidéo commercial.</p>
+      </section>
+      <section id="regles" class="section-fiche section-regles">
+        <h2>Règles du jeu</h2>
+        <ul>
+          <li>Déplacez votre raquette verticalement pour intercepter la balle.</li>
+          <li>Renvoyez la balle vers le côté opposé.</li>
+          <li>Marquez un point lorsque l'adversaire ne parvient pas à la renvoyer.</li>
+        </ul>
+      </section>
+      <section id="fiche-technique" class="section-fiche">
+        <h2>Fiche technique</h2>
+        <div class="fiche-technique">
+          <article><h3>Année</h3><p>1972</p></article>
+          <article><h3>Éditeur</h3><p>Atari</p></article>
+          <article><h3>Genre</h3><p>Sport / arcade</p></article>
+          <article><h3>Joueurs</h3><p>1 à 2 joueurs</p></article>
+          <article><h3>Créateur</h3><p>Allan Alcorn</p></article>
+          <article><h3>Inspiration</h3><p>Tennis de table</p></article>
+        </div>
+      </section>
+      <footer class="pied-fiche"><p>Une fiche de jeu réalisée au fil des formations HTML5 et CSS de SpriteWorks.</p></footer>
+    </section>
+    <details class="code-panel" open>
+      <summary>Voir le CSS étudié à cette étape</summary>
+      <p id="explication-etape" class="note-etape">La cascade et la spécificité déterminent la couleur du titre.</p>
+      <pre><code id="code-etape"></code></pre>
+    </details>
+  </main>
+  <script>
+    const etapes = [
+      { titre: "1/10 — Cascade et spécificité", explication: "Plusieurs règles ciblent le titre : la règle avec l'identifiant gagne sur les règles de type et de classe.", code: "h1 { color: #64748b; }\n.titre-principal { color: #2aa379; }\n#titre-jeu { color: #176b55; }\n/* L'identifiant l'emporte sur la classe et l'élément. */" },
+      { titre: "2/10 — Sélecteurs avancés", explication: "Les combinateurs et pseudo-classes ciblent les titres et les liens sans ajouter de classes décoratives au HTML.", code: ".section-fiche > h2::after { content: \"\"; }\n.navigation-fiche a:hover { text-decoration: underline; }\n.navigation-fiche a:focus-visible {\n  outline: 3px solid #d49b20;\n  outline-offset: 3px;\n}" },
+      { titre: "3/10 — Unités, couleurs et typographie", explication: "La taille fluide, les unités relatives et la longueur de ligne rendent la fiche plus confortable à lire.", code: "#titre-jeu {\n  font-size: clamp(2.5rem, 9vw, 5rem);\n  line-height: 1;\n}\n.accroche { max-width: 42ch; }\n.fiche-jeu { line-height: 1.65; }" },
+      { titre: "4/10 — Modèle de boîte", explication: "La largeur maximale, le padding et les marges organisent la fiche sans calculs de largeur imprévisibles.", code: "*, *::before, *::after { box-sizing: border-box; }\n.fiche-jeu {\n  max-width: 68rem;\n  margin: 1rem auto;\n  padding: clamp(1rem, 4vw, 2.5rem);\n}\n.section-fiche { padding: 1.5rem 0; }" },
+      { titre: "5/10 — Positionnement", explication: "L'en-tête devient le repère du badge : relative sur le parent, absolute sur le badge.", code: ".entete-fiche { position: relative; }\n.badge-annee {\n  position: absolute;\n  top: .7rem;\n  right: .8rem;\n}" },
+      { titre: "6/10 — Flexbox", explication: "La navigation et les règles utilisent Flexbox pour aligner les éléments et autoriser le retour à la ligne.", code: ".navigation-fiche {\n  display: flex;\n  flex-wrap: wrap;\n  gap: .55rem;\n}\n.section-regles ul {\n  display: flex;\n  flex-wrap: wrap;\n  gap: .6rem 1.5rem;\n}" },
+      { titre: "7/10 — CSS Grid", explication: "Les six caractéristiques deviennent une grille de cartes dont le nombre de colonnes dépend de la place disponible.", code: ".fiche-technique {\n  display: grid;\n  grid-template-columns: repeat(\n    auto-fit, minmax(min(100%, 11rem), 1fr)\n  );\n  gap: 1rem;\n}" },
+      { titre: "8/10 — Responsive design", explication: "Quand le cadre devient étroit, le badge change de côté, les espacements diminuent et la liste retrouve une lecture verticale.", code: "@media (max-width: 42rem) {\n  .fiche-jeu { padding: 1rem; }\n  .entete-fiche { padding-top: 3.5rem; }\n  .badge-annee { left: .8rem; right: auto; }\n  .section-regles ul { display: block; }\n}" },
+      { titre: "9/10 — Variables, transitions et animations", explication: "Les interactions utilisent des transitions courtes et une animation discrète. Le mouvement est réduit si l'utilisateur le demande.", code: ":root { --accent: #176b55; }\n.navigation-fiche a {\n  transition: transform .18s ease, background-color .18s ease;\n}\n.navigation-fiche a:hover { transform: translateY(-2px); }\n@media (prefers-reduced-motion: reduce) {\n  * { animation: none !important; transition: none !important; }\n}" },
+      { titre: "10/10 — La fiche Pong finalisée", explication: "Toutes les étapes sont réunies : cascade maîtrisée, typographie lisible, badge positionné, navigation flexible, grille et adaptation mobile.", code: "/* Le CSS final rassemble les étapes 1 à 9. */\n/* Vérifiez aussi le HTML, le clavier et le mode mobile. */\n/* Le projet final reste cette fiche Pong. */" }
+    ];
+    const body = document.body;
+    const precedent = document.getElementById("precedent");
+    const suivant = document.getElementById("suivant");
+    const compteur = document.getElementById("etape-compteur");
+    const barre = document.getElementById("barre-progression");
+    const progression = document.querySelector(".progression");
+    const code = document.getElementById("code-etape");
+    const explication = document.getElementById("explication-etape");
+    let etape = Math.min(10, Math.max(1, Number(new URLSearchParams(location.search).get("etape")) || 1));
+    function afficherEtape() {
+      body.dataset.step = String(etape);
+      compteur.textContent = etapes[etape - 1].titre;
+      code.textContent = etapes[etape - 1].code;
+      explication.textContent = etapes[etape - 1].explication;
+      precedent.disabled = etape === 1;
+      suivant.disabled = etape === 10;
+      barre.style.width = (etape * 10) + "%";
+      progression.setAttribute("aria-valuenow", String(etape));
+    }
+    precedent.addEventListener("click", () => { if (etape > 1) { etape--; afficherEtape(); } });
+    suivant.addEventListener("click", () => { if (etape < 10) { etape++; afficherEtape(); } });
+    document.getElementById("recommencer").addEventListener("click", () => { etape = 1; afficherEtape(); });
+    afficherEtape();
+  </script>
+</body>
+</html>

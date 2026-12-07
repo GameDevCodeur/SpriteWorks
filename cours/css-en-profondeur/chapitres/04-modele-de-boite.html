@@ -126,6 +126,15 @@ div {
         <div class="callout"><strong>À savoir.</strong> Les dimensions <code>min-width</code>, <code>max-width</code> et <code>min-height</code> sont vos amies : une image avec <code>max-width: 100%</code> ne dépasse jamais son conteneur, un texte avec <code>max-width: 65ch</code> reste lisible.</div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Dans la première démonstration, les deux boîtes ont la même définition de <code>width</code>, mais la seconde est visiblement plus étroite. La carte est centrée, arrondie, avec une ombre douce.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Sans toucher au HTML, transformez une liste de liens <code>&lt;a&gt;</code> en boutons rectangulaires alignés avec <code>display: inline-block</code>, du padding et une bordure arrondie. Que se passe-t-il si vous repassez en <code>display: inline</code> ?</div><div class="callout"><strong>Pièges fréquents — modèle de boîte</strong><ul class="plain"><li><strong>Oublier le padding et la bordure dans un calcul de largeur :</strong> appliquez généralement <code>box-sizing: border-box</code> à tous les éléments.</li><li><strong>Confondre <code>margin</code> et <code>padding</code> :</strong> la marge est à l'extérieur de la bordure ; le padding est entre le contenu et la bordure.</li><li><strong>Être surpris par la fusion des marges verticales :</strong> deux marges verticales adjacentes de blocs peuvent se fusionner ; <code>gap</code> dans Flexbox ou Grid évite ce mécanisme entre éléments du conteneur.</li></ul></div>
+        <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-4">
+          <h2 id="pong-demo-title-4">Application au projet fil rouge : Pong</h2>
+          <p>La carte Pong prend une largeur maîtrisée, des espacements cohérents et une boîte prévisible avec box-sizing, padding, marges et bordures.</p>
+          <div class="demo">
+            <div class="demo-head">La même fiche Pong — étape 4 sur 10</div>
+            <iframe src="../exemple/atelier-pong.html?etape=4" title="Démonstration interactive de la fiche Pong, étape 4 sur 10" loading="lazy" style="display:block;width:100%;height:850px;border:1px solid #d8e2df;border-radius:12px;background:#fff"></iframe>
+          </div>
+          <p class="note">Utilisez les boutons de la démonstration pour parcourir les dix étapes. Le code CSS affiché correspond à la notion étudiée.</p>
+        </section>
         <div id="css-activities" data-chapter="04-modele-de-boite" data-title="La mise en page : boîtes, positionnement, Flexbox et Grid" data-step="4"></div>
         <div class="lesson-nav"><a class="btn btn-outline" href="03-unites-couleurs-typographie.html">&larr; Chapitre 3</a><a class="btn btn-primary" href="05-positionnement.html">Chapitre 5 &rarr;</a></div>
       </div>

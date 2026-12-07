@@ -142,6 +142,15 @@
         <div class="callout"><strong>À savoir.</strong> Un élément en <code>position: absolute</code> ou <code>fixed</code> sort du flux : il ne prend plus de place et le contenu suivant remonte. Si vous ne voyez pas votre élément, vérifiez qu'il n'est pas caché derrière un autre (<code>z-index</code>) ou coupé par un parent en <code>overflow: hidden</code>.</div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Le badge « Promo » déborde du coin de la carte. Dans la liste défilante, le titre de la lettre reste collé en haut pendant le défilement.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Réalisez un bouton « Retour en haut » fixé en bas à droite de la fenêtre : <code>position: fixed; bottom: 1rem; right: 1rem;</code>. Ajoutez un <code>z-index</code> pour qu'il passe devant le contenu.</div><div class="callout"><strong>Pièges fréquents — positionnement</strong><ul class="plain"><li><strong>Placer un badge en <code>absolute</code> sans ancêtre repère :</strong> donnez <code>position: relative</code> au conteneur de la fiche ou de l'en-tête.</li><li><strong>Penser que <code>z-index</code> fonctionne toujours globalement :</strong> certaines propriétés créent un contexte d'empilement ; un enfant ne peut pas passer au-dessus de tout élément extérieur à ce contexte.</li><li><strong>Utiliser <code>fixed</code> pour un élément qui doit rester dans la carte :</strong> <code>fixed</code> se réfère généralement au viewport, alors que <code>absolute</code> se réfère à son ancêtre positionné.</li></ul></div>
+        <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-5">
+          <h2 id="pong-demo-title-5">Application au projet fil rouge : Pong</h2>
+          <p>Le badge « 1972 » est placé dans l'en-tête : observez le parent positionné et le badge en position absolute.</p>
+          <div class="demo">
+            <div class="demo-head">La même fiche Pong — étape 5 sur 10</div>
+            <iframe src="../exemple/atelier-pong.html?etape=5" title="Démonstration interactive de la fiche Pong, étape 5 sur 10" loading="lazy" style="display:block;width:100%;height:850px;border:1px solid #d8e2df;border-radius:12px;background:#fff"></iframe>
+          </div>
+          <p class="note">Utilisez les boutons de la démonstration pour parcourir les dix étapes. Le code CSS affiché correspond à la notion étudiée.</p>
+        </section>
         <div id="css-activities" data-chapter="05-positionnement" data-title="La mise en page : boîtes, positionnement, Flexbox et Grid" data-step="5"></div>
         <div class="lesson-nav"><a class="btn btn-outline" href="04-modele-de-boite.html">&larr; Chapitre 4</a><a class="btn btn-primary" href="06-flexbox.html">Chapitre 6 &rarr;</a></div>
       </div>
