@@ -53,30 +53,36 @@
   <div class="cee-head"><strong>Chapitre 02 — exemple 1</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
   <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;p class="intro"&gt;Les pseudo-éléments permettent de styler une partie d'un texte.&lt;/p&gt;
-&lt;ul&gt;
-  &lt;li&gt;Premier élément&lt;/li&gt;
-  &lt;li&gt;&lt;a href="https://example.com"&gt;Site externe&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;&lt;a href="guide.pdf"&gt;Guide au format PDF&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;Dernier élément&lt;/li&gt;
-&lt;/ul&gt;</textarea>
+  &lt;ul&gt;
+    &lt;li&gt;Premier élément&lt;/li&gt;
+      &lt;li&gt;
+        &lt;a href="https://example.com"&gt;Site externe&lt;/a&gt;
+      &lt;/li&gt;
+      &lt;li&gt;
+        &lt;a href="guide.pdf"&gt;Guide au format PDF&lt;/a&gt;
+      &lt;/li&gt;
+      &lt;li&gt;Dernier élément&lt;/li&gt;
+      &lt;/ul&gt;</textarea>
   <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">/* lignes alternées */
-li:nth-child(even) { background: #eef6f2; }
-li:first-child { font-weight: bold; }
-
+li:nth-child(even) {
+  background: #eef6f2;
+}
+li:first-child {
+  font-weight: bold;
+}
 /* icône devant les liens externes */
 a[href^="https"]::after {
   content: " ↗";
   color: #2aa379;
 }
-
 /* lien PDF */
 a[href$=".pdf"]::before {
   content: "📄 ";
 }
-
 /* sélecteur « autres » : tout sauf le dernier */
-li:not(:last-child) { border-bottom: 1px solid #ccc; }
-
+li:not(:last-child) {
+  border-bottom: 1px solid #ccc;
+}
 /* première lettre */
 .intro::first-letter {
   font-size: 2.2em;
