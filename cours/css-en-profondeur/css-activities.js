@@ -136,8 +136,25 @@ body {
   color: #176b55;
 }
 
-section {
-  margin: 1.5rem;
+.section-fiche {
+  margin: 1.5rem 0;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid #d8e2df;
+}
+
+.surtitre {
+  margin: 0 0 .5rem;
+  color: #52616b;
+  font-size: .85rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.pied-fiche {
+  padding-top: 1rem;
+  color: #52616b;
+  font-size: .9rem;
 }
 
 .fiche-technique article {
@@ -255,7 +272,7 @@ var chapterIndex=chapterOrder.indexOf(chapterId);
 var previousChapterCSS=chapterOrder.slice(0,chapterIndex).map(function(id,index){
   return '/* Résultat du chapitre '+(index+1)+' — '+id+' */\n'+data[id].solution;
 }).join('\n\n');
-var cssStarter=chapterIndex===0?'':(chapterIndex===1?previousChapterCSS+'\n'+(cssByChapter[chapterId]||''):cssCommon+'\n'+previousChapterCSS+'\n'+(cssByChapter[chapterId]||''));
+var cssStarter=chapterIndex<=1?'':cssCommon+'\n'+previousChapterCSS+'\n'+(cssByChapter[chapterId]||'');
 ex.querySelector('.css-code').value=cssStarter;
 var q=document.createElement('section');q.className='callout';q.innerHTML='<h2>Quiz du chapitre</h2><p>5 questions — il faut au moins 4 bonnes réponses sur 5 pour valider le chapitre.</p>';
 var quiz=document.createElement('div');quiz.className='qz';quiz.setAttribute('data-draw','5');
