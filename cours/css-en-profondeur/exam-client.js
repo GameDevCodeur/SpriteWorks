@@ -231,29 +231,65 @@
         var form = document.createElement('div'); form.className = 'exam-grade';
         var aLabel = document.createElement('label'); aLabel.textContent = 'Analyse /10';
         var aInput = document.createElement('input'); aInput.type = 'number'; aInput.min = '0'; aInput.max = '10'; aInput.step = '1'; aInput.value = row.analysis_score == null ? '' : row.analysis_score;
-        var pLabel = document.createElement('label'); pLabel.textContent = 'Pratique /20';
-        var pInput = document.createElement('input'); pInput.type = 'number'; pInput.min = '0'; pInput.max = '20'; pInput.step = '1'; pInput.value = row.practice_score == null ? '' : row.practice_score;
+        form.appendChild(aLabel); form.appendChild(aInput);
+
+        var rubricTitle = document.createElement('h4'); rubricTitle.className = 'exam-grade-title'; rubricTitle.textContent = 'Grille de correction CSS — 20 points';
+        form.appendChild(rubricTitle);
+        var rubric = [
+          { key: 'theme', label: 'Thème, cascade et modèle de boîte' },
+          { key: 'layout', label: 'Carte, espacements et positionnement' },
+          { key: 'flex_grid', label: 'Flexbox et Grid' },
+          { key: 'responsive', label: 'Responsive et robustesse' },
+          { key: 'accessibility', label: 'Accessibilité et finition' }
+        ];
+        var rubricInputs = [];
+        rubric.forEach(function (criterion, i) {
+          var label = document.createElement('label');
+          label.className = 'exam-rubric-grade-label';
+          label.textContent = criterion.label + ' /4';
+          var input = document.createElement('input');
+          input.type = 'number'; input.min = '0'; input.max = '4'; input.step = '1';
+          input.value = Array.isArray(row.practice_rubric) && row.practice_rubric[i] != null ? row.practice_rubric[i] : '';
+          input.setAttribute('aria-label', criterion.label + ', note sur 4');
+          rubricInputs.push(input);
+          form.appendChild(label); form.appendChild(input);
+        });
+        var totalLabel = document.createElement('p'); totalLabel.className = 'exam-rubric-total';
+        function updatePracticeTotal() {
+          var sum = rubricInputs.reduce(function (total, input) { return total + (input.value === '' ? 0 : Number(input.value)); }, 0);
+          var complete = rubricInputs.every(function (input) { return input.value !== ''; });
+          totalLabel.textContent = 'Total CSS : ' + sum + '/20' + (complete ? '' : ' — grille à compléter');
+        }
+        rubricInputs.forEach(function (input) { input.addEventListener('input', updatePracticeTotal); });
+        updatePracticeTotal();
+        form.appendChild(totalLabel);
+
         var nLabel = document.createElement('label'); nLabel.textContent = 'Commentaire de correction';
         var nInput = document.createElement('textarea'); nInput.rows = 3; nInput.maxLength = 5000; nInput.value = row.grading_notes || '';
-        var grade = document.createElement('button'); grade.type = 'button'; grade.className = 'btn btn-primary'; grade.textContent = 'Enregistrer la note';
+        var grade = document.createElement('button'); grade.type = 'button'; grade.className = 'btn btn-primary'; grade.textContent = 'Enregistrer la correction';
         var feedback = document.createElement('p'); feedback.setAttribute('role','status');
         grade.addEventListener('click', function () {
-          var av = Number(aInput.value), pv = Number(pInput.value);
-          if (!Number.isInteger(av) || av < 0 || av > 10 || !Number.isInteger(pv) || pv < 0 || pv > 20) {
-            feedback.textContent = 'Saisissez une note entière dans les limites indiquées.'; return;
+          var av = Number(aInput.value);
+          var rubricScores = rubricInputs.map(function (input) { return input.value === '' ? NaN : Number(input.value); });
+          if (!Number.isInteger(av) || av < 0 || av > 10) {
+            feedback.textContent = 'La note d’analyse doit être un entier entre 0 et 10.'; return;
           }
+          if (rubricScores.some(function (value) { return !Number.isInteger(value) || value < 0 || value > 4; })) {
+            feedback.textContent = 'Attribuez une note entière de 0 à 4 à chacun des cinq critères CSS.'; return;
+          }
+          var pv = rubricScores.reduce(function (sum, value) { return sum + value; }, 0);
           grade.disabled = true;
           rpc(db, 'sw_grade_css_exam', {
-            p_attempt: row.attempt_id, p_analysis_score: av, p_practice_score: pv, p_notes: nInput.value
+            p_attempt: row.attempt_id, p_analysis_score: av, p_practice_rubric: rubricScores, p_notes: nInput.value
           }).then(function (result) {
-            feedback.textContent = 'Note enregistrée : ' + result.total_points + '/50 — ' + (result.passed ? 'réussi' : 'non réussi') + '.';
+            feedback.textContent = 'Correction enregistrée : CSS ' + result.practice_score + '/20 · total ' + result.total_points + '/50 — ' + (result.passed ? 'réussi' : 'non réussi') + '.';
             return loadSubmissions(db);
           }).catch(function (err) {
             feedback.textContent = err.message || 'Erreur pendant la correction.';
             grade.disabled = false;
           });
         });
-        [aLabel,aInput,pLabel,pInput,nLabel,nInput,grade,feedback].forEach(function (el) { form.appendChild(el); });
+        form.appendChild(nLabel); form.appendChild(nInput); form.appendChild(grade); form.appendChild(feedback);
         card.appendChild(form);
         root.appendChild(card);
       });
