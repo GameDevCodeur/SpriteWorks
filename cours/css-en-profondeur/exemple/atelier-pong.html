@@ -314,7 +314,7 @@
     const etatDefi = document.getElementById("etat-defi");
     const compteurDefis = document.getElementById("compteur-defis");
     const defis = [
-      { consigne: "Défi 1 — Faites gagner la règle la plus spécifique : donnez au titre Pong une couleur bleue.", aide: "Notion : cascade et spécificité. Sélecteur ciblé : #titre-jeu. Propriété : color.", propriete: "color", cible: "#titre-jeu", exemple: "#2457a6", attendu: "#2457a6", verifier: (v, e) => e.color === "rgb(36, 87, 166)" },
+      { consigne: "Défi 1 — Identifiez le sélecteur d’identifiant qui l’emporte sur h1 et .titre-principal pour cibler le titre Pong.", aide: "Notion : cascade et spécificité. Comparez les trois sélecteurs présents dans la feuille de style, puis saisissez celui qui possède la spécificité la plus élevée.", mode: "selector", propriete: "sélecteur CSS", cible: "#titre-jeu", exemple: "#titre-jeu", attendu: "#titre-jeu", verifier: (v, e) => v.trim() === "#titre-jeu" && e.color === "rgb(23, 107, 85)" },
       { consigne: "Défi 2 — Soulignez les liens de navigation avec une déclaration CSS.", aide: "Notion : sélecteurs et pseudo-classes. Sélecteur ciblé : .navigation-fiche a. Propriété : text-decoration-line.", propriete: "text-decoration-line", cible: ".navigation-fiche a", exemple: "underline", attendu: "underline", verifier: (v, e) => e.textDecorationLine.includes("underline") },
       { consigne: "Défi 3 — Agrandissez le titre Pong à exactement 5 rem.", aide: "Notion : unités relatives et typographie. Sélecteur ciblé : #titre-jeu. Propriété : font-size.", propriete: "font-size", cible: "#titre-jeu", exemple: "5rem", attendu: "5rem", verifier: (v, e) => Math.abs(parseFloat(e.fontSize) - parseFloat(getComputedStyle(document.documentElement).fontSize) * 5) < 1 },
       { consigne: "Défi 4 — Donnez 2 rem d'espace intérieur à la fiche du jeu.", aide: "Notion : modèle de boîte. Sélecteur ciblé : .fiche-jeu. Propriété : padding.", propriete: "padding", cible: ".fiche-jeu", exemple: "2rem", attendu: "2rem", verifier: (v, e) => ["Top", "Right", "Bottom", "Left"].every(cote => Math.abs(parseFloat(e["padding" + cote]) - parseFloat(getComputedStyle(document.documentElement).fontSize) * 2) < 1) },
@@ -336,7 +336,7 @@
       numeroDefi.textContent = String(etape);
       consigneDefi.textContent = defiActif.consigne;
       aideDefi.textContent = defiActif.aide;
-      libelleDefi.textContent = "Valeur de " + defiActif.propriete;
+      libelleDefi.textContent = defiActif.mode === "selector" ? "Sélecteur CSS" : "Valeur de " + defiActif.propriete;
       valeurDefi.placeholder = defiActif.exemple;
       valeurDefi.value = reponsesDefis[etape] || "";
       testerDefi(false);
@@ -345,12 +345,28 @@
       if (!defiActif) return;
       const valeur = valeurDefi.value.trim();
       const cible = document.querySelector(defiActif.cible);
-      cible.style.removeProperty(defiActif.propriete);
+      if (defiActif.mode !== "selector") cible.style.removeProperty(defiActif.propriete);
       if (!valeur) {
         defisReussis.delete(etape);
         delete reponsesDefis[etape];
         etatDefi.textContent = "Saisissez une valeur CSS pour commencer.";
         etatDefi.dataset.resultat = "attente";
+        afficherCompteurDefis();
+        return;
+      }
+      if (defiActif.mode === "selector") {
+        const obtenu = getComputedStyle(cible);
+        if (defiActif.verifier(valeur, obtenu)) {
+          defisReussis.add(etape);
+          reponsesDefis[etape] = valeur;
+          etatDefi.textContent = "Exact ! #titre-jeu est plus spécifique que .titre-principal et h1. Défi validé.";
+          etatDefi.dataset.resultat = "ok";
+        } else {
+          defisReussis.delete(etape);
+          delete reponsesDefis[etape];
+          etatDefi.textContent = "Ce sélecteur ne correspond pas à la règle la plus spécifique. Comparez identifiant, classe et élément.";
+          etatDefi.dataset.resultat = "attente";
+        }
         afficherCompteurDefis();
         return;
       }
