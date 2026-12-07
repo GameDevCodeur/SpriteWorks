@@ -52,9 +52,9 @@
   <div class="cee-head"><strong>Exemple — cascade et spécificité</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
   <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;p&gt;Paragraphe seul : bleu&lt;/p&gt;
-  &lt;p class="intro"&gt;Classe .intro : orange (p.intro est plus précis)&lt;/p&gt;
-    &lt;p class="intro" id="special"&gt;Avec un id : rouge&lt;/p&gt;
-      &lt;p class="autre"&gt;Même spécificité : la dernière règle gagne, donc sarcelle&lt;/p&gt;</textarea>
+&lt;p class="intro"&gt;Classe .intro : orange (p.intro est plus précis)&lt;/p&gt;
+&lt;p class="intro" id="special"&gt;Avec un id : rouge&lt;/p&gt;
+&lt;p class="autre"&gt;Même spécificité : la dernière règle gagne, donc sarcelle&lt;/p&gt;</textarea>
   <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">p {
   color: blue;
 }
@@ -84,8 +84,8 @@ p.intro {
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
   <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;div class="carte"&gt;
   &lt;p&gt;Le texte hérite de la couleur verte, mais pas de la bordure.&lt;/p&gt;
-    &lt;a href="#"&gt;Ce lien reprend la couleur du parent&lt;/a&gt;
-  &lt;/div&gt;</textarea>
+  &lt;a href="#"&gt;Ce lien reprend la couleur du parent&lt;/a&gt;
+&lt;/div&gt;</textarea>
   <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.carte {
   color: #1d6e52;
   border: 2px solid #1d6e52;
