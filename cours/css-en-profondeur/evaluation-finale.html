@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>document.documentElement.classList.add('js')</script>
+  <title>Évaluation finale — CSS en profondeur — SpriteWorks</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="live.css">
+  <script src="evaluation-gate.js" defer></script>
+  <script src="quiz.js?v=20261207-3" defer></script>
+  <script src="modtest.js" defer></script>
+  <script src="../../js/activity-sync.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+  <div class="nav-container">
+    <a href="../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+    <nav id="site-nav" aria-label="Navigation principale">
+      <ul>
+        <li><a href="../../index.html">Accueil</a></li>
+        <li><a href="../../catalogue.html" class="active" aria-current="page">Formations</a></li>
+        <li><a href="../../parcours.html">Parcours</a></li>
+        <li><a href="../../projets.html">Projets</a></li>
+        <li><a href="../../mon-espace.html">Mon espace</a></li>
+        <li><a href="../../connexion.html">Connexion</a></li>
+        <li><a href="../../soutenir.html" class="nav-support">Soutenir</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="contenu">
+  <section class="catalog-section course-page lesson">
+    <div class="section-container">
+      <a class="back-link" href="index.html">← Sommaire du cours</a>
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">CSS en profondeur · Évaluation finale</span>
+          <h1>Évaluer ses acquis CSS</h1>
+          <p class="section-subtitle">Une épreuve cumulative sur les dix chapitres, suivie d'une grille d'évaluation pratique de votre fiche Pong.</p>
+        </div>
+      </div>
+      <div class="callout goals">
+        <strong>Modalités de l'épreuve</strong>
+        <ul class="plain">
+          <li>20 questions couvrant les dix chapitres ; ordre des questions et propositions mélangé à chaque tentative.</li>
+          <li>Seuil de réussite : 16 bonnes réponses sur 20 (80 %).</li>
+          <li>Les explications sont affichées après chaque réponse ; vous pouvez recommencer autant de fois que nécessaire.</li>
+          <li>L'épreuve est accessible après validation des dix chapitres.</li>
+        </ul>
+      </div>
+      <div class="evaluation-content">
+        <div class="mt" data-test-id="evaluation-finale" data-pass="16" data-next-href="exemple/index.html" data-next-label="Revoir la fiche Pong finalisée">
+          <div class="qz">
+            <fieldset class="qz-q" data-topic="Cascade et spécificité" data-href="chapitres/01-cascade-et-specificite.html">
+              <legend>1. Deux règles de même origine, importance et spécificité ciblent le même élément. Laquelle l'emporte ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">Celle déclarée le plus tard</button>
+              <button type="button" class="qz-opt" data-ok="0">Celle qui contient le plus de propriétés</button>
+              <button type="button" class="qz-opt" data-ok="0">La première règle du fichier</button>
+              <button type="button" class="qz-opt" data-ok="0">Celle dont le nom est le plus long</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>À priorité et spécificité égales, l'ordre d'apparition départage les déclarations.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="Cascade et variables" data-href="chapitres/01-cascade-et-specificite.html">
+              <legend>2. Quelle syntaxe déclare une propriété personnalisée sur tout le document ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">:root { --accent: #176b55; }</button>
+              <button type="button" class="qz-opt" data-ok="0">root { accent: #176b55; }</button>
+              <button type="button" class="qz-opt" data-ok="0">@variable accent: #176b55;</button>
+              <button type="button" class="qz-opt" data-ok="0">$accent: #176b55;</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>:root cible l'élément racine ; les propriétés personnalisées commencent par deux tirets.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="Sélecteurs" data-href="chapitres/02-selecteurs-avances.html">
+              <legend>3. Quel sélecteur cible les liens dont l'attribut href commence par # ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">a[href^="#"]</button>
+              <button type="button" class="qz-opt" data-ok="0">a[href="#"]</button>
+              <button type="button" class="qz-opt" data-ok="0">a[href$="#"]</button>
+              <button type="button" class="qz-opt" data-ok="0">a:href("#")</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>L'opérateur ^= cible une valeur d'attribut qui commence par la chaîne indiquée.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="Accessibilité clavier" data-href="chapitres/02-selecteurs-avances.html">
+              <legend>4. Pourquoi utiliser :focus-visible sur les liens de navigation ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">Pour rendre visible le focus lors de la navigation au clavier</button>
+              <button type="button" class="qz-opt" data-ok="0">Pour changer la couleur au clic uniquement</button>
+              <button type="button" class="qz-opt" data-ok="0">Pour masquer le contour du navigateur</button>
+              <button type="button" class="qz-opt" data-ok="0">Pour sélectionner le premier lien</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>Un indicateur de focus visible permet de repérer l'élément actif au clavier.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="Unités CSS" data-href="chapitres/03-unites-couleurs-typographie.html">
+              <legend>5. À quoi correspond 1rem par défaut ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">À la taille de police calculée de l'élément racine</button>
+              <button type="button" class="qz-opt" data-ok="0">À 1 % de la largeur de l'écran</button>
+              <button type="button" class="qz-opt" data-ok="0">À la taille de police du parent direct</button>
+              <button type="button" class="qz-opt" data-ok="0">À une valeur fixe de 16 pixels dans tous les cas</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>rem se réfère à la taille de police de l'élément racine, qui peut être modifiée.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="Typographie fluide" data-href="chapitres/03-unites-couleurs-typographie.html">
+              <legend>6. Que permet clamp(2rem, 5vw, 4rem) ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">Une valeur fluide encadrée par un minimum et un maximum</button>
+              <button type="button" class="qz-opt" data-ok="0">Une valeur toujours égale à 5vw</button>
+              <button type="button" class="qz-opt" data-ok="0">Une valeur qui dépend uniquement du parent</button>
+              <button type="button" class="qz-opt" data-ok="0">Une media query automatique</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>clamp() limite une valeur entre une borne basse, une valeur préférée et une borne haute.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="Modèle de boîte" data-href="chapitres/04-modele-de-boite.html">
+              <legend>7. Avec box-sizing: border-box, que comprend width ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">Le contenu, le padding et la bordure</button>
+              <button type="button" class="qz-opt" data-ok="0">Le contenu uniquement</button>
+              <button type="button" class="qz-opt" data-ok="0">Le contenu et les marges</button>
+              <button type="button" class="qz-opt" data-ok="0">La bordure et les marges uniquement</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>border-box inclut le padding et la bordure dans la dimension déclarée, pas les marges.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="Espacements" data-href="chapitres/04-modele-de-boite.html">
+              <legend>8. Quelle propriété crée un espace à l'intérieur de la bordure ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">padding</button>
+              <button type="button" class="qz-opt" data-ok="0">margin</button>
+              <button type="button" class="qz-opt" data-ok="0">outline</button>
+              <button type="button" class="qz-opt" data-ok="0">box-shadow</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>padding sépare le contenu de la bordure ; margin crée un espace extérieur.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="Positionnement" data-href="chapitres/05-positionnement.html">
+              <legend>9. Quel élément sert de repère à un élément positionné en absolute ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">Son ancêtre positionné le plus proche</button>
+              <button type="button" class="qz-opt" data-ok="0">Toujours le viewport</button>
+              <button type="button" class="qz-opt" data-ok="0">Toujours l'élément body</button>
+              <button type="button" class="qz-opt" data-ok="0">L'élément suivant dans le HTML</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>Un ancêtre avec un positionnement autre que static établit généralement le bloc contenant de l'élément absolu.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="Positionnement" data-href="chapitres/05-positionnement.html">
+              <legend>10. Quelle différence essentielle existe entre relative et absolute ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">relative conserve sa place dans le flux ; absolute est retiré du flux</button>
+              <button type="button" class="qz-opt" data-ok="0">relative est toujours lié au viewport</button>
+              <button type="button" class="qz-opt" data-ok="0">absolute conserve toujours sa place initiale</button>
+              <button type="button" class="qz-opt" data-ok="0">Il n'existe aucune différence</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>relative décale l'élément sans retirer son emplacement du flux ; absolute le retire du flux normal.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="Flexbox" data-href="chapitres/06-flexbox.html">
+              <legend>11. Sur un conteneur display:flex en ligne, quelle propriété règle l'alignement sur l'axe principal ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">justify-content</button>
+              <button type="button" class="qz-opt" data-ok="0">align-items</button>
+              <button type="button" class="qz-opt" data-ok="0">align-content</button>
+              <button type="button" class="qz-opt" data-ok="0">vertical-align</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>justify-content agit sur l'axe principal ; align-items agit sur l'axe transversal.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="Flexbox" data-href="chapitres/06-flexbox.html">
+              <legend>12. Quelle déclaration autorise les liens à passer sur plusieurs lignes ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">flex-wrap: wrap</button>
+              <button type="button" class="qz-opt" data-ok="0">flex-direction: wrap</button>
+              <button type="button" class="qz-opt" data-ok="0">white-space: flex</button>
+              <button type="button" class="qz-opt" data-ok="0">display: inline</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>flex-wrap: wrap permet aux éléments flex de passer à la ligne.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="CSS Grid" data-href="chapitres/07-grid.html">
+              <legend>13. Quelle unité répartit l'espace disponible entre les pistes d'une grille ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">fr</button>
+              <button type="button" class="qz-opt" data-ok="0">rem</button>
+              <button type="button" class="qz-opt" data-ok="0">vh</button>
+              <button type="button" class="qz-opt" data-ok="0">ch</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>L'unité fr représente une fraction de l'espace disponible dans le conteneur Grid.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="CSS Grid" data-href="chapitres/07-grid.html">
+              <legend>14. Quel couple permet de créer des colonnes adaptatives avec une largeur minimale ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">repeat(auto-fit, minmax(...))</button>
+              <button type="button" class="qz-opt" data-ok="0">repeat(fixed, max(...))</button>
+              <button type="button" class="qz-opt" data-ok="0">flex-wrap(minmax(...))</button>
+              <button type="button" class="qz-opt" data-ok="0">grid-auto-width: auto</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>auto-fit adapte le nombre de pistes et minmax() encadre leur taille.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="Responsive design" data-href="chapitres/08-responsive-design.html">
+              <legend>15. Que teste une media query avec max-width: 40rem ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">Si la largeur du viewport ne dépasse pas 40rem</button>
+              <button type="button" class="qz-opt" data-ok="0">Si la hauteur dépasse 40rem</button>
+              <button type="button" class="qz-opt" data-ok="0">Si l'écran mesure exactement 40 pixels</button>
+              <button type="button" class="qz-opt" data-ok="0">Si le conteneur parent dépasse 40rem</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>max-width dans une media query teste la largeur maximale du viewport visé.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="Responsive design" data-href="chapitres/08-responsive-design.html">
+              <legend>16. Pourquoi tester la fiche à 320 px et à 768 px ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">Pour repérer les débordements et vérifier l'adaptation à plusieurs largeurs</button>
+              <button type="button" class="qz-opt" data-ok="0">Pour vérifier uniquement la vitesse réseau</button>
+              <button type="button" class="qz-opt" data-ok="0">Pour remplacer les tests au clavier</button>
+              <button type="button" class="qz-opt" data-ok="0">Pour garantir que toutes les polices sont installées</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le test à plusieurs largeurs révèle les problèmes de mise en page et de lisibilité.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="Transitions" data-href="chapitres/09-variables-transitions-animations.html">
+              <legend>17. Où déclarer une transition pour qu'elle s'applique à l'entrée et à la sortie de :hover ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">Sur l'état normal de l'élément</button>
+              <button type="button" class="qz-opt" data-ok="0">Uniquement dans :hover</button>
+              <button type="button" class="qz-opt" data-ok="0">Dans une règle @media print</button>
+              <button type="button" class="qz-opt" data-ok="0">Sur l'élément parent uniquement</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>La transition placée sur l'état normal accompagne le changement dans les deux sens.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="Mouvement et accessibilité" data-href="chapitres/09-variables-transitions-animations.html">
+              <legend>18. Que doit faire la fiche lorsque prefers-reduced-motion: reduce est actif ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">Réduire ou supprimer les mouvements non essentiels</button>
+              <button type="button" class="qz-opt" data-ok="0">Accélérer toutes les animations</button>
+              <button type="button" class="qz-opt" data-ok="0">Masquer le contenu animé et le texte</button>
+              <button type="button" class="qz-opt" data-ok="0">Désactiver les styles de focus</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>Cette préférence système doit être respectée en réduisant les animations et transitions non indispensables.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="Projet final et qualité" data-href="chapitres/10-projet-final.html">
+              <legend>19. Quel est le bon rôle du fichier style.css dans le projet fil rouge ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">Réunir progressivement les règles des dix chapitres pour styliser la fiche Pong</button>
+              <button type="button" class="qz-opt" data-ok="0">Remplacer la structure HTML</button>
+              <button type="button" class="qz-opt" data-ok="0">Contenir uniquement les règles du chapitre 10</button>
+              <button type="button" class="qz-opt" data-ok="0">Remplacer les tests responsive</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le projet final réunit les règles cumulées ; chaque chapitre apporte une partie de la feuille finale.</p>
+            </fieldset>
+            <fieldset class="qz-q" data-topic="Projet final et débogage" data-href="chapitres/10-projet-final.html">
+              <legend>20. Dans les DevTools, une déclaration CSS apparaît barrée. Quelle est la meilleure première action ?</legend>
+              <button type="button" class="qz-opt" data-ok="1">Identifier la règle gagnante dans la cascade et comprendre pourquoi elle l'emporte</button>
+              <button type="button" class="qz-opt" data-ok="0">Ajouter immédiatement !important</button>
+              <button type="button" class="qz-opt" data-ok="0">Supprimer toutes les règles du sélecteur</button>
+              <button type="button" class="qz-opt" data-ok="0">Augmenter systématiquement la spécificité</button>
+              <p class="qz-exp" hidden><strong class="qz-verdict"></strong>Les DevTools permettent d'identifier l'origine, la priorité et la spécificité de la règle gagnante avant de corriger.</p>
+            </fieldset>
+            <p class="qz-score" role="status" aria-live="polite" hidden></p>
+            <button type="button" class="qz-retry" hidden>Recommencer l'évaluation</button>
+          </div>
+          <p class="mt-result" role="status" hidden></p>
+        </div>
+        <h2>Épreuve pratique — grille d'évaluation de la fiche Pong</h2>
+        <p>Le questionnaire vérifie les connaissances. Cette seconde partie vérifie leur mise en œuvre dans le fichier HTML/CSS final. Pour chaque critère, attribuez 0, 1 ou 2 points à partir du projet réellement exécuté.</p>
+        <table>
+          <thead><tr><th>Critère</th><th>0 point</th><th>1 point</th><th>2 points</th></tr></thead>
+          <tbody>
+            <tr><th>Structure et cohérence</th><td>Structure incorrecte ou CSS sans rapport</td><td>Structure présente, quelques incohérences</td><td>Fiche structurée et règles adaptées au HTML</td></tr>
+            <tr><th>Cascade et organisation</th><td>Conflits non maîtrisés</td><td>Quelques conflits ou répétitions</td><td>Règles lisibles, variables réutilisées, cascade comprise</td></tr>
+            <tr><th>Mise en page</th><td>Carte ou contenus mal disposés</td><td>Disposition correcte mais fragile</td><td>Boîtes, positionnement, Flexbox et Grid maîtrisés</td></tr>
+            <tr><th>Responsive</th><td>Débordements bloquants</td><td>Adaptation partielle</td><td>Fiche lisible à 320 px, 768 px et sur grand écran</td></tr>
+            <tr><th>Accessibilité et qualité</th><td>Focus absent ou mouvement gênant</td><td>Vérifications incomplètes</td><td>Navigation clavier, focus visible, mouvement réduit et console vérifiés</td></tr>
+          </tbody>
+        </table>
+        <p><strong>Interprétation de la grille :</strong> 8 à 10 points : acquis solides ; 5 à 7 points : quelques corrections nécessaires ; 0 à 4 points : reprendre les critères insuffisants. Cette note pratique est à renseigner par l'apprenant ou un évaluateur après inspection du projet ; elle n'est pas calculée automatiquement par le questionnaire.</p>
+        <div class="callout check">
+          <strong>Avant de conclure</strong>
+          <p>Conservez le fichier final, testez-le dans un navigateur et soyez capable d'expliquer au moins une décision CSS pour chacun des dix chapitres. Le questionnaire seul ne remplace pas l'inspection du projet.</p>
+        </div>
+      </div>
+      <p><a class="btn btn-outline" href="index.html">← Retour au sommaire du cours</a></p>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand"><a href="../../index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a><p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p><a href="../../soutenir.html" class="btn btn-outline btn-sm">Soutenir le projet</a></div>
+    <nav class="footer-cols" aria-label="Pied de page">
+      <div><h2>Apprendre</h2><ul><li><a href="../../catalogue.html">Formations</a></li><li><a href="../../parcours.html">Parcours</a></li><li><a href="../../activites.html">Quiz et exercices</a></li><li><a href="../../projets.html">Projets</a></li></ul></div>
+      <div><h2>Ressources</h2><ul><li><a href="../../blog.html">Blog &amp; astuces</a></li><li><a href="../../faq.html">FAQ</a></li><li><a href="../../a-propos.html">À propos</a></li></ul></div>
+      <div><h2>Compte</h2><ul><li><a href="../../inscription.html">Créer un compte</a></li><li><a href="../../mon-espace.html">Mon espace</a></li><li><a href="../../soutenir.html">Faire un don</a></li></ul></div>
+    </nav>
+    <div class="footer-bottom"><span>&copy; 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+  </div>
+</footer>
+<script src="../../js/nav-auth.js" defer></script>
+</body>
+</html>
