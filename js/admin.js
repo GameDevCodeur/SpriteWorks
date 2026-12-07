@@ -54,6 +54,70 @@
     renderOverview(r.data);
   }
 
+  function renderExams(exams) {
+    var body = $('examList');
+    body.textContent = '';
+    if (!exams || !exams.length) {
+      var empty = el('tr');
+      var cell = el('td', 'Aucun examen configuré.');
+      cell.colSpan = 3;
+      empty.appendChild(cell);
+      body.appendChild(empty);
+      return;
+    }
+    exams.forEach(function (exam) {
+      var tr = el('tr');
+      var name = el('th');
+      name.scope = 'row';
+      name.appendChild(el('strong', exam.title || exam.course_id));
+      name.appendChild(el('small', exam.course_id, 'admin-exam-id'));
+      var state = el('td');
+      var badge = el('span', exam.published ? 'Activé' : 'Désactivé', 'admin-exam-state ' + (exam.published ? 'is-published' : 'is-unpublished'));
+      state.appendChild(badge);
+      var action = el('td');
+      var button = el('button', exam.published ? 'Désactiver' : 'Activer', 'btn ' + (exam.published ? 'btn-outline' : 'btn-primary') + ' btn-sm');
+      button.type = 'button';
+      button.setAttribute('aria-label', (exam.published ? 'Désactiver ' : 'Activer ') + (exam.title || exam.course_id));
+      button.addEventListener('click', function () { toggleExam(exam, button); });
+      action.appendChild(button);
+      tr.appendChild(name); tr.appendChild(state); tr.appendChild(action);
+      body.appendChild(tr);
+    });
+  }
+
+  async function loadExams() {
+    var statusNode = $('examManagementStatus');
+    statusNode.textContent = 'Chargement des examens…';
+    var r = await db.rpc('sw_admin_list_exams');
+    if (r.error) throw r.error;
+    renderExams(r.data || []);
+    statusNode.textContent = (r.data || []).length + ' examen(s) chargé(s).';
+  }
+
+  async function toggleExam(exam, button) {
+    var next = !exam.published;
+    var action = next ? 'activer' : 'désactiver';
+    var warning = next
+      ? 'L’examen « ' + exam.title + ' » deviendra accessible aux apprenants.'
+      : 'Les nouvelles tentatives de « ' + exam.title + ' » seront bloquées. Les copies, notes et certificats existants seront conservés.';
+    if (!window.confirm('Confirmer : ' + action + ' cet examen ?\\n\\n' + warning)) return;
+    button.disabled = true;
+    $('examManagementStatus').textContent = 'Mise à jour de l’examen…';
+    try {
+      var r = await db.rpc('sw_admin_set_exam_published', {
+        p_course_id: exam.course_id,
+        p_published: next
+      });
+      if (r.error) throw r.error;
+      await loadExams();
+      say('Examen « ' + exam.title + ' » ' + (next ? 'activé.' : 'désactivé.') );
+    } catch (e) {
+      $('examManagementStatus').textContent = 'Modification impossible.';
+      say('Impossible de ' + action + ' l’examen : ' + (e.message || e), true);
+      button.disabled = false;
+    }
+  }
+
   async function backup() {
     var button = $('backupButton');
     button.disabled = true; button.textContent = 'Préparation…';
@@ -102,8 +166,9 @@
     $('adminApp').hidden = false; say('Chargement…');
     $('backupButton').addEventListener('click', backup);
     $('refreshButton').addEventListener('click', function () { loadOverview().then(function () { say(''); }).catch(function (e) { say('Actualisation impossible : ' + e.message, true); }); });
-    try { await loadOverview(); say(''); }
-    catch (e) { say('Impossible de charger la vue d’ensemble : ' + (e.message || e), true); }
+    $('refreshExamsButton').addEventListener('click', function () { loadExams().catch(function (e) { $('examManagementStatus').textContent = 'Actualisation impossible : ' + e.message; }); });
+    try { await Promise.all([loadOverview(), loadExams()]); say(''); }
+    catch (e) { say('Impossible de charger les données administratives : ' + (e.message || e), true); }
   }
 
   init();
