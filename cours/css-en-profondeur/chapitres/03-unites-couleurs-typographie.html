@@ -83,6 +83,19 @@ nav a:hover { color: #176b55; }</textarea>
 </div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> La fiche Pong possède un titre fluide, une typographie lisible, une largeur de lecture limitée et une note teintée en HSL. Réduisez ou agrandissez l'aperçu pour observer l'adaptation du titre.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Sur la fiche Pong, réglez <code>font-size: 1rem</code> sur <code>&lt;body&gt;</code>, un interligne de <code>1.8</code> pour les paragraphes et une largeur maximale de <code>65ch</code>. Comparez le confort de lecture avant et après.</div><div class="callout"><strong>Pièges fréquents — unités et typographie</strong><ul class="plain"><li><strong>Fixer toutes les tailles en pixels :</strong> privilégiez <code>rem</code> pour les tailles liées au texte et <code>clamp()</code> pour une typographie fluide.</li><li><strong>Confondre <code>vh</code> et <code>vw</code> :</strong> le premier dépend de la hauteur du viewport, le second de sa largeur.</li><li><strong>Allonger les lignes sans limite :</strong> une largeur de lecture autour de 60 à 70 caractères (<code>ch</code>) améliore souvent le confort des paragraphes de la fiche Pong.</li></ul></div>
+<section class="callout check" aria-labelledby="css-explication-3">
+  <h2 id="css-explication-3">Comprendre le CSS du résultat attendu</h2>
+  <p>Ce chapitre applique le thème à la page et construit sa hiérarchie typographique. Les couleurs font appel aux variables du chapitre 1.</p>
+  <ul class="plain">
+    <li><strong><code>body</code> :</strong> <code>min-height: 100vh</code> permet au document d'occuper au minimum toute la hauteur de la fenêtre. <code>margin: 0</code> retire la marge par défaut du navigateur. Le <code>padding</code> utilise <code>clamp(minimum, valeur fluide, maximum)</code> pour augmenter avec la largeur de l'écran sans devenir excessif.</li>
+    <li><strong>Fond et texte :</strong> <code>background</code> et <code>color</code> utilisent les variables de thème. La pile <code>font-family</code> propose plusieurs polices de repli si la première n'est pas disponible.</li>
+    <li><strong><code>line-height: 1.65</code> :</strong> règle l'interligne sans imposer une hauteur fixe ; le texte reste plus confortable à lire.</li>
+    <li><strong><code>.surtitre</code> :</strong> règle l'espace sous le petit libellé, sa couleur, sa taille, sa graisse et l'espacement des lettres. <code>text-transform: uppercase</code> affiche les lettres en capitales.</li>
+    <li><strong><code>h1</code> :</strong> supprime les marges par défaut. <code>font-size: clamp(...)</code> adapte le titre à la fenêtre entre une taille minimale et maximale. <code>line-height</code> resserre les lignes et <code>letter-spacing</code> ajuste l'espace entre les caractères.</li>
+    <li><strong><code>.accroche</code> :</strong> limite la longueur de ligne avec <code>max-width</code>, définit ses marges et utilise une couleur secondaire. Sa taille de police est elle aussi fluide avec <code>clamp()</code>.</li>
+  </ul>
+  <p><strong>À retenir :</strong> <code>rem</code> et les valeurs relatives facilitent l'adaptation ; <code>clamp()</code> fixe une limite basse, une valeur fluide et une limite haute.</p>
+</section>
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-3">
           <h2 id="pong-demo-title-3">Application au projet fil rouge : Pong</h2>
           <p>La fiche gagne une hiérarchie visuelle et une lecture confortable grâce à clamp(), rem, ch, aux couleurs et à l'interligne.</p>

@@ -103,6 +103,17 @@ p.intro {
         <div class="callout exercise"><strong>À vous de jouer.</strong> Sans exécuter le code : prédisez la couleur d'un <code>&lt;p class="a" id="b"&gt;</code> avec les règles <code>#b { color: red }</code>, <code>p.a { color: blue }</code> et <code>.a { color: green !important }</code>. Puis vérifiez dans un fichier. (Indice : <code>!important</code> passe avant la spécificité.)</div>
         <div class="callout"><strong>Pièges fréquents — cascade et spécificité</strong><ul class="plain"><li><strong>Penser que « le plus long sélecteur gagne » :</strong> comparez les colonnes de spécificité (identifiants, classes/attributs/pseudo-classes, éléments), pas le nombre total de caractères.</li><li><strong>Ajouter <code>!important</code> pour débloquer chaque conflit :</strong> inspectez d'abord la règle gagnante dans les DevTools et corrigez le sélecteur ou l'ordre des règles.</li><li><strong>Oublier les autres critères de cascade :</strong> l'origine, l'importance et les couches <code>@layer</code> interviennent avant la spécificité ; l'ordre ne départage qu'en dernier recours, à priorité égale.</li></ul></div>
         <div class="callout check"><strong>Préparer le thème de la fiche.</strong> Le CSS final commence par un bloc <code>:root</code> qui centralise les couleurs, les espacements et les arrondis. Ces propriétés personnalisées sont héritées par les éléments descendants et seront réutilisées dans les chapitres suivants. Le sélecteur universel applique aussi <code>box-sizing: border-box</code> à toute la fiche.</div>
+<section class="callout check" aria-labelledby="css-explication-1">
+  <h2 id="css-explication-1">Comprendre le CSS du résultat attendu</h2>
+  <p>Cette première feuille pose les fondations visuelles de la fiche. Elle ne met pas encore en page les éléments : elle définit les valeurs communes que les autres règles réutiliseront.</p>
+  <ul class="plain">
+    <li><strong><code>:root</code> — les réglages globaux :</strong> ce sélecteur vise l'élément racine du document. Les propriétés qui commencent par <code>--</code> sont des variables CSS. Elles centralisent les couleurs, l'espacement, l'arrondi et l'ombre pour éviter de répéter les mêmes valeurs. Elles seront lues plus tard avec <code>var(--nom-de-variable)</code>.</li>
+    <li><strong><code>color-scheme: light</code> :</strong> indique que la fiche utilise une palette claire, notamment pour les contrôles natifs du navigateur.</li>
+    <li><strong><code>box-sizing: border-box</code> :</strong> la largeur et la hauteur déclarées incluent le contenu, le remplissage intérieur et la bordure. On évite ainsi les surprises de calcul de dimensions.</li>
+    <li><strong><code>*</code>, <code>*::before</code> et <code>*::after</code> :</strong> le sélecteur universel applique la règle à tous les éléments, ainsi qu'à leurs pseudo-éléments. Le modèle de boîte est donc cohérent dans toute la page.</li>
+  </ul>
+  <p><strong>À retenir :</strong> les variables forment la palette et les mesures du projet ; <code>border-box</code> donne une base de dimensionnement prévisible.</p>
+</section>
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-1">
           <h2 id="pong-demo-title-1">Application au projet fil rouge : Pong</h2>
           <p>La première étape prépare le thème commun de Pong et montre comment la cascade et l'héritage rendent ces valeurs disponibles dans toute la fiche.</p>

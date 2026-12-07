@@ -508,6 +508,17 @@ a:focus-visible {
         </ul>
 
         <div class="callout"><strong>Pièges fréquents — finalisation du projet</strong><ul class="plain"><li><strong>Copier un exemple sans vérifier le HTML :</strong> chaque sélecteur doit correspondre à un élément réellement présent dans votre fiche Pong.</li><li><strong>Ajouter des techniques modernes pour leur nouveauté :</strong> gardez une règle simple si elle est plus lisible et répond déjà au besoin.</li><li><strong>Oublier la cascade des couches :</strong> les déclarations normales non placées dans une couche nommée sont prioritaires sur celles des couches nommées ; définissez l'ordre des couches et évitez les mélanges involontaires.</li></ul></div>
+<section class="callout check" aria-labelledby="css-explication-10">
+  <h2 id="css-explication-10">Comprendre le CSS du résultat attendu</h2>
+  <p>La dernière règle met en forme le pied de la fiche. Elle complète les neuf étapes précédentes ; elle ne remplace aucune des règles déjà écrites.</p>
+  <ul class="plain">
+    <li><strong><code>.pied-fiche</code> :</strong> cible le pied de page de la fiche Pong, et non le pied de page général du site SpriteWorks.</li>
+    <li><strong><code>padding-top: 1.5rem</code> :</strong> crée un espace intérieur au-dessus du contenu du pied de fiche pour le séparer de la section précédente.</li>
+    <li><strong><code>color: var(--couleur-texte-doux)</code> :</strong> reprend la couleur secondaire du thème déclarée au chapitre 1, afin que le texte du pied soit moins dominant que le contenu principal.</li>
+    <li><strong><code>font-size: .9rem</code> :</strong> affiche les informations secondaires dans une taille légèrement inférieure au texte courant.</li>
+  </ul>
+  <p><strong>À retenir :</strong> cette règle est volontairement courte. Le résultat final est obtenu par accumulation : les règles des dix chapitres réunies doivent reconstituer <code>exemple/style.css</code>.</p>
+</section>
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-10">
           <h2 id="pong-demo-title-10">Application au projet fil rouge : Pong</h2>
           <p>Voici la fiche Pong finalisée : les neuf étapes précédentes sont réunies. Parcourez les étapes, testez la largeur du cadre et vérifiez le parcours au clavier.</p>
