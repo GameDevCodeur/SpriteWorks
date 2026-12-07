@@ -51,8 +51,8 @@
   <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;div class="produit"&gt;
   &lt;span class="badge"&gt;Promo&lt;/span&gt;
   &lt;h3&gt;Casque audio&lt;/h3&gt;
-  &lt;p&gt;Le badge est collé au coin supérieur droit de la carte.&lt;/p&gt;
-&lt;/div&gt;</textarea>
+    &lt;p&gt;Le badge est collé au coin supérieur droit de la carte.&lt;/p&gt;
+    &lt;/div&gt;</textarea>
   <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.produit {
   position: relative;
   width: 220px;
@@ -83,12 +83,18 @@
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
   <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;div class="liste"&gt;
   &lt;h4&gt;Lettre A&lt;/h4&gt;
-  &lt;p&gt;Abricot&lt;/p&gt;&lt;p&gt;Ananas&lt;/p&gt;&lt;p&gt;Avocat&lt;/p&gt;
-  &lt;h4&gt;Lettre B&lt;/h4&gt;
-  &lt;p&gt;Banane&lt;/p&gt;&lt;p&gt;Baie de goji&lt;/p&gt;&lt;p&gt;Brugnon&lt;/p&gt;
-  &lt;h4&gt;Lettre C&lt;/h4&gt;
-  &lt;p&gt;Cerise&lt;/p&gt;&lt;p&gt;Citron&lt;/p&gt;&lt;p&gt;Clémentine&lt;/p&gt;
-&lt;/div&gt;</textarea>
+    &lt;p&gt;Abricot&lt;/p&gt;
+      &lt;p&gt;Ananas&lt;/p&gt;
+        &lt;p&gt;Avocat&lt;/p&gt;
+          &lt;h4&gt;Lettre B&lt;/h4&gt;
+            &lt;p&gt;Banane&lt;/p&gt;
+              &lt;p&gt;Baie de goji&lt;/p&gt;
+                &lt;p&gt;Brugnon&lt;/p&gt;
+                  &lt;h4&gt;Lettre C&lt;/h4&gt;
+                    &lt;p&gt;Cerise&lt;/p&gt;
+                      &lt;p&gt;Citron&lt;/p&gt;
+                        &lt;p&gt;Clémentine&lt;/p&gt;
+                        &lt;/div&gt;</textarea>
   <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.liste {
   height: 170px;
   overflow: auto;
@@ -103,7 +109,9 @@
   background: #2aa379;
   color: #fff;
 }
-.liste p { margin: 0.6rem 0.8rem; }</textarea>
+.liste p {
+  margin: 0.6rem 0.8rem;
+}</textarea>
   <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 05 — exemple 2" class="cee-preview"></iframe>
   <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
   <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
