@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>document.documentElement.classList.add('js')</script>
-  <title>Chapitre 9 — Variables, transitions et animations · CSS — SpriteWorks</title>
+  <title>Chapitre 9 — Transitions, animations et réduction des mouvements · CSS — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
   <link rel="stylesheet" href="../live.css" />
   <link rel="stylesheet" href="exemples-html-css.css" />
@@ -38,10 +38,10 @@
     <section class="catalog-section course-page lesson">
       <div class="section-container">
         <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
-        <div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 9 sur 10 · 35 min</span><h1>Variables, transitions et animations</h1><p class="section-subtitle">Responsive, variables et animations</p></div></div>
-        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Centraliser ses valeurs avec les variables CSS</li><li>Animer un changement d'état avec <code>transition</code></li><li>Créer des animations avec <code>@keyframes</code></li></ul></div>
-        <h2>1. Les variables CSS (propriétés personnalisées)</h2>
-        <p>Une variable CSS se déclare avec deux tirets (<code>--accent</code>) et se lit avec <code>var(--accent)</code>. Déclarée dans <code>:root</code>, elle est disponible partout. Changer une couleur de marque dans <em>un seul endroit</em> la modifie sur tout le site, et un thème sombre se limite à redéfinir quelques variables. Contrairement aux variables des préprocesseurs, elles sont <strong>vivantes</strong> : on peut les modifier selon le contexte (media query, classe...).</p>
+        <div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 9 sur 10 · 35 min</span><h1>Transitions, animations et réduction des mouvements</h1><p class="section-subtitle">Transitions, animations et accessibilité du mouvement</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Réutiliser les variables CSS déjà introduites au chapitre 1</li><li>Distinguer une transition d'une animation avec <code>@keyframes</code></li><li>Respecter la préférence de réduction des mouvements avec <code>prefers-reduced-motion</code></li></ul></div>
+        <h2>1. Rappel : les variables CSS (propriétés personnalisées)</h2>
+        <p>Vous avez découvert les variables CSS au chapitre 1 dans le thème de la fiche Pong. Rappel : une variable CSS se déclare avec deux tirets (<code>--accent</code>) et se lit avec <code>var(--accent)</code>. Déclarée dans <code>:root</code>, elle est disponible partout. Changer une couleur de marque dans <em>un seul endroit</em> la modifie sur tout le site, et un thème sombre se limite à redéfinir quelques variables. Contrairement aux variables des préprocesseurs, elles sont <strong>vivantes</strong> : on peut les modifier selon le contexte (media query, classe...).</p>
         <div class="code-block"><div class="code-head"><span>exemple</span><span class="code-tag">CSS</span></div><pre><code>:root {
   --accent: #2aa379;
   --rayon: 12px;
@@ -87,7 +87,7 @@
   <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
   <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
 </div>
-        <h2>4. Les animations avec @keyframes</h2>
+        <h2>4. Les animations avec @keyframes (approfondissement)</h2>
         <p>Une transition va d'un état A à un état B sur déclenchement. Une <strong>animation</strong> peut enchaîner plusieurs étapes et se répéter toute seule. On décrit les étapes avec <code>@keyframes</code> (de <code>0%</code> à <code>100%</code>, ou <code>from</code> et <code>to</code>), puis on l'applique avec la propriété <code>animation</code> : nom, durée, courbe, répétitions (<code>infinite</code>).</p>
         <div class="css-example-editor" data-example="09-variables-transitions-animations-ex2">
   <div class="cee-head"><strong>Chapitre 09 — exemple 2</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
