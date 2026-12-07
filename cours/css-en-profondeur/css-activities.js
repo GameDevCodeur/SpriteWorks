@@ -13,6 +13,71 @@ var data={
 '08-responsive-design':{selector:"body",property:"padding",value:".65rem",task:"Ajoutez le point de rupture mobile de la fiche finale : réduisez les espacements, déplacez le badge et adaptez les liens de navigation.",solution:"@media (max-width: 40rem) {\n  body {\n    padding: .65rem;\n  }\n\n  .fiche-jeu {\n    padding: 1.1rem;\n    border-radius: .75rem;\n  }\n\n  .entete-fiche {\n    padding-top: 3.5rem;\n  }\n\n  .badge-annee {\n    top: .25rem;\n    left: 0;\n    right: auto;\n  }\n\n  .navigation-fiche {\n    gap: .5rem;\n  }\n\n  .navigation-fiche a {\n    padding: .5rem .7rem;\n    font-size: .85rem;\n  }\n}",media:"(max-width: 40rem)",qs:[['À quoi sert une media query ?','Adapter les règles selon le support','Compresser le CSS','Créer une animation','Charger une police',0,'@media applique conditionnellement des règles.'],['Quelle meta aide à adapter la page mobile ?','viewport','charset','description','author',0,'La meta viewport règle la largeur de mise en page.'],['Quelle approche commence par les petits écrans ?','Mobile first','Desktop first','Print first','Fixed layout',0,'Mobile first enrichit progressivement les grands écrans.'],['Quelle unité est relative au conteneur ?','%','px','pt','cm',0,'% dépend de la dimension du parent.'],['Quel outil teste plusieurs largeurs ?','Mode responsive des DevTools','Console serveur','Terminal seul','Gestionnaire de tâches',0,'Les DevTools simulent des viewports.']]},
 '09-variables-transitions-animations':{selector:"html",property:"scroll-behavior",value:"auto",task:"Respectez les préférences de mouvement de l'utilisateur : désactivez le défilement fluide et réduisez fortement les transitions et animations.",solution:"@media (prefers-reduced-motion: reduce) {\n  html {\n    scroll-behavior: auto;\n  }\n\n  *,\n  *::before,\n  *::after {\n    transition-duration: .01ms !important;\n    animation-duration: .01ms !important;\n    animation-iteration-count: 1 !important;\n  }\n}",media:"(prefers-reduced-motion: reduce)",qs:[['Comment déclare-t-on une variable CSS ?','--accent: red;','$accent: red;','@accent: red;','var accent: red;',0,'Les propriétés personnalisées commencent par deux tirets.'],['Comment lit-on une variable ?','var(--accent)','$accent','get(--accent)','value(accent)',0,'var() récupère une propriété personnalisée.'],['Quelle propriété définit une transition ?','transition','transform-time','motion','animation-name uniquement',0,'transition anime les changements entre états.'],['Quelle règle définit des étapes d’animation ?','@keyframes','@frames','@animate','@motion',0,'@keyframes décrit les étapes.'],['Quelle media query respecte les préférences de mouvement ?','prefers-reduced-motion','prefers-color-scheme','hover','orientation',0,'Elle permet de réduire les animations.']]},
 '10-projet-final':{selector:".pied-fiche",property:"padding-top",value:"1.5rem",task:"Terminez la feuille de style avec le pied de fiche, puis vérifiez que l'ensemble des règles précédentes reconstitue la fiche Pong finale.",solution:".pied-fiche {\n  padding-top: 1.5rem;\n  color: var(--couleur-texte-doux);\n  font-size: .9rem;\n}",qs:[['Quelle technique crée une grille adaptable ?','repeat(auto-fit, minmax(...))','float:left','position:absolute','table-layout:fixed',0,'auto-fit et minmax adaptent le nombre de colonnes.'],['Pourquoi utiliser des variables CSS ?','Centraliser les valeurs réutilisables','Remplacer le HTML','Éviter les sélecteurs','Créer des fichiers',0,'Les variables facilitent la cohérence.'],['Quel principe améliore l’accessibilité des animations ?','Respecter prefers-reduced-motion','Toujours accélérer','Supprimer le focus','Utiliser uniquement des GIF',0,'Cette préférence permet de réduire les animations.'],['Quel outil vérifie le responsive ?','Les DevTools','Le terminal seul','Un validateur JSON','Le gestionnaire de tâches',0,'Le mode responsive teste plusieurs dimensions.'],['Quelle pratique aide la maintenance ?','Des composants cohérents et des noms explicites','Des sélecteurs très imbriqués','!important partout','Aucune organisation',0,'Une architecture claire facilite l’évolution.']]}}
+
+var extraQuestions = {
+"01-cascade-et-specificite":[
+["Quelle déclaration gagne entre deux règles de même origine et importance ?","Celle dont le sélecteur est le plus spécifique","Celle écrite la première","Celle qui contient le plus de propriétés","Celle dont le nom est le plus long",0,"À priorité égale, la spécificité départage les déclarations."],
+["Quel sélecteur est le plus spécifique ?","#titre",".fiche h1","h1","*",0,"Un identifiant est plus spécifique qu'une classe ou un élément."],
+["Que fait inherit ?","Reprend la valeur du parent","Rétablit la valeur initiale","Supprime la propriété","Force la valeur du navigateur",0,"inherit demande explicitement la valeur héritée du parent."],
+["Quelle propriété est généralement héritée ?","color","margin","border","padding",0,"La couleur du texte est héritée par défaut, contrairement aux marges et bordures."]
+],
+"02-selecteurs-avances":[
+["Que cible .navigation-fiche a ?","Tous les liens descendants de la navigation","Uniquement ses enfants directs","La navigation elle-même","Les liens précédant la navigation",0,"L'espace est le combinateur descendant."],
+["Que cible .navigation-fiche > a ?","Les liens enfants directs","Tous les liens de la page","Les liens au survol","Les liens avec href",0,"Le signe > cible uniquement les enfants directs."],
+["Quel sélecteur cible un lien qui possède target ?","a[target]","a#target","a.target","a::target",0,"Les crochets sélectionnent selon la présence ou la valeur d'un attribut."],
+["Quelle propriété écarte le contour de focus du lien ?","outline-offset","border-spacing","text-indent","scroll-padding",0,"outline-offset règle la distance entre le contour et l'élément."]
+],
+"03-unites-couleurs-typographie":[
+["Quelle unité dépend de la taille de police de l'élément racine ?","rem","em","ch","vw",0,"rem se réfère à la taille de police de l'élément racine."],
+["Que représente 100vh ?","100 % de la hauteur du viewport","100 % de la largeur du parent","100 pixels","La hauteur de la police",0,"vh est relative à la hauteur du viewport."],
+["Quelle unité aide à limiter la longueur d'une ligne de texte ?","ch","vw","vh","px",0,"ch est fondée sur la largeur du caractère zéro."],
+["Quelle fonction borne une taille entre un minimum et un maximum ?","clamp()","repeat()","var()","url()",0,"clamp() combine une limite basse, une valeur fluide et une limite haute."]
+],
+"04-modele-de-boite":[
+["Où se trouve le padding ?","Entre le contenu et la bordure","À l'extérieur de la marge","Derrière l'ombre","Autour de la page",0,"Le padding est l'espace intérieur entre le contenu et la bordure."],
+["Quelle propriété limite la largeur maximale ?","max-width","min-height","box-shadow","outline",0,"max-width définit la largeur maximale autorisée."],
+["Que fait margin-inline: auto sur une boîte de largeur limitée ?","La centre horizontalement","Ajoute un espace intérieur","Centre verticalement le texte","Augmente sa largeur",0,"Les marges inline automatiques répartissent l'espace horizontal restant."],
+["Quelle propriété contrôle le contenu qui dépasse ?","overflow","box-sizing","display","object-fit",0,"overflow définit le traitement du contenu qui dépasse de la boîte."]
+],
+"05-positionnement":[
+["Quel est l'effet de position: relative ?","L'élément garde sa place dans le flux et peut servir de repère","L'élément sort du flux","L'élément se fixe au viewport","L'élément devient une grille",0,"relative conserve la place de l'élément et peut définir le repère des descendants absolus."],
+["Par rapport à quoi un élément absolute se positionne-t-il généralement ?","Son ancêtre positionné le plus proche","Toujours le viewport","Le frère précédent","Le parent direct même non positionné",0,"absolute cherche son ancêtre de référence positionné le plus proche."],
+["Que fait position: fixed ?","Place généralement l'élément par rapport au viewport","Conserve sa place dans le flux","Le place par rapport au parent positionné","Le transforme en élément flottant",0,"fixed retire l'élément du flux et le rattache généralement au viewport."],
+["À quoi sert z-index ?","À contrôler l'ordre d'empilement","À régler le padding","À agrandir l'élément","À définir l'ordre HTML",0,"z-index participe à l'ordre de superposition dans un contexte d'empilement."]
+],
+"06-flexbox":[
+["Sur quel élément déclare-t-on display: flex ?","Sur le conteneur parent","Sur chaque enfant","Sur body obligatoirement","Sur les pseudo-éléments uniquement",0,"Flexbox s'active sur le parent ; ses enfants directs deviennent des flex items."],
+["Quelle propriété aligne les éléments sur l'axe transversal ?","align-items","justify-content","flex-direction","order",0,"align-items contrôle l'alignement sur l'axe transversal."],
+["Quelle propriété autorise le retour à la ligne ?","flex-wrap","flex-direction","flex-order","white-space",0,"flex-wrap: wrap autorise plusieurs lignes si l'espace manque."],
+["Quelle propriété crée un espacement entre les éléments flex ?","gap","outline","text-indent","box-shadow",0,"gap définit l'espace entre les items du conteneur."]
+],
+"07-grid":[
+["Quelle propriété définit les colonnes d'une grille ?","grid-template-columns","grid-template-rows","grid-auto-flow","grid-area",0,"grid-template-columns décrit les pistes de colonnes."],
+["Que signifie 1fr ?","Une fraction de l'espace disponible","Un pixel","Un pourcentage de police","Une ligne de texte",0,"fr répartit l'espace disponible entre les pistes flexibles."],
+["À quoi sert minmax(12rem, 1fr) ?","À encadrer la taille d'une piste entre un minimum et un maximum","À fixer une largeur exacte","À créer douze colonnes","À masquer une colonne",0,"minmax() définit une taille minimale et une taille maximale."],
+["Quelle différence résume Grid et Flexbox ?","Grid organise en deux dimensions ; Flexbox principalement sur un axe","Grid ne fonctionne qu'en mobile","Flexbox gère uniquement les colonnes","Aucune différence",0,"Grid gère lignes et colonnes ; Flexbox organise principalement un axe."]
+],
+"08-responsive-design":[
+["Que signifie max-width: 40rem dans une media query ?","La règle s'applique jusqu'à 40rem de largeur","La règle s'applique au-dessus de 40rem","La page fait toujours 40rem","La hauteur est limitée",0,"max-width fixe une borne supérieure pour la largeur du viewport."],
+["Quelle meta est nécessaire pour un viewport mobile cohérent ?","width=device-width, initial-scale=1","charset=utf-8","name=author","http-equiv=refresh",0,"La meta viewport adapte la largeur de mise en page à celle de l'appareil."],
+["Que signifie mobile first ?","Commencer par les petits écrans puis enrichir les grands","Créer uniquement une version mobile","Masquer le contenu sur ordinateur","Utiliser seulement des pixels",0,"Mobile first part d'une base adaptée aux petits écrans."],
+["Quelle propriété peut empêcher une image de dépasser son conteneur ?","max-width: 100%","min-width: 100vw","position: fixed","white-space: nowrap",0,"max-width: 100% limite l'image à la largeur de son conteneur."]
+],
+"09-variables-transitions-animations":[
+["Quelle propriété définit la durée d'une transition ?","transition-duration","animation-count","transform-delay","motion-time",0,"transition-duration définit le temps du changement progressif."],
+["Quelle propriété définit la courbe d'accélération ?","transition-timing-function","transition-property","animation-fill-mode","animation-name",0,"La fonction de timing règle la progression temporelle, par exemple ease ou linear."],
+["Quelle règle décrit les étapes d'une animation nommée ?","@keyframes","@media","@font-face","@supports",0,"@keyframes décrit les états intermédiaires d'une animation CSS."],
+["Pourquoi mettre transition dans la règle normale plutôt que seulement dans :hover ?","Pour rendre progressifs l'entrée et le retour à l'état normal","Pour désactiver hover","Pour augmenter la spécificité","Pour changer le HTML",0,"La transition dans l'état normal s'applique dans les deux sens."]
+],
+"10-projet-final":[
+["Quel élément HTML5 contient le contenu principal de la fiche ?","main","footer","aside","nav",0,"main représente le contenu principal de la page."],
+["Pourquoi utiliser des variables CSS dans la feuille finale ?","Pour centraliser les couleurs et espacements","Pour remplacer les media queries","Pour supprimer les sélecteurs","Pour rendre le HTML dynamique",0,"Les variables maintiennent un thème cohérent depuis un seul endroit."],
+["Quel état clavier accompagne l'effet de survol des liens ?",":focus-visible",":visited",":empty",":first-child",0,":focus-visible rend les liens repérables au clavier."],
+["Que doit contenir le CSS cumulé à la fin du parcours ?","Les règles des dix étapes correspondant à style.css final","Uniquement le CSS du chapitre 10","Seulement les media queries","Les styles des exercices bonus",0,"Le parcours construit progressivement la feuille finale de la fiche Pong."]
+]
+};
+Object.keys(extraQuestions).forEach(function(id){if(data[id])data[id].qs=data[id].qs.concat(extraQuestions[id]);});
+
 ;
 var d=data[root.getAttribute('data-chapter')];if(!d)return;
 var ex=document.createElement('section');ex.className='exo css-lab hp';ex.setAttribute('data-selector',d.selector);ex.setAttribute('data-property',d.property);ex.setAttribute('data-value',d.value);
