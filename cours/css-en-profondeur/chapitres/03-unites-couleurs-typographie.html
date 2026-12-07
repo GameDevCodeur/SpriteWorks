@@ -72,40 +72,11 @@ body {
     &lt;p class="note"&gt;Pong a été édité par Atari et fait partie des premiers grands succès du jeu vidéo.&lt;/p&gt;
   &lt;/section&gt;
 &lt;/main&gt;</textarea>
-  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 1rem;
-  color: #202a35;
-}
-.fiche-jeu {
-  max-width: 65ch;
-  margin-inline: auto;
-  padding: 1.5rem;
-}
-h1 {
-  font-size: clamp(1.8rem, 5vw, 2.8rem);
-  line-height: 1.15;
-  color: hsl(160 59% 28%);
-  letter-spacing: 0.04em;
-}
-h2 {
-  font-size: 1.5rem;
-  color: hsl(160 59% 28%);
-}
-p {
-  max-width: 65ch;
-  font-size: 1rem;
-  line-height: 1.7;
-}
-.note {
-  background: hsl(160 59% 40% / 15%);
-  padding: 0.75rem 1rem;
-  border-left: 4px solid hsl(160 59% 40%);
-}</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">/* Résultat du chapitre 1 — 01-cascade-et-specificite */
+h1 { color: #176b55; }
+
+/* Résultat du chapitre 2 — 02-selecteurs-avances */
+nav a:hover { color: #176b55; }</textarea>
   <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 03 — exemple 1" class="cee-preview"></iframe>
   <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
   <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
