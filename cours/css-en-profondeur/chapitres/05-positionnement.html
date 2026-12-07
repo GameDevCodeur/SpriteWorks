@@ -131,6 +131,20 @@
   </ul>
   <p><strong>À retenir :</strong> un élément en <code>absolute</code> se place par rapport à son ancêtre positionné le plus proche. Ici, l'en-tête sert de repère.</p>
 </section>
+        <section class="practice-challenge" aria-labelledby="practice-challenge-5">
+          <h2 id="practice-challenge-5">Défi pratique complémentaire</h2>
+          <h3>Défi 5 — Déplacer le badge sans le sortir de sa fiche</h3>
+          <p>Expérimentez le positionnement relatif et absolu, puis vérifiez les petits écrans.</p>
+          <ol><li>Dans une copie, déplacez le badge vers le coin inférieur droit de l'en-tête en modifiant <code>top</code> et <code>right</code> ou en utilisant <code>bottom</code>.</li><li>Désactivez temporairement <code>position: relative</code> sur l'ancêtre et observez le changement de repère.</li><li>Vérifiez que le badge ne recouvre ni le titre ni l'accroche.</li></ol>
+          <h4>Critères de réussite</h4>
+          <ul><li>Le badge est positionné par rapport au bon ancêtre.</li><li>Vous savez expliquer pourquoi <code>position: absolute</code> retire l'élément du flux.</li><li>Le badge reste lisible et ne masque pas le contenu.</li></ul>
+          <details>
+            <summary>Besoin d'un indice ?</summary>
+            <p>Un élément positionné en absolute cherche son ancêtre positionné le plus proche. La propriété <code>position: relative</code> sur l'en-tête crée ce repère.</p>
+          </details>
+          <p><strong>Important :</strong> réalisez ce défi dans une copie ou annulez vos essais ensuite. Il sert à expérimenter la notion et ne doit pas modifier le CSS final attendu de la fiche Pong.</p>
+        </section>
+
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-5">
           <h2 id="pong-demo-title-5">Application au projet fil rouge : Pong</h2>
           <p>Le badge « 1972 » est placé dans l'en-tête : observez le parent positionné et le badge en position absolute.</p>
