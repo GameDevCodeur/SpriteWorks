@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var COURSE = 'css-en-profondeur';
-  var dbPromise, attempt = null, questions = [], answers = [], expiry = null, timer = null, admin = false;
+  var dbPromise, attempt = null, questions = [], answers = [], expiry = null, timer = null, autosaveTimer = null, saveTimeout = null, admin = false;
 
   var $ = function (id) { return document.getElementById(id); };
   var status = $('exam-status'), session = $('exam-session'), qcm = $('exam-qcm');
@@ -85,6 +85,7 @@
             b.classList.toggle('is-selected', selected);
             b.setAttribute('aria-pressed', String(selected));
           });
+          scheduleDraftSave();
         });
         field.appendChild(button);
       });
@@ -98,6 +99,7 @@
     $('exam-clock').textContent = 'Temps restant : ' + mins + ' min ' + String(secs).padStart(2, '0') + ' s';
     if (left <= 0) {
       clearInterval(timer);
+      clearInterval(autosaveTimer);
       message($('exam-save-status'), 'Le temps est écoulé. La remise est désactivée ; contactez un administrateur.', true);
       submitButton.disabled = true;
       saveButton.disabled = true;
@@ -117,6 +119,10 @@
     updateClock();
     clearInterval(timer);
     timer = setInterval(updateClock, 1000);
+    clearInterval(autosaveTimer);
+    autosaveTimer = setInterval(function () {
+      if (attempt && !attempt.submitted && expiry && Date.now() < expiry.getTime()) saveDraft().catch(function () {});
+    }, 15000);
     startButton.disabled = true;
     startButton.textContent = 'Examen en cours';
     message(status, 'Tentative enregistrée. Répondez aux 20 questions puis remettez les trois parties.');
@@ -131,13 +137,24 @@
     if (!$('exam-css-answer').value.trim()) throw new Error('Votre feuille de style CSS est vide.');
     return { answers: answers.slice(), analysis_answers: analysis, css_submission: $('exam-css-answer').value };
   }
+  function scheduleDraftSave() {
+    if (!attempt || attempt.submitted) return;
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(function () {
+      saveDraft().then(function () { message($('exam-save-status'), 'Brouillon sauvegardé automatiquement.'); })
+        .catch(function () {});
+    }, 1200);
+  }
   function saveDraft() {
+    if (!attempt || attempt.submitted) return Promise.reject(new Error('Aucune tentative en cours.'));
     return getDb().then(function (db) {
       return rpc(db, 'sw_save_css_exam_draft', { p_attempt: attempt.id, p_draft: draftPayload() });
     });
   }
   function submitExam() {
     var payload = validateDraft();
+    clearTimeout(saveTimeout);
+    clearInterval(autosaveTimer);
     submitButton.disabled = true;
     saveButton.disabled = true;
     message($('exam-save-status'), 'Enregistrement et remise en cours…');
@@ -154,6 +171,8 @@
     }).then(function (r) {
       attempt.submitted = true;
       clearInterval(timer);
+      clearInterval(autosaveTimer);
+      clearTimeout(saveTimeout);
       enableAnswers(false);
       qcm.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
       submitButton.hidden = true;
@@ -259,6 +278,9 @@
       startButton.disabled = false;
       message(status, err.message || 'Impossible de démarrer l’examen.', true);
     });
+  });
+  document.querySelectorAll('#exam-analysis-part textarea, #exam-practice-part textarea').forEach(function (field) {
+    field.addEventListener('input', scheduleDraftSave);
   });
   saveButton.addEventListener('click', function () {
     saveButton.disabled = true;
