@@ -118,6 +118,100 @@
     }
   }
 
+  function renderLearners(learners) {
+    var body = $('learnerList');
+    body.textContent = '';
+    if (!learners || !learners.length) {
+      var empty = el('tr');
+      var cell = el('td', 'Aucun apprenant trouvé.');
+      cell.colSpan = 4;
+      empty.appendChild(cell);
+      body.appendChild(empty);
+      return;
+    }
+    learners.forEach(function (learner) {
+      var tr = el('tr');
+      var identity = el('th');
+      identity.scope = 'row';
+      identity.appendChild(el('strong', learner.display_name || learner.email || learner.user_id));
+      identity.appendChild(el('small', learner.email || '', 'admin-exam-id'));
+      var attempts = el('td', nf.format(Number(learner.exam_count || 0)));
+      var certificates = el('td', nf.format(Number(learner.certificate_count || 0)));
+      var action = el('td');
+      var button = el('button', 'Effacer les résultats', 'btn sw-btn-danger btn-sm');
+      button.type = 'button';
+      button.disabled = Number(learner.exam_count || 0) === 0 && Number(learner.certificate_count || 0) === 0;
+      button.setAttribute('aria-label', 'Effacer les résultats de ' + (learner.display_name || learner.email));
+      button.addEventListener('click', function () { deleteLearnerExamData(learner, button); });
+      action.appendChild(button);
+      tr.appendChild(identity);
+      tr.appendChild(attempts);
+      tr.appendChild(certificates);
+      tr.appendChild(action);
+      body.appendChild(tr);
+    });
+  }
+
+  async function searchLearners() {
+    var query = $('learnerSearchInput').value.trim();
+    var statusNode = $('learnerManagementStatus');
+    if (query.length < 2) {
+      statusNode.textContent = 'Saisissez au moins deux caractères.';
+      return;
+    }
+    $('learnerSearchButton').disabled = true;
+    statusNode.textContent = 'Recherche des apprenants…';
+    try {
+      var r = await db.rpc('sw_admin_search_exam_learners', { p_query: query });
+      if (r.error) throw r.error;
+      renderLearners(r.data || []);
+      statusNode.textContent = (r.data || []).length + ' apprenant(s) trouvé(s).';
+    } catch (e) {
+      statusNode.textContent = 'Recherche impossible : ' + (e.message || e);
+    } finally {
+      $('learnerSearchButton').disabled = false;
+    }
+  }
+
+  async function deleteLearnerExamData(learner, button) {
+    var displayName = learner.display_name || learner.email || 'cet apprenant';
+    var attempts = Number(learner.exam_count || 0);
+    var certificates = Number(learner.certificate_count || 0);
+    var warning = 'Suppression définitive pour ' + displayName + ' (' + learner.email + ').\\n\\n' +
+      attempts + ' copie(s) / note(s) et ' + certificates + ' certificat(s) seront effacés.\\n' +
+      'Le compte et la progression des formations seront conservés. Cette action est irréversible.';
+    if (!window.confirm(warning)) return;
+
+    var confirmation = window.prompt('Pour confirmer, saisissez exactement l’adresse e-mail de cet apprenant :', '');
+    if (confirmation === null) return;
+    if (confirmation.trim().toLowerCase() !== String(learner.email || '').trim().toLowerCase()) {
+      window.alert('L’adresse e-mail ne correspond pas. Aucune donnée n’a été supprimée.');
+      return;
+    }
+
+    button.disabled = true;
+    $('learnerManagementStatus').textContent = 'Suppression des copies, notes et certificats…';
+    try {
+      var r = await db.rpc('sw_admin_delete_learner_exam_data', {
+        p_user_id: learner.user_id,
+        p_confirm_email: confirmation.trim()
+      });
+      if (r.error) throw r.error;
+      var result = r.data || {};
+      $('learnerManagementStatus').textContent =
+        nf.format(Number(result.deleted_attempts || 0)) + ' copie(s) et note(s), ' +
+        nf.format(Number(result.deleted_certificates || 0)) + ' certificat(s) supprimé(s). Compte et progression conservés.';
+      await searchLearners();
+      $('learnerManagementStatus').textContent =
+        nf.format(Number(result.deleted_attempts || 0)) + ' copie(s) et note(s), ' +
+        nf.format(Number(result.deleted_certificates || 0)) + ' certificat(s) supprimé(s). Compte et progression conservés.';
+      say('Données d’examen supprimées pour ' + displayName + '.');
+    } catch (e) {
+      $('learnerManagementStatus').textContent = 'Suppression impossible : ' + (e.message || e);
+      button.disabled = false;
+    }
+  }
+
   async function backup() {
     var button = $('backupButton');
     button.disabled = true; button.textContent = 'Préparation…';
@@ -167,6 +261,7 @@
     $('backupButton').addEventListener('click', backup);
     $('refreshButton').addEventListener('click', function () { loadOverview().then(function () { say(''); }).catch(function (e) { say('Actualisation impossible : ' + e.message, true); }); });
     $('refreshExamsButton').addEventListener('click', function () { loadExams().catch(function (e) { $('examManagementStatus').textContent = 'Actualisation impossible : ' + e.message; }); });
+    $('learnerSearchForm').addEventListener('submit', function (event) { event.preventDefault(); searchLearners(); });
     try { await Promise.all([loadOverview(), loadExams()]); say(''); }
     catch (e) { say('Impossible de charger les données administratives : ' + (e.message || e), true); }
   }

@@ -54,6 +54,33 @@
       </div>
     </section>
 
+    <section class="academy-panel admin-learners">
+      <div class="admin-section-head">
+        <div>
+          <h2>Résultats des apprenants</h2>
+          <p>Recherchez un membre pour consulter le nombre de copies et de certificats, puis effacer uniquement ses données d’examen.</p>
+        </div>
+      </div>
+      <form id="learnerSearchForm" class="admin-learner-search">
+        <label for="learnerSearchInput">Nom, pseudonyme ou adresse e-mail</label>
+        <div class="admin-learner-search-row">
+          <input id="learnerSearchInput" type="search" minlength="2" maxlength="120" autocomplete="off" placeholder="Rechercher un apprenant…" required>
+          <button id="learnerSearchButton" type="submit" class="btn btn-primary">Rechercher</button>
+        </div>
+      </form>
+      <p id="learnerManagementStatus" class="muted-note" role="status" aria-live="polite">Saisissez au moins deux caractères pour lancer une recherche.</p>
+      <div class="admin-table-wrap">
+        <table class="admin-table admin-learner-table">
+          <caption class="sr-only">Apprenants et résultats d’examen</caption>
+          <thead><tr><th scope="col">Apprenant</th><th scope="col">Copies</th><th scope="col">Certificats</th><th scope="col">Action</th></tr></thead>
+          <tbody id="learnerList"><tr><td colspan="4">Aucune recherche effectuée.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="callout admin-warning" role="note">
+        <strong>Suppression définitive des résultats uniquement.</strong> Les copies, réponses, notes et certificats de l’apprenant seront supprimés. Son compte, son profil et sa progression dans les formations seront conservés. Les administrateurs et votre propre compte ne peuvent pas être ciblés.
+      </div>
+    </section>
+
     <section class="academy-panel admin-backup">
       <div class="admin-backup-head">
         <div>
