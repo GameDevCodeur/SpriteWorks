@@ -96,6 +96,20 @@ nav a:hover { color: #176b55; }</textarea>
   </ul>
   <p><strong>À retenir :</strong> <code>rem</code> et les valeurs relatives facilitent l'adaptation ; <code>clamp()</code> fixe une limite basse, une valeur fluide et une limite haute.</p>
 </section>
+        <section class="practice-challenge" aria-labelledby="practice-challenge-3">
+          <h2 id="practice-challenge-3">Défi pratique complémentaire</h2>
+          <h3>Défi 3 — Rendre la typographie fluide</h3>
+          <p>Faites varier les tailles de texte sans multiplier les media queries.</p>
+          <ol><li>Dans une copie, remplacez la taille fixe de <code>h1</code> par une fonction <code>clamp()</code>.</li><li>Faites varier la taille entre <code>2.5rem</code> et <code>6rem</code>, avec une valeur fluide basée sur <code>8vw</code>.</li><li>Testez la page en élargissant puis en réduisant la fenêtre.</li></ol>
+          <h4>Critères de réussite</h4>
+          <ul><li>Le titre reste lisible sur petit écran.</li><li>Il grandit progressivement sur écran large sans dépasser la borne maximale.</li><li>L'interligne reste adapté et le titre ne chevauche pas le badge.</li></ul>
+          <details>
+            <summary>Besoin d'un indice ?</summary>
+            <p>La forme générale est <code>clamp(valeur-minimale, valeur-fluide, valeur-maximale)</code>. Vérifiez aussi l'effet du zoom du navigateur.</p>
+          </details>
+          <p><strong>Important :</strong> réalisez ce défi dans une copie ou annulez vos essais ensuite. Il sert à expérimenter la notion et ne doit pas modifier le CSS final attendu de la fiche Pong.</p>
+        </section>
+
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-3">
           <h2 id="pong-demo-title-3">Application au projet fil rouge : Pong</h2>
           <p>La fiche gagne une hiérarchie visuelle et une lecture confortable grâce à clamp(), rem, ch, aux couleurs et à l'interligne.</p>
