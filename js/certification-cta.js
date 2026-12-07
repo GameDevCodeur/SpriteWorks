@@ -14,7 +14,7 @@
     .then(function (rows) {
       var e = rows && rows[0];
       if (!e) return;
-      var h = document.createElement('h2'); h.className = 'course-subtitle'; h.textContent = box.dataset.title || 'Certification gratuite';
+      var h = document.createElement('h3'); h.textContent = box.dataset.title || 'Certification gratuite';
       var p = document.createElement('p');
       p.textContent = 'Quand vous avez validé tous les chapitres, passez l’examen final : ' + e.question_count + ' questions, ' +
         e.duration_minutes + ' minutes, ' + e.pass_percent + ' % de bonnes réponses pour réussir. Vous obtenez un certificat à votre nom, vérifiable en ligne.';
