@@ -28,3 +28,25 @@
 /* Tests d’entrée et messages de validation */
 .mt-result { margin-top: 1rem; padding: 1rem; border-radius: 10px; background: var(--surface-soft, rgba(255,255,255,.04)); }
 .mt-next { margin-left: .6rem; }
+
+/* Examen final CSS en profondeur */
+.exam-part { margin: 2rem 0; padding: 1.25rem; border: 1px solid rgba(42,163,121,.45); border-radius: 10px; background: rgba(42,163,121,.045); }
+.exam-part > h2 { margin-top: 0; }
+.exam-part h3 { margin: 1.25rem 0 .5rem; }
+.exam-questions { padding-left: 1.4rem; }
+.exam-questions li { margin: 1rem 0; }
+.exam-questions label, .exam-part > label { display: block; margin-bottom: .45rem; font-weight: 700; }
+.exam-questions textarea, .exam-code, .exam-grade input { display: block; width: 100%; box-sizing: border-box; padding: .7rem .8rem; border: 1px solid rgba(255,255,255,.25); border-radius: 6px; background: rgba(0,0,0,.2); color: inherit; font: inherit; }
+.exam-code { min-height: 22rem; resize: vertical; font: .85rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; tab-size: 2; }
+.exam-questions textarea:focus-visible, .exam-code:focus-visible, .exam-grade input:focus-visible { outline: 3px solid #e0a52b; outline-offset: 2px; }
+.exam-note { padding: .75rem .9rem; border-left: 3px solid #8497ab; background: rgba(255,255,255,.04); }
+.exam-grade { display: grid; grid-template-columns: minmax(0,1fr) minmax(5rem,8rem); gap: .65rem 1rem; align-items: center; max-width: 32rem; }
+.exam-grade label { font-weight: 700; }
+.exam-rubric { width: 100%; border-collapse: collapse; }
+.exam-rubric th, .exam-rubric td { padding: .65rem; border: 1px solid rgba(255,255,255,.18); text-align: left; vertical-align: top; }
+.exam-rubric thead th { background: rgba(255,255,255,.06); }
+@media (max-width: 40rem) {
+  .exam-part { padding: .9rem; }
+  .exam-rubric { font-size: .88rem; }
+  .exam-rubric th, .exam-rubric td { padding: .45rem; }
+}
