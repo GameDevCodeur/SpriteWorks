@@ -7,6 +7,8 @@
   <title>Chapitre 2 — Les sélecteurs avancés · CSS — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
   <link rel="stylesheet" href="../live.css" />
+  <link rel="stylesheet" href="exemples-html-css.css" />
+  <script src="exemples-html-css.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -47,7 +49,17 @@
         <p>Une pseudo-classe cible un élément selon son <em>état</em> ou sa <em>position</em> : <code>:hover</code> (survol), <code>:focus</code> (élément qui reçoit le focus, quelle que soit la méthode), <code>:focus-visible</code> (focus affiché lorsque le navigateur estime qu'un indicateur est nécessaire, notamment au clavier), <code>:first-child</code>, <code>:last-child</code>, <code>:nth-child(2n)</code> (un sur deux), <code>:not(.classe)</code> (négation). Le sélecteur <code>:is(h1, h2, h3)</code> regroupe une liste, et <code>:has()</code> permet enfin de cibler un parent selon ce qu'il contient : <code>.carte:has(img)</code> cible les cartes qui contiennent une image.</p>
         <h2>4. Les pseudo-éléments</h2>
         <p>Avec deux deux-points, un pseudo-élément cible une <em>partie</em> d'un élément : <code>::first-letter</code>, <code>::first-line</code>, <code>::placeholder</code>, <code>::selection</code> et surtout <code>::before</code> / <code>::after</code>, qui insèrent du contenu décoratif via la propriété <code>content</code> (obligatoire, même vide).</p>
-        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>/* lignes alternées */
+        <div class="css-example-editor" data-example="02-selecteurs-avances-ex1">
+  <div class="cee-head"><strong>Chapitre 02 — exemple 1</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;p class="intro"&gt;Les pseudo-éléments permettent de styler une partie d'un texte.&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Premier élément&lt;/li&gt;
+  &lt;li&gt;&lt;a href="https://example.com"&gt;Site externe&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href="guide.pdf"&gt;Guide au format PDF&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;Dernier élément&lt;/li&gt;
+&lt;/ul&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">/* lignes alternées */
 li:nth-child(even) { background: #eef6f2; }
 li:first-child { font-weight: bold; }
 
@@ -71,47 +83,11 @@ li:not(:last-child) { border-bottom: 1px solid #ccc; }
   color: #2aa379;
   float: left;
   margin-right: 6px;
-}</code></pre></div>
-        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;p class="intro"&gt;Les pseudo-éléments permettent de styler une partie d'un texte.&lt;/p&gt;
-&lt;ul&gt;
-  &lt;li&gt;Premier élément&lt;/li&gt;
-  &lt;li&gt;&lt;a href="https://example.com"&gt;Site externe&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;&lt;a href="guide.pdf"&gt;Guide au format PDF&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;Dernier élément&lt;/li&gt;
-&lt;/ul&gt;</code></pre></div>
-        <div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" title="Résultat de l'exemple" style="height:150px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
-/* lignes alternées */
-li:nth-child(even) { background: #eef6f2; }
-li:first-child { font-weight: bold; }
-
-/* icône devant les liens externes */
-a[href^=&quot;https&quot;]::after {
-  content: &quot; ↗&quot;;
-  color: #2aa379;
-}
-
-/* lien PDF */
-a[href$=&quot;.pdf&quot;]::before {
-  content: &quot;📄 &quot;;
-}
-
-/* sélecteur « autres » : tout sauf le dernier */
-li:not(:last-child) { border-bottom: 1px solid #ccc; }
-
-/* première lettre */
-.intro::first-letter {
-  font-size: 2.2em;
-  color: #2aa379;
-  float: left;
-  margin-right: 6px;
-}
-&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;p class=&quot;intro&quot;&gt;Les pseudo-éléments permettent de styler une partie d&#x27;un texte.&lt;/p&gt;
-&lt;ul&gt;
-  &lt;li&gt;Premier élément&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://example.com&quot;&gt;Site externe&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;guide.pdf&quot;&gt;Guide au format PDF&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;Dernier élément&lt;/li&gt;
-&lt;/ul&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+}</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 02 — exemple 1" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
         <div class="callout"><strong>À savoir.</strong> <code>:has()</code> est disponible dans tous les navigateurs récents. Si vous visez de vieux navigateurs, vérifiez sa compatibilité sur le site « Can I use ».</div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Les lignes paires sont teintées, un symbole ↗ suit le lien externe, une icône précède le lien PDF et le paragraphe commence par une grande lettrine verte.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Écrivez un seul sélecteur qui met en rouge le texte de tous les <code>&lt;a&gt;</code> enfants directs d'une <code>&lt;nav&gt;</code>, sauf celui ayant la classe <code>actif</code>. (Indice : <code>nav &gt; a:not(.actif)</code>.)</div>
