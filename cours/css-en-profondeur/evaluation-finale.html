@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>document.documentElement.classList.add('js')</script>
-  <title>Évaluation finale — CSS en profondeur — SpriteWorks</title>
+  <title>Examen final — CSS en profondeur — SpriteWorks</title>
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="live.css">
   <script src="evaluation-gate.js" defer></script>
@@ -37,18 +37,20 @@
       <a class="back-link" href="index.html">← Sommaire du cours</a>
       <div class="section-header">
         <div>
-          <span class="section-kicker">CSS en profondeur · Évaluation finale</span>
-          <h1>Évaluer ses acquis CSS</h1>
-          <p class="section-subtitle">Une épreuve cumulative sur les dix chapitres, suivie d'une grille d'évaluation pratique de votre fiche Pong.</p>
+          <span class="section-kicker">CSS en profondeur · Examen final</span>
+          <h1>Examen final : CSS en profondeur</h1>
+          <p class="section-subtitle">Une épreuve complète : connaissances, analyse de code et réalisation CSS sur le projet fil rouge Pong.</p>
         </div>
       </div>
       <div class="callout goals">
-        <strong>Modalités de l'épreuve</strong>
+        <strong>Consignes de l'examen</strong>
         <ul class="plain">
-          <li>20 questions couvrant les dix chapitres ; ordre des questions et propositions mélangé à chaque tentative.</li>
-          <li>Seuil de réussite : 16 bonnes réponses sur 20 (80 %).</li>
-          <li>Les explications sont affichées après chaque réponse ; vous pouvez recommencer autant de fois que nécessaire.</li>
-          <li>L'épreuve est accessible après validation des dix chapitres.</li>
+          <li>Durée indicative : 90 minutes. Travail individuel, sans consulter le corrigé.</li>
+          <li>50 points au total : QCM (20 points), analyse et justification (10 points), réalisation CSS (20 points).</li>
+          <li>Réussite : au moins 40/50 au total et 16/20 au QCM.</li>
+          <li>Les réponses écrites et le code CSS sont évalués à l'aide des barèmes affichés dans les parties 2 et 3.</li>
+          <li>Le QCM affiche une correction expliquée à chaque réponse. Pour une session d'examen réelle, répondez sans aide puis faites évaluer les parties écrites et pratiques.</li>
+          <li>L'accès à l'examen est conditionné par la validation des dix chapitres du cours.</li>
         </ul>
       </div>
       <div class="evaluation-content">
@@ -219,23 +221,53 @@
           </div>
           <p class="mt-result" role="status" hidden></p>
         </div>
-        <h2>Épreuve pratique — grille d'évaluation de la fiche Pong</h2>
-        <p>Le questionnaire vérifie les connaissances. Cette seconde partie vérifie leur mise en œuvre dans le fichier HTML/CSS final. Pour chaque critère, attribuez 0, 1 ou 2 points à partir du projet réellement exécuté.</p>
-        <table>
-          <thead><tr><th>Critère</th><th>0 point</th><th>1 point</th><th>2 points</th></tr></thead>
-          <tbody>
-            <tr><th>Structure et cohérence</th><td>Structure incorrecte ou CSS sans rapport</td><td>Structure présente, quelques incohérences</td><td>Fiche structurée et règles adaptées au HTML</td></tr>
-            <tr><th>Cascade et organisation</th><td>Conflits non maîtrisés</td><td>Quelques conflits ou répétitions</td><td>Règles lisibles, variables réutilisées, cascade comprise</td></tr>
-            <tr><th>Mise en page</th><td>Carte ou contenus mal disposés</td><td>Disposition correcte mais fragile</td><td>Boîtes, positionnement, Flexbox et Grid maîtrisés</td></tr>
-            <tr><th>Responsive</th><td>Débordements bloquants</td><td>Adaptation partielle</td><td>Fiche lisible à 320 px, 768 px et sur grand écran</td></tr>
-            <tr><th>Accessibilité et qualité</th><td>Focus absent ou mouvement gênant</td><td>Vérifications incomplètes</td><td>Navigation clavier, focus visible, mouvement réduit et console vérifiés</td></tr>
-          </tbody>
-        </table>
-        <p><strong>Interprétation de la grille :</strong> 8 à 10 points : acquis solides ; 5 à 7 points : quelques corrections nécessaires ; 0 à 4 points : reprendre les critères insuffisants. Cette note pratique est à renseigner par l'apprenant ou un évaluateur après inspection du projet ; elle n'est pas calculée automatiquement par le questionnaire.</p>
-        <div class="callout check">
-          <strong>Avant de conclure</strong>
-          <p>Conservez le fichier final, testez-le dans un navigateur et soyez capable d'expliquer au moins une décision CSS pour chacun des dix chapitres. Le questionnaire seul ne remplace pas l'inspection du projet.</p>
-        </div>
+        <section class="exam-part" aria-labelledby="exam-analysis-title">
+          <h2 id="exam-analysis-title">Partie 2 — Analyse et justification (10 points)</h2>
+          <p>Répondez avec vos propres mots. Chaque réponse est notée sur 2 points : 1 point pour l'identification correcte de la notion, 1 point pour une justification précise.</p>
+          <ol class="exam-questions">
+            <li><label for="exam-answer-1">Une règle <code>.navigation-fiche a</code> est barrée dans les DevTools. Expliquez les vérifications à effectuer avant de modifier le CSS.</label><textarea id="exam-answer-1" rows="3" placeholder="Votre analyse…"></textarea></li>
+            <li><label for="exam-answer-2">Pourquoi la fiche utilise-t-elle <code>box-sizing: border-box</code> et <code>width: min(100%, 68rem)</code> ?</label><textarea id="exam-answer-2" rows="3" placeholder="Votre explication…"></textarea></li>
+            <li><label for="exam-answer-3">Expliquez le rôle de <code>position: relative</code> sur l'en-tête et de <code>position: absolute</code> sur le badge d'année.</label><textarea id="exam-answer-3" rows="3" placeholder="Votre explication…"></textarea></li>
+            <li><label for="exam-answer-4">Dans la fiche technique, pourquoi choisir Grid avec <code>repeat(auto-fit, minmax(...))</code> plutôt qu'un nombre fixe de colonnes ?</label><textarea id="exam-answer-4" rows="3" placeholder="Votre justification…"></textarea></li>
+            <li><label for="exam-answer-5">Quel est l'objectif de <code>prefers-reduced-motion</code> et quelles propriétés du projet doivent être adaptées ?</label><textarea id="exam-answer-5" rows="3" placeholder="Votre explication…"></textarea></li>
+          </ol>
+          <p class="exam-note"><strong>Barème :</strong> 0, 1 ou 2 points par question. Total : 10 points. Les réponses sont évaluées par un formateur ou à l'aide d'un corrigé séparé.</p>
+        </section>
+        <section class="exam-part" aria-labelledby="exam-practice-title">
+          <h2 id="exam-practice-title">Partie 3 — Réalisation CSS (20 points)</h2>
+          <p><strong>Mission :</strong> produire la feuille de style d'une fiche de jeu Pong à partir de la structure HTML étudiée pendant le cours. Vous devez écrire un CSS cohérent, responsive et accessible, sans recopier la feuille finale.</p>
+          <h3>Travail demandé</h3>
+          <ol>
+            <li>Définir un thème avec des propriétés personnalisées dans <code>:root</code>, puis appliquer le modèle de boîte global.</li>
+            <li>Mettre en forme la fiche principale, son en-tête, le titre et le badge d'année en maîtrisant le modèle de boîte et le positionnement.</li>
+            <li>Construire la navigation avec Flexbox et la fiche technique avec Grid.</li>
+            <li>Prévoir une adaptation mobile à une largeur pertinente et vérifier l'absence de débordement.</li>
+            <li>Ajouter des états de survol et de focus visibles, puis respecter la préférence de réduction des mouvements.</li>
+          </ol>
+          <label for="exam-css-answer">Votre feuille de style CSS</label>
+          <textarea id="exam-css-answer" class="exam-code" rows="18" spellcheck="false" placeholder="/* Écrivez ici votre CSS : :root, modèle de boîte, fiche, navigation, Grid, responsive, focus et réduction des mouvements… */"></textarea>
+          <p class="exam-note">Le champ sert à préparer votre réponse dans le navigateur. Copiez votre code dans un fichier <code>style.css</code> et joignez-le au rendu si l'examen est organisé par un formateur. Le code saisi ici n'est pas envoyé ni noté automatiquement.</p>
+          <h3>Barème pratique</h3>
+          <table class="exam-rubric">
+            <thead><tr><th>Compétence</th><th>Points</th><th>Attendus</th></tr></thead>
+            <tbody>
+              <tr><th>Thème, cascade et modèle de boîte</th><td>4</td><td>Variables réutilisées, sélecteurs cohérents, box-sizing global</td></tr>
+              <tr><th>Carte, espacements et positionnement</th><td>4</td><td>Largeur maîtrisée, marges/paddings, badge positionné sans masquer le contenu</td></tr>
+              <tr><th>Flexbox et Grid</th><td>4</td><td>Navigation flexible, cartes en grille adaptative, espacements réguliers</td></tr>
+              <tr><th>Responsive et robustesse</th><td>4</td><td>Adaptation mobile, contenu lisible, aucun débordement horizontal</td></tr>
+              <tr><th>Accessibilité et finition</th><td>4</td><td>Focus visible, contrastes suffisants, mouvement réduit, code lisible</td></tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="exam-part" aria-labelledby="exam-result-title">
+          <h2 id="exam-result-title">Bilan de l'examen</h2>
+          <p>Renseignez les notes des parties écrites et pratiques après correction. Le résultat du QCM est calculé automatiquement ; les deux autres parties nécessitent une vérification du travail rendu.</p>
+          <div class="exam-grade">
+            <label for="exam-analysis-grade">Partie 2 — Analyse /10</label><input id="exam-analysis-grade" type="number" min="0" max="10" step="1" inputmode="numeric">
+            <label for="exam-practice-grade">Partie 3 — Pratique /20</label><input id="exam-practice-grade" type="number" min="0" max="20" step="1" inputmode="numeric">
+          </div>
+          <p class="exam-note">Le calcul final n'est pas automatisé afin de ne pas présenter une auto-déclaration comme une correction officielle. Le formateur additionne les trois parties : QCM /20 + analyse /10 + pratique /20.</p>
+        </section>
       </div>
       <p><a class="btn btn-outline" href="index.html">← Retour au sommaire du cours</a></p>
     </div>
