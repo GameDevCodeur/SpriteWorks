@@ -52,15 +52,27 @@
   <div class="cee-head"><strong>Exemple — cascade et spécificité</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
   <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;p&gt;Paragraphe seul : bleu&lt;/p&gt;
-&lt;p class="intro"&gt;Classe .intro : orange (p.intro est plus précis)&lt;/p&gt;
-&lt;p class="intro" id="special"&gt;Avec un id : rouge&lt;/p&gt;
-&lt;p class="autre"&gt;Même spécificité : la dernière règle gagne, donc sarcelle&lt;/p&gt;</textarea>
-  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">p { color: blue; }
-.intro { color: green; }
-p.intro { color: orange; }
-#special { color: red; }
-.autre { color: purple; }
-.autre { color: teal; }</textarea>
+  &lt;p class="intro"&gt;Classe .intro : orange (p.intro est plus précis)&lt;/p&gt;
+    &lt;p class="intro" id="special"&gt;Avec un id : rouge&lt;/p&gt;
+      &lt;p class="autre"&gt;Même spécificité : la dernière règle gagne, donc sarcelle&lt;/p&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">p {
+  color: blue;
+}
+.intro {
+  color: green;
+}
+p.intro {
+  color: orange;
+}
+#special {
+  color: red;
+}
+.autre {
+  color: purple;
+}
+.autre {
+  color: teal;
+}</textarea>
   <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Exemple — cascade et spécificité" class="cee-preview"></iframe>
   <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
   <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
@@ -72,8 +84,8 @@ p.intro { color: orange; }
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
   <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;div class="carte"&gt;
   &lt;p&gt;Le texte hérite de la couleur verte, mais pas de la bordure.&lt;/p&gt;
-  &lt;a href="#"&gt;Ce lien reprend la couleur du parent&lt;/a&gt;
-&lt;/div&gt;</textarea>
+    &lt;a href="#"&gt;Ce lien reprend la couleur du parent&lt;/a&gt;
+  &lt;/div&gt;</textarea>
   <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.carte {
   color: #1d6e52;
   border: 2px solid #1d6e52;
