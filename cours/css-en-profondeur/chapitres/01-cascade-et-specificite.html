@@ -114,6 +114,20 @@ p.intro {
   </ul>
   <p><strong>À retenir :</strong> les variables forment la palette et les mesures du projet ; <code>border-box</code> donne une base de dimensionnement prévisible.</p>
 </section>
+        <section class="practice-challenge" aria-labelledby="practice-challenge-1">
+          <h2 id="practice-challenge-1">Défi pratique complémentaire</h2>
+          <h3>Défi 1 — Créer une seconde palette sans casser le thème</h3>
+          <p>Entraînez-vous à modifier une valeur centralisée et à vérifier l'effet de la cascade.</p>
+          <ol><li>Dans une copie de votre feuille CSS, changez uniquement la valeur de <code>--couleur-accent</code> dans <code>:root</code> pour choisir une autre couleur.</li><li>Ajoutez une règle ciblant <code>.navigation-fiche a</code> qui donne une couleur de texte différente, puis observez quelle règle s'applique.</li><li>Remettez ensuite la palette d'origine pour conserver le résultat du projet Pong.</li></ol>
+          <h4>Critères de réussite</h4>
+          <ul><li>La nouvelle couleur d'accent se répercute sur plusieurs éléments qui utilisent la variable.</li><li>Vous pouvez expliquer pourquoi la règle la plus spécifique ou la plus tardive l'emporte.</li><li>Le sélecteur universel conserve <code>box-sizing: border-box</code> sur les éléments et pseudo-éléments.</li></ul>
+          <details>
+            <summary>Besoin d'un indice ?</summary>
+            <p>Inspectez une navigation dans les DevTools : comparez les déclarations actives et celles qui sont barrées dans l'onglet Styles.</p>
+          </details>
+          <p><strong>Important :</strong> réalisez ce défi dans une copie ou annulez vos essais ensuite. Il sert à expérimenter la notion et ne doit pas modifier le CSS final attendu de la fiche Pong.</p>
+        </section>
+
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-1">
           <h2 id="pong-demo-title-1">Application au projet fil rouge : Pong</h2>
           <p>La première étape prépare le thème commun de Pong et montre comment la cascade et l'héritage rendent ces valeurs disponibles dans toute la fiche.</p>
