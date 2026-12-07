@@ -7,6 +7,8 @@
   <title>Chapitre 10 — Projet final : la fiche Pong · CSS — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
   <link rel="stylesheet" href="../live.css" />
+  <link rel="stylesheet" href="exemples-html-css.css" />
+  <script src="exemples-html-css.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -82,7 +84,33 @@
 
         <h2>3. Organiser la feuille de style</h2>
         <p>Une feuille CSS devient plus facile à relire lorsque ses règles sont regroupées dans un ordre prévisible. Vous pouvez adopter cette organisation dans <code>style.css</code> sans changer le HTML :</p>
-        <div class="code-block"><div class="code-head"><span>style.css — organisation possible</span><span class="code-tag">CSS</span></div><pre><code>/* 1. Variables et thème */
+        <div class="css-example-editor" data-example="chap10-css-1">
+  <div class="cee-head"><strong>Chapitre 10 — style.css — organisation possible</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;main class="fiche-jeu"&gt;
+  &lt;header class="entete-fiche"&gt;
+    &lt;h1&gt;Pong — le jeu qui a marqué 1972&lt;/h1&gt;
+    &lt;p&gt;Un jeu d'arcade emblématique.&lt;/p&gt;
+  &lt;/header&gt;
+  &lt;nav class="navigation-fiche" aria-label="Navigation de la fiche"&gt;
+    &lt;a href="#histoire"&gt;Histoire&lt;/a&gt;
+    &lt;a href="#fiche-technique"&gt;Fiche technique&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;section id="histoire"&gt;
+    &lt;h2&gt;Histoire&lt;/h2&gt;
+    &lt;p&gt;Pong est un jeu de tennis de table électronique sorti en 1972.&lt;/p&gt;
+    &lt;p&gt;&lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;&lt;/p&gt;
+  &lt;/section&gt;
+  &lt;section class="zone-fiche-technique" id="fiche-technique"&gt;
+    &lt;h2&gt;Fiche technique&lt;/h2&gt;
+    &lt;div class="fiche-technique"&gt;
+      &lt;article&gt;&lt;h3&gt;Éditeur&lt;/h3&gt;&lt;p&gt;Atari&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;&lt;h3&gt;Année&lt;/h3&gt;&lt;p&gt;1972&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;&lt;h3&gt;Genre&lt;/h3&gt;&lt;p&gt;Sport / Arcade&lt;/p&gt;&lt;/article&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/main&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">/* 1. Variables et thème */
 :root {
   --couleur-texte: #202a35;
   --couleur-fond: #f4f7f6;
@@ -132,7 +160,11 @@ a:focus-visible {
   .fiche-jeu {
     margin-block: 1rem;
   }
-}</code></pre></div>
+}</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 10 — style.css — organisation possible" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
         <p>Ce code est un exemple d'organisation, pas un remplacement automatique de votre feuille. Conservez les sélecteurs et les règles qui correspondent réellement à votre HTML. Si votre conteneur principal ne porte pas la classe <code>fiche-jeu</code>, adaptez le sélecteur à la classe ou à l'identifiant déjà présent dans votre fichier.</p>
 
         <h2>4. Vérifier le résultat dans le navigateur</h2>
@@ -164,7 +196,33 @@ a:focus-visible {
 
         <h3>Les couches de cascade avec <code>@layer</code></h3>
         <p>Les couches permettent de déclarer l'ordre de priorité entre des familles de règles. Voici un exemple simple pour séparer les styles de base et ceux de la fiche :</p>
-        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>@layer base, fiche;
+        <div class="css-example-editor" data-example="chap10-css-2">
+  <div class="cee-head"><strong>Chapitre 10 — style.css</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;main class="fiche-jeu"&gt;
+  &lt;header class="entete-fiche"&gt;
+    &lt;h1&gt;Pong — le jeu qui a marqué 1972&lt;/h1&gt;
+    &lt;p&gt;Un jeu d'arcade emblématique.&lt;/p&gt;
+  &lt;/header&gt;
+  &lt;nav class="navigation-fiche" aria-label="Navigation de la fiche"&gt;
+    &lt;a href="#histoire"&gt;Histoire&lt;/a&gt;
+    &lt;a href="#fiche-technique"&gt;Fiche technique&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;section id="histoire"&gt;
+    &lt;h2&gt;Histoire&lt;/h2&gt;
+    &lt;p&gt;Pong est un jeu de tennis de table électronique sorti en 1972.&lt;/p&gt;
+    &lt;p&gt;&lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;&lt;/p&gt;
+  &lt;/section&gt;
+  &lt;section class="zone-fiche-technique" id="fiche-technique"&gt;
+    &lt;h2&gt;Fiche technique&lt;/h2&gt;
+    &lt;div class="fiche-technique"&gt;
+      &lt;article&gt;&lt;h3&gt;Éditeur&lt;/h3&gt;&lt;p&gt;Atari&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;&lt;h3&gt;Année&lt;/h3&gt;&lt;p&gt;1972&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;&lt;h3&gt;Genre&lt;/h3&gt;&lt;p&gt;Sport / Arcade&lt;/p&gt;&lt;/article&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/main&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">@layer base, fiche;
 
 @layer base {
   *,
@@ -189,21 +247,81 @@ a:focus-visible {
     display: grid;
     gap: 1rem;
   }
-}</code></pre></div>
+}</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 10 — style.css" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
         <p>Dans cet exemple, les règles de la couche <code>fiche</code> sont prioritaires sur celles de <code>base</code> pour les déclarations normales. Les règles non placées dans une couche nommée ont toutefois priorité sur les déclarations normales des couches nommées : évitez de mélanger les deux organisations sans raison.</p>
 
         <h3>Les propriétés logiques</h3>
         <p>Les propriétés logiques décrivent les directions du flux plutôt que de parler systématiquement de gauche et de droite. Elles facilitent notamment l'adaptation à d'autres langues :</p>
-        <div class="code-block"><div class="code-head"><span>Espacements de la fiche</span><span class="code-tag">CSS</span></div><pre><code>.fiche-jeu {
+        <div class="css-example-editor" data-example="chap10-css-3">
+  <div class="cee-head"><strong>Chapitre 10 — Espacements de la fiche</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;main class="fiche-jeu"&gt;
+  &lt;header class="entete-fiche"&gt;
+    &lt;h1&gt;Pong — le jeu qui a marqué 1972&lt;/h1&gt;
+    &lt;p&gt;Un jeu d'arcade emblématique.&lt;/p&gt;
+  &lt;/header&gt;
+  &lt;nav class="navigation-fiche" aria-label="Navigation de la fiche"&gt;
+    &lt;a href="#histoire"&gt;Histoire&lt;/a&gt;
+    &lt;a href="#fiche-technique"&gt;Fiche technique&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;section id="histoire"&gt;
+    &lt;h2&gt;Histoire&lt;/h2&gt;
+    &lt;p&gt;Pong est un jeu de tennis de table électronique sorti en 1972.&lt;/p&gt;
+    &lt;p&gt;&lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;&lt;/p&gt;
+  &lt;/section&gt;
+  &lt;section class="zone-fiche-technique" id="fiche-technique"&gt;
+    &lt;h2&gt;Fiche technique&lt;/h2&gt;
+    &lt;div class="fiche-technique"&gt;
+      &lt;article&gt;&lt;h3&gt;Éditeur&lt;/h3&gt;&lt;p&gt;Atari&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;&lt;h3&gt;Année&lt;/h3&gt;&lt;p&gt;1972&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;&lt;h3&gt;Genre&lt;/h3&gt;&lt;p&gt;Sport / Arcade&lt;/p&gt;&lt;/article&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/main&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.fiche-jeu {
   padding-block: 2rem;
   padding-inline: 1.5rem;
   margin-inline: auto;
   border-inline-start: 4px solid var(--couleur-accent);
-}</code></pre></div>
+}</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 10 — Espacements de la fiche" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
 
         <h3>Les container queries</h3>
         <p>Une media query observe la fenêtre du navigateur. Une container query observe la largeur d'un conteneur. C'est utile si une fiche technique est affichée dans des zones de largeur différente :</p>
-        <div class="code-block"><div class="code-head"><span>Informations de Pong adaptables à leur conteneur</span><span class="code-tag">CSS</span></div><pre><code>.zone-fiche-technique {
+        <div class="css-example-editor" data-example="chap10-css-4">
+  <div class="cee-head"><strong>Chapitre 10 — Informations de Pong adaptables à leur conteneur</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;main class="fiche-jeu"&gt;
+  &lt;header class="entete-fiche"&gt;
+    &lt;h1&gt;Pong — le jeu qui a marqué 1972&lt;/h1&gt;
+    &lt;p&gt;Un jeu d'arcade emblématique.&lt;/p&gt;
+  &lt;/header&gt;
+  &lt;nav class="navigation-fiche" aria-label="Navigation de la fiche"&gt;
+    &lt;a href="#histoire"&gt;Histoire&lt;/a&gt;
+    &lt;a href="#fiche-technique"&gt;Fiche technique&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;section id="histoire"&gt;
+    &lt;h2&gt;Histoire&lt;/h2&gt;
+    &lt;p&gt;Pong est un jeu de tennis de table électronique sorti en 1972.&lt;/p&gt;
+    &lt;p&gt;&lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;&lt;/p&gt;
+  &lt;/section&gt;
+  &lt;section class="zone-fiche-technique" id="fiche-technique"&gt;
+    &lt;h2&gt;Fiche technique&lt;/h2&gt;
+    &lt;div class="fiche-technique"&gt;
+      &lt;article&gt;&lt;h3&gt;Éditeur&lt;/h3&gt;&lt;p&gt;Atari&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;&lt;h3&gt;Année&lt;/h3&gt;&lt;p&gt;1972&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;&lt;h3&gt;Genre&lt;/h3&gt;&lt;p&gt;Sport / Arcade&lt;/p&gt;&lt;/article&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/main&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.zone-fiche-technique {
   container-type: inline-size;
 }
 
@@ -217,12 +335,42 @@ a:focus-visible {
   .fiche-technique {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}</code></pre></div>
+}</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 10 — Informations de Pong adaptables à leur conteneur" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
         <p>Pour utiliser cet exemple, placez la grille dans un élément qui possède la classe <code>zone-fiche-technique</code>. Une container query ne peut observer que le conteneur défini à cet effet ou un conteneur ancêtre approprié.</p>
 
         <h3>Imbrication native et <code>:has()</code></h3>
         <p>L'imbrication native regroupe les états d'un même composant. Le symbole <code>&amp;</code> représente le sélecteur parent :</p>
-        <div class="code-block"><div class="code-head"><span>Navigation de la fiche</span><span class="code-tag">CSS</span></div><pre><code>.navigation-fiche {
+        <div class="css-example-editor" data-example="chap10-css-5">
+  <div class="cee-head"><strong>Chapitre 10 — Navigation de la fiche</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;main class="fiche-jeu"&gt;
+  &lt;header class="entete-fiche"&gt;
+    &lt;h1&gt;Pong — le jeu qui a marqué 1972&lt;/h1&gt;
+    &lt;p&gt;Un jeu d'arcade emblématique.&lt;/p&gt;
+  &lt;/header&gt;
+  &lt;nav class="navigation-fiche" aria-label="Navigation de la fiche"&gt;
+    &lt;a href="#histoire"&gt;Histoire&lt;/a&gt;
+    &lt;a href="#fiche-technique"&gt;Fiche technique&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;section id="histoire"&gt;
+    &lt;h2&gt;Histoire&lt;/h2&gt;
+    &lt;p&gt;Pong est un jeu de tennis de table électronique sorti en 1972.&lt;/p&gt;
+    &lt;p&gt;&lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;&lt;/p&gt;
+  &lt;/section&gt;
+  &lt;section class="zone-fiche-technique" id="fiche-technique"&gt;
+    &lt;h2&gt;Fiche technique&lt;/h2&gt;
+    &lt;div class="fiche-technique"&gt;
+      &lt;article&gt;&lt;h3&gt;Éditeur&lt;/h3&gt;&lt;p&gt;Atari&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;&lt;h3&gt;Année&lt;/h3&gt;&lt;p&gt;1972&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;&lt;h3&gt;Genre&lt;/h3&gt;&lt;p&gt;Sport / Arcade&lt;/p&gt;&lt;/article&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/main&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.navigation-fiche {
   a {
     color: var(--couleur-accent);
     text-decoration-thickness: 0.08em;
@@ -236,12 +384,46 @@ a:focus-visible {
       outline-offset: 3px;
     }
   }
-}</code></pre></div>
+}</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 10 — Navigation de la fiche" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
         <p>La pseudo-classe <code>:has()</code> permet de sélectionner un élément en fonction de son contenu. Par exemple, vous pouvez mettre en évidence une section de la fiche lorsqu'elle contient un lien :</p>
-        <div class="code-block"><div class="code-head"><span>Section contenant un lien</span><span class="code-tag">CSS</span></div><pre><code>.fiche-jeu section:has(a) {
+        <div class="css-example-editor" data-example="chap10-css-6">
+  <div class="cee-head"><strong>Chapitre 10 — Section contenant un lien</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;main class="fiche-jeu"&gt;
+  &lt;header class="entete-fiche"&gt;
+    &lt;h1&gt;Pong — le jeu qui a marqué 1972&lt;/h1&gt;
+    &lt;p&gt;Un jeu d'arcade emblématique.&lt;/p&gt;
+  &lt;/header&gt;
+  &lt;nav class="navigation-fiche" aria-label="Navigation de la fiche"&gt;
+    &lt;a href="#histoire"&gt;Histoire&lt;/a&gt;
+    &lt;a href="#fiche-technique"&gt;Fiche technique&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;section id="histoire"&gt;
+    &lt;h2&gt;Histoire&lt;/h2&gt;
+    &lt;p&gt;Pong est un jeu de tennis de table électronique sorti en 1972.&lt;/p&gt;
+    &lt;p&gt;&lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;&lt;/p&gt;
+  &lt;/section&gt;
+  &lt;section class="zone-fiche-technique" id="fiche-technique"&gt;
+    &lt;h2&gt;Fiche technique&lt;/h2&gt;
+    &lt;div class="fiche-technique"&gt;
+      &lt;article&gt;&lt;h3&gt;Éditeur&lt;/h3&gt;&lt;p&gt;Atari&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;&lt;h3&gt;Année&lt;/h3&gt;&lt;p&gt;1972&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;&lt;h3&gt;Genre&lt;/h3&gt;&lt;p&gt;Sport / Arcade&lt;/p&gt;&lt;/article&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/main&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.fiche-jeu section:has(a) {
   border-inline-start: 3px solid var(--couleur-accent);
   padding-inline-start: 1rem;
-}</code></pre></div>
+}</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 10 — Section contenant un lien" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
         <p>Ces syntaxes modernes sont facultatives. Vérifiez leur compatibilité avec les navigateurs que vous souhaitez prendre en charge et gardez une version simple lorsque l'effet n'est pas indispensable.</p>
 
         <div class="callout check"><strong>À retenir.</strong> Le projet final reste la fiche Pong. Les couches, propriétés logiques, container queries, imbrications et <code>:has()</code> sont des outils supplémentaires : adoptez-les seulement lorsqu'ils rendent votre feuille plus claire ou votre interface plus robuste.</div>
