@@ -126,6 +126,20 @@
   </ul>
   <p><strong>À retenir :</strong> <code>width</code> limite la taille, <code>margin</code> place la boîte, <code>padding</code> crée l'espace intérieur et <code>border</code> dessine son contour.</p>
 </section>
+        <section class="callout practice-challenge" aria-labelledby="practice-challenge-4">
+          <h2 id="practice-challenge-4">Défi pratique complémentaire</h2>
+          <h3>Défi 4 — Diagnostiquer le modèle de boîte</h3>
+          <p>Utilisez les outils du navigateur pour comprendre la taille réelle de la carte.</p>
+          <ol><li>Sélectionnez <code>.fiche-jeu</code> dans l'inspecteur et relevez sa largeur, son padding et sa bordure.</li><li>Dans une copie, augmentez temporairement le padding puis comparez la taille avec et sans <code>box-sizing: border-box</code>.</li><li>Réduisez la largeur maximale et vérifiez que la carte reste centrée.</li></ol>
+          <h4>Critères de réussite</h4>
+          <ul><li>Vous savez distinguer contenu, padding, bordure et marge.</li><li>La carte ne dépasse pas la largeur disponible.</li><li>Vous pouvez expliquer le rôle de <code>width: min(100%, 68rem)</code> et de <code>margin-inline: auto</code>.</li></ul>
+          <details>
+            <summary>Besoin d'un indice ?</summary>
+            <p>Le diagramme Box Model des DevTools montre les quatre zones. Activez/désactivez temporairement une déclaration pour observer la différence.</p>
+          </details>
+          <p><strong>Important :</strong> réalisez ce défi dans une copie ou annulez vos essais ensuite. Il sert à expérimenter la notion et ne doit pas modifier le CSS final attendu de la fiche Pong.</p>
+        </section>
+
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-4">
           <h2 id="pong-demo-title-4">Application au projet fil rouge : Pong</h2>
           <p>La carte Pong prend une largeur maîtrisée, des espacements cohérents et une boîte prévisible avec box-sizing, padding, marges et bordures.</p>

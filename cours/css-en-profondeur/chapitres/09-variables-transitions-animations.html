@@ -156,6 +156,20 @@
   </ul>
   <p><strong>À retenir :</strong> ne supprimez pas les interactions utiles ; réduisez les mouvements non essentiels pour respecter la préférence de l'utilisateur. Les exercices <code>@keyframes</code> sont des compléments et ne sont pas ajoutés à la feuille finale Pong.</p>
 </section>
+        <section class="callout practice-challenge" aria-labelledby="practice-challenge-9">
+          <h2 id="practice-challenge-9">Défi pratique complémentaire</h2>
+          <h3>Défi 9 — Construire une animation accessible dans un bac à sable</h3>
+          <p>Cette expérimentation sert à distinguer transition et animation. Elle ne doit pas être ajoutée au CSS final de Pong.</p>
+          <ol><li>Dans une page de test séparée, créez un petit élément décoratif et animez-le avec une règle <code>@keyframes</code>.</li><li>Ajoutez une media query <code>@media (prefers-reduced-motion: reduce)</code> qui supprime ou réduit cette animation.</li><li>Activez la préférence de réduction des animations dans le système ou les outils de développement et vérifiez le comportement.</li></ol>
+          <h4>Critères de réussite</h4>
+          <ul><li>L'animation fonctionne lorsque les mouvements sont autorisés.</li><li>La préférence de réduction des mouvements est respectée.</li><li>L'information ou l'interaction ne dépend pas de l'animation.</li></ul>
+          <details>
+            <summary>Besoin d'un indice ?</summary>
+            <p>Utilisez une animation discrète et non essentielle. La règle du chapitre 9 dans la fiche Pong reste dédiée à la réduction des mouvements ; cet essai demeure dans une page séparée.</p>
+          </details>
+          <p><strong>Important :</strong> réalisez ce défi dans une copie ou annulez vos essais ensuite. Il sert à expérimenter la notion et ne doit pas modifier le CSS final attendu de la fiche Pong.</p>
+        </section>
+
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-9">
           <h2 id="pong-demo-title-9">Application au projet fil rouge : Pong</h2>
           <p>Les couleurs réutilisables, les transitions au survol et la prise en compte de <code>prefers-reduced-motion</code> complètent la feuille de style finale.</p>
