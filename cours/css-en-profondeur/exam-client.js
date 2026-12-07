@@ -167,15 +167,12 @@
     saveButton.disabled = true;
     message($('exam-save-status'), 'Enregistrement et remise en cours…');
     return getDb().then(function (db) {
-      return rpc(db, 'sw_save_css_exam_draft', { p_attempt: attempt.id, p_draft: payload })
-        .then(function () {
-          return rpc(db, 'sw_submit_css_exam', {
-            p_attempt: attempt.id,
-            p_answers: payload.answers,
-            p_analysis_answers: payload.analysis_answers,
-            p_css_submission: payload.css_submission
-          });
-        });
+      return rpc(db, 'sw_submit_css_exam', {
+        p_attempt: attempt.id,
+        p_answers: payload.answers,
+        p_analysis_answers: payload.analysis_answers,
+        p_css_submission: payload.css_submission
+      });
     }).then(function (r) {
       attempt.submitted = true;
       clearInterval(timer);
@@ -185,10 +182,15 @@
       qcm.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
       submitButton.hidden = true;
       saveButton.hidden = true;
-      message($('exam-save-status'), 'Copie remise. QCM : ' + r.qcm_correct + '/20. ' +
-        (r.qcm_passed ? 'Seuil QCM atteint.' : 'Seuil QCM non atteint (16/20 requis).') +
-        ' Les parties 2 et 3 attendent la correction du formateur.');
-      $('exam-result').textContent = 'QCM : ' + r.qcm_correct + '/20. Total final en attente de correction des réponses écrites et du CSS.';
+      if (r.status === 'expired') {
+        message($('exam-save-status'), 'Le délai est dépassé : la tentative a été enregistrée comme expirée.', true);
+        $('exam-result').textContent = 'Tentative expirée. Aucun point ne peut être attribué.';
+      } else {
+        message($('exam-save-status'), 'Copie remise. QCM : ' + r.qcm_correct + '/20. ' +
+          (r.qcm_passed ? 'Seuil QCM atteint.' : 'Seuil QCM non atteint (16/20 requis).') +
+          ' Les parties 2 et 3 attendent la correction du formateur.');
+        $('exam-result').textContent = 'QCM : ' + r.qcm_correct + '/20. Total final en attente de correction des réponses écrites et du CSS.';
+      }
       resultPart.hidden = false;
     }).catch(function (err) {
       submitButton.disabled = false;
