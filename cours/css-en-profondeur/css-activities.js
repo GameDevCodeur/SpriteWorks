@@ -99,10 +99,6 @@ htmlStarter=`<!DOCTYPE html>
         <p class="accroche">
           Le jeu qui a popularisé le tennis de table électronique.
         </p>
-        <img
-          alt="Illustration minimaliste du jeu Pong"
-          src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 320 180%27%3E%3Crect width=%27320%27 height=%27180%27 fill=%27%23101714%27/%3E%3Cpath d=%27M160 0v180%27 stroke=%27white%27 stroke-dasharray=%278 8%27/%3E%3Crect x=%2730%27 y=%2760%27 width=%278%27 height=%2760%27 fill=%27white%27/%3E%3Crect x=%27282%27 y=%2760%27 width=%278%27 height=%2760%27 fill=%27white%27/%3E%3Ccircle cx=%27160%27 cy=%2790%27 r=%276%27 fill=%27white%27/%3E%3C/svg%3E"
-        >
       </header>
 
       <nav class="navigation-fiche" aria-label="Navigation de la fiche">
