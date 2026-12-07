@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="../../../css/style.css" />
   <link rel="stylesheet" href="../live.css" />
   
+  <link rel="stylesheet" href="exemples-html-css.css" />
+  <script src="exemples-html-css.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -42,29 +44,10 @@
         <p><strong>Flexbox</strong> (boîte flexible) organise des éléments le long d'<strong>un seul axe</strong> : horizontal ou vertical. Il excelle pour les barres de navigation, les rangées de cartes, les centrages et la répartition de l'espace. On l'active sur le <em>conteneur</em> ; ses enfants directs deviennent des « éléments flex ».</p>
         <h2>1. Le conteneur</h2>
         <ul class="plain"><li><code>display: flex</code> : active Flexbox.</li><li><code>flex-direction</code> : <code>row</code> (par défaut, ligne), <code>column</code> (colonne), et leurs versions inversées.</li><li><code>justify-content</code> : répartition sur l'<strong>axe principal</strong> : <code>flex-start</code>, <code>center</code>, <code>flex-end</code>, <code>space-between</code>, <code>space-around</code>, <code>space-evenly</code>.</li><li><code>align-items</code> : alignement sur l'<strong>axe secondaire</strong> : <code>stretch</code> (par défaut), <code>flex-start</code>, <code>center</code>, <code>flex-end</code>, <code>baseline</code>.</li><li><code>flex-wrap: wrap</code> : autorise le retour à la ligne quand la place manque.</li><li><code>gap</code> : espace régulier entre les éléments (fini les marges bricolées).</li></ul>
-        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>.barre {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  background: #1d201f;
-  color: #fff;
-  border-radius: 8px;
-}
-.barre a { color: #fff; text-decoration: none; }
-.liens { display: flex; gap: 1rem; }
-
-.centre {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 120px;
-  margin-top: 1rem;
-  background: #eef6f2;
-  border: 2px dashed #2aa379;
-}</code></pre></div>
-        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;div class="barre"&gt;
+        <div class="css-example-editor" data-example="06-flexbox-ex1">
+  <div class="cee-head"><strong>Chapitre 06 — exemple 1</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;div class="barre"&gt;
   &lt;strong&gt;Logo&lt;/strong&gt;
   &lt;div class="liens"&gt;
     &lt;a href="#"&gt;Accueil&lt;/a&gt;
@@ -73,9 +56,8 @@
   &lt;/div&gt;
 &lt;/div&gt;
 
-&lt;div class="centre"&gt;Centré horizontalement et verticalement&lt;/div&gt;</code></pre></div>
-        <div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" title="Résultat de l'exemple" style="height:210px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
-.barre {
+&lt;div class="centre"&gt;Centré horizontalement et verticalement&lt;/div&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.barre {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -96,42 +78,24 @@
   margin-top: 1rem;
   background: #eef6f2;
   border: 2px dashed #2aa379;
-}
-&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;barre&quot;&gt;
-  &lt;strong&gt;Logo&lt;/strong&gt;
-  &lt;div class=&quot;liens&quot;&gt;
-    &lt;a href=&quot;#&quot;&gt;Accueil&lt;/a&gt;
-    &lt;a href=&quot;#&quot;&gt;Cours&lt;/a&gt;
-    &lt;a href=&quot;#&quot;&gt;Contact&lt;/a&gt;
-  &lt;/div&gt;
-&lt;/div&gt;
-
-&lt;div class=&quot;centre&quot;&gt;Centré horizontalement et verticalement&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+}</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 06 — exemple 1" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
         <div class="callout"><strong>À savoir.</strong> Le centrage parfait, qui fut longtemps un casse-tête, tient désormais en trois lignes : <code>display: flex; justify-content: center; align-items: center;</code>.</div>
         <h2>2. Les éléments flex</h2>
         <p>Chaque enfant peut régler la façon dont il partage l'espace avec le raccourci <code>flex: grow shrink basis</code> :</p>
         <ul class="plain"><li><code>flex-grow</code> : part de l'espace libre qu'il absorbe (0 = ne grandit pas).</li><li><code>flex-shrink</code> : capacité à rétrécir quand l'espace manque.</li><li><code>flex-basis</code> : taille de départ avant répartition.</li><li><code>flex: 1</code> : valeur très courante : « partage l'espace à parts égales ». <code>flex: 0 0 200px</code> : taille fixe de 200 px.</li><li><code>align-self</code> : aligne <em>un</em> élément différemment des autres ; <code>order</code> : change l'ordre d'affichage.</li></ul>
-        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>.rangee {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-.rangee div {
-  padding: 1rem;
-  background: #eef6f2;
-  border: 1px solid #2aa379;
-  border-radius: 8px;
-}
-.fixe { flex: 0 0 120px; }
-.souple { flex: 1; }
-.double { flex: 2; }</code></pre></div>
-        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;div class="rangee"&gt;
+        <div class="css-example-editor" data-example="06-flexbox-ex2">
+  <div class="cee-head"><strong>Chapitre 06 — exemple 2</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;div class="rangee"&gt;
   &lt;div class="fixe"&gt;Fixe 120px&lt;/div&gt;
   &lt;div class="souple"&gt;flex: 1&lt;/div&gt;
   &lt;div class="double"&gt;flex: 2 (deux fois plus de place)&lt;/div&gt;
-&lt;/div&gt;</code></pre></div>
-        <div class="demo"><div class="demo-head">Résultat dans le navigateur · <span style="text-transform:none;letter-spacing:0">glissez le coin inférieur droit pour redimensionner</span></div><iframe sandbox="" title="Résultat de l'exemple" style="height:74px;resize:horizontal;overflow:auto;max-width:100%;min-width:260px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
-.rangee {
+&lt;/div&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.rangee {
   display: flex;
   gap: 0.75rem;
   flex-wrap: wrap;
@@ -144,12 +108,11 @@
 }
 .fixe { flex: 0 0 120px; }
 .souple { flex: 1; }
-.double { flex: 2; }
-&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;rangee&quot;&gt;
-  &lt;div class=&quot;fixe&quot;&gt;Fixe 120px&lt;/div&gt;
-  &lt;div class=&quot;souple&quot;&gt;flex: 1&lt;/div&gt;
-  &lt;div class=&quot;double&quot;&gt;flex: 2 (deux fois plus de place)&lt;/div&gt;
-&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+.double { flex: 2; }</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 06 — exemple 2" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> La barre répartit le logo à gauche et les liens à droite. Le dernier exemple partage l'espace : la boîte « flex: 2 » est deux fois plus large que « flex: 1 ». Étirez ou réduisez la fenêtre pour voir les éléments s'adapter.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Réalisez une rangée de trois cartes égales avec <code>flex: 1</code> et <code>gap: 1rem</code>. Ajoutez <code>flex-wrap: wrap</code> et <code>flex-basis: 200px</code> : les cartes passent à la ligne sur petit écran.</div>
         <div class="callout"><strong>Pièges fréquents — Flexbox</strong><ul class="plain"><li><strong>Confondre les axes :</strong> <code>justify-content</code> agit sur l'axe principal, qui dépend de <code>flex-direction</code> ; <code>align-items</code> agit sur l'axe transversal.</li><li><strong>Oublier le retour à la ligne :</strong> ajoutez <code>flex-wrap: wrap</code> lorsque les liens de navigation doivent passer sur plusieurs lignes.</li><li><strong>Voir un élément refuser de rétrécir :</strong> essayez <code>min-width: 0</code> sur l'élément flex concerné et vérifiez les contenus trop longs.</li></ul></div>

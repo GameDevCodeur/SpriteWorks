@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="../../../css/style.css" />
   <link rel="stylesheet" href="../live.css" />
   
+  <link rel="stylesheet" href="exemples-html-css.css" />
+  <script src="exemples-html-css.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -43,30 +45,15 @@
         <h2>1. Les cinq valeurs de position</h2>
         <ul class="plain"><li><strong>static</strong> : la valeur par défaut. Les décalages n'ont aucun effet.</li><li><strong>relative</strong> : l'élément reste dans le flux, mais peut être décalé par rapport à sa place d'origine. Surtout, il devient un <em>repère</em> pour ses enfants absolus.</li><li><strong>absolute</strong> : l'élément sort du flux et se place par rapport à son ancêtre positionné le plus proche (celui qui a une position autre que <code>static</code>).</li><li><strong>fixed</strong> : généralement positionné par rapport à la fenêtre (viewport) et reste à la même place pendant le défilement. Attention : un ancêtre qui crée un bloc conteneur, par exemple avec <code>transform</code>, peut modifier ce repère.</li><li><strong>sticky</strong> : conserve sa place dans le flux, puis se « colle » à un seuil défini par un décalage comme <code>top: 0</code>. Il reste limité par son conteneur et dépend du contexte de défilement.</li></ul>
         <p>Le schéma classique : un parent en <code>position: relative</code> et un enfant en <code>position: absolute</code> pour placer un badge dans un coin.</p>
-        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>.produit {
-  position: relative;
-  width: 220px;
-  padding: 1rem;
-  border: 1px solid #d6e2dc;
-  border-radius: 10px;
-}
-.badge {
-  position: absolute;
-  top: -10px;
-  right: -10px;
-  background: #e06c75;
-  color: #fff;
-  font-size: 0.8rem;
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-}</code></pre></div>
-        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;div class="produit"&gt;
+        <div class="css-example-editor" data-example="05-positionnement-ex1">
+  <div class="cee-head"><strong>Chapitre 05 — exemple 1</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;div class="produit"&gt;
   &lt;span class="badge"&gt;Promo&lt;/span&gt;
   &lt;h3&gt;Casque audio&lt;/h3&gt;
   &lt;p&gt;Le badge est collé au coin supérieur droit de la carte.&lt;/p&gt;
-&lt;/div&gt;</code></pre></div>
-        <div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" title="Résultat de l'exemple" style="height:167px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
-.produit {
+&lt;/div&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.produit {
   position: relative;
   width: 220px;
   padding: 1rem;
@@ -82,17 +69,27 @@
   font-size: 0.8rem;
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
-}
-&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;produit&quot;&gt;
-  &lt;span class=&quot;badge&quot;&gt;Promo&lt;/span&gt;
-  &lt;h3&gt;Casque audio&lt;/h3&gt;
-  &lt;p&gt;Le badge est collé au coin supérieur droit de la carte.&lt;/p&gt;
-&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+}</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 05 — exemple 1" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
         <h2>2. L'empilement : z-index</h2>
         <p>Quand des éléments positionnés se chevauchent, <code>z-index</code> décide lequel passe devant : le plus grand nombre gagne. Ne tombez pas dans la course aux valeurs absurdes (<code>z-index: 99999</code>) : gardez une petite échelle cohérente (par exemple 1, 10, 100). Attention : <code>z-index</code> ne fonctionne que sur les éléments positionnés (ou dans un conteneur flex ou grid).</p>
         <h2>3. Position sticky et débordement</h2>
         <p>Avec <code>position: sticky; top: 0;</code>, un titre reste visible en haut de son conteneur pendant qu'on fait défiler le contenu. La propriété <code>overflow</code> (<code>visible</code>, <code>hidden</code>, <code>auto</code>, <code>scroll</code>) gère ce qui dépasse d'une boîte.</p>
-        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>.liste {
+        <div class="css-example-editor" data-example="05-positionnement-ex2">
+  <div class="cee-head"><strong>Chapitre 05 — exemple 2</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;div class="liste"&gt;
+  &lt;h4&gt;Lettre A&lt;/h4&gt;
+  &lt;p&gt;Abricot&lt;/p&gt;&lt;p&gt;Ananas&lt;/p&gt;&lt;p&gt;Avocat&lt;/p&gt;
+  &lt;h4&gt;Lettre B&lt;/h4&gt;
+  &lt;p&gt;Banane&lt;/p&gt;&lt;p&gt;Baie de goji&lt;/p&gt;&lt;p&gt;Brugnon&lt;/p&gt;
+  &lt;h4&gt;Lettre C&lt;/h4&gt;
+  &lt;p&gt;Cerise&lt;/p&gt;&lt;p&gt;Citron&lt;/p&gt;&lt;p&gt;Clémentine&lt;/p&gt;
+&lt;/div&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.liste {
   height: 170px;
   overflow: auto;
   border: 2px solid #2aa379;
@@ -106,39 +103,11 @@
   background: #2aa379;
   color: #fff;
 }
-.liste p { margin: 0.6rem 0.8rem; }</code></pre></div>
-        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;div class="liste"&gt;
-  &lt;h4&gt;Lettre A&lt;/h4&gt;
-  &lt;p&gt;Abricot&lt;/p&gt;&lt;p&gt;Ananas&lt;/p&gt;&lt;p&gt;Avocat&lt;/p&gt;
-  &lt;h4&gt;Lettre B&lt;/h4&gt;
-  &lt;p&gt;Banane&lt;/p&gt;&lt;p&gt;Baie de goji&lt;/p&gt;&lt;p&gt;Brugnon&lt;/p&gt;
-  &lt;h4&gt;Lettre C&lt;/h4&gt;
-  &lt;p&gt;Cerise&lt;/p&gt;&lt;p&gt;Citron&lt;/p&gt;&lt;p&gt;Clémentine&lt;/p&gt;
-&lt;/div&gt;</code></pre></div>
-        <div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" title="Résultat de l'exemple" style="height:196px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
-.liste {
-  height: 170px;
-  overflow: auto;
-  border: 2px solid #2aa379;
-  border-radius: 8px;
-}
-.liste h4 {
-  position: sticky;
-  top: 0;
-  margin: 0;
-  padding: 0.4rem 0.8rem;
-  background: #2aa379;
-  color: #fff;
-}
-.liste p { margin: 0.6rem 0.8rem; }
-&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;liste&quot;&gt;
-  &lt;h4&gt;Lettre A&lt;/h4&gt;
-  &lt;p&gt;Abricot&lt;/p&gt;&lt;p&gt;Ananas&lt;/p&gt;&lt;p&gt;Avocat&lt;/p&gt;
-  &lt;h4&gt;Lettre B&lt;/h4&gt;
-  &lt;p&gt;Banane&lt;/p&gt;&lt;p&gt;Baie de goji&lt;/p&gt;&lt;p&gt;Brugnon&lt;/p&gt;
-  &lt;h4&gt;Lettre C&lt;/h4&gt;
-  &lt;p&gt;Cerise&lt;/p&gt;&lt;p&gt;Citron&lt;/p&gt;&lt;p&gt;Clémentine&lt;/p&gt;
-&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+.liste p { margin: 0.6rem 0.8rem; }</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 05 — exemple 2" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
         <div class="callout"><strong>À savoir.</strong> Un élément en <code>position: absolute</code> ou <code>fixed</code> sort du flux : il ne prend plus de place et le contenu suivant remonte. Si vous ne voyez pas votre élément, vérifiez qu'il n'est pas caché derrière un autre (<code>z-index</code>) ou coupé par un parent en <code>overflow: hidden</code>.</div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Le badge « Promo » déborde du coin de la carte. Dans la liste défilante, le titre de la lettre reste collé en haut pendant le défilement.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Réalisez un bouton « Retour en haut » fixé en bas à droite de la fenêtre : <code>position: fixed; bottom: 1rem; right: 1rem;</code>. Ajoutez un <code>z-index</code> pour qu'il passe devant le contenu.</div><div class="callout"><strong>Pièges fréquents — positionnement</strong><ul class="plain"><li><strong>Placer un badge en <code>absolute</code> sans ancêtre repère :</strong> donnez <code>position: relative</code> au conteneur de la fiche ou de l'en-tête.</li><li><strong>Penser que <code>z-index</code> fonctionne toujours globalement :</strong> certaines propriétés créent un contexte d'empilement ; un enfant ne peut pas passer au-dessus de tout élément extérieur à ce contexte.</li><li><strong>Utiliser <code>fixed</code> pour un élément qui doit rester dans la carte :</strong> <code>fixed</code> se réfère généralement au viewport, alors que <code>absolute</code> se réfère à son ancêtre positionné.</li></ul></div>
