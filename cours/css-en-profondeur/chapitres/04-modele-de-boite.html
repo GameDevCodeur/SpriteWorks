@@ -54,7 +54,7 @@
   <div class="cee-head"><strong>Chapitre 04 — exemple 1</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
   <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;div class="content-box"&gt;content-box : 250px au total&lt;/div&gt;
-&lt;div class="border-box"&gt;border-box : 200px au total&lt;/div&gt;</textarea>
+  &lt;div class="border-box"&gt;border-box : 200px au total&lt;/div&gt;</textarea>
   <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">div {
   width: 200px;
   padding: 20px;
@@ -62,8 +62,12 @@
   background: #eef6f2;
   margin-bottom: 12px;
 }
-.content-box { box-sizing: content-box; }
-.border-box  { box-sizing: border-box; }</textarea>
+.content-box {
+  box-sizing: content-box;
+}
+.border-box {
+  box-sizing: border-box;
+}</textarea>
   <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 04 — exemple 1" class="cee-preview"></iframe>
   <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
   <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
@@ -78,9 +82,9 @@
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
   <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;div class="carte"&gt;
   &lt;h3&gt;Carte centrée&lt;/h3&gt;
-  &lt;p&gt;Largeur maximale, marges automatiques, coins arrondis et ombre portée.&lt;/p&gt;
-  &lt;a class="bouton" href="#"&gt;Un bouton&lt;/a&gt;
-&lt;/div&gt;</textarea>
+    &lt;p&gt;Largeur maximale, marges automatiques, coins arrondis et ombre portée.&lt;/p&gt;
+      &lt;a class="bouton" href="#"&gt;Un bouton&lt;/a&gt;
+    &lt;/div&gt;</textarea>
   <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.carte {
   max-width: 280px;
   margin: 0 auto;
@@ -90,7 +94,10 @@
   border-radius: 14px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
-.carte h3 { margin-top: 0; color: #1d6e52; }
+.carte h3 {
+  margin-top: 0;
+  color: #1d6e52;
+}
 .bouton {
   display: inline-block;
   padding: 0.5rem 1rem;
