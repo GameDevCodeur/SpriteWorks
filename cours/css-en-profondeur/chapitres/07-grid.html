@@ -124,6 +124,21 @@
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Les six cases de la galerie se réorganisent selon la largeur de la fenêtre. Le second exemple dessine une page avec en-tête, menu, contenu et pied.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Modifiez la structure : mettez le menu à droite en échangeant les zones dans <code>grid-template-areas</code> et en inversant les largeurs de colonnes. Un simple changement de texte suffit : c'est la force des zones nommées.</div>
         <div class="callout"><strong>Pièges fréquents — CSS Grid</strong><ul class="plain"><li><strong>Définir des colonnes fixes :</strong> utilisez <code>repeat(auto-fit, minmax(min(100%, 12rem), 1fr))</code> pour laisser la grille s'adapter à l'espace disponible.</li><li><strong>Créer un débordement avec <code>1fr</code> :</strong> <code>minmax(0, 1fr)</code> autorise une piste à rétrécir sous la taille minimale automatique de son contenu.</li><li><strong>Confondre Flexbox et Grid :</strong> Flexbox organise principalement une dimension ; Grid permet de contrôler lignes et colonnes simultanément.</li></ul></div>
+<section class="callout check" aria-labelledby="css-explication-7">
+  <h2 id="css-explication-7">Comprendre le CSS du résultat attendu</h2>
+  <p>Ce bloc met en forme les sections de la fiche et organise les informations techniques en grille.</p>
+  <ul class="plain">
+    <li><strong><code>.section-fiche</code> :</strong> <code>padding-block</code> ajoute de l'espace avant et après chaque section. La bordure basse sépare les sections.</li>
+    <li><strong><code>.section-fiche h2</code> :</strong> règle l'espace sous les titres, leur couleur et leur taille fluide avec <code>clamp()</code>. <code>line-height</code> contrôle la hauteur de ligne.</li>
+    <li><strong><code>.section-fiche p</code> :</strong> limite la largeur des paragraphes à <code>68ch</code>, une mesure liée à la largeur des caractères, pour éviter les lignes trop longues.</li>
+    <li><strong><code>.section-regles ul</code> :</strong> transforme la liste en conteneur Grid, espace les éléments et règle le retrait de la liste avec une propriété logique.</li>
+    <li><strong><code>.fiche-technique</code> :</strong> <code>display: grid</code> active CSS Grid. <code>repeat(auto-fit, minmax(...))</code> crée autant de colonnes que la place le permet, avec une largeur minimale adaptée ; <code>gap</code> utilise l'espacement du thème.</li>
+    <li><strong><code>.fiche-technique article</code> :</strong> chaque carte reçoit un espace intérieur, une bordure, des coins arrondis et un fond. La transition rend les changements de transformation et d'ombre progressifs.</li>
+    <li><strong>Survol des cartes :</strong> <code>:hover</code> déclenche une légère remontée avec <code>transform</code> et une ombre plus marquée.</li>
+    <li><strong>Titres et valeurs des cartes :</strong> les règles <code>h3</code> et <code>article p</code> distinguent les libellés des valeurs par la marge, la couleur, la taille, la graisse et la casse.</li>
+  </ul>
+  <p><strong>À retenir :</strong> Grid gère les lignes et les colonnes ; <code>auto-fit</code> et <code>minmax()</code> adaptent automatiquement le nombre de cartes à la largeur disponible.</p>
+</section>
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-7">
           <h2 id="pong-demo-title-7">Application au projet fil rouge : Pong</h2>
           <p>Les six informations techniques de Pong deviennent une grille de cartes adaptative, construite avec CSS Grid.</p>
