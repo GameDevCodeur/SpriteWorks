@@ -7,6 +7,8 @@
   <title>Chapitre 8 — Le responsive design · CSS — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
   <link rel="stylesheet" href="../live.css" />
+  <link rel="stylesheet" href="exemples-html-css.css" />
+  <script src="exemples-html-css.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -56,7 +58,15 @@
   .cartes { grid-template-columns: repeat(3, 1fr); }
 }</code></pre></div>
         <p>Dans la démonstration ci-dessous, <strong>étirez le cadre</strong> par son coin inférieur droit (ou réduisez-le) : la mise en page et la couleur changent aux seuils de 400 px et 600 px, car le cadre se comporte comme un petit écran.</p>
-        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>* { box-sizing: border-box; }
+        <div class="css-example-editor" data-example="08-responsive-design-ex1">
+  <div class="cee-head"><strong>Chapitre 08 — exemple 1</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;p class="etat" style="margin: 0.5rem; font-weight: bold;"&gt;&lt;/p&gt;
+&lt;div class="cartes"&gt;
+  &lt;div&gt;1&lt;/div&gt;&lt;div&gt;2&lt;/div&gt;&lt;div&gt;3&lt;/div&gt;
+  &lt;div&gt;4&lt;/div&gt;&lt;div&gt;5&lt;/div&gt;&lt;div&gt;6&lt;/div&gt;
+&lt;/div&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">* { box-sizing: border-box; }
 body { margin: 0; font-family: Arial, sans-serif; }
 
 /* Mobile d'abord */
@@ -80,43 +90,11 @@ body { margin: 0; font-family: Arial, sans-serif; }
   .cartes { grid-template-columns: repeat(3, 1fr); }
   .cartes div { background: #c678dd; }
   .etat::before { content: "Grand écran (600px et plus)"; }
-}</code></pre></div>
-        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;p class="etat" style="margin: 0.5rem; font-weight: bold;"&gt;&lt;/p&gt;
-&lt;div class="cartes"&gt;
-  &lt;div&gt;1&lt;/div&gt;&lt;div&gt;2&lt;/div&gt;&lt;div&gt;3&lt;/div&gt;
-  &lt;div&gt;4&lt;/div&gt;&lt;div&gt;5&lt;/div&gt;&lt;div&gt;6&lt;/div&gt;
-&lt;/div&gt;</code></pre></div>
-        <div class="demo"><div class="demo-head">Résultat dans le navigateur · <span style="text-transform:none;letter-spacing:0">glissez le coin inférieur droit pour redimensionner</span></div><iframe sandbox="" title="Résultat de l'exemple" style="height:164px;resize:horizontal;overflow:auto;max-width:100%;min-width:260px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
-* { box-sizing: border-box; }
-body { margin: 0; font-family: Arial, sans-serif; }
-
-/* Mobile d&#x27;abord */
-.cartes { display: grid; gap: 0.5rem; padding: 0.5rem; }
-.cartes div {
-  padding: 1rem;
-  background: #2aa379;
-  color: #fff;
-  border-radius: 8px;
-  text-align: center;
-}
-.etat::before { content: &quot;Petit écran (moins de 400px)&quot;; }
-
-@media (min-width: 400px) {
-  .cartes { grid-template-columns: repeat(2, 1fr); }
-  .cartes div { background: #56b6c2; }
-  .etat::before { content: &quot;Écran moyen (400px et plus)&quot;; }
-}
-
-@media (min-width: 600px) {
-  .cartes { grid-template-columns: repeat(3, 1fr); }
-  .cartes div { background: #c678dd; }
-  .etat::before { content: &quot;Grand écran (600px et plus)&quot;; }
-}
-&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;p class=&quot;etat&quot; style=&quot;margin: 0.5rem; font-weight: bold;&quot;&gt;&lt;/p&gt;
-&lt;div class=&quot;cartes&quot;&gt;
-  &lt;div&gt;1&lt;/div&gt;&lt;div&gt;2&lt;/div&gt;&lt;div&gt;3&lt;/div&gt;
-  &lt;div&gt;4&lt;/div&gt;&lt;div&gt;5&lt;/div&gt;&lt;div&gt;6&lt;/div&gt;
-&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+}</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 08 — exemple 1" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
         <h2>3. Au-delà de la largeur : les préférences de l'utilisateur</h2>
         <ul class="plain"><li><code>@media (prefers-color-scheme: dark)</code> : l'utilisateur préfère un thème sombre.</li><li><code>@media (prefers-reduced-motion: reduce)</code> : l'utilisateur souhaite moins d'animations (accessibilité, confort).</li><li><code>@media print</code> : règles appliquées à l'impression (masquer la navigation, par exemple).</li><li><strong>Container queries</strong> (<code>@container</code>) : le composant s'adapte à la taille de <em>son conteneur</em> plutôt qu'à celle de l'écran. Récentes, elles sont désormais prises en charge par les navigateurs modernes.</li></ul>
         <div class="callout"><strong>À savoir.</strong> Choisissez vos seuils (<em>breakpoints</em>) selon votre <strong>contenu</strong>, pas selon des modèles d'appareils : agrandissez la fenêtre jusqu'à ce que la mise en page « craque », et ajoutez une media query à cet endroit.</div>
