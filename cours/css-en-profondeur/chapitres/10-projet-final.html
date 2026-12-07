@@ -99,14 +99,25 @@
   &lt;section id="histoire"&gt;
     &lt;h2&gt;Histoire&lt;/h2&gt;
     &lt;p&gt;Pong est un jeu de tennis de table électronique sorti en 1972.&lt;/p&gt;
-    &lt;p&gt;&lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;&lt;/p&gt;
+    &lt;p&gt;
+      &lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;
+    &lt;/p&gt;
   &lt;/section&gt;
   &lt;section class="zone-fiche-technique" id="fiche-technique"&gt;
     &lt;h2&gt;Fiche technique&lt;/h2&gt;
     &lt;div class="fiche-technique"&gt;
-      &lt;article&gt;&lt;h3&gt;Éditeur&lt;/h3&gt;&lt;p&gt;Atari&lt;/p&gt;&lt;/article&gt;
-      &lt;article&gt;&lt;h3&gt;Année&lt;/h3&gt;&lt;p&gt;1972&lt;/p&gt;&lt;/article&gt;
-      &lt;article&gt;&lt;h3&gt;Genre&lt;/h3&gt;&lt;p&gt;Sport / Arcade&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Éditeur&lt;/h3&gt;
+        &lt;p&gt;Atari&lt;/p&gt;
+      &lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Année&lt;/h3&gt;
+        &lt;p&gt;1972&lt;/p&gt;
+      &lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Genre&lt;/h3&gt;
+        &lt;p&gt;Sport / Arcade&lt;/p&gt;
+      &lt;/article&gt;
     &lt;/div&gt;
   &lt;/section&gt;
 &lt;/main&gt;</textarea>
@@ -118,14 +129,12 @@
   --espace: 1rem;
   --arrondi: 1rem;
 }
-
 /* 2. Base */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
-
 body {
   margin: 0;
   color: var(--couleur-texte);
@@ -133,7 +142,6 @@ body {
   font-family: system-ui, sans-serif;
   line-height: 1.6;
 }
-
 /* 3. Structure et composants de la fiche */
 .fiche-jeu {
   position: relative;
@@ -142,24 +150,22 @@ body {
   padding: clamp(1rem, 4vw, 2.5rem);
   border-radius: var(--arrondi);
 }
-
 .fiche-technique {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: var(--espace);
 }
-
 /* 4. États interactifs */
 a:focus-visible {
   outline: 3px solid var(--couleur-accent);
   outline-offset: 3px;
 }
-
 /* 5. Adaptations aux écrans */
 @media (max-width: 40rem) {
   .fiche-jeu {
     margin-block: 1rem;
   }
+
 }</textarea>
   <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 10 — style.css — organisation possible" class="cee-preview"></iframe>
   <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
@@ -211,42 +217,51 @@ a:focus-visible {
   &lt;section id="histoire"&gt;
     &lt;h2&gt;Histoire&lt;/h2&gt;
     &lt;p&gt;Pong est un jeu de tennis de table électronique sorti en 1972.&lt;/p&gt;
-    &lt;p&gt;&lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;&lt;/p&gt;
+    &lt;p&gt;
+      &lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;
+    &lt;/p&gt;
   &lt;/section&gt;
   &lt;section class="zone-fiche-technique" id="fiche-technique"&gt;
     &lt;h2&gt;Fiche technique&lt;/h2&gt;
     &lt;div class="fiche-technique"&gt;
-      &lt;article&gt;&lt;h3&gt;Éditeur&lt;/h3&gt;&lt;p&gt;Atari&lt;/p&gt;&lt;/article&gt;
-      &lt;article&gt;&lt;h3&gt;Année&lt;/h3&gt;&lt;p&gt;1972&lt;/p&gt;&lt;/article&gt;
-      &lt;article&gt;&lt;h3&gt;Genre&lt;/h3&gt;&lt;p&gt;Sport / Arcade&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Éditeur&lt;/h3&gt;
+        &lt;p&gt;Atari&lt;/p&gt;
+      &lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Année&lt;/h3&gt;
+        &lt;p&gt;1972&lt;/p&gt;
+      &lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Genre&lt;/h3&gt;
+        &lt;p&gt;Sport / Arcade&lt;/p&gt;
+      &lt;/article&gt;
     &lt;/div&gt;
   &lt;/section&gt;
 &lt;/main&gt;</textarea>
   <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">@layer base, fiche;
-
 @layer base {
   *,
   *::before,
   *::after {
     box-sizing: border-box;
   }
-
   body {
     margin: 0;
     font-family: system-ui, sans-serif;
   }
-}
 
+}
 @layer fiche {
   .fiche-jeu {
     width: min(100% - 2rem, 64rem);
     margin-inline: auto;
   }
-
   .fiche-technique {
     display: grid;
     gap: 1rem;
   }
+
 }</textarea>
   <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 10 — style.css" class="cee-preview"></iframe>
   <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
@@ -271,14 +286,25 @@ a:focus-visible {
   &lt;section id="histoire"&gt;
     &lt;h2&gt;Histoire&lt;/h2&gt;
     &lt;p&gt;Pong est un jeu de tennis de table électronique sorti en 1972.&lt;/p&gt;
-    &lt;p&gt;&lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;&lt;/p&gt;
+    &lt;p&gt;
+      &lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;
+    &lt;/p&gt;
   &lt;/section&gt;
   &lt;section class="zone-fiche-technique" id="fiche-technique"&gt;
     &lt;h2&gt;Fiche technique&lt;/h2&gt;
     &lt;div class="fiche-technique"&gt;
-      &lt;article&gt;&lt;h3&gt;Éditeur&lt;/h3&gt;&lt;p&gt;Atari&lt;/p&gt;&lt;/article&gt;
-      &lt;article&gt;&lt;h3&gt;Année&lt;/h3&gt;&lt;p&gt;1972&lt;/p&gt;&lt;/article&gt;
-      &lt;article&gt;&lt;h3&gt;Genre&lt;/h3&gt;&lt;p&gt;Sport / Arcade&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Éditeur&lt;/h3&gt;
+        &lt;p&gt;Atari&lt;/p&gt;
+      &lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Année&lt;/h3&gt;
+        &lt;p&gt;1972&lt;/p&gt;
+      &lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Genre&lt;/h3&gt;
+        &lt;p&gt;Sport / Arcade&lt;/p&gt;
+      &lt;/article&gt;
     &lt;/div&gt;
   &lt;/section&gt;
 &lt;/main&gt;</textarea>
@@ -310,31 +336,41 @@ a:focus-visible {
   &lt;section id="histoire"&gt;
     &lt;h2&gt;Histoire&lt;/h2&gt;
     &lt;p&gt;Pong est un jeu de tennis de table électronique sorti en 1972.&lt;/p&gt;
-    &lt;p&gt;&lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;&lt;/p&gt;
+    &lt;p&gt;
+      &lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;
+    &lt;/p&gt;
   &lt;/section&gt;
   &lt;section class="zone-fiche-technique" id="fiche-technique"&gt;
     &lt;h2&gt;Fiche technique&lt;/h2&gt;
     &lt;div class="fiche-technique"&gt;
-      &lt;article&gt;&lt;h3&gt;Éditeur&lt;/h3&gt;&lt;p&gt;Atari&lt;/p&gt;&lt;/article&gt;
-      &lt;article&gt;&lt;h3&gt;Année&lt;/h3&gt;&lt;p&gt;1972&lt;/p&gt;&lt;/article&gt;
-      &lt;article&gt;&lt;h3&gt;Genre&lt;/h3&gt;&lt;p&gt;Sport / Arcade&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Éditeur&lt;/h3&gt;
+        &lt;p&gt;Atari&lt;/p&gt;
+      &lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Année&lt;/h3&gt;
+        &lt;p&gt;1972&lt;/p&gt;
+      &lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Genre&lt;/h3&gt;
+        &lt;p&gt;Sport / Arcade&lt;/p&gt;
+      &lt;/article&gt;
     &lt;/div&gt;
   &lt;/section&gt;
 &lt;/main&gt;</textarea>
   <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.zone-fiche-technique {
   container-type: inline-size;
 }
-
 .fiche-technique {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1rem;
 }
-
 @container (min-width: 36rem) {
   .fiche-technique {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
 }</textarea>
   <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 10 — Informations de Pong adaptables à leur conteneur" class="cee-preview"></iframe>
   <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
@@ -359,14 +395,25 @@ a:focus-visible {
   &lt;section id="histoire"&gt;
     &lt;h2&gt;Histoire&lt;/h2&gt;
     &lt;p&gt;Pong est un jeu de tennis de table électronique sorti en 1972.&lt;/p&gt;
-    &lt;p&gt;&lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;&lt;/p&gt;
+    &lt;p&gt;
+      &lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;
+    &lt;/p&gt;
   &lt;/section&gt;
   &lt;section class="zone-fiche-technique" id="fiche-technique"&gt;
     &lt;h2&gt;Fiche technique&lt;/h2&gt;
     &lt;div class="fiche-technique"&gt;
-      &lt;article&gt;&lt;h3&gt;Éditeur&lt;/h3&gt;&lt;p&gt;Atari&lt;/p&gt;&lt;/article&gt;
-      &lt;article&gt;&lt;h3&gt;Année&lt;/h3&gt;&lt;p&gt;1972&lt;/p&gt;&lt;/article&gt;
-      &lt;article&gt;&lt;h3&gt;Genre&lt;/h3&gt;&lt;p&gt;Sport / Arcade&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Éditeur&lt;/h3&gt;
+        &lt;p&gt;Atari&lt;/p&gt;
+      &lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Année&lt;/h3&gt;
+        &lt;p&gt;1972&lt;/p&gt;
+      &lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Genre&lt;/h3&gt;
+        &lt;p&gt;Sport / Arcade&lt;/p&gt;
+      &lt;/article&gt;
     &lt;/div&gt;
   &lt;/section&gt;
 &lt;/main&gt;</textarea>
@@ -374,16 +421,16 @@ a:focus-visible {
   a {
     color: var(--couleur-accent);
     text-decoration-thickness: 0.08em;
-
-    &:hover {
+    &amp;:hover {
       text-decoration-thickness: 0.16em;
     }
-
-    &:focus-visible {
+    &amp;:focus-visible {
       outline: 3px solid currentColor;
       outline-offset: 3px;
     }
+
   }
+
 }</textarea>
   <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 10 — Navigation de la fiche" class="cee-preview"></iframe>
   <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
@@ -405,14 +452,25 @@ a:focus-visible {
   &lt;section id="histoire"&gt;
     &lt;h2&gt;Histoire&lt;/h2&gt;
     &lt;p&gt;Pong est un jeu de tennis de table électronique sorti en 1972.&lt;/p&gt;
-    &lt;p&gt;&lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;&lt;/p&gt;
+    &lt;p&gt;
+      &lt;a href="https://fr.wikipedia.org/wiki/Pong"&gt;En savoir plus sur Pong&lt;/a&gt;
+    &lt;/p&gt;
   &lt;/section&gt;
   &lt;section class="zone-fiche-technique" id="fiche-technique"&gt;
     &lt;h2&gt;Fiche technique&lt;/h2&gt;
     &lt;div class="fiche-technique"&gt;
-      &lt;article&gt;&lt;h3&gt;Éditeur&lt;/h3&gt;&lt;p&gt;Atari&lt;/p&gt;&lt;/article&gt;
-      &lt;article&gt;&lt;h3&gt;Année&lt;/h3&gt;&lt;p&gt;1972&lt;/p&gt;&lt;/article&gt;
-      &lt;article&gt;&lt;h3&gt;Genre&lt;/h3&gt;&lt;p&gt;Sport / Arcade&lt;/p&gt;&lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Éditeur&lt;/h3&gt;
+        &lt;p&gt;Atari&lt;/p&gt;
+      &lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Année&lt;/h3&gt;
+        &lt;p&gt;1972&lt;/p&gt;
+      &lt;/article&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Genre&lt;/h3&gt;
+        &lt;p&gt;Sport / Arcade&lt;/p&gt;
+      &lt;/article&gt;
     &lt;/div&gt;
   &lt;/section&gt;
 &lt;/main&gt;</textarea>

@@ -92,17 +92,30 @@
         <div class="css-example-editor" data-example="09-variables-transitions-animations-ex2">
   <div class="cee-head"><strong>Chapitre 09 — exemple 2</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
-  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;div class="balle"&gt;&lt;/div&gt;
-&lt;div class="balle pulse"&gt;&lt;/div&gt;</textarea>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;div class="balle"&gt;
+&lt;/div&gt;
+&lt;div class="balle pulse"&gt;
+&lt;/div&gt;</textarea>
   <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">@keyframes rebond {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-30px); }
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-30px);
+  }
+
 }
 @keyframes pulse {
-  0%, 100% { transform: scale(1);   opacity: 1; }
-  50%      { transform: scale(1.3); opacity: 0.6; }
-}
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.6;
+  }
 
+}
 .balle {
   width: 50px;
   height: 50px;
@@ -116,9 +129,11 @@
   background: #2aa379;
   animation: pulse 1.4s ease-in-out infinite;
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .balle { animation: none; }
+  .balle {
+    animation: none;
+  }
+
 }</textarea>
   <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 09 — exemple 2" class="cee-preview"></iframe>
   <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>

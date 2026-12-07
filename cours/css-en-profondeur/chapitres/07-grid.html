@@ -49,8 +49,12 @@
   <div class="cee-head"><strong>Chapitre 07 — exemple 1</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
   <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;div class="galerie"&gt;
-  &lt;div&gt;1&lt;/div&gt;&lt;div&gt;2&lt;/div&gt;&lt;div&gt;3&lt;/div&gt;
-  &lt;div&gt;4&lt;/div&gt;&lt;div&gt;5&lt;/div&gt;&lt;div&gt;6&lt;/div&gt;
+  &lt;div&gt;1&lt;/div&gt;
+  &lt;div&gt;2&lt;/div&gt;
+  &lt;div&gt;3&lt;/div&gt;
+  &lt;div&gt;4&lt;/div&gt;
+  &lt;div&gt;5&lt;/div&gt;
+  &lt;div&gt;6&lt;/div&gt;
 &lt;/div&gt;</textarea>
   <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.galerie {
   display: grid;
@@ -84,9 +88,9 @@
   display: grid;
   grid-template-columns: 160px 1fr;
   grid-template-areas:
-    "entete entete"
-    "menu   contenu"
-    "pied   pied";
+  "entete entete"
+  "menu   contenu"
+  "pied   pied";
   gap: 0.5rem;
   min-height: 260px;
 }
@@ -96,10 +100,22 @@
   color: #fff;
   font-weight: bold;
 }
-.entete  { grid-area: entete;  background: #1d6e52; }
-.menu    { grid-area: menu;    background: #2aa379; }
-.contenu { grid-area: contenu; background: #56b6c2; }
-.pied    { grid-area: pied;    background: #1d201f; }</textarea>
+.entete {
+  grid-area: entete;
+  background: #1d6e52;
+}
+.menu {
+  grid-area: menu;
+  background: #2aa379;
+}
+.contenu {
+  grid-area: contenu;
+  background: #56b6c2;
+}
+.pied {
+  grid-area: pied;
+  background: #1d201f;
+}</textarea>
   <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 07 — exemple 2" class="cee-preview"></iframe>
   <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
   <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
