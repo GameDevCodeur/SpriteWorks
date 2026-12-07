@@ -24,34 +24,35 @@ var htmlStarter=`<!DOCTYPE html>
   <title>Fiche du jeu Pong</title>
 </head>
 <body>
-  <main class="fiche-jeu">
+  <section class="fiche-jeu" aria-labelledby="titre-jeu">
     <header class="entete-fiche">
+      <p class="surtitre">Jeu vidéo classique</p>
       <span class="badge-annee">1972</span>
-      <h1 id="titre-jeu">Pong</h1>
-      <p class="accroche">Le jeu qui a popularisé le tennis de table électronique.</p>
+      <h1 id="titre-jeu" class="titre-principal">Pong</h1>
+      <p class="accroche">Le jeu qui a fait entrer le tennis de table dans les salles d'arcade.</p>
+      <nav class="navigation-fiche" aria-label="Dans cette fiche">
+        <a href="#presentation">Présentation</a>
+        <a href="#regles">Règles du jeu</a>
+        <a href="#fiche-technique">Fiche technique</a>
+      </nav>
     </header>
 
-    <nav class="navigation-fiche" aria-label="Navigation de la fiche">
-      <a href="#presentation">Présentation</a>
-      <a href="#regles">Règles</a>
-      <a href="#technique">Fiche technique</a>
-    </nav>
-
-    <section id="presentation">
+    <section id="presentation" class="section-fiche">
       <h2>Présentation</h2>
-      <p>Deux raquettes, une balle et le défi de renvoyer la balle dans le camp adverse.</p>
+      <p><strong>Pong</strong> est un jeu d'arcade de sport électronique développé par Atari. Son principe reprend le tennis de table : deux raquettes se font face, une balle traverse l'écran et chaque joueur tente de marquer en dépassant la raquette adverse.</p>
+      <p>Avec ses règles simples et son mode deux joueurs, Pong est devenu l'un des titres emblématiques des débuts du jeu vidéo commercial.</p>
     </section>
 
-    <section id="regles" class="section-regles">
-      <h2>Règles</h2>
+    <section id="regles" class="section-fiche section-regles">
+      <h2>Règles du jeu</h2>
       <ul>
-        <li>Déplacez votre raquette.</li>
-        <li>Renvoyez la balle.</li>
-        <li>Marquez des points.</li>
+        <li>Déplacez votre raquette verticalement pour intercepter la balle.</li>
+        <li>Renvoyez la balle vers le côté opposé.</li>
+        <li>Marquez un point lorsque l'adversaire ne parvient pas à la renvoyer.</li>
       </ul>
     </section>
 
-    <section id="technique">
+    <section id="fiche-technique" class="section-fiche">
       <h2>Fiche technique</h2>
       <div class="fiche-technique">
         <article>
@@ -64,11 +65,11 @@ var htmlStarter=`<!DOCTYPE html>
         </article>
         <article>
           <h3>Genre</h3>
-          <p>Arcade</p>
+          <p>Sport / arcade</p>
         </article>
         <article>
           <h3>Joueurs</h3>
-          <p>1 à 2</p>
+          <p>1 à 2 joueurs</p>
         </article>
         <article>
           <h3>Créateur</h3>
@@ -80,83 +81,13 @@ var htmlStarter=`<!DOCTYPE html>
         </article>
       </div>
     </section>
-  </main>
+
+    <footer class="pied-fiche">
+      <p>Une fiche de jeu réalisée au fil des formations HTML5 et CSS de SpriteWorks.</p>
+    </footer>
+  </section>
 </body>
 </html>`;
-if(root.getAttribute('data-chapter')==='01-cascade-et-specificite'||root.getAttribute('data-chapter')==='02-selecteurs-avances'){
-htmlStarter=`<!DOCTYPE html>
-<html lang="fr">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Fiche du jeu Pong</title>
-  </head>
-  <body>
-    <main class="fiche-jeu">
-      <header class="entete-fiche">
-        <span class="badge-annee">1972</span>
-        <h1 id="titre-jeu">Pong</h1>
-        <p class="accroche">
-          Le jeu qui a popularisé le tennis de table électronique.
-        </p>
-      </header>
-
-      <nav class="navigation-fiche" aria-label="Navigation de la fiche">
-        <a href="#presentation">Présentation</a>
-        <a href="#regles">Règles</a>
-        <a href="#technique">Fiche technique</a>
-      </nav>
-
-      <section id="presentation">
-        <h2>Présentation</h2>
-        <p>
-          Deux raquettes, une balle et le défi de renvoyer la balle dans le
-          camp adverse.
-        </p>
-      </section>
-
-      <section id="regles" class="section-regles">
-        <h2>Règles</h2>
-        <ul>
-          <li>Déplacez votre raquette.</li>
-          <li>Renvoyez la balle.</li>
-          <li>Marquez des points.</li>
-        </ul>
-      </section>
-
-      <section id="technique">
-        <h2>Fiche technique</h2>
-        <div class="fiche-technique">
-          <article>
-            <h3>Année</h3>
-            <p>1972</p>
-          </article>
-          <article>
-            <h3>Éditeur</h3>
-            <p>Atari</p>
-          </article>
-          <article>
-            <h3>Genre</h3>
-            <p>Arcade</p>
-          </article>
-          <article>
-            <h3>Joueurs</h3>
-            <p>1 à 2</p>
-          </article>
-          <article>
-            <h3>Créateur</h3>
-            <p>Allan Alcorn</p>
-          </article>
-          <article>
-            <h3>Inspiration</h3>
-            <p>Tennis de table</p>
-          </article>
-        </div>
-      </section>
-    </main>
-  </body>
-</html>`;
-}
 var expectedRule=(d.media?'@media '+d.media+' {\n  ':'')+d.selector+' {\n  '+d.property+': '+d.value+';\n}'+(d.media?'\n}':'');
 ex.innerHTML='<h2>Exercice pratique exécutable</h2><p class="exo-title">Atelier HTML/CSS — faites évoluer la fiche Pong</p><p>'+d.task+' Modifiez le HTML ou le CSS, puis exécutez votre travail pour observer le résultat.</p><div class="css-lab-expected"><strong>Résultat attendu</strong><p>La fiche Pong doit respecter la consigne. Voici la règle CSS à obtenir :</p><pre><code></code></pre></div><div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div><div class="hp-editor-tabs"><button class="hp-tab is-active" type="button" aria-pressed="true">HTML</button><button class="hp-tab" type="button" aria-pressed="false">CSS</button></div><div class="hp-editor-panel is-active"><textarea class="pg-code html-code" aria-label="Code HTML modifiable" rows="34" spellcheck="false"></textarea></div><div class="hp-editor-panel"><textarea class="css-code pg-code" id="css-answer" rows="28" spellcheck="false" aria-label="Code CSS modifiable"></textarea></div><div class="hp-preview"><div class="hp-preview-head">Aperçu de la fiche Pong</div><div class="hp-preview-tools"><span>Format aperçu :</span><button class="hp-size is-active" type="button">Ordinateur</button><button class="hp-size" type="button">Mobile</button></div><iframe sandbox="" title="Aperçu HTML/CSS de la fiche Pong"></iframe></div><div class="pg-out" role="status" aria-live="polite">Modifiez le code puis cliquez sur « Exécuter et tester ».</div>';
 ex.querySelector('.css-lab-expected code').textContent=expectedRule;
@@ -330,7 +261,18 @@ var q=document.createElement('section');q.className='callout';q.innerHTML='<h2>Q
 var quiz=document.createElement('div');quiz.className='qz';quiz.setAttribute('data-draw','5');
 d.qs.forEach(function(a,i){var fs=document.createElement('fieldset');fs.className='qz-q';var legend=document.createElement('legend');legend.textContent=(i+1)+'. '+a[0];fs.appendChild(legend);for(var j=1;j<=4;j++){var b=document.createElement('button');b.type='button';b.className='qz-opt';b.dataset.ok=(j-1===a[5]?'1':'0');b.textContent=a[j];fs.appendChild(b);}var p=document.createElement('p');p.className='qz-exp';p.hidden=true;var strong=document.createElement('strong');strong.className='qz-verdict';p.appendChild(strong);p.appendChild(document.createTextNode(a[6]));fs.appendChild(p);quiz.appendChild(fs);});
 var score=document.createElement('p');score.className='qz-score';score.setAttribute('role','status');score.setAttribute('aria-live','polite');score.hidden=true;quiz.appendChild(score);var retry=document.createElement('button');retry.type='button';retry.className='qz-retry';retry.hidden=true;retry.textContent='Recommencer le quiz';quiz.appendChild(retry);q.appendChild(quiz);
-var projectSteps={"01-cascade-et-specificite":["Étape 1 — Relier la fiche à sa feuille CSS","Dans le dossier fiche-jeu créé en HTML5, conservez index.html et créez style.css. Reliez la feuille dans head, puis donnez au titre Pong une couleur et une hiérarchie visuelle. Ne recréez pas la fiche : vous la faites évoluer.","body { color: #202a35; }\nmain { color: #202a35; }\nh1 { color: #176b55; }"],"02-selecteurs-avances":["Étape 2 — Ajouter une navigation à la fiche","Dans index.html, ajoutez dans main une navigation avec trois liens internes : Présentation, Règles et Informations. Ciblez les liens au survol et au focus clavier avec des pseudo-classes.","nav a:hover, nav a:focus-visible { color: #176b55; }\nnav a:not(:last-child) { margin-right: 1rem; }"],"03-unites-couleurs-typographie":["Étape 3 — Donner une identité typographique à Pong","Choisissez une police lisible, une taille fluide pour le titre et une largeur confortable pour les paragraphes. Gardez une hiérarchie claire entre le nom du jeu, les intertitres et le texte.","body { font-family: system-ui, sans-serif; font-size: 1rem; line-height: 1.6; }\nh1 { font-size: clamp(2.5rem, 7vw, 5rem); }\np { max-width: 65ch; }"],"04-modele-de-boite":["Étape 4 — Transformer la fiche en carte","Appliquez box-sizing: border-box, centrez le contenu et donnez à la fiche une largeur maximale, un padding, une bordure et des coins arrondis. La fiche Pong doit commencer à ressembler à une vraie page de jeu.","* { box-sizing: border-box; }\nmain { max-width: 64rem; margin: 2rem auto; padding: 2rem; border: 1px solid #d8e2df; border-radius: 1rem; }"],"05-positionnement":["Étape 5 — Mettre en avant l’année de sortie","Ajoutez dans la fiche un badge « 1972 » associé au titre Pong. Placez le badge dans un conteneur positionné en relatif, puis utilisez position: absolute pour le placer sans perturber le flux du texte.",".fiche-jeu { position: relative; }\n.badge-annee { position: absolute; top: 1rem; right: 1rem; }"],"06-flexbox":["Étape 6 — Aligner les éléments avec Flexbox","Organisez la navigation et les informations courtes du jeu avec Flexbox. Utilisez gap pour espacer les éléments et flex-wrap pour éviter les débordements.","nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }\n.infos-jeu { display: flex; flex-wrap: wrap; gap: 1.5rem; }"],"07-grid":["Étape 7 — Créer une grille d’informations","Ajoutez une section « Fiche technique » avec des cartes pour l’année, le genre, le nombre de joueurs et le créateur. Organisez ces cartes avec CSS Grid et minmax().",".fiche-technique { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; }"],"08-responsive-design":["Étape 8 — Adapter la fiche aux mobiles","Testez la fiche à 320 px de largeur. Réduisez les espacements, empilez les éléments si nécessaire et vérifiez que le badge, la navigation et les cartes restent lisibles sans défilement horizontal.","img {\n  max-width: 100%;\n  height: auto;\n}\n\n@media (max-width: 40rem) {\n  main {\n    margin: 0.75rem;\n    padding: 1rem;\n  }\n\n  .badge-annee {\n    position: static;\n  }\n}"],"09-variables-transitions-animations":["Étape 9 — Harmoniser les couleurs et les interactions","Centralisez les couleurs, les espacements et les arrondis dans des variables CSS. Ajoutez une transition discrète aux liens et aux cartes, tout en respectant prefers-reduced-motion.",":root {\n  --couleur-accent: #176b55;\n  --espace: 1rem;\n  --arrondi: 1rem;\n}\n\na,\n.fiche-technique article {\n  transition: color .2s ease, transform .2s ease;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    scroll-behavior: auto !important;\n    transition-duration: .01ms !important;\n  }\n}"],"10-projet-final":["Étape 10 — Finaliser et vérifier la fiche Pong","Terminez la fiche : vérifiez la cohérence des titres, les contrastes, le focus clavier, les espacements et le rendu mobile. Contrôlez que index.html charge bien style.css et que la console du navigateur ne signale aucune erreur."," :root { color-scheme: light; }\n:focus-visible { outline: 3px solid #e0a52b; outline-offset: 3px; }\nmain { margin-inline: auto; }"]};var project=projectSteps[root.getAttribute('data-chapter')];var fil=document.createElement('section');fil.className='callout projet';fil.innerHTML='<h2>Projet fil rouge — La fiche du jeu Pong</h2><p><strong>'+project[0]+'</strong></p><p>'+project[1]+'</p><p>Travaillez dans le dossier <code>fiche-jeu</code> créé pendant la formation HTML5. Faites évoluer la fiche Pong existante dans <code>index.html</code> et sa feuille <code>style.css</code> : ne repartez pas de zéro.</p><details><summary>Voir un exemple CSS pour cette étape</summary><pre><code>'+project[2]+'</code></pre></details><p class="projet-next">À la fin de cette étape, votre fiche Pong sera prête : vous aurez fait évoluer le même projet depuis la formation HTML5.</p></section>'
+var projectSteps={
+"01-cascade-et-specificite":["Étape 1 — Donner sa couleur au titre Pong","La fiche Pong est déjà structurée. Dans la feuille CSS, ciblez son titre principal et appliquez la couleur d'accent. Observez la cascade lorsque plusieurs sélecteurs visent le même titre.","h1 {\\n  color: #176b55;\\n}"],
+"02-selecteurs-avances":["Étape 2 — Faire réagir la navigation","La navigation est déjà présente dans l'en-tête de la fiche. Utilisez une pseudo-classe pour changer la couleur de ses liens au survol, sans modifier le HTML ni ajouter de classe.","nav a:hover {\\n  color: #176b55;\\n}"],
+"03-unites-couleurs-typographie":["Étape 3 — Améliorer le confort de lecture","Conservez la structure de la fiche. Réglez l'interligne des paragraphes à 1.8 afin de rendre la présentation et les règles plus faciles à lire.","p {\\n  line-height: 1.8;\\n}"],
+"04-modele-de-boite":["Étape 4 — Donner de l'espace à la fiche","La fiche Pong est déjà une boîte. Augmentez son espace intérieur à 2rem sans changer sa largeur maximale, sa bordure ni ses coins arrondis.",".fiche-jeu {\\n  padding: 2rem;\\n}"],
+"05-positionnement":["Étape 5 — Placer le badge de l'année","L'en-tête sert de repère au badge « 1972 ». Positionnez l'en-tête en relatif puis placez le badge en absolu, en haut à droite.",".entete-fiche {\\n  position: relative;\\n}\\n\\n.badge-annee {\\n  position: absolute;\\n  top: 1rem;\\n  right: 1rem;\\n}"],
+"06-flexbox":["Étape 6 — Aligner les liens de navigation","Transformez la navigation existante en conteneur Flexbox. Alignez les liens sur une même ligne, espacez-les avec gap et autorisez le retour à la ligne.",".navigation-fiche {\\n  display: flex;\\n  flex-wrap: wrap;\\n  gap: 1rem;\\n}"],
+"07-grid":["Étape 7 — Organiser la fiche technique","Les six informations sont déjà présentées sous forme de cartes. Utilisez CSS Grid pour les disposer sur plusieurs colonnes avec un espacement régulier.",".fiche-technique {\\n  display: grid;\\n  grid-template-columns: repeat(3, minmax(0, 1fr));\\n  gap: 1rem;\\n}"],
+"08-responsive-design":["Étape 8 — Adapter la fiche aux petits écrans","La navigation et les cartes doivent rester lisibles sur mobile. Sous 40rem, empilez les liens de navigation et vérifiez que la fiche ne déborde pas horizontalement.","@media (max-width: 40rem) {\\n  .navigation-fiche {\\n    flex-direction: column;\\n  }\\n}"],
+"09-variables-transitions-animations":["Étape 9 — Ajouter des interactions cohérentes","Centralisez la couleur d'accent dans une variable CSS puis ajoutez une transition discrète aux cartes de la fiche technique. Respectez la préférence de réduction des animations.",":root {\\n  --couleur-accent: #176b55;\\n}\\n\\n.fiche-technique article {\\n  transition: color .2s ease, transform .2s ease;\\n}\\n\\n@media (prefers-reduced-motion: reduce) {\\n  .fiche-technique article {\\n    transition: none;\\n  }\\n}"],
+"10-projet-final":["Étape 10 — Finaliser et vérifier la fiche Pong","Terminez la même fiche : rendez le focus clavier visible sur les éléments interactifs, contrôlez les contrastes et vérifiez le rendu à 320px comme sur grand écran.",":focus-visible {\\n  outline: 3px solid #e0a52b;\\n  outline-offset: 3px;\\n}"]
+}var project=projectSteps[root.getAttribute('data-chapter')];var fil=document.createElement('section');fil.className='callout projet';fil.innerHTML='<h2>Projet fil rouge — La fiche du jeu Pong</h2><p><strong>'+project[0]+'</strong></p><p>'+project[1]+'</p><p>Travaillez dans le dossier <code>fiche-jeu</code> créé pendant la formation HTML5. Faites évoluer la fiche Pong existante dans <code>index.html</code> et sa feuille <code>style.css</code> : ne repartez pas de zéro.</p><details><summary>Voir un exemple CSS pour cette étape</summary><pre><code>'+project[2]+'</code></pre></details><p class="projet-next">À la fin de cette étape, votre fiche Pong sera prête : vous aurez fait évoluer le même projet depuis la formation HTML5.</p></section>'
 root.appendChild(ex);root.appendChild(q);root.appendChild(fil);
 document.querySelector('.lesson-nav').parentNode.insertBefore(root,document.querySelector('.lesson-nav'));
 var style=document.createElement('style');style.textContent='.css-lab{margin:1rem 0 1.75rem;border:1px solid var(--accent,#315f9d);border-radius:6px;overflow:hidden;background:#101417}.css-lab .pg-head{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.4rem .75rem;background:#1a2026;border-bottom:1px solid #262e36;font-size:.78rem;color:#c6d0da}.css-lab .pg-buttons{display:flex;gap:.5rem}.css-lab .pg-buttons button,.css-lab .hp-tab,.css-lab .hp-size{font:inherit;font-size:.78rem;font-weight:600;padding:.35rem .75rem;border:1px solid #47515c;border-radius:4px;background:#202830;color:#d6dfe7;cursor:pointer}.css-lab .pg-buttons .pg-run{background:#315f9d;border-color:#4d83c6;color:#fff}.css-lab .hp-editor-tabs{display:flex;gap:.35rem;padding:.45rem .75rem 0;background:#1a2026;border-bottom:1px solid #262e36}.css-lab .hp-tab.is-active,.css-lab .hp-size.is-active{background:#315f9d;border-color:#4d83c6;color:#fff}.css-lab .hp-editor-panel{display:none}.css-lab .hp-editor-panel.is-active{display:block}.css-lab .pg-code{display:block;width:100%;min-height:220px;resize:vertical;padding:.9rem 1rem;border:0;outline:0;background:#101417;color:#b8c7d4;font:.8rem/1.55 ui-monospace,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}.css-lab .css-lab-expected{padding:.75rem 1rem;background:#202830;color:#d6dfe7;border-bottom:1px solid #303943}.css-lab .css-lab-expected p{margin:.35rem 0 .6rem;font-size:.85rem}.css-lab .css-lab-expected pre{margin:0;padding:.65rem .8rem;overflow-x:auto;border-radius:4px;background:#101417;color:#b8c7d4;font:.82rem/1.55 ui-monospace,Consolas,monospace;white-space:pre}.css-lab .pg-code:focus{background:#12181c}.css-lab .hp-preview-head{padding:.5rem .75rem;background:#1a2026;color:#d6dfe7;font-size:.8rem}.css-lab .hp-preview-tools{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;padding:.45rem .7rem;background:#1a2026;color:#c6d0da;font-size:.76rem}.css-lab .hp-preview iframe{display:block;width:100%;min-height:320px;border:0;background:#fff;transition:width .2s ease}.css-lab .hp-preview iframe.is-mobile{width:390px;max-width:100%;margin:0 auto;border-inline:1px solid #d6dce3}.css-lab .pg-out{margin:0;padding:.7rem 1rem;min-height:2.6rem;background:#0a0e0d;border-top:1px solid #262e36;font:.78rem/1.55 ui-monospace,Consolas,monospace;color:#d6dcd9}.css-lab .pg-line{white-space:pre-wrap;word-break:break-word}.css-lab .pg-info{color:#6fd3e0}.css-lab .pg-error{color:#ff8b95}.css-lab .pg-warn{color:#ecc984}.css-lab .pg-system{color:#aab7c2;font-style:italic}@media(max-width:560px){.css-lab .hp-preview iframe.is-mobile{width:100%}.css-lab .hp-editor-tabs{padding-left:.4rem}}';document.head.appendChild(style);
@@ -341,7 +283,7 @@ var tabs=ex.querySelectorAll('.hp-tab');
 var frame=ex.querySelector('iframe');
 var output=ex.querySelector('.pg-out');
 var sizes=ex.querySelectorAll('.hp-size');
-var initialHTML=htmlArea.value,initialCSS=cssArea.value;var draftKey='spriteworks-css-atelier:'+location.pathname+':'+chapterId+(chapterId==='01-cascade-et-specificite'?':sans-svg-v2':chapterId==='02-selecteurs-avances'?':base-chapitre-01-v2':'');var cssDraftKey=draftKey+':progression-cumulative-v2';try{var draft=JSON.parse(localStorage.getItem(draftKey)||'null');if(draft&&typeof draft.html==='string')htmlArea.value=draft.html;var cssDraft=localStorage.getItem(cssDraftKey);if(cssDraft!==null)cssArea.value=cssDraft;}catch(e){}function saveDraft(){try{localStorage.setItem(draftKey,JSON.stringify({html:htmlArea.value}));localStorage.setItem(cssDraftKey,cssArea.value);}catch(e){}}
+var initialHTML=htmlArea.value,initialCSS=cssArea.value;var draftKey='spriteworks-css-atelier:'+location.pathname+':'+chapterId+':pong-fiche-v3';var cssDraftKey=draftKey+':progression-cumulative-v3';try{var draft=JSON.parse(localStorage.getItem(draftKey)||'null');if(draft&&typeof draft.html==='string')htmlArea.value=draft.html;var cssDraft=localStorage.getItem(cssDraftKey);if(cssDraft!==null)cssArea.value=cssDraft;}catch(e){}function saveDraft(){try{localStorage.setItem(draftKey,JSON.stringify({html:htmlArea.value}));localStorage.setItem(cssDraftKey,cssArea.value);}catch(e){}}
 function setTab(index){panels[0].classList.toggle('is-active',index===0);panels[1].classList.toggle('is-active',index===1);tabs[0].classList.toggle('is-active',index===0);tabs[1].classList.toggle('is-active',index===1);tabs[0].setAttribute('aria-pressed',String(index===0));tabs[1].setAttribute('aria-pressed',String(index===1));(index===0?htmlArea:cssArea).focus();}
 tabs[0].addEventListener('click',function(){setTab(0);});tabs[1].addEventListener('click',function(){setTab(1);});
 sizes[0].addEventListener('click',function(){frame.classList.remove('is-mobile');sizes[0].classList.add('is-active');sizes[1].classList.remove('is-active');});
