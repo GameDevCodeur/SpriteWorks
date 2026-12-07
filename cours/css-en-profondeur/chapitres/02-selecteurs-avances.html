@@ -99,6 +99,17 @@ li:not(:last-child) {
         <div class="callout exercise"><strong>À vous de jouer.</strong> Écrivez un seul sélecteur qui met en rouge le texte de tous les <code>&lt;a&gt;</code> enfants directs d'une <code>&lt;nav&gt;</code>, sauf celui ayant la classe <code>actif</code>. (Indice : <code>nav &gt; a:not(.actif)</code>.)</div>
         <!-- Les exercices et le quiz sont générés une seule fois par css-activities.js. -->
         <div class="callout"><strong>Pièges fréquents — sélecteurs</strong><ul class="plain"><li><strong>Confondre espace et <code>&gt;</code> :</strong> <code>nav a</code> cible tous les liens descendants, tandis que <code>nav &gt; a</code> cible uniquement les liens enfants directs.</li><li><strong>Utiliser <code>:hover</code> seul :</strong> prévoyez aussi un état <code>:focus-visible</code> pour les personnes qui naviguent au clavier.</li><li><strong>Mettre une information essentielle dans <code>::before</code> ou <code>::after</code> :</strong> réservez le contenu généré aux éléments décoratifs ; le contenu utile doit rester dans le HTML.</li></ul></div>
+<section class="callout check" aria-labelledby="css-explication-2">
+  <h2 id="css-explication-2">Comprendre le CSS du résultat attendu</h2>
+  <p>Ce bloc prépare le comportement général de la page et les interactions des liens de navigation.</p>
+  <ul class="plain">
+    <li><strong><code>html</code> :</strong> <code>scroll-behavior: smooth</code> rend progressif le déplacement vers une ancre, par exemple lorsqu'on clique sur « Fiche technique ». <code>scroll-padding-top</code> réserve un espace en haut de la zone d'arrivée.</li>
+    <li><strong><code>a</code> :</strong> la couleur de tous les liens est reliée à la variable <code>--couleur-accent</code> définie au chapitre 1. Modifier cette variable permet donc de changer la couleur de marque à un seul endroit.</li>
+    <li><strong><code>.navigation-fiche a:hover</code> :</strong> l'espace entre les sélecteurs signifie « un lien descendant de la navigation ». <code>:hover</code> correspond au survol. Le lien se soulève légèrement avec <code>transform</code>, prend la couleur d'accent en fond et en bordure, et son texte devient blanc.</li>
+    <li><strong><code>.navigation-fiche a:focus-visible</code> :</strong> cible le lien lorsqu'il reçoit un focus qui doit être rendu visible, notamment lors d'une navigation au clavier. <code>outline</code> dessine un contour sans modifier la taille de la boîte ; <code>outline-offset</code> l'éloigne du lien.</li>
+  </ul>
+  <p><strong>À retenir :</strong> <code>:hover</code> traite le pointeur ; <code>:focus-visible</code> rend l'interaction repérable au clavier. Les deux états sont complémentaires.</p>
+</section>
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-2">
           <h2 id="pong-demo-title-2">Application au projet fil rouge : Pong</h2>
           <p>La structure HTML de Pong ne change pas : les sélecteurs ciblent les liens de navigation, les titres de section et les états clavier/survol sans multiplier les classes.</p>
