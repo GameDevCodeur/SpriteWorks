@@ -73,3 +73,12 @@
   .exam-actions { flex-direction: column; }
   .exam-actions button { width: 100%; }
 }
+
+
+/* Grille détaillée de correction CSS — administration */
+.exam-grade-title { grid-column: 1 / -1; margin: .75rem 0 0; }
+.exam-submission .exam-grade .exam-rubric-grade-label { font-weight: 600; }
+.exam-rubric-total { grid-column: 1 / -1; margin: .25rem 0; font-weight: 800; }
+.exam-submission .exam-grade button,
+.exam-submission .exam-grade [role="status"] { grid-column: 1 / -1; }
+.exam-submission .exam-grade textarea { grid-column: 1 / -1; }
