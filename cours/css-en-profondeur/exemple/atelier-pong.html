@@ -50,6 +50,20 @@
     .laboratoire button { padding: .5rem .8rem; border: 1px solid #176b55; border-radius: .5rem; background: #176b55; color: white; font: inherit; cursor: pointer; }
     .laboratoire button:focus-visible, .reglage input:focus-visible, .reglage select:focus-visible { outline: 3px solid #d49b20; outline-offset: 3px; }
     #retour-reglages { color: #52616b; font-size: .9rem; }
+    .defi-guide { margin-top: 1rem; padding: 1rem; border: 1px solid #d8e2df; border-radius: .7rem; background: #fff; }
+    .defi-guide h3 { margin: 0 0 .35rem; font-size: 1rem; }
+    .defi-guide p { margin: .35rem 0; }
+    .defi-saisie { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; margin-top: .75rem; }
+    .defi-saisie label { font-weight: 700; }
+    .defi-saisie input { width: 100%; padding: .6rem .7rem; border: 1px solid #9aaca5; border-radius: .45rem; font: 1rem ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .defi-saisie input:focus-visible { outline: 3px solid #d49b20; outline-offset: 2px; }
+    #etat-defi { min-height: 1.5em; margin-top: .65rem; font-weight: 700; }
+    #etat-defi[data-resultat="ok"] { color: #176b55; }
+    #etat-defi[data-resultat="erreur"] { color: #a33b2f; }
+    #compteur-defis { margin-left: auto; color: #52616b; font-size: .9rem; font-weight: 700; }
+    .defi-guide button { margin-top: .65rem; padding: .45rem .7rem; border: 1px solid #176b55; border-radius: .45rem; background: white; color: #176b55; font: inherit; cursor: pointer; }
+    .defi-guide button:focus-visible { outline: 3px solid #d49b20; outline-offset: 2px; }
+
 
     /* Étape 1 — cascade et spécificité : les règles se départagent sur la fiche. */
     [data-step="1"] .fiche-jeu, [data-step="2"] .fiche-jeu, [data-step="3"] .fiche-jeu, [data-step="4"] .fiche-jeu, [data-step="5"] .fiche-jeu, [data-step="6"] .fiche-jeu, [data-step="7"] .fiche-jeu, [data-step="8"] .fiche-jeu, [data-step="9"] .fiche-jeu, [data-step="10"] .fiche-jeu {
@@ -144,8 +158,19 @@
             <option value="#176b55">Vert SpriteWorks</option>
             <option value="#2457a6">Bleu</option>
             <option value="#b45309">Orange</option>
-            <option value="#7c3aed">Violet</option>
-            <option value="#be3455">Rose</option>
+            <option value="#7c3aed">Violet</opti      <section class="defi-guide" aria-labelledby="titre-defi">
+        <h3 id="titre-defi">Défi de l'étape <span id="numero-defi">1</span>/10</h3>
+        <p id="consigne-defi">Modifiez la déclaration CSS demandée pour transformer la fiche Pong.</p>
+        <p id="aide-defi" class="note-etape">Saisissez uniquement la valeur CSS, sans le nom de la propriété ni le point-virgule. Le résultat est appliqué et vérifié pendant votre saisie.</p>
+        <div class="defi-saisie">
+          <label id="libelle-defi" for="valeur-defi">Valeur CSS</label>
+          <input id="valeur-defi" type="text" autocomplete="off" spellcheck="false" placeholder="#2457a6">
+        </div>
+        <p id="etat-defi" role="status" aria-live="polite" data-resultat="attente">À vous de jouer !</p>
+        <span id="compteur-defis">0 défi réussi sur 10</span>
+        <button id="reinitialiser-defis" type="button">Réinitialiser les défis</button>
+      </section>
+    </section>  <option value="#be3455">Rose</option>
           </select>
           <small>Valeur : couleur utilisée par le titre et le badge.</small>
         </div>
@@ -281,6 +306,105 @@
     const valeurTitre = document.getElementById("valeur-titre");
     const valeurEspace = document.getElementById("valeur-espace");
     const retourReglages = document.getElementById("retour-reglages");
+    const numeroDefi = document.getElementById("numero-defi");
+    const consigneDefi = document.getElementById("consigne-defi");
+    const aideDefi = document.getElementById("aide-defi");
+    const libelleDefi = document.getElementById("libelle-defi");
+    const valeurDefi = document.getElementById("valeur-defi");
+    const etatDefi = document.getElementById("etat-defi");
+    const compteurDefis = document.getElementById("compteur-defis");
+    const defis = [
+      { consigne: "Défi 1 — Identifiez le sélecteur d’identifiant qui l’emporte sur h1 et .titre-principal pour cibler le titre Pong.", aide: "Notion : cascade et spécificité. Comparez les trois sélecteurs présents dans la feuille de style, puis saisissez celui qui possède la spécificité la plus élevée.", mode: "selector", propriete: "sélecteur CSS", cible: "#titre-jeu", exemple: "#titre-jeu", attendu: "#titre-jeu", verifier: (v, e) => v.trim() === "#titre-jeu" && e.color === "rgb(23, 107, 85)" },
+      { consigne: "Défi 2 — Soulignez les liens de navigation avec une déclaration CSS.", aide: "Notion : sélecteurs et pseudo-classes. Sélecteur ciblé : .navigation-fiche a. Propriété : text-decoration-line.", propriete: "text-decoration-line", cible: ".navigation-fiche a", exemple: "underline", attendu: "underline", verifier: (v, e) => e.textDecorationLine.includes("underline") },
+      { consigne: "Défi 3 — Agrandissez le titre Pong à exactement 5 rem.", aide: "Notion : unités relatives et typographie. Sélecteur ciblé : #titre-jeu. Propriété : font-size.", propriete: "font-size", cible: "#titre-jeu", exemple: "5rem", attendu: "5rem", verifier: (v, e) => Math.abs(parseFloat(e.fontSize) - parseFloat(getComputedStyle(document.documentElement).fontSize) * 5) < 1 },
+      { consigne: "Défi 4 — Donnez 2 rem d'espace intérieur à la fiche du jeu.", aide: "Notion : modèle de boîte. Sélecteur ciblé : .fiche-jeu. Propriété : padding.", propriete: "padding", cible: ".fiche-jeu", exemple: "2rem", attendu: "2rem", verifier: (v, e) => ["Top", "Right", "Bottom", "Left"].every(cote => Math.abs(parseFloat(e["padding" + cote]) - parseFloat(getComputedStyle(document.documentElement).fontSize) * 2) < 1) },
+      { consigne: "Défi 5 — Descendez le badge 1972 à 1.5 rem du haut de son en-tête.", aide: "Notion : positionnement absolu. Sélecteur ciblé : .badge-annee. Propriété : top.", propriete: "top", cible: ".badge-annee", exemple: "1.5rem", attendu: "1.5rem", verifier: (v, e) => Math.abs(parseFloat(e.top) - parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.5) < 1 },
+      { consigne: "Défi 6 — Espacez les liens de navigation de 1 rem avec Flexbox.", aide: "Notion : Flexbox et espacement. Sélecteur ciblé : .navigation-fiche. Propriété : gap.", propriete: "gap", cible: ".navigation-fiche", exemple: "1rem", attendu: "1rem", verifier: (v, e) => Math.abs(parseFloat(e.columnGap) - parseFloat(getComputedStyle(document.documentElement).fontSize)) < 1 },
+      { consigne: "Défi 7 — Affichez les six cartes techniques sur exactement trois colonnes.", aide: "Notion : CSS Grid. Sélecteur ciblé : .fiche-technique. Propriété : grid-template-columns.", propriete: "grid-template-columns", cible: ".fiche-technique", exemple: "repeat(3, 1fr)", attendu: "repeat(3, 1fr)", verifier: (v, e) => e.gridTemplateColumns.trim().split(/\s+/).length === 3 },
+      { consigne: "Défi 8 — Faites passer la liste des règles en affichage vertical.", aide: "Notion : responsive design. Sélecteur ciblé : .section-regles ul. Propriété : display.", propriete: "display", cible: ".section-regles ul", exemple: "block", attendu: "block", verifier: (v, e) => e.display === "block" },
+      { consigne: "Défi 9 — Réglez la durée de transition des liens à 0.5 seconde.", aide: "Notion : transitions et animation. Sélecteur ciblé : .navigation-fiche a. Propriété : transition-duration.", propriete: "transition-duration", cible: ".navigation-fiche a", exemple: "0.5s", attendu: "0.5s", verifier: (v, e) => Math.abs(parseFloat(e.transitionDuration) - 0.5) < 0.001 },
+      { consigne: "Défi 10 — Arrondissez les coins de la fiche Pong avec un rayon de 2 rem.", aide: "Notion : finitions et cohérence visuelle. Sélecteur ciblé : .fiche-jeu. Propriété : border-radius.", propriete: "border-radius", cible: ".fiche-jeu", exemple: "2rem", attendu: "2rem", verifier: (v, e) => Math.abs(parseFloat(e.borderTopLeftRadius) - parseFloat(getComputedStyle(document.documentElement).fontSize) * 2) < 1 }
+    ];
+    const reponsesDefis = {};
+    const defisReussis = new Set();
+    let defiActif = null;
+    function afficherCompteurDefis() {
+      compteurDefis.textContent = defisReussis.size + " défi" + (defisReussis.size > 1 ? "s" : "") + " réussi" + (defisReussis.size > 1 ? "s" : "") + " sur 10";
+    }
+    function afficherDefi() {
+      defiActif = defis[etape - 1];
+      numeroDefi.textContent = String(etape);
+      consigneDefi.textContent = defiActif.consigne;
+      aideDefi.textContent = defiActif.aide;
+      libelleDefi.textContent = defiActif.mode === "selector" ? "Sélecteur CSS" : "Valeur de " + defiActif.propriete;
+      valeurDefi.placeholder = defiActif.exemple;
+      valeurDefi.value = reponsesDefis[etape] || "";
+      testerDefi(false);
+    }
+    function testerDefi(annoncer = true) {
+      if (!defiActif) return;
+      const valeur = valeurDefi.value.trim();
+      const cible = document.querySelector(defiActif.cible);
+      if (defiActif.mode !== "selector") cible.style.removeProperty(defiActif.propriete);
+      if (!valeur) {
+        defisReussis.delete(etape);
+        delete reponsesDefis[etape];
+        etatDefi.textContent = "Saisissez une valeur CSS pour commencer.";
+        etatDefi.dataset.resultat = "attente";
+        afficherCompteurDefis();
+        return;
+      }
+      if (defiActif.mode === "selector") {
+        const obtenu = getComputedStyle(cible);
+        if (defiActif.verifier(valeur, obtenu)) {
+          defisReussis.add(etape);
+          reponsesDefis[etape] = valeur;
+          etatDefi.textContent = "Exact ! #titre-jeu est plus spécifique que .titre-principal et h1. Défi validé.";
+          etatDefi.dataset.resultat = "ok";
+        } else {
+          defisReussis.delete(etape);
+          delete reponsesDefis[etape];
+          etatDefi.textContent = "Ce sélecteur ne correspond pas à la règle la plus spécifique. Comparez identifiant, classe et élément.";
+          etatDefi.dataset.resultat = "attente";
+        }
+        afficherCompteurDefis();
+        return;
+      }
+      if (!CSS.supports(defiActif.propriete, valeur)) {
+        defisReussis.delete(etape);
+        delete reponsesDefis[etape];
+        etatDefi.textContent = "Cette valeur n'est pas valide pour " + defiActif.propriete + ". Vérifiez la syntaxe CSS.";
+        etatDefi.dataset.resultat = "erreur";
+        afficherCompteurDefis();
+        return;
+      }
+      cible.style.setProperty(defiActif.propriete, valeur, "important");
+      const obtenu = getComputedStyle(cible);
+      if (defiActif.verifier(valeur, obtenu)) {
+        defisReussis.add(etape);
+        reponsesDefis[etape] = valeur;
+        etatDefi.textContent = "Bravo ! Le résultat attendu est obtenu. Défi validé.";
+        etatDefi.dataset.resultat = "ok";
+      } else {
+        defisReussis.delete(etape);
+        reponsesDefis[etape] = valeur;
+        etatDefi.textContent = "La règle est appliquée en direct, mais le résultat demandé n'est pas encore atteint. Essayez : " + defiActif.attendu;
+        etatDefi.dataset.resultat = "attente";
+      }
+      afficherCompteurDefis();
+      if (annoncer && !defisReussis.has(etape)) retourReglages.textContent = "Votre déclaration CSS est appliquée à la fiche Pong.";
+    }
+    valeurDefi.addEventListener("input", () => testerDefi());
+    document.getElementById("reinitialiser-defis").addEventListener("click", () => {
+      defis.filter((defi) => defi.mode !== "selector").forEach((defi) => document.querySelector(defi.cible).style.removeProperty(defi.propriete));
+      Object.keys(reponsesDefis).forEach((cle) => delete reponsesDefis[cle]);
+      defisReussis.clear();
+      valeurDefi.value = "";
+      afficherCompteurDefis();
+      testerDefi(false);
+    });
+
+
     const surcharge = document.createElement("style");
     surcharge.id = "surcharges-laboratoire";
     document.head.appendChild(surcharge);
@@ -325,6 +449,7 @@
       suivant.disabled = etape === 10;
       barre.style.width = (etape * 10) + "%";
       progression.setAttribute("aria-valuenow", String(etape));
+      afficherDefi();
     }
     precedent.addEventListener("click", () => { if (etape > 1) { etape--; afficherEtape(); } });
     suivant.addEventListener("click", () => { if (etape < 10) { etape++; afficherEtape(); } });
