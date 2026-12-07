@@ -38,13 +38,13 @@
     <section class="catalog-section course-page lesson">
       <div class="section-container">
         <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
-        <div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 8 sur 10 · 30 min</span><h1>Le responsive design</h1><p class="section-subtitle">Responsive, variables et animations</p></div></div>
-        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Adapter une page à toutes les tailles d'écran</li><li>Écrire des media queries mobile-first</li><li>Respecter les préférences de l'utilisateur</li></ul></div>
+        <div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 8 sur 10 · 30 min</span><h1>Le responsive design</h1><p class="section-subtitle">Responsive et media queries</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Adapter une page à toutes les tailles d'écran</li><li>Écrire une media query adaptée à un point de rupture</li><li>Vérifier la fiche à plusieurs largeurs d'écran</li></ul></div>
         <p>Un site doit s'afficher correctement sur un téléphone, une tablette et un grand écran. Le <strong>responsive design</strong> repose sur trois piliers : une balise viewport, des mises en page fluides et des <strong>media queries</strong>.</p>
         <h2>1. Les bases</h2>
         <ul class="plain"><li>Dans le <code>&lt;head&gt;</code> : <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</code>. Sans elle, les téléphones affichent une version « dézoomée » du site pour ordinateur.</li><li>Des images <strong>fluides</strong> : <code>img { max-width: 100%; height: auto; }</code>.</li><li>Des largeurs relatives (<code>%</code>, <code>fr</code>, <code>rem</code>, <code>clamp()</code>) plutôt que des pixels fixes.</li><li>Des mises en page capables de s'adapter seules : <code>flex-wrap</code>, <code>repeat(auto-fit, ...)</code>.</li></ul>
         <h2>2. Les media queries</h2>
-        <p>Une <strong>media query</strong> applique des règles seulement si une condition est remplie, le plus souvent une largeur d'écran. Approche recommandée : le <strong>mobile-first</strong>. On écrit d'abord le style pour petit écran, puis on enrichit avec <code>min-width</code> à mesure que l'écran s'élargit.</p>
+        <p>Une <strong>media query</strong> applique des règles seulement si une condition est remplie, le plus souvent une largeur d'écran. L'approche <strong>mobile-first</strong> consiste à écrire d'abord le style pour petit écran, puis à enrichir avec <code>min-width</code>. Le projet Pong suit toutefois une autre logique : sa feuille de base existe déjà et l'exercice ajoute une adaptation ciblée avec <code>max-width</code> pour corriger l'affichage sur petit écran. Les deux approches sont valides ; il faut garder une stratégie cohérente dans un même projet.</p>
         <div class="code-block"><div class="code-head"><span>exemple</span><span class="code-tag">CSS</span></div><pre><code>/* Style de base : mobile */
 .cartes { display: grid; gap: 1rem; }
 
@@ -138,7 +138,7 @@ body {
     <li><strong><code>.badge-annee</code> :</strong> le place en haut à gauche. <code>left: 0</code> fixe son bord gauche ; <code>right: auto</code> annule le placement à droite défini dans le style général.</li>
     <li><strong><code>.navigation-fiche</code> :</strong> réduit l'espace entre les liens. <code>.navigation-fiche a</code> réduit le remplissage et la taille du texte pour faciliter leur disposition sur un petit écran.</li>
   </ul>
-  <p><strong>À retenir :</strong> une media query adapte les valeurs à une condition de fenêtre. Ici, seules les dimensions et positions qui posent problème sur petit écran sont modifiées.</p>
+  <p><strong>À retenir :</strong> une media query adapte les valeurs à une condition de fenêtre. Dans le projet Pong, la règle <code>max-width: 40rem</code> complète la feuille existante pour corriger les dimensions et positions sur petit écran. Elle ne constitue pas un exemple mobile-first : c'est une adaptation progressive d'un style de base déjà défini.</p>
 </section>
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-8">
           <h2 id="pong-demo-title-8">Application au projet fil rouge : Pong</h2>
