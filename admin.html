@@ -36,6 +36,24 @@
       <section class="academy-panel"><span class="muted-note">Comptes</span><div class="stat-number" id="statUsers">—</div></section>
     </div>
 
+    <section class="academy-panel admin-exams">
+      <div class="admin-section-head">
+        <div>
+          <h2>Gestion des examens</h2>
+          <p>Activez ou désactivez l'accès aux examens. Les copies, notes et certificats déjà enregistrés sont conservés.</p>
+        </div>
+        <button id="refreshExamsButton" type="button" class="btn btn-outline btn-sm">Actualiser</button>
+      </div>
+      <p id="examManagementStatus" class="muted-note" role="status" aria-live="polite">Chargement des examens…</p>
+      <div class="admin-table-wrap">
+        <table class="admin-table admin-exam-table">
+          <caption class="sr-only">État de publication des examens</caption>
+          <thead><tr><th scope="col">Examen</th><th scope="col">État</th><th scope="col">Action</th></tr></thead>
+          <tbody id="examList"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="academy-panel admin-backup">
       <div class="admin-backup-head">
         <div>
