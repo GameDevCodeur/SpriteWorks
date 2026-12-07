@@ -50,3 +50,26 @@
   .exam-rubric { font-size: .88rem; }
   .exam-rubric th, .exam-rubric td { padding: .45rem; }
 }
+
+
+/* Session d'examen Supabase */
+#exam-access .exam-clock { font-weight: 800; font-variant-numeric: tabular-nums; }
+#exam-qcm { display: grid; gap: 1rem; }
+.exam-question { margin: 0; padding: 1rem; border: 1px solid rgba(255,255,255,.18); border-radius: 8px; }
+.exam-question legend { padding: 0 .25rem; font-weight: 700; }
+.exam-option { display: block; width: 100%; margin: .4rem 0; padding: .65rem .8rem; border: 1px solid rgba(255,255,255,.2); border-radius: 6px; background: rgba(255,255,255,.04); color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.exam-option:hover:not(:disabled), .exam-option.is-selected { border-color: var(--accent, #2aa379); background: rgba(42,163,121,.15); }
+.exam-option:focus-visible { outline: 3px solid #e0a52b; outline-offset: 2px; }
+.exam-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+.exam-submission { margin: 1.25rem 0; padding: 1rem; border: 1px solid rgba(42,163,121,.45); border-radius: 8px; }
+.exam-submission-code { max-height: 28rem; overflow: auto; padding: .8rem; background: rgba(0,0,0,.25); white-space: pre-wrap; overflow-wrap: anywhere; }
+.exam-submission details { margin: .75rem 0; }
+.exam-submission summary { cursor: pointer; font-weight: 700; }
+.exam-submission .exam-grade { max-width: 100%; grid-template-columns: minmax(0,1fr) minmax(5rem,8rem); margin-top: 1rem; }
+.exam-submission .exam-grade textarea { grid-column: 1 / -1; width: 100%; box-sizing: border-box; padding: .7rem; color: inherit; background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.25); border-radius: 6px; }
+#exam-status[data-error="true"], #exam-save-status[data-error="true"] { border-left-color: #e57373; }
+[hidden] { display: none !important; }
+@media (max-width: 40rem) {
+  .exam-actions { flex-direction: column; }
+  .exam-actions button { width: 100%; }
+}
