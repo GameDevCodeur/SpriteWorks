@@ -235,14 +235,7 @@ var cssByChapter={
 h1 {
   color: #202a35;
 }`,
-'02-selecteurs-avances':`
-
-/* Chapitre 02 — Sélecteurs avancés
-   Ajoutez une pseudo-classe pour changer la couleur
-   des liens lorsque la souris les survole. */
-.navigation-fiche a {
-  text-decoration: none;
-}`,
+'02-selecteurs-avances':'',
 '03-unites-couleurs-typographie':`
 
 /* Chapitre 03 — Unités, couleurs et typographie
