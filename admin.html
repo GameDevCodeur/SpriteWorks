@@ -101,6 +101,27 @@
       </div>
     </section>
 
+
+    <section class="academy-panel admin-schema-backup">
+      <div class="admin-section-head">
+        <div>
+          <h2>Sauvegarde de la structure et des fonctions SQL</h2>
+          <p>Exportez le schéma PostgreSQL dans un fichier SQL : tables, colonnes, relations, index, vues, fonctions, procédures, déclencheurs et politiques RLS.</p>
+        </div>
+        <a class="btn btn-primary" href="scripts/sauvegarde-structure-supabase.ps1" download>Télécharger le script Windows</a>
+      </div>
+      <ol class="admin-backup-steps">
+        <li>Installez <a href="https://supabase.com/docs/guides/cli/getting-started" target="_blank" rel="noopener noreferrer">Supabase CLI</a> et Docker Desktop, puis démarrez Docker.</li>
+        <li>Ouvrez PowerShell et connectez la CLI une première fois avec <code>supabase login</code>.</li>
+        <li>Téléchargez le script ci-dessus, puis exécutez-le depuis PowerShell. La CLI vous demandera le mot de passe de la base pour lier le projet.</li>
+        <li>Le fichier SQL horodaté sera créé sur votre Bureau, dans le dossier <code>SpriteWorks-Sauvegardes</code>.</li>
+      </ol>
+      <div class="callout admin-warning" role="note">
+        <strong>Important — périmètre de cette sauvegarde.</strong>
+        Ce fichier contient la structure et le code SQL personnalisé, mais pas les lignes des tables, les mots de passe, les fichiers Storage, les paramètres Auth ni les Edge Functions. Pour sauvegarder aussi les données, utilisez le bouton « Créer une sauvegarde » ci-dessus. Conservez les deux sauvegardes dans un emplacement privé.
+      </div>
+    </section>
+
     <div class="admin-columns">
       <section class="academy-panel">
         <h2>Contenu de la base</h2>
