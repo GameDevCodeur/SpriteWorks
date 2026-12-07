@@ -188,9 +188,7 @@ h1 {
 
 /* Chapitre 03 — Unités, couleurs et typographie
    Réglez l'interligne des paragraphes à 1.8. */
-p {
-  font-size: 1rem;
-}`,
+/* Ajoutez ici la règle qui améliore l'interligne des paragraphes. */`,
 '04-modele-de-boite':`
 
 /* Chapitre 04 — Modèle de boîte
@@ -258,10 +256,6 @@ p {
 /* Chapitre 10 — Projet final et accessibilité
    Rendez le focus clavier visible sur les liens et contrôles
    avec :focus-visible et une outline bien contrastée. */
-.navigation-fiche a {
-  text-decoration: none;
-}
-
 button,
 a {
   cursor: pointer;
