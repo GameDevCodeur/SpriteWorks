@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>document.documentElement.classList.add('js')</script>
-  <title>Chapitre 1 — Comment fonctionne le CSS : syntaxe, cascade et spécificité · CSS — SpriteWorks</title>
+  <title>Chapitre 1 — Fondations CSS : cascade, spécificité et thème du projet · CSS — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
   <link rel="stylesheet" href="../live.css" />
   <link rel="stylesheet" href="exemples-html-css.css" />
@@ -37,8 +37,8 @@
     <section class="catalog-section course-page lesson">
       <div class="section-container">
         <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
-        <div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 1 sur 10 · 20 min</span><h1>Comment fonctionne le CSS : syntaxe, cascade et spécificité</h1><p class="section-subtitle">Les fondations : cascade, sélecteurs et typographie</p></div></div>
-        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Savoir relier une feuille de style à une page</li><li>Comprendre pourquoi une règle l'emporte sur une autre</li><li>Calculer la spécificité d'un sélecteur</li></ul></div>
+        <div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 1 sur 10 · 20 min</span><h1>Fondations CSS : cascade, spécificité et thème du projet</h1><p class="section-subtitle">Cascade, spécificité, héritage et préparation du thème</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Savoir relier une feuille de style à une page</li><li>Comprendre pourquoi une règle l'emporte sur une autre</li><li>Calculer la spécificité d'un sélecteur</li><li>Préparer le thème avec des variables CSS et un modèle de boîte cohérent</li></ul></div>
         <p>Vous connaissez déjà l'idée : une règle CSS associe un <strong>sélecteur</strong> (qui est visé ?) à des <strong>déclarations</strong> (que change-t-on ?). Dans ce chapitre, nous creusons ce qui se passe <em>quand plusieurs règles se contredisent</em>. C'est la source de 90 % des « pourquoi mon style ne s'applique pas ? ».</p>
         <h2>1. Trois façons d'ajouter du CSS</h2>
         <ul class="plain"><li><strong>En ligne</strong> : l'attribut <code>style</code> sur une balise. Très prioritaire, mais impossible à réutiliser : à éviter.</li><li><strong>Interne</strong> : une balise <code>&lt;style&gt;</code> dans le <code>&lt;head&gt;</code>. Pratique pour un exemple ou une page unique.</li><li><strong>Externe</strong> : un fichier <code>style.css</code> relié par <code>&lt;link rel="stylesheet" href="style.css"&gt;</code>. C'est la méthode à retenir : une feuille, plusieurs pages, mise en cache par le navigateur.</li></ul>
