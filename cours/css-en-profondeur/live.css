@@ -82,3 +82,16 @@
 .exam-submission .exam-grade button,
 .exam-submission .exam-grade [role="status"] { grid-column: 1 / -1; }
 .exam-submission .exam-grade textarea { grid-column: 1 / -1; }
+
+
+/* Correction visuelle du QCM dans l'administration */
+.exam-qcm-review-title { margin: 1rem 0 .65rem; }
+.exam-qcm-review { margin: .65rem 0; padding: .8rem 1rem; border: 1px solid rgba(255,255,255,.2); border-left-width: 4px; border-radius: 7px; }
+.exam-qcm-review.is-correct { border-left-color: #2aa379; background: rgba(42,163,121,.10); }
+.exam-qcm-review.is-incorrect { border-left-color: #e57373; background: rgba(229,115,115,.10); }
+.exam-qcm-review h5 { margin: 0 0 .4rem; font-size: 1rem; }
+.exam-qcm-review p { margin: .35rem 0; }
+.exam-qcm-review-status { font-weight: 800; }
+.exam-qcm-review.is-correct .exam-qcm-review-status { color: #48c99a; }
+.exam-qcm-review.is-incorrect .exam-qcm-review-status { color: #ff8585; }
+.exam-qcm-review-explanation { padding-top: .35rem; border-top: 1px solid rgba(255,255,255,.12); }

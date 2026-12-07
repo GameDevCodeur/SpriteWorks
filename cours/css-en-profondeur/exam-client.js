@@ -223,6 +223,40 @@
         card.appendChild(q);
         var details = document.createElement('details');
         var summary = document.createElement('summary'); summary.textContent = 'Lire les réponses et le CSS'; details.appendChild(summary);
+        var qcmTitle = document.createElement('h4');
+        qcmTitle.className = 'exam-qcm-review-title';
+        qcmTitle.textContent = 'Correction du QCM — ' + (row.qcm_correct_count == null ? '—' : row.qcm_correct_count + '/20');
+        details.appendChild(qcmTitle);
+        (row.qcm_responses || []).forEach(function (response, i) {
+          var review = document.createElement('section');
+          review.className = 'exam-qcm-review ' + (response.is_correct === true ? 'is-correct' : 'is-incorrect');
+          review.setAttribute('aria-label', 'Question ' + (i + 1) + ' : ' + (response.is_correct === true ? 'Correct' : 'Incorrect'));
+          var heading = document.createElement('h5');
+          heading.textContent = (i + 1) + '. ' + (response.prompt || 'Question sans intitulé');
+          review.appendChild(heading);
+          var statusLine = document.createElement('p');
+          statusLine.className = 'exam-qcm-review-status';
+          statusLine.textContent = response.is_correct === true ? '✓ Correct' : '✕ Incorrect';
+          review.appendChild(statusLine);
+          var selected = document.createElement('p');
+          var selectedIndex = Number(response.selected_index);
+          var options = Array.isArray(response.options) ? response.options : [];
+          selected.textContent = 'Réponse de l’apprenant : ' +
+            (Number.isInteger(selectedIndex) && selectedIndex >= 0 && selectedIndex < options.length ? options[selectedIndex] : 'Aucune réponse');
+          review.appendChild(selected);
+          var correct = document.createElement('p');
+          var correctIndex = Number(response.correct_index);
+          correct.textContent = 'Bonne réponse : ' +
+            (Number.isInteger(correctIndex) && correctIndex >= 0 && correctIndex < options.length ? options[correctIndex] : 'Indisponible');
+          review.appendChild(correct);
+          if (response.explanation) {
+            var explanation = document.createElement('p');
+            explanation.className = 'exam-qcm-review-explanation';
+            explanation.textContent = 'Explication : ' + response.explanation;
+            review.appendChild(explanation);
+          }
+          details.appendChild(review);
+        });
         (row.analysis_answers || []).forEach(function (answer, i) {
           var p = document.createElement('p'); p.textContent = 'Analyse ' + (i + 1) + ' : ' + answer; details.appendChild(p);
         });
