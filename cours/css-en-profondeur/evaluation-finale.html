@@ -112,11 +112,7 @@
         <section class="exam-part" id="exam-result-part" aria-labelledby="exam-result-title" hidden>
           <h2 id="exam-result-title">Bilan de l'examen</h2>
           <p>Le QCM est corrigé automatiquement à la remise. Les réponses ouvertes et le CSS sont notés par un administrateur à partir de cette copie.</p>
-          <div class="exam-grade">
-            <label for="exam-analysis-grade">Partie 2 — Analyse /10</label><input id="exam-analysis-grade" type="number" min="0" max="10" step="1" inputmode="numeric">
-            <label for="exam-practice-grade">Partie 3 — Pratique /20</label><input id="exam-practice-grade" type="number" min="0" max="20" step="1" inputmode="numeric">
-          </div>
-          <p class="exam-note">Le calcul final n'est pas automatisé afin de ne pas présenter une auto-déclaration comme une correction officielle. Le formateur additionne les trois parties : QCM /20 + analyse /10 + pratique /20.</p>
+          <p id="exam-result" class="exam-note" role="status">Après la remise, le résultat et la décision du formateur seront affichés ici.</p>
         </section>
         <section class="exam-part" id="exam-admin" hidden>
           <h2>Correction administrateur</h2>
