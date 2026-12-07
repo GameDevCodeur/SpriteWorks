@@ -138,7 +138,7 @@
       var attempts = el('td', nf.format(Number(learner.exam_count || 0)));
       var certificates = el('td', nf.format(Number(learner.certificate_count || 0)));
       var action = el('td');
-      var button = el('button', 'Effacer les résultats', 'btn btn-danger btn-sm');
+      var button = el('button', 'Effacer les résultats', 'btn sw-btn-danger btn-sm');
       button.type = 'button';
       button.disabled = Number(learner.exam_count || 0) === 0 && Number(learner.certificate_count || 0) === 0;
       button.setAttribute('aria-label', 'Effacer les résultats de ' + (learner.display_name || learner.email));
@@ -202,6 +202,9 @@
         nf.format(Number(result.deleted_attempts || 0)) + ' copie(s) et note(s), ' +
         nf.format(Number(result.deleted_certificates || 0)) + ' certificat(s) supprimé(s). Compte et progression conservés.';
       await searchLearners();
+      $('learnerManagementStatus').textContent =
+        nf.format(Number(result.deleted_attempts || 0)) + ' copie(s) et note(s), ' +
+        nf.format(Number(result.deleted_certificates || 0)) + ' certificat(s) supprimé(s). Compte et progression conservés.';
       say('Données d’examen supprimées pour ' + displayName + '.');
     } catch (e) {
       $('learnerManagementStatus').textContent = 'Suppression impossible : ' + (e.message || e);
