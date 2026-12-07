@@ -61,6 +61,8 @@
     #etat-defi[data-resultat="ok"] { color: #176b55; }
     #etat-defi[data-resultat="erreur"] { color: #a33b2f; }
     #compteur-defis { margin-left: auto; color: #52616b; font-size: .9rem; font-weight: 700; }
+    .defi-guide button { margin-top: .65rem; padding: .45rem .7rem; border: 1px solid #176b55; border-radius: .45rem; background: white; color: #176b55; font: inherit; cursor: pointer; }
+    .defi-guide button:focus-visible { outline: 3px solid #d49b20; outline-offset: 2px; }
 
 
     /* Étape 1 — cascade et spécificité : les règles se départagent sur la fiche. */
@@ -166,6 +168,7 @@
         </div>
         <p id="etat-defi" role="status" aria-live="polite" data-resultat="attente">À vous de jouer !</p>
         <span id="compteur-defis">0 défi réussi sur 10</span>
+        <button id="reinitialiser-defis" type="button">Réinitialiser les défis</button>
       </section>
     </section>  <option value="#be3455">Rose</option>
           </select>
@@ -344,14 +347,19 @@
       const cible = document.querySelector(defiActif.cible);
       cible.style.removeProperty(defiActif.propriete);
       if (!valeur) {
-        etatDefi.textContent = defisReussis.has(etape) ? "Défi déjà réussi. Vous pouvez refaire l'essai." : "Saisissez une valeur CSS pour commencer.";
+        defisReussis.delete(etape);
+        delete reponsesDefis[etape];
+        etatDefi.textContent = "Saisissez une valeur CSS pour commencer.";
         etatDefi.dataset.resultat = "attente";
         afficherCompteurDefis();
         return;
       }
       if (!CSS.supports(defiActif.propriete, valeur)) {
+        defisReussis.delete(etape);
+        delete reponsesDefis[etape];
         etatDefi.textContent = "Cette valeur n'est pas valide pour " + defiActif.propriete + ". Vérifiez la syntaxe CSS.";
         etatDefi.dataset.resultat = "erreur";
+        afficherCompteurDefis();
         return;
       }
       cible.style.setProperty(defiActif.propriete, valeur, "important");
@@ -371,6 +379,15 @@
       if (annoncer && !defisReussis.has(etape)) retourReglages.textContent = "Votre déclaration CSS est appliquée à la fiche Pong.";
     }
     valeurDefi.addEventListener("input", () => testerDefi());
+    document.getElementById("reinitialiser-defis").addEventListener("click", () => {
+      defis.forEach((defi) => document.querySelector(defi.cible).style.removeProperty(defi.propriete));
+      Object.keys(reponsesDefis).forEach((cle) => delete reponsesDefis[cle]);
+      defisReussis.clear();
+      valeurDefi.value = "";
+      afficherCompteurDefis();
+      testerDefi(false);
+    });
+
 
     const surcharge = document.createElement("style");
     surcharge.id = "surcharges-laboratoire";
