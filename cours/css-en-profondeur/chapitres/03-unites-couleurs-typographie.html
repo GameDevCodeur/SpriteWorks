@@ -61,27 +61,45 @@ body {
         <div class="css-example-editor" data-example="03-unites-couleurs-typographie-ex1">
   <div class="cee-head"><strong>Chapitre 03 — exemple 1</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
-  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;h1&gt;Titre fluide&lt;/h1&gt;
-&lt;p&gt;Ce paragraphe est limité à 45 caractères par ligne : c'est la longueur idéale pour une lecture confortable, avec un interligne généreux.&lt;/p&gt;
-&lt;p class="note"&gt;Une couleur HSL avec transparence sert de fond à cette note.&lt;/p&gt;</textarea>
-  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">body {
-  font-family: Georgia, serif;
-  margin: 0;
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;main class="fiche-jeu"&gt;
+  &lt;header class="entete-fiche"&gt;
+    &lt;h1&gt;Pong — le jeu qui a marqué 1972&lt;/h1&gt;
+    &lt;p class="intro"&gt;Un jeu d'arcade emblématique.&lt;/p&gt;
+  &lt;/header&gt;
+  &lt;section class="histoire"&gt;
+    &lt;h2&gt;Histoire&lt;/h2&gt;
+    &lt;p&gt;Pong est un jeu de tennis de table électronique sorti en 1972. Découvrez comment ce jeu simple est devenu une référence de l'arcade.&lt;/p&gt;
+    &lt;p class="note"&gt;Pong a été édité par Atari et fait partie des premiers grands succès du jeu vidéo.&lt;/p&gt;
+  &lt;/section&gt;
+&lt;/main&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">* {
+  box-sizing: border-box;
 }
-html {
-  font-size: 100%;
+body {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1rem;
+  color: #202a35;
+}
+.fiche-jeu {
+  max-width: 65ch;
+  margin-inline: auto;
+  padding: 1.5rem;
 }
 h1 {
-  font-size: clamp(1.5rem, 5vw, 2.5rem);
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
   line-height: 1.15;
   color: hsl(160 59% 28%);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
+}
+h2 {
+  font-size: 1.5rem;
+  color: hsl(160 59% 28%);
 }
 p {
-  max-width: 45ch;
+  max-width: 65ch;
+  font-size: 1rem;
   line-height: 1.7;
-  font-size: 1.05rem;
 }
 .note {
   background: hsl(160 59% 40% / 15%);
@@ -92,8 +110,8 @@ p {
   <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
   <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
 </div>
-        <div class="callout check"><strong>Ce que vous devez voir.</strong> Le titre est en capitales espacées, le paragraphe forme une colonne étroite et confortable, et la note a un fond vert très léger. Étirez la fenêtre de démonstration par son coin inférieur droit : le titre s'adapte.</div>
-        <div class="callout exercise"><strong>À vous de jouer.</strong> Réglez le texte de toute une page avec <code>font-size: 1rem</code> sur <code>&lt;body&gt;</code>, un interligne de <code>1.6</code> et une largeur maximale de <code>65ch</code> pour les paragraphes. Comparez le confort de lecture avant et après.</div><div class="callout"><strong>Pièges fréquents — unités et typographie</strong><ul class="plain"><li><strong>Fixer toutes les tailles en pixels :</strong> privilégiez <code>rem</code> pour les tailles liées au texte et <code>clamp()</code> pour une typographie fluide.</li><li><strong>Confondre <code>vh</code> et <code>vw</code> :</strong> le premier dépend de la hauteur du viewport, le second de sa largeur.</li><li><strong>Allonger les lignes sans limite :</strong> une largeur de lecture autour de 60 à 70 caractères (<code>ch</code>) améliore souvent le confort des paragraphes de la fiche Pong.</li></ul></div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> La fiche Pong possède un titre fluide, une typographie lisible, une largeur de lecture limitée et une note teintée en HSL. Réduisez ou agrandissez l'aperçu pour observer l'adaptation du titre.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Sur la fiche Pong, réglez <code>font-size: 1rem</code> sur <code>&lt;body&gt;</code>, un interligne de <code>1.8</code> pour les paragraphes et une largeur maximale de <code>65ch</code>. Comparez le confort de lecture avant et après.</div><div class="callout"><strong>Pièges fréquents — unités et typographie</strong><ul class="plain"><li><strong>Fixer toutes les tailles en pixels :</strong> privilégiez <code>rem</code> pour les tailles liées au texte et <code>clamp()</code> pour une typographie fluide.</li><li><strong>Confondre <code>vh</code> et <code>vw</code> :</strong> le premier dépend de la hauteur du viewport, le second de sa largeur.</li><li><strong>Allonger les lignes sans limite :</strong> une largeur de lecture autour de 60 à 70 caractères (<code>ch</code>) améliore souvent le confort des paragraphes de la fiche Pong.</li></ul></div>
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-3">
           <h2 id="pong-demo-title-3">Application au projet fil rouge : Pong</h2>
           <p>La fiche gagne une hiérarchie visuelle et une lecture confortable grâce à clamp(), rem, ch, aux couleurs et à l'interligne.</p>
