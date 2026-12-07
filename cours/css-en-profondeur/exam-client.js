@@ -94,15 +94,23 @@
   }
   function updateClock() {
     if (!expiry) return;
-    var left = Math.max(0, expiry.getTime() - Date.now());
+    var remaining = expiry.getTime() - Date.now();
+    var left = Math.max(0, remaining);
     var mins = Math.floor(left / 60000), secs = Math.floor((left % 60000) / 1000);
-    $('exam-clock').textContent = 'Temps restant : ' + mins + ' min ' + String(secs).padStart(2, '0') + ' s';
-    if (left <= 0) {
+    if (remaining > 0) {
+      $('exam-clock').textContent = 'Temps restant : ' + mins + ' min ' + String(secs).padStart(2, '0') + ' s';
+    } else if (remaining >= -60000) {
+      $('exam-clock').textContent = 'Temps écoulé — délai technique de remise : ' + Math.ceil((60000 + remaining) / 1000) + ' s';
+      clearInterval(autosaveTimer);
+      saveButton.disabled = true;
+      message($('exam-save-status'), 'Le temps de rédaction est terminé. Vous pouvez encore remettre votre copie pendant une minute.', true);
+    } else {
       clearInterval(timer);
       clearInterval(autosaveTimer);
-      message($('exam-save-status'), 'Le temps est écoulé. La remise est désactivée ; contactez un administrateur.', true);
+      message($('exam-save-status'), 'Le délai de remise est dépassé. La tentative est expirée.', true);
       submitButton.disabled = true;
       saveButton.disabled = true;
+      enableAnswers(false);
     }
   }
   function showSession(data) {
