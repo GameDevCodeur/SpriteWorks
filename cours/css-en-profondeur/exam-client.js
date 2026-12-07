@@ -261,8 +261,24 @@
       }
       return rpc(db, 'sw_is_admin', {}).then(function (isAdmin) {
         admin = !!isAdmin;
-        if (admin) renderAdminSubmissions(db);
-        else message(status, 'Compte connecté. L’examen sera accessible après publication et validation des dix chapitres.');
+        if (admin) {
+          startButton.disabled = false;
+          renderAdminSubmissions(db);
+          message(status, 'Accès administrateur. Vous pouvez prévisualiser une tentative sans publier l’examen.');
+          return;
+        }
+        return db.from('exams').select('published').eq('course_id', COURSE).maybeSingle().then(function (examResult) {
+          if (examResult.error) throw examResult.error;
+          if (examResult.data && examResult.data.published) {
+            startButton.disabled = false;
+            startButton.textContent = 'Commencer ou reprendre l’examen';
+            message(status, 'Compte connecté. Les dix chapitres doivent être validés pour démarrer.');
+          } else {
+            startButton.disabled = true;
+            startButton.textContent = 'Examen non publié';
+            message(status, 'L’examen est en préparation. Il ne sera accessible aux apprenants qu’après validation et publication.');
+          }
+        });
       });
     });
   }).catch(function (err) {
