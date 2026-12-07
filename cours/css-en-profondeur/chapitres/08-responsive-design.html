@@ -140,6 +140,20 @@ body {
   </ul>
   <p><strong>À retenir :</strong> une media query adapte les valeurs à une condition de fenêtre. Dans le projet Pong, la règle <code>max-width: 40rem</code> complète la feuille existante pour corriger les dimensions et positions sur petit écran. Elle ne constitue pas un exemple mobile-first : c'est une adaptation progressive d'un style de base déjà défini.</p>
 </section>
+        <section class="practice-challenge" aria-labelledby="practice-challenge-8">
+          <h2 id="practice-challenge-8">Défi pratique complémentaire</h2>
+          <h3>Défi 8 — Tester le point de rupture</h3>
+          <p>Ne choisissez pas un point de rupture au hasard : repérez quand le contenu commence à manquer de place.</p>
+          <ol><li>Réduisez progressivement la largeur de la fenêtre et repérez à quel moment la navigation ou le badge devient gênant.</li><li>Dans une copie, modifiez temporairement le seuil de la media query puis testez juste au-dessus et juste en dessous.</li><li>Vérifiez les largeurs 320 px, 390 px, 768 px et une largeur d'ordinateur.</li></ol>
+          <h4>Critères de réussite</h4>
+          <ul><li>La navigation reste accessible et ne déborde pas.</li><li>Le badge ne masque aucun texte.</li><li>Aucun défilement horizontal n'apparaît.</li></ul>
+          <details>
+            <summary>Besoin d'un indice ?</summary>
+            <p>Un point de rupture doit répondre à un problème visible du contenu. Le projet utilise <code>max-width: 40rem</code> pour compléter son style de base.</p>
+          </details>
+          <p><strong>Important :</strong> réalisez ce défi dans une copie ou annulez vos essais ensuite. Il sert à expérimenter la notion et ne doit pas modifier le CSS final attendu de la fiche Pong.</p>
+        </section>
+
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-8">
           <h2 id="pong-demo-title-8">Application au projet fil rouge : Pong</h2>
           <p>Réduisez la largeur du cadre de démonstration : la fiche ajuste ses espacements, la position du badge et la taille des liens de navigation.</p>
