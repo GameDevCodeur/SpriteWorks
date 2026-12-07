@@ -145,7 +145,8 @@
         <div class="callout"><strong>Pièges fréquents — variables et animations</strong><ul class="plain"><li><strong>Déclarer une variable sans portée :</strong> placez les valeurs partagées dans <code>:root</code>, puis utilisez <code>var(--nom)</code>.</li><li><strong>Confondre transition et animation :</strong> une transition accompagne un changement d'état ; <code>@keyframes</code> décrit une séquence d'étapes.</li><li><strong>Animer trop de propriétés :</strong> privilégiez des effets sobres sur <code>transform</code> et <code>opacity</code>, et respectez <code>prefers-reduced-motion</code>.</li></ul></div>
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-9">
           <h2 id="pong-demo-title-9">Application au projet fil rouge : Pong</h2>
-          <p>Les couleurs réutilisables, les transitions au survol et l'animation discrète du badge complètent la fiche, avec prise en compte de prefers-reduced-motion.</p>
+          <p>Les couleurs réutilisables, les transitions au survol et la prise en compte de <code>prefers-reduced-motion</code> complètent la feuille de style finale.</p>
+          <div class="callout check"><strong>Important pour le projet final.</strong> Les animations <code>@keyframes</code> vues dans les exercices complémentaires ne sont pas ajoutées à <code>cours/css-en-profondeur/exemple/style.css</code>. Le fichier final conserve des transitions discrètes et respecte les préférences de réduction du mouvement.</div>
           <div class="demo pong-project-link">
             <a class="btn btn-primary" href="../exemple/atelier-pong.html?etape=9" target="_blank" rel="noopener noreferrer">Voir le projet fil rouge Pong — étape 9/10 ↗</a>
           </div>
@@ -177,8 +178,8 @@
   <script src="../../../js/course-progress-v23.js" defer></script>
 
   <script src="../../../js/learning-activities-entry-v24.js" defer></script>
-<script>window.SW_MODULE = 3; window.SW_MODULE_TITLE = "Responsive, variables et animations";</script>
-<script src="../css-activities.js?v=20261207-7" defer></script><script src="../quiz.js" defer></script><script src="../progress.js" defer></script><script src="../gate.js" defer></script><script src="../../../js/activity-sync.js" defer></script>
+<script>window.SW_MODULE = 3; window.SW_MODULE_TITLE = "Responsive et accessibilité des interactions";</script>
+<script src="../css-activities.js?v=20261207-8" defer></script><script src="../quiz.js" defer></script><script src="../progress.js" defer></script><script src="../gate.js" defer></script><script src="../../../js/activity-sync.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
 </body>
 </html>
