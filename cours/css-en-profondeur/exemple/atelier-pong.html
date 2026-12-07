@@ -38,6 +38,19 @@
     .code-panel summary { cursor: pointer; font-weight: 750; }
     pre { max-height: 16rem; overflow: auto; margin: .8rem 0 0; padding: .85rem; border-radius: .5rem; background: #17212b; color: #f2f5f4; font: .82rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; }
     .note-etape { margin: .65rem 0 0; color: #52616b; font-size: .92rem; }
+    .laboratoire { margin: 1rem 0; padding: 1rem; border: 1px solid #b9d8cc; border-radius: .8rem; background: #f5faf7; }
+    .laboratoire h2 { margin: 0 0 .35rem; font-size: 1.15rem; }
+    .laboratoire-intro { margin: 0 0 1rem; color: #52616b; }
+    .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+    .reglage { display: grid; gap: .35rem; align-content: start; }
+    .reglage label { font-weight: 700; }
+    .reglage input, .reglage select { width: 100%; accent-color: #176b55; }
+    .reglage output { color: #176b55; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .laboratoire-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1rem; }
+    .laboratoire button { padding: .5rem .8rem; border: 1px solid #176b55; border-radius: .5rem; background: #176b55; color: white; font: inherit; cursor: pointer; }
+    .laboratoire button:focus-visible, .reglage input:focus-visible, .reglage select:focus-visible { outline: 3px solid #d49b20; outline-offset: 3px; }
+    #retour-reglages { color: #52616b; font-size: .9rem; }
+
     /* Étape 1 — cascade et spécificité : les règles se départagent sur la fiche. */
     [data-step="1"] .fiche-jeu, [data-step="2"] .fiche-jeu, [data-step="3"] .fiche-jeu, [data-step="4"] .fiche-jeu, [data-step="5"] .fiche-jeu, [data-step="6"] .fiche-jeu, [data-step="7"] .fiche-jeu, [data-step="8"] .fiche-jeu, [data-step="9"] .fiche-jeu, [data-step="10"] .fiche-jeu {
       max-width: 68rem; margin: 1rem auto; border: 1px solid #d8e2df; border-radius: .8rem;
@@ -111,6 +124,46 @@
       <strong id="etape-compteur" aria-live="polite">Étape 1 sur 10</strong>
       <div class="progression" role="progressbar" aria-label="Progression de la démonstration" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1"><span id="barre-progression"></span></div>
     </nav>
+    <section class="laboratoire" aria-labelledby="titre-laboratoire">
+      <h2 id="titre-laboratoire">Laboratoire CSS — à vous de jouer !</h2>
+      <p class="laboratoire-intro">Modifiez une valeur : la fiche Pong se met à jour instantanément. Observez le résultat, puis remettez les valeurs initiales pour comparer.</p>
+      <div class="reglages">
+        <div class="reglage">
+          <label for="taille-titre">Taille du titre <output id="valeur-titre" for="taille-titre">4.5 rem</output></label>
+          <input id="taille-titre" type="range" min="2" max="6" step="0.1" value="4.5">
+          <small>Propriété : <code>font-size</code> — sélecteur <code>#titre-jeu</code>.</small>
+        </div>
+        <div class="reglage">
+          <label for="espace-fiche">Espacement intérieur <output id="valeur-espace" for="espace-fiche">1.5 rem</output></label>
+          <input id="espace-fiche" type="range" min="0.5" max="3" step="0.1" value="1.5">
+          <small>Propriété : <code>padding</code> — sélecteur <code>.fiche-jeu</code>.</small>
+        </div>
+        <div class="reglage">
+          <label for="couleur-accent">Couleur principale</label>
+          <select id="couleur-accent">
+            <option value="#176b55">Vert SpriteWorks</option>
+            <option value="#2457a6">Bleu</option>
+            <option value="#b45309">Orange</option>
+            <option value="#7c3aed">Violet</option>
+            <option value="#be3455">Rose</option>
+          </select>
+          <small>Valeur : couleur utilisée par le titre et le badge.</small>
+        </div>
+        <div class="reglage">
+          <label for="largeur-cartes">Largeur minimale des cartes</label>
+          <select id="largeur-cartes">
+            <option value="9">9 rem — davantage de colonnes</option>
+            <option value="11" selected>11 rem — équilibre</option>
+            <option value="14">14 rem — cartes plus larges</option>
+          </select>
+          <small>Propriété : <code>grid-template-columns</code> — visible à partir de l'étape 7.</small>
+        </div>
+      </div>
+      <div class="laboratoire-actions">
+        <button id="reinitialiser-css" type="button">Réinitialiser les réglages</button>
+        <span id="retour-reglages" role="status" aria-live="polite">Les valeurs initiales sont appliquées.</span>
+      </div>
+    </section>
     <section class="fiche-jeu" aria-labelledby="titre-jeu">
       <header class="entete-fiche">
         <p class="surtitre">Jeu vidéo classique</p>
@@ -218,6 +271,51 @@
     const code = document.getElementById("code-etape");
     const explication = document.getElementById("explication-etape");
     let etape = Math.min(10, Math.max(1, Number(new URLSearchParams(location.search).get("etape")) || 1));
+    // Le laboratoire ajoute une feuille de surcharge séparée : les règles pédagogiques restent intactes.
+    const reglages = {
+      titre: document.getElementById("taille-titre"),
+      espace: document.getElementById("espace-fiche"),
+      couleur: document.getElementById("couleur-accent"),
+      cartes: document.getElementById("largeur-cartes")
+    };
+    const valeurTitre = document.getElementById("valeur-titre");
+    const valeurEspace = document.getElementById("valeur-espace");
+    const retourReglages = document.getElementById("retour-reglages");
+    const surcharge = document.createElement("style");
+    surcharge.id = "surcharges-laboratoire";
+    document.head.appendChild(surcharge);
+    function appliquerReglages(annoncer = true) {
+      const taille = Number(reglages.titre.value);
+      const espace = Number(reglages.espace.value);
+      const couleur = reglages.couleur.value;
+      const largeur = Number(reglages.cartes.value);
+      valeurTitre.textContent = taille.toFixed(1) + " rem";
+      valeurEspace.textContent = espace.toFixed(1) + " rem";
+      surcharge.textContent = `
+        body[data-step] #titre-jeu { font-size: ${taille}rem !important; color: ${couleur} !important; }
+        body[data-step] .fiche-jeu { padding: ${espace}rem !important; }
+        body[data-step] .badge-annee { background-color: ${couleur} !important; }
+        body[data-step="7"] .fiche-technique,
+        body[data-step="8"] .fiche-technique,
+        body[data-step="9"] .fiche-technique,
+        body[data-step="10"] .fiche-technique {
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, ${largeur}rem), 1fr)) !important;
+        }`;
+      if (annoncer) retourReglages.textContent = "Fiche mise à jour : observez les changements, puis essayez une autre valeur.";
+    }
+    Object.values(reglages).forEach((controle) => {
+      controle.addEventListener("input", () => appliquerReglages());
+      controle.addEventListener("change", () => appliquerReglages());
+    });
+    document.getElementById("reinitialiser-css").addEventListener("click", () => {
+      reglages.titre.value = "4.5";
+      reglages.espace.value = "1.5";
+      reglages.couleur.value = "#176b55";
+      reglages.cartes.value = "11";
+      appliquerReglages(false);
+      retourReglages.textContent = "Réglages réinitialisés.";
+    });
+
     function afficherEtape() {
       body.dataset.step = String(etape);
       compteur.textContent = etapes[etape - 1].titre;
@@ -232,6 +330,7 @@
     suivant.addEventListener("click", () => { if (etape < 10) { etape++; afficherEtape(); } });
     document.getElementById("recommencer").addEventListener("click", () => { etape = 1; afficherEtape(); });
     afficherEtape();
+    appliquerReglages(false);
   </script>
 </body>
 </html>
