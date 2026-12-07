@@ -36,7 +36,7 @@ var tabs=ex.querySelectorAll('.hp-tab');
 var frame=ex.querySelector('iframe');
 var output=ex.querySelector('.pg-out');
 var sizes=ex.querySelectorAll('.hp-size');
-var initialHTML=htmlArea.value,initialCSS=cssArea.value;
+var initialHTML=htmlArea.value,initialCSS=cssArea.value;var draftKey='spriteworks-css-atelier:'+location.pathname+':'+root.getAttribute('data-chapter');try{var draft=JSON.parse(localStorage.getItem(draftKey)||'null');if(draft&&typeof draft.html==='string')htmlArea.value=draft.html;if(draft&&typeof draft.css==='string')cssArea.value=draft.css;}catch(e){}function saveDraft(){try{localStorage.setItem(draftKey,JSON.stringify({html:htmlArea.value,css:cssArea.value}));}catch(e){}}
 function setTab(index){panels[0].classList.toggle('is-active',index===0);panels[1].classList.toggle('is-active',index===1);tabs[0].classList.toggle('is-active',index===0);tabs[1].classList.toggle('is-active',index===1);tabs[0].setAttribute('aria-pressed',String(index===0));tabs[1].setAttribute('aria-pressed',String(index===1));(index===0?htmlArea:cssArea).focus();}
 tabs[0].addEventListener('click',function(){setTab(0);});tabs[1].addEventListener('click',function(){setTab(1);});
 sizes[0].addEventListener('click',function(){frame.classList.remove('is-mobile');sizes[0].classList.add('is-active');sizes[1].classList.remove('is-active');});
@@ -52,6 +52,6 @@ report(cssOK?'info':'error',cssOK?'✔ La feuille CSS est syntaxiquement valide.
 var success=cssOK&&matched&&hasTarget;report(success?'info':'system',success?'Exercice réussi : la fiche Pong est correctement mise en forme.':'Exercice non validé : corrigez la règle et relancez les tests.');
 ex.dispatchEvent(new CustomEvent('spriteworks:exercise-run',{bubbles:true,detail:{passed:success?1:0,total:1,success:success}}));}
 ex.querySelector('.pg-run').addEventListener('click',execute);
-ex.querySelector('.pg-reset').addEventListener('click',function(){htmlArea.value=initialHTML;cssArea.value=initialCSS;frame.classList.remove('is-mobile');sizes[0].classList.add('is-active');sizes[1].classList.remove('is-active');execute();});
-[htmlArea,cssArea].forEach(function(area){area.addEventListener('keydown',function(event){if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();execute();}if(event.key==='Tab'&&!event.shiftKey){event.preventDefault();area.setRangeText('  ',area.selectionStart,area.selectionEnd,'end');}});});
+ex.querySelector('.pg-reset').addEventListener('click',function(){htmlArea.value=initialHTML;cssArea.value=initialCSS;try{localStorage.removeItem(draftKey);}catch(e){}frame.classList.remove('is-mobile');sizes[0].classList.add('is-active');sizes[1].classList.remove('is-active');execute();});
+[htmlArea,cssArea].forEach(function(area){area.addEventListener('input',saveDraft);area.addEventListener('keydown',function(event){if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();execute();}if(event.key==='Tab'&&!event.shiftKey){event.preventDefault();area.setRangeText('  ',area.selectionStart,area.selectionEnd,'end');}});});execute();
 })();
