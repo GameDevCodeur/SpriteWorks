@@ -324,7 +324,7 @@ var chapterIndex=chapterOrder.indexOf(chapterId);
 var previousChapterCSS=chapterOrder.slice(0,chapterIndex).map(function(id,index){
   return '/* Résultat du chapitre '+(index+1)+' — '+id+' */\n'+data[id].solution;
 }).join('\n\n');
-var cssStarter=chapterIndex===0?'':(chapterIndex===1?previousChapterCSS+'\n'+(cssByChapter[chapterId]||''):cssCommon+'\\n'+previousChapterCSS+'\\n'+(cssByChapter[chapterId]||''));
+var cssStarter=chapterIndex===0?'':(chapterIndex===1?previousChapterCSS+'\n'+(cssByChapter[chapterId]||''):cssCommon+'\n'+previousChapterCSS+'\n'+(cssByChapter[chapterId]||''));
 ex.querySelector('.css-code').value=cssStarter;
 var q=document.createElement('section');q.className='callout';q.innerHTML='<h2>Quiz du chapitre</h2><p>5 questions — il faut au moins 4 bonnes réponses sur 5 pour valider le chapitre.</p>';
 var quiz=document.createElement('div');quiz.className='qz';quiz.setAttribute('data-draw','5');
