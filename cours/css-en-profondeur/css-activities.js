@@ -83,6 +83,84 @@ var htmlStarter=`<!DOCTYPE html>
   </main>
 </body>
 </html>`;
+if(root.getAttribute('data-chapter')==='01-cascade-et-specificite'){
+htmlStarter=`<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fiche du jeu Pong</title>
+  </head>
+  <body>
+    <main class="fiche-jeu">
+      <header class="entete-fiche">
+        <span class="badge-annee">1972</span>
+        <h1 id="titre-jeu">Pong</h1>
+        <p class="accroche">
+          Le jeu qui a popularisé le tennis de table électronique.
+        </p>
+        <img
+          alt="Illustration minimaliste du jeu Pong"
+          src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 320 180%27%3E%3Crect width=%27320%27 height=%27180%27 fill=%27%23101714%27/%3E%3Cpath d=%27M160 0v180%27 stroke=%27white%27 stroke-dasharray=%278 8%27/%3E%3Crect x=%2730%27 y=%2760%27 width=%278%27 height=%2760%27 fill=%27white%27/%3E%3Crect x=%27282%27 y=%2760%27 width=%278%27 height=%2760%27 fill=%27white%27/%3E%3Ccircle cx=%27160%27 cy=%2790%27 r=%276%27 fill=%27white%27/%3E%3C/svg%3E"
+        >
+      </header>
+
+      <nav class="navigation-fiche" aria-label="Navigation de la fiche">
+        <a href="#presentation">Présentation</a>
+        <a href="#regles">Règles</a>
+        <a href="#technique">Fiche technique</a>
+      </nav>
+
+      <section id="presentation">
+        <h2>Présentation</h2>
+        <p>
+          Deux raquettes, une balle et le défi de renvoyer la balle dans le
+          camp adverse.
+        </p>
+      </section>
+
+      <section id="regles" class="section-regles">
+        <h2>Règles</h2>
+        <ul>
+          <li>Déplacez votre raquette.</li>
+          <li>Renvoyez la balle.</li>
+          <li>Marquez des points.</li>
+        </ul>
+      </section>
+
+      <section id="technique">
+        <h2>Fiche technique</h2>
+        <div class="fiche-technique">
+          <article>
+            <h3>Année</h3>
+            <p>1972</p>
+          </article>
+          <article>
+            <h3>Éditeur</h3>
+            <p>Atari</p>
+          </article>
+          <article>
+            <h3>Genre</h3>
+            <p>Arcade</p>
+          </article>
+          <article>
+            <h3>Joueurs</h3>
+            <p>1 à 2</p>
+          </article>
+          <article>
+            <h3>Créateur</h3>
+            <p>Allan Alcorn</p>
+          </article>
+          <article>
+            <h3>Inspiration</h3>
+            <p>Tennis de table</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>`;
+}
 var expectedRule=d.selector+' {\n  '+d.property+': '+d.value+';\n}';
 ex.innerHTML='<h2>Exercice pratique exécutable</h2><p class="exo-title">Atelier HTML/CSS — faites évoluer la fiche Pong</p><p>'+d.task+' Modifiez le HTML ou le CSS, puis exécutez votre travail pour observer le résultat.</p><div class="css-lab-expected"><strong>Résultat attendu</strong><p>La fiche Pong doit respecter la consigne. Voici la règle CSS à obtenir :</p><pre><code></code></pre></div><div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div><div class="hp-editor-tabs"><button class="hp-tab is-active" type="button" aria-pressed="true">HTML</button><button class="hp-tab" type="button" aria-pressed="false">CSS</button></div><div class="hp-editor-panel is-active"><textarea class="pg-code html-code" aria-label="Code HTML modifiable" rows="34" spellcheck="false"></textarea></div><div class="hp-editor-panel"><textarea class="css-code pg-code" id="css-answer" rows="28" spellcheck="false" aria-label="Code CSS modifiable"></textarea></div><div class="hp-preview"><div class="hp-preview-head">Aperçu de la fiche Pong</div><div class="hp-preview-tools"><span>Format aperçu :</span><button class="hp-size is-active" type="button">Ordinateur</button><button class="hp-size" type="button">Mobile</button></div><iframe sandbox="" title="Aperçu HTML/CSS de la fiche Pong"></iframe></div><div class="pg-out" role="status" aria-live="polite">Modifiez le code puis cliquez sur « Exécuter et tester ».</div>';
 ex.querySelector('.css-lab-expected code').textContent=expectedRule;
