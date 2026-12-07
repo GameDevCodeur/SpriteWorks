@@ -179,7 +179,7 @@ body {
 .fiche-jeu {
   max-width: 64rem;
   margin: 0 auto;
-  padding: 1.5rem;
+  /* Ajoutez ici le padding demandé dans l’exercice. */
   background: #fff;
   border: 1px solid #d8e2df;
   border-radius: 1rem;
@@ -199,8 +199,8 @@ body {
   color: #fff;
 }
 
-.navigation-fiche {
-  display: flex;
+ .navigation-fiche {
+  /* Activez Flexbox dans cet exercice. */
   flex-wrap: wrap;
   gap: .75rem;
   margin: 1rem 0;
@@ -216,8 +216,8 @@ body {
   gap: 1rem;
 }
 
-.fiche-technique {
-  display: grid;
+ .fiche-technique {
+  /* Activez CSS Grid dans cet exercice. */
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: 1rem;
 }
