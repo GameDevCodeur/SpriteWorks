@@ -40,3 +40,21 @@
   .admin-backup-head .btn { width: 100%; }
   .admin-downloads .btn { width: 100%; text-align: center; }
 }
+
+/* Gestion de la publication des examens */
+.admin-section-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.admin-section-head h2 { margin-top: 0; }
+.admin-section-head p { margin: 0; max-width: 68ch; }
+.admin-exams #examManagementStatus { margin: .9rem 0 .4rem; }
+.admin-exam-table th, .admin-exam-table td { vertical-align: middle; }
+.admin-exam-table th strong, .admin-exam-id { display: block; }
+.admin-exam-id { margin-top: .2rem; color: var(--sw-text-dim); font-size: .78rem; font-weight: 400; }
+.admin-exam-state { display: inline-flex; align-items: center; padding: .25rem .6rem; border-radius: 999px; font-size: .82rem; font-weight: 700; }
+.admin-exam-state.is-published { color: var(--sw-green); background: var(--sw-green-soft); }
+.admin-exam-state.is-unpublished { color: var(--sw-text-muted); background: var(--sw-surface); border: 1px solid var(--sw-line); }
+.admin-exam-table button:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 600px) {
+  .admin-section-head > .btn { width: 100%; }
+  .admin-exam-table th, .admin-exam-table td { padding: .45rem .35rem; }
+  .admin-exam-table .btn { white-space: nowrap; }
+}
