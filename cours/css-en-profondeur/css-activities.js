@@ -266,7 +266,7 @@ var chapterIndex=chapterOrder.indexOf(chapterId);
 var previousChapterCSS=chapterOrder.slice(0,chapterIndex).map(function(id,index){
   return '/* Résultat du chapitre '+(index+1)+' — '+id+' */\n'+data[id].solution;
 }).join('\n\n');
-var cssStarter=chapterId==='03-unites-couleurs-typographie'?'/* Résultat du chapitre 1 — 01-cascade-et-specificite */\nh1 { color: #176b55; }\n\n/* Résultat du chapitre 2 — 02-selecteurs-avances */\nnav a:hover { color: #176b55; }':chapterIndex<=1?'':previousChapterCSS+'\n\n'+cssCommon+'\n'+(cssByChapter[chapterId]||'');
+var cssStarter=chapterId==='03-unites-couleurs-typographie'?'/* Résultat du chapitre 1 — 01-cascade-et-specificite */\nh1 { color: #176b55; }\n\n/* Résultat du chapitre 2 — 02-selecteurs-avances */\nnav a:hover { color: #176b55; }':chapterId==='04-modele-de-boite'?'/* Résultat du chapitre 1 — 01-cascade-et-specificite */\nh1 { color: #176b55; }\n\n/* Résultat du chapitre 2 — 02-selecteurs-avances */\nnav a:hover { color: #176b55; }\n\n/* Résultat du chapitre 3 — 03-unites-couleurs-typographie */\np { line-height: 1.8; }':chapterIndex<=1?'':previousChapterCSS+'\n\n'+cssCommon+'\n'+(cssByChapter[chapterId]||'');
 ex.querySelector('.css-code').value=cssStarter;
 var q=document.createElement('section');q.className='callout';q.innerHTML='<h2>Quiz du chapitre</h2><p>5 questions — il faut au moins 4 bonnes réponses sur 5 pour valider le chapitre.</p>';
 var quiz=document.createElement('div');quiz.className='qz';quiz.setAttribute('data-draw','5');
@@ -294,7 +294,7 @@ var tabs=ex.querySelectorAll('.hp-tab');
 var frame=ex.querySelector('iframe');
 var output=ex.querySelector('.pg-out');
 var sizes=ex.querySelectorAll('.hp-size');
-var initialHTML=htmlArea.value,initialCSS=cssArea.value;var draftKey='spriteworks-css-atelier:'+location.pathname+':'+chapterId+':pong-fiche-v7';var cssDraftKey=draftKey+':progression-cumulative-v7';try{var draft=JSON.parse(localStorage.getItem(draftKey)||'null');if(draft&&typeof draft.html==='string')htmlArea.value=draft.html;var cssDraft=localStorage.getItem(cssDraftKey);if(cssDraft!==null)cssArea.value=cssDraft;}catch(e){}function saveDraft(){try{localStorage.setItem(draftKey,JSON.stringify({html:htmlArea.value}));localStorage.setItem(cssDraftKey,cssArea.value);}catch(e){}}
+var initialHTML=htmlArea.value,initialCSS=cssArea.value;var draftKey='spriteworks-css-atelier:'+location.pathname+':'+chapterId+':pong-fiche-v8';var cssDraftKey=draftKey+':progression-cumulative-v8';try{var draft=JSON.parse(localStorage.getItem(draftKey)||'null');if(draft&&typeof draft.html==='string')htmlArea.value=draft.html;var cssDraft=localStorage.getItem(cssDraftKey);if(cssDraft!==null)cssArea.value=cssDraft;}catch(e){}function saveDraft(){try{localStorage.setItem(draftKey,JSON.stringify({html:htmlArea.value}));localStorage.setItem(cssDraftKey,cssArea.value);}catch(e){}}
 function setTab(index){panels[0].classList.toggle('is-active',index===0);panels[1].classList.toggle('is-active',index===1);tabs[0].classList.toggle('is-active',index===0);tabs[1].classList.toggle('is-active',index===1);tabs[0].setAttribute('aria-pressed',String(index===0));tabs[1].setAttribute('aria-pressed',String(index===1));(index===0?htmlArea:cssArea).focus();}
 tabs[0].addEventListener('click',function(){setTab(0);});tabs[1].addEventListener('click',function(){setTab(1);});
 sizes[0].addEventListener('click',function(){frame.classList.remove('is-mobile');sizes[0].classList.add('is-active');sizes[1].classList.remove('is-active');});
