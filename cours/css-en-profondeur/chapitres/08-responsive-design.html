@@ -128,6 +128,18 @@ body {
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Dans la démonstration, le nombre de colonnes, la couleur des cartes et le texte d'état changent quand vous redimensionnez le cadre.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Prenez une page de votre choix : testez-la avec les outils de développement en mode « appareil mobile » (icône de téléphone dans les DevTools). Corrigez un élément qui déborde en utilisant <code>max-width: 100%</code> ou <code>flex-wrap: wrap</code>.</div>
         <div class="callout"><strong>Pièges fréquents — responsive design</strong><ul class="plain"><li><strong>Choisir les points de rupture selon des modèles d'appareils :</strong> ajoutez une media query lorsque le contenu de Pong manque réellement d'espace.</li><li><strong>Corriger uniquement la largeur :</strong> vérifiez aussi les hauteurs, les espacements, la navigation et les éléments positionnés comme le badge « 1972 ».</li><li><strong>Masquer un débordement avec <code>overflow-x: hidden</code> :</strong> trouvez d'abord l'élément trop large ; le masquer peut rendre du contenu inaccessible.</li></ul></div>
+<section class="callout check" aria-labelledby="css-explication-8">
+  <h2 id="css-explication-8">Comprendre le CSS du résultat attendu</h2>
+  <p>La règle <code>@media</code> n'est appliquée que lorsque la largeur de la fenêtre est inférieure ou égale à <code>40rem</code>. Elle ajuste la fiche sans changer sa structure HTML.</p>
+  <ul class="plain">
+    <li><strong><code>body</code> :</strong> réduit l'espace extérieur de la page pour ne pas gaspiller la largeur disponible sur mobile.</li>
+    <li><strong><code>.fiche-jeu</code> :</strong> réduit l'espace intérieur et le rayon des coins afin que le contenu conserve une place suffisante.</li>
+    <li><strong><code>.entete-fiche</code> :</strong> augmente l'espace en haut pour laisser la place au badge repositionné.</li>
+    <li><strong><code>.badge-annee</code> :</strong> le place en haut à gauche. <code>left: 0</code> fixe son bord gauche ; <code>right: auto</code> annule le placement à droite défini dans le style général.</li>
+    <li><strong><code>.navigation-fiche</code> :</strong> réduit l'espace entre les liens. <code>.navigation-fiche a</code> réduit le remplissage et la taille du texte pour faciliter leur disposition sur un petit écran.</li>
+  </ul>
+  <p><strong>À retenir :</strong> une media query adapte les valeurs à une condition de fenêtre. Ici, seules les dimensions et positions qui posent problème sur petit écran sont modifiées.</p>
+</section>
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-8">
           <h2 id="pong-demo-title-8">Application au projet fil rouge : Pong</h2>
           <p>Réduisez la largeur du cadre de démonstration : la fiche ajuste ses espacements, la position du badge et la taille des liens de navigation.</p>
