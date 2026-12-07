@@ -292,7 +292,8 @@
   });
   submitButton.addEventListener('click', function () {
     if (!window.confirm('Remettre définitivement les trois parties de cet examen ? Vous ne pourrez plus modifier cette copie.')) return;
-    submitExam();
+    try { submitExam(); }
+    catch (err) { message($('exam-save-status'), err.message || 'Vérifiez les réponses avant la remise.', true); }
   });
   setSectionsVisible(false);
   enableAnswers(false);
