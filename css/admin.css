@@ -58,3 +58,18 @@
   .admin-exam-table th, .admin-exam-table td { padding: .45rem .35rem; }
   .admin-exam-table .btn { white-space: nowrap; }
 }
+
+/* Recherche et suppression des résultats d'un apprenant */
+.admin-learner-search { display: grid; gap: .45rem; margin-top: 1rem; }
+.admin-learner-search label { font-weight: 650; }
+.admin-learner-search-row { display: flex; gap: .6rem; align-items: center; }
+.admin-learner-search-row input { flex: 1; min-width: 0; }
+.admin-learner-table th, .admin-learner-table td { vertical-align: middle; }
+.admin-learner-table th strong { display: block; }
+.admin-learner-table .btn-danger { white-space: nowrap; }
+.admin-learner-table .btn-danger:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 700px) {
+  .admin-learner-search-row { align-items: stretch; flex-direction: column; }
+  .admin-learner-search-row .btn { width: 100%; }
+  .admin-learner-table { min-width: 560px; }
+}
