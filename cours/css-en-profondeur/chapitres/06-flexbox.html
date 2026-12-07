@@ -139,6 +139,20 @@
   </ul>
   <p><strong>À retenir :</strong> Flexbox s'applique au conteneur, tandis que le style et les transitions s'appliquent aux liens enfants.</p>
 </section>
+        <section class="practice-challenge" aria-labelledby="practice-challenge-6">
+          <h2 id="practice-challenge-6">Défi pratique complémentaire</h2>
+          <h3>Défi 6 — Faire évoluer la navigation avec Flexbox</h3>
+          <p>Changez l'alignement sans toucher à la structure HTML.</p>
+          <ol><li>Dans une copie, testez <code>justify-content: space-between</code>, puis <code>center</code> sur <code>.navigation-fiche</code>.</li><li>Ajoutez temporairement un quatrième lien de navigation pour provoquer un retour à la ligne.</li><li>Comparez le résultat avec et sans <code>flex-wrap: wrap</code>.</li></ol>
+          <h4>Critères de réussite</h4>
+          <ul><li>Vous identifiez l'axe principal de la navigation.</li><li>Les liens passent à la ligne lorsque l'espace manque.</li><li>L'espacement entre les liens reste régulier grâce à <code>gap</code>.</li></ul>
+          <details>
+            <summary>Besoin d'un indice ?</summary>
+            <p>Avec <code>flex-direction: row</code>, l'axe principal est horizontal. <code>justify-content</code> agit sur cet axe et <code>align-items</code> sur l'axe transversal.</p>
+          </details>
+          <p><strong>Important :</strong> réalisez ce défi dans une copie ou annulez vos essais ensuite. Il sert à expérimenter la notion et ne doit pas modifier le CSS final attendu de la fiche Pong.</p>
+        </section>
+
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-6">
           <h2 id="pong-demo-title-6">Application au projet fil rouge : Pong</h2>
           <p>La navigation Pong s'organise avec Flexbox : les liens s'alignent, s'espacent et reviennent à la ligne quand nécessaire.</p>
