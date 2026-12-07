@@ -139,6 +139,20 @@
   </ul>
   <p><strong>À retenir :</strong> Grid gère les lignes et les colonnes ; <code>auto-fit</code> et <code>minmax()</code> adaptent automatiquement le nombre de cartes à la largeur disponible.</p>
 </section>
+        <section class="practice-challenge" aria-labelledby="practice-challenge-7">
+          <h2 id="practice-challenge-7">Défi pratique complémentaire</h2>
+          <h3>Défi 7 — Faire varier la grille technique</h3>
+          <p>Comparez une grille fixe et une grille adaptative.</p>
+          <ol><li>Dans une copie, remplacez temporairement la définition des colonnes par <code>repeat(2, minmax(0, 1fr))</code>.</li><li>Observez la grille sur un écran large puis sur une fenêtre étroite.</li><li>Rétablissez une grille adaptative avec <code>repeat(auto-fit, minmax(min(100%, 12rem), 1fr))</code>.</li></ol>
+          <h4>Critères de réussite</h4>
+          <ul><li>Les cartes occupent deux colonnes dans le premier essai.</li><li>La grille adaptative ajuste le nombre de colonnes à l'espace disponible.</li><li>Aucune carte ne provoque de débordement horizontal.</li></ul>
+          <details>
+            <summary>Besoin d'un indice ?</summary>
+            <p><code>fr</code> partage l'espace disponible. <code>auto-fit</code> ajuste le nombre de pistes et <code>minmax()</code> fixe leurs bornes.</p>
+          </details>
+          <p><strong>Important :</strong> réalisez ce défi dans une copie ou annulez vos essais ensuite. Il sert à expérimenter la notion et ne doit pas modifier le CSS final attendu de la fiche Pong.</p>
+        </section>
+
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-7">
           <h2 id="pong-demo-title-7">Application au projet fil rouge : Pong</h2>
           <p>Les six informations techniques de Pong deviennent une grille de cartes adaptative, construite avec CSS Grid.</p>
