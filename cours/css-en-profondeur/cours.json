@@ -10,7 +10,7 @@
   "syllabus": [
     "Module 1 : Fondations et identité visuelle — cascade, sélecteurs, unités et typographie",
     "Module 2 : Construire la fiche — modèle de boîte, positionnement, Flexbox et Grid",
-    "Module 3 : Adapter et finaliser les interactions — responsive, variables, transitions et accessibilité du mouvement",
+    "Module 3 : Adapter et finaliser — responsive, transitions et accessibilité du mouvement",
     "Module 4 : Projet final — assembler et vérifier la fiche Pong"
   ]
 }
