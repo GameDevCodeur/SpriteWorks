@@ -13,3 +13,16 @@
 .css-example-editor .cee-status{padding:.65rem .8rem;background:#0a0e0d;border-top:1px solid #303943;font-size:.82rem}
 .css-example-editor .cee-launch{padding:.65rem .8rem;background:#1a2026;font-size:.84rem}
 .css-example-editor .cee-launch p{margin:.5rem 0}
+
+/* Lien vers l'étape Pong : neutralise le fond blanc du conteneur générique .demo. */
+.pong-project-link {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+}
+.pong-project-link .btn {
+  display: inline-flex;
+}
