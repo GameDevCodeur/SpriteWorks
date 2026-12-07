@@ -143,6 +143,18 @@
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Les cartes se soulèvent, penchent et grossissent en douceur au survol. La balle rouge rebondit sans fin, et la balle verte pulse.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Créez un bouton qui change de couleur de fond au survol en 0,3 seconde, avec une variable <code>--accent</code> déclarée dans <code>:root</code>. Puis faites-le « respirer » avec une animation de <code>scale</code> légère.</div>
         <div class="callout"><strong>Pièges fréquents — variables et animations</strong><ul class="plain"><li><strong>Déclarer une variable sans portée :</strong> placez les valeurs partagées dans <code>:root</code>, puis utilisez <code>var(--nom)</code>.</li><li><strong>Confondre transition et animation :</strong> une transition accompagne un changement d'état ; <code>@keyframes</code> décrit une séquence d'étapes.</li><li><strong>Animer trop de propriétés :</strong> privilégiez des effets sobres sur <code>transform</code> et <code>opacity</code>, et respectez <code>prefers-reduced-motion</code>.</li></ul></div>
+<section class="callout check" aria-labelledby="css-explication-9">
+  <h2 id="css-explication-9">Comprendre le CSS du résultat attendu</h2>
+  <p>Ce chapitre termine la feuille par une règle d'accessibilité. Elle ne crée pas une nouvelle animation : elle adapte les effets déjà définis aux chapitres précédents lorsque l'utilisateur demande une réduction des mouvements.</p>
+  <ul class="plain">
+    <li><strong><code>@media (prefers-reduced-motion: reduce)</code> :</strong> cette media query détecte la préférence système de réduction des animations et des mouvements.</li>
+    <li><strong><code>html { scroll-behavior: auto; }</code> :</strong> remplace le défilement fluide défini au chapitre 2 par un déplacement immédiat.</li>
+    <li><strong><code>*</code>, <code>*::before</code> et <code>*::after</code> :</strong> la règle vise tous les éléments et leurs pseudo-éléments, afin de couvrir les effets appliqués dans la page.</li>
+    <li><strong><code>transition-duration: .01ms !important</code> :</strong> réduit presque à zéro la durée des transitions, y compris celles de la navigation et des cartes.</li>
+    <li><strong><code>animation-duration</code> et <code>animation-iteration-count</code> :</strong> réduisent la durée des animations et limitent leur répétition à une seule fois. <code>!important</code> permet de faire primer cette adaptation sur les durées ordinaires déjà déclarées.</li>
+  </ul>
+  <p><strong>À retenir :</strong> ne supprimez pas les interactions utiles ; réduisez les mouvements non essentiels pour respecter la préférence de l'utilisateur. Les exercices <code>@keyframes</code> sont des compléments et ne sont pas ajoutés à la feuille finale Pong.</p>
+</section>
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-9">
           <h2 id="pong-demo-title-9">Application au projet fil rouge : Pong</h2>
           <p>Les couleurs réutilisables, les transitions au survol et la prise en compte de <code>prefers-reduced-motion</code> complètent la feuille de style finale.</p>
