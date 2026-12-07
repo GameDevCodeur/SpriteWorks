@@ -179,6 +179,7 @@ body {
 .fiche-jeu {
   max-width: 64rem;
   margin: 0 auto;
+  padding: 1.5rem;
   background: #fff;
   border: 1px solid #d8e2df;
   border-radius: 1rem;
@@ -252,10 +253,7 @@ p {
 '04-modele-de-boite':`
 
 /* Chapitre 04 — Modèle de boîte
-   Ajoutez 2rem d'espace intérieur à la fiche principale. */
-.fiche-jeu {
-  /* Ajoutez la propriété padding ici. */
-}`,
+   Dans la règle .fiche-jeu ci-dessus, faites passer padding de 1.5rem à 2rem. */`,
 '05-positionnement':`
 
 /* Chapitre 05 — Positionnement
