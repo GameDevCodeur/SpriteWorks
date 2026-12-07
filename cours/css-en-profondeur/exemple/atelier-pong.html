@@ -396,7 +396,7 @@
     }
     valeurDefi.addEventListener("input", () => testerDefi());
     document.getElementById("reinitialiser-defis").addEventListener("click", () => {
-      defis.forEach((defi) => document.querySelector(defi.cible).style.removeProperty(defi.propriete));
+      defis.filter((defi) => defi.mode !== "selector").forEach((defi) => document.querySelector(defi.cible).style.removeProperty(defi.propriete));
       Object.keys(reponsesDefis).forEach((cle) => delete reponsesDefis[cle]);
       defisReussis.clear();
       valeurDefi.value = "";
