@@ -119,6 +119,18 @@
         <div class="callout"><strong>À savoir.</strong> Un élément en <code>position: absolute</code> ou <code>fixed</code> sort du flux : il ne prend plus de place et le contenu suivant remonte. Si vous ne voyez pas votre élément, vérifiez qu'il n'est pas caché derrière un autre (<code>z-index</code>) ou coupé par un parent en <code>overflow: hidden</code>.</div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Le badge « Promo » déborde du coin de la carte. Dans la liste défilante, le titre de la lettre reste collé en haut pendant le défilement.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Réalisez un bouton « Retour en haut » fixé en bas à droite de la fenêtre : <code>position: fixed; bottom: 1rem; right: 1rem;</code>. Ajoutez un <code>z-index</code> pour qu'il passe devant le contenu.</div><div class="callout"><strong>Pièges fréquents — positionnement</strong><ul class="plain"><li><strong>Placer un badge en <code>absolute</code> sans ancêtre repère :</strong> donnez <code>position: relative</code> au conteneur de la fiche ou de l'en-tête.</li><li><strong>Penser que <code>z-index</code> fonctionne toujours globalement :</strong> certaines propriétés créent un contexte d'empilement ; un enfant ne peut pas passer au-dessus de tout élément extérieur à ce contexte.</li><li><strong>Utiliser <code>fixed</code> pour un élément qui doit rester dans la carte :</strong> <code>fixed</code> se réfère généralement au viewport, alors que <code>absolute</code> se réfère à son ancêtre positionné.</li></ul></div>
+<section class="callout check" aria-labelledby="css-explication-5">
+  <h2 id="css-explication-5">Comprendre le CSS du résultat attendu</h2>
+  <p>Le badge « 1972 » doit être positionné dans le coin de l'en-tête, sans déplacer le titre.</p>
+  <ul class="plain">
+    <li><strong><code>.fiche-jeu { position: relative; }</code> :</strong> établit un contexte de positionnement pour les éléments absolus qu'elle contient. Cette règle permet notamment de garder le badge dans les limites de la fiche.</li>
+    <li><strong><code>.entete-fiche</code> :</strong> <code>position: relative</code> fait de l'en-tête le repère du badge. Le <code>padding</code> crée de l'espace autour du contenu ; <code>border-bottom</code> sépare visuellement l'en-tête du reste de la fiche.</li>
+    <li><strong><code>.badge-annee</code> :</strong> <code>position: absolute</code> retire le badge du flux normal. <code>top</code> et <code>right</code> le placent par rapport à l'en-tête positionné le plus proche.</li>
+    <li><strong>Apparence du badge :</strong> <code>display: inline-flex</code> permet de centrer facilement son contenu. <code>align-items</code> et <code>justify-content</code> centrent dans les deux axes ; <code>min-width</code> garantit une largeur minimale ; <code>padding</code> ajoute de l'espace intérieur.</li>
+    <li><strong>Finition :</strong> <code>border-radius: 999px</code> donne une forme de pilule, tandis que le fond, le texte blanc et la graisse renforcent le contraste.</li>
+  </ul>
+  <p><strong>À retenir :</strong> un élément en <code>absolute</code> se place par rapport à son ancêtre positionné le plus proche. Ici, l'en-tête sert de repère.</p>
+</section>
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-5">
           <h2 id="pong-demo-title-5">Application au projet fil rouge : Pong</h2>
           <p>Le badge « 1972 » est placé dans l'en-tête : observez le parent positionné et le badge en position absolute.</p>
