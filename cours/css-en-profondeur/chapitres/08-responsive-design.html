@@ -61,16 +61,29 @@
         <div class="css-example-editor" data-example="08-responsive-design-ex1">
   <div class="cee-head"><strong>Chapitre 08 — exemple 1</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
-  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;p class="etat" style="margin: 0.5rem; font-weight: bold;"&gt;&lt;/p&gt;
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;p class="etat" style="margin: 0.5rem; font-weight: bold;"&gt;
+&lt;/p&gt;
 &lt;div class="cartes"&gt;
-  &lt;div&gt;1&lt;/div&gt;&lt;div&gt;2&lt;/div&gt;&lt;div&gt;3&lt;/div&gt;
-  &lt;div&gt;4&lt;/div&gt;&lt;div&gt;5&lt;/div&gt;&lt;div&gt;6&lt;/div&gt;
-&lt;/div&gt;</textarea>
-  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">* { box-sizing: border-box; }
-body { margin: 0; font-family: Arial, sans-serif; }
-
+  &lt;div&gt;1&lt;/div&gt;
+    &lt;div&gt;2&lt;/div&gt;
+      &lt;div&gt;3&lt;/div&gt;
+        &lt;div&gt;4&lt;/div&gt;
+          &lt;div&gt;5&lt;/div&gt;
+            &lt;div&gt;6&lt;/div&gt;
+            &lt;/div&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
 /* Mobile d'abord */
-.cartes { display: grid; gap: 0.5rem; padding: 0.5rem; }
+.cartes {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
 .cartes div {
   padding: 1rem;
   background: #2aa379;
@@ -78,18 +91,32 @@ body { margin: 0; font-family: Arial, sans-serif; }
   border-radius: 8px;
   text-align: center;
 }
-.etat::before { content: "Petit écran (moins de 400px)"; }
-
-@media (min-width: 400px) {
-  .cartes { grid-template-columns: repeat(2, 1fr); }
-  .cartes div { background: #56b6c2; }
-  .etat::before { content: "Écran moyen (400px et plus)"; }
+.etat::before {
+  content: "Petit écran (moins de 400px)";
 }
+@media (min-width: 400px) {
+  .cartes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .cartes div {
+    background: #56b6c2;
+  }
+  .etat::before {
+    content: "Écran moyen (400px et plus)";
+  }
 
+}
 @media (min-width: 600px) {
-  .cartes { grid-template-columns: repeat(3, 1fr); }
-  .cartes div { background: #c678dd; }
-  .etat::before { content: "Grand écran (600px et plus)"; }
+  .cartes {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .cartes div {
+    background: #c678dd;
+  }
+  .etat::before {
+    content: "Grand écran (600px et plus)";
+  }
+
 }</textarea>
   <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 08 — exemple 1" class="cee-preview"></iframe>
   <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
