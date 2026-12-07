@@ -7,6 +7,8 @@
   <title>Chapitre 7 — CSS Grid : la mise en page à deux dimensions · CSS — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
   <link rel="stylesheet" href="../live.css" />
+  <link rel="stylesheet" href="exemples-html-css.css" />
+  <script src="exemples-html-css.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -43,7 +45,14 @@
         <ul class="plain"><li><code>grid-template-columns</code> : largeur de chaque colonne. Exemple : <code>200px 1fr 1fr</code>.</li><li><strong>L'unité <code>fr</code></strong> (« fraction ») : part de l'espace disponible. <code>1fr 2fr</code> donne une colonne deux fois plus large que l'autre.</li><li><code>repeat(3, 1fr)</code> : trois colonnes égales, sans se répéter.</li><li><code>minmax(200px, 1fr)</code> : une colonne d'au moins 200 px, qui grandit si possible.</li><li><code>gap</code> : espace entre lignes et colonnes.</li></ul>
         <h2>2. Une galerie qui s'adapte seule</h2>
         <p>La combinaison <code>repeat(auto-fit, minmax(150px, 1fr))</code> est un classique : le navigateur place autant de colonnes de 150 px minimum que la place le permet, et les étire pour remplir la ligne. <strong>Zéro media query.</strong></p>
-        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>.galerie {
+        <div class="css-example-editor" data-example="07-grid-ex1">
+  <div class="cee-head"><strong>Chapitre 07 — exemple 1</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;div class="galerie"&gt;
+  &lt;div&gt;1&lt;/div&gt;&lt;div&gt;2&lt;/div&gt;&lt;div&gt;3&lt;/div&gt;
+  &lt;div&gt;4&lt;/div&gt;&lt;div&gt;5&lt;/div&gt;&lt;div&gt;6&lt;/div&gt;
+&lt;/div&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.galerie {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 0.75rem;
@@ -55,32 +64,23 @@
   color: #fff;
   border-radius: 8px;
   font-weight: bold;
-}</code></pre></div>
-        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;div class="galerie"&gt;
-  &lt;div&gt;1&lt;/div&gt;&lt;div&gt;2&lt;/div&gt;&lt;div&gt;3&lt;/div&gt;
-  &lt;div&gt;4&lt;/div&gt;&lt;div&gt;5&lt;/div&gt;&lt;div&gt;6&lt;/div&gt;
-&lt;/div&gt;</code></pre></div>
-        <div class="demo"><div class="demo-head">Résultat dans le navigateur · <span style="text-transform:none;letter-spacing:0">glissez le coin inférieur droit pour redimensionner</span></div><iframe sandbox="" title="Résultat de l'exemple" style="height:166px;resize:horizontal;overflow:auto;max-width:100%;min-width:260px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
-.galerie {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 0.75rem;
-}
-.galerie div {
-  padding: 1.5rem 0.5rem;
-  text-align: center;
-  background: #2aa379;
-  color: #fff;
-  border-radius: 8px;
-  font-weight: bold;
-}
-&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;galerie&quot;&gt;
-  &lt;div&gt;1&lt;/div&gt;&lt;div&gt;2&lt;/div&gt;&lt;div&gt;3&lt;/div&gt;
-  &lt;div&gt;4&lt;/div&gt;&lt;div&gt;5&lt;/div&gt;&lt;div&gt;6&lt;/div&gt;
-&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+}</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 07 — exemple 1" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
         <h2>3. Placer des éléments et dessiner la page</h2>
         <p>Un élément peut occuper plusieurs cases : <code>grid-column: span 2</code> (deux colonnes) ou <code>grid-column: 1 / 3</code> (de la ligne 1 à la ligne 3). Pour une structure de page lisible, on nomme des zones avec <code>grid-template-areas</code> puis on assigne chaque élément à sa zone avec <code>grid-area</code> : le CSS ressemble à un plan.</p>
-        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">CSS</span></div><pre><code>.page {
+        <div class="css-example-editor" data-example="07-grid-ex2">
+  <div class="cee-head"><strong>Chapitre 07 — exemple 2</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;div class="page"&gt;
+  &lt;header class="entete"&gt;En-tête&lt;/header&gt;
+  &lt;nav class="menu"&gt;Menu&lt;/nav&gt;
+  &lt;main class="contenu"&gt;Contenu principal&lt;/main&gt;
+  &lt;footer class="pied"&gt;Pied de page&lt;/footer&gt;
+&lt;/div&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.page {
   display: grid;
   grid-template-columns: 160px 1fr;
   grid-template-areas:
@@ -99,40 +99,11 @@
 .entete  { grid-area: entete;  background: #1d6e52; }
 .menu    { grid-area: menu;    background: #2aa379; }
 .contenu { grid-area: contenu; background: #56b6c2; }
-.pied    { grid-area: pied;    background: #1d201f; }</code></pre></div>
-        <div class="code-block"><div class="code-head"><span>index.html (extrait du body)</span><span class="code-tag">HTML</span></div><pre><code>&lt;div class="page"&gt;
-  &lt;header class="entete"&gt;En-tête&lt;/header&gt;
-  &lt;nav class="menu"&gt;Menu&lt;/nav&gt;
-  &lt;main class="contenu"&gt;Contenu principal&lt;/main&gt;
-  &lt;footer class="pied"&gt;Pied de page&lt;/footer&gt;
-&lt;/div&gt;</code></pre></div>
-        <div class="demo"><div class="demo-head">Résultat dans le navigateur · <span style="text-transform:none;letter-spacing:0">glissez le coin inférieur droit pour redimensionner</span></div><iframe sandbox="" title="Résultat de l'exemple" style="height:282px;resize:horizontal;overflow:auto;max-width:100%;min-width:260px" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;color:#222}&lt;/style&gt;&lt;style&gt;
-.page {
-  display: grid;
-  grid-template-columns: 160px 1fr;
-  grid-template-areas:
-    &quot;entete entete&quot;
-    &quot;menu   contenu&quot;
-    &quot;pied   pied&quot;;
-  gap: 0.5rem;
-  min-height: 260px;
-}
-.page &gt; * {
-  padding: 0.75rem;
-  border-radius: 6px;
-  color: #fff;
-  font-weight: bold;
-}
-.entete  { grid-area: entete;  background: #1d6e52; }
-.menu    { grid-area: menu;    background: #2aa379; }
-.contenu { grid-area: contenu; background: #56b6c2; }
-.pied    { grid-area: pied;    background: #1d201f; }
-&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;page&quot;&gt;
-  &lt;header class=&quot;entete&quot;&gt;En-tête&lt;/header&gt;
-  &lt;nav class=&quot;menu&quot;&gt;Menu&lt;/nav&gt;
-  &lt;main class=&quot;contenu&quot;&gt;Contenu principal&lt;/main&gt;
-  &lt;footer class=&quot;pied&quot;&gt;Pied de page&lt;/footer&gt;
-&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+.pied    { grid-area: pied;    background: #1d201f; }</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 07 — exemple 2" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
         <div class="callout"><strong>À savoir.</strong> <strong>Flexbox ou Grid ?</strong> Flexbox pour aligner des éléments <em>dans une direction</em> en laissant le contenu dicter la taille (menus, boutons, rangées). Grid pour <em>structurer une zone</em> en lignes et colonnes (page, galerie, formulaire). Les deux se combinent très bien : une grille pour la page, du flex dans chaque case.</div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Les six cases de la galerie se réorganisent selon la largeur de la fenêtre. Le second exemple dessine une page avec en-tête, menu, contenu et pied.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Modifiez la structure : mettez le menu à droite en échangeant les zones dans <code>grid-template-areas</code> et en inversant les largeurs de colonnes. Un simple changement de texte suffit : c'est la force des zones nommées.</div>
