@@ -29,14 +29,24 @@
   </div>
 
   <div id="adminApp" hidden>
+    <nav class="admin-menu" aria-label="Sections de l’administration">
+      <button type="button" class="admin-menu-item is-active" data-admin-tab="overview" aria-current="page">Vue d’ensemble</button>
+      <button type="button" class="admin-menu-item" data-admin-tab="exams">Examens</button>
+      <button type="button" class="admin-menu-item" data-admin-tab="learners">Apprenants</button>
+      <button type="button" class="admin-menu-item" data-admin-tab="backups">Sauvegardes</button>
+      <button type="button" class="admin-menu-item" data-admin-tab="database">Base de données</button>
+    </nav>
+    <section class="admin-tab-panel" data-admin-panel="overview" aria-labelledby="adminOverviewTitle">
+      <h2 id="adminOverviewTitle" class="admin-panel-title">Vue d’ensemble</h2>
     <div class="admin-stats">
       <section class="academy-panel"><span class="muted-note">Taille de la base</span><div class="stat-number" id="statSize">—</div></section>
       <section class="academy-panel"><span class="muted-note">Tables</span><div class="stat-number" id="statTables">—</div></section>
       <section class="academy-panel"><span class="muted-note">Lignes</span><div class="stat-number" id="statRows">—</div></section>
       <section class="academy-panel"><span class="muted-note">Comptes</span><div class="stat-number" id="statUsers">—</div></section>
     </div>
+    </section>
 
-    <section class="academy-panel admin-exams">
+    <section class="academy-panel admin-exams admin-tab-panel" data-admin-panel="exams">
       <div class="admin-section-head">
         <div>
           <h2>Gestion des examens</h2>
@@ -54,7 +64,7 @@
       </div>
     </section>
 
-    <section class="academy-panel admin-learners">
+    <section class="academy-panel admin-learners admin-tab-panel" data-admin-panel="learners">
       <div class="admin-section-head">
         <div>
           <h2>Résultats des apprenants</h2>
@@ -81,7 +91,7 @@
       </div>
     </section>
 
-    <section class="academy-panel admin-backup">
+    <section class="academy-panel admin-backup admin-tab-panel" data-admin-panel="backups">
       <div class="admin-backup-head">
         <div>
           <h2>Créer une sauvegarde</h2>
@@ -102,7 +112,7 @@
     </section>
 
 
-    <section class="academy-panel admin-schema-backup">
+    <section class="academy-panel admin-schema-backup admin-tab-panel" data-admin-panel="backups">
       <div class="admin-section-head">
         <div>
           <h2>Sauvegarde de la structure et des fonctions SQL</h2>
@@ -122,7 +132,7 @@
       </div>
     </section>
 
-    <div class="admin-columns">
+    <div class="admin-columns admin-tab-panel" data-admin-panel="database">
       <section class="academy-panel">
         <h2>Contenu de la base</h2>
         <div class="admin-table-wrap">
@@ -140,7 +150,7 @@
       </section>
     </div>
 
-    <section class="academy-panel admin-help">
+    <section class="academy-panel admin-help admin-tab-panel" data-admin-panel="database">
       <h2>Ce que contient la sauvegarde</h2>
       <ul>
         <li><strong>Toutes les tables</strong> du schéma <code>public</code>, ligne par ligne.</li>
