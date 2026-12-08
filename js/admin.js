@@ -164,7 +164,25 @@
     });
   }
 
-  async function loadDefaultLearners() {\n    var statusNode = $('learnerManagementStatus');\n    statusNode.textContent = 'Chargement des 20 premiers apprenants…';\n    $('learnerSearchButton').disabled = true;\n    try {\n      // Les jokers SQL permettent de demander la liste globale via le RPC sécurisé.\n      var r = await db.rpc('sw_admin_search_exam_learners', { p_query: '%%' });\n      if (r.error) throw r.error;\n      var learners = (r.data || []).slice(0, 20);\n      renderLearners(learners);\n      statusNode.textContent = learners.length + ' premier(s) apprenant(s) affiché(s) (20 maximum).';\n    } catch (e) {\n      statusNode.textContent = 'Chargement des apprenants impossible : ' + (e.message || e);\n    } finally {\n      $('learnerSearchButton').disabled = false;\n    }\n  }\n\n  async function searchLearners() {
+  async function loadDefaultLearners() {
+    var statusNode = $('learnerManagementStatus');
+    statusNode.textContent = 'Chargement des 20 premiers apprenants…';
+    $('learnerSearchButton').disabled = true;
+    try {
+      // Liste globale via le RPC sécurisé, limitée à 20 résultats pour l'affichage initial.
+      var r = await db.rpc('sw_admin_search_exam_learners', { p_query: '%%' });
+      if (r.error) throw r.error;
+      var learners = (r.data || []).slice(0, 20);
+      renderLearners(learners);
+      statusNode.textContent = learners.length + ' premier(s) apprenant(s) affiché(s) (20 maximum).';
+    } catch (e) {
+      statusNode.textContent = 'Chargement des apprenants impossible : ' + (e.message || e);
+    } finally {
+      $('learnerSearchButton').disabled = false;
+    }
+  }
+
+  async function searchLearners() {
     var query = $('learnerSearchInput').value.trim();
     var statusNode = $('learnerManagementStatus');
     if (query.length < 2) {
@@ -273,11 +291,12 @@
     document.querySelectorAll('[data-admin-tab]').forEach(function (button) {
       button.addEventListener('click', function () { activateAdminTab(button.getAttribute('data-admin-tab')); });
     });
-    activateAdminTab('overview');
+    activateAdminTab('learners');
     $('backupButton').addEventListener('click', backup);
     $('refreshButton').addEventListener('click', function () { loadOverview().then(function () { say(''); }).catch(function (e) { say('Actualisation impossible : ' + e.message, true); }); });
     $('refreshExamsButton').addEventListener('click', function () { loadExams().catch(function (e) { $('examManagementStatus').textContent = 'Actualisation impossible : ' + e.message; }); });
-    $('learnerSearchForm').addEventListener('submit', function (event) { event.preventDefault(); searchLearners(); });\n    loadDefaultLearners();
+    $('learnerSearchForm').addEventListener('submit', function (event) { event.preventDefault(); searchLearners(); });
+    loadDefaultLearners();
     try { await Promise.all([loadOverview(), loadExams()]); say(''); }
     catch (e) { say('Impossible de charger les données administratives : ' + (e.message || e), true); }
   }
