@@ -73,3 +73,12 @@
   .admin-learner-search-row .btn { width: 100%; }
   .admin-learner-table { min-width: 560px; }
 }
+
+/* Menu à onglets du tableau de bord administrateur */
+.admin-menu { display: flex; flex-wrap: wrap; gap: .55rem; padding: .65rem; border: 1px solid var(--sw-line); border-radius: var(--sw-radius); background: var(--sw-surface); }
+.admin-menu-item { appearance: none; border: 1px solid transparent; border-radius: 999px; padding: .65rem 1rem; color: var(--sw-text-muted); background: transparent; font: inherit; font-weight: 650; cursor: pointer; }
+.admin-menu-item:hover { color: var(--sw-text); background: var(--sw-surface-2, var(--sw-line)); }
+.admin-menu-item.is-active { color: var(--sw-text); background: var(--sw-primary-soft, var(--sw-surface)); border-color: var(--sw-line); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.admin-tab-panel[hidden] { display: none !important; }
+.admin-panel-title { margin: 0 0 .85rem; }
+@media (max-width: 600px) { .admin-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .admin-menu-item { padding: .6rem .4rem; } }
