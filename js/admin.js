@@ -164,7 +164,7 @@
     });
   }
 
-  async function searchLearners() {
+  async function loadDefaultLearners() {\n    var statusNode = $('learnerManagementStatus');\n    statusNode.textContent = 'Chargement des 20 premiers apprenants…';\n    $('learnerSearchButton').disabled = true;\n    try {\n      // Les jokers SQL permettent de demander la liste globale via le RPC sécurisé.\n      var r = await db.rpc('sw_admin_search_exam_learners', { p_query: '%%' });\n      if (r.error) throw r.error;\n      var learners = (r.data || []).slice(0, 20);\n      renderLearners(learners);\n      statusNode.textContent = learners.length + ' premier(s) apprenant(s) affiché(s) (20 maximum).';\n    } catch (e) {\n      statusNode.textContent = 'Chargement des apprenants impossible : ' + (e.message || e);\n    } finally {\n      $('learnerSearchButton').disabled = false;\n    }\n  }\n\n  async function searchLearners() {
     var query = $('learnerSearchInput').value.trim();
     var statusNode = $('learnerManagementStatus');
     if (query.length < 2) {
@@ -277,7 +277,7 @@
     $('backupButton').addEventListener('click', backup);
     $('refreshButton').addEventListener('click', function () { loadOverview().then(function () { say(''); }).catch(function (e) { say('Actualisation impossible : ' + e.message, true); }); });
     $('refreshExamsButton').addEventListener('click', function () { loadExams().catch(function (e) { $('examManagementStatus').textContent = 'Actualisation impossible : ' + e.message; }); });
-    $('learnerSearchForm').addEventListener('submit', function (event) { event.preventDefault(); searchLearners(); });
+    $('learnerSearchForm').addEventListener('submit', function (event) { event.preventDefault(); searchLearners(); });\n    loadDefaultLearners();
     try { await Promise.all([loadOverview(), loadExams()]); say(''); }
     catch (e) { say('Impossible de charger les données administratives : ' + (e.message || e), true); }
   }
