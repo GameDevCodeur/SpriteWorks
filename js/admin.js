@@ -23,6 +23,18 @@
   function stamp(d) { var p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '_' + p(d.getHours()) + 'h' + p(d.getMinutes()); }
   function fileUrl(text, type) { var u = URL.createObjectURL(new Blob([text], { type: type })); urls.push(u); return u; }
 
+  function activateAdminTab(tab) {
+    document.querySelectorAll('[data-admin-panel]').forEach(function (panel) {
+      panel.hidden = panel.getAttribute('data-admin-panel') !== tab;
+    });
+    document.querySelectorAll('[data-admin-tab]').forEach(function (button) {
+      var active = button.getAttribute('data-admin-tab') === tab;
+      button.classList.toggle('is-active', active);
+      if (active) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+  }
+
   function renderOverview(o) {
     var rows = (o.tables || []).reduce(function (s, t) { return s + Number(t.rows || 0); }, 0);
     $('statSize').textContent = o.database_bytes ? sizeText(Number(o.database_bytes)) : (o.database_size || '—');
@@ -258,6 +270,10 @@
     if (check.data !== true) return deny('Votre compte (' + (session.user.email || '') + ') n’est pas administrateur.', false);
 
     $('adminApp').hidden = false; say('Chargement…');
+    document.querySelectorAll('[data-admin-tab]').forEach(function (button) {
+      button.addEventListener('click', function () { activateAdminTab(button.getAttribute('data-admin-tab')); });
+    });
+    activateAdminTab('overview');
     $('backupButton').addEventListener('click', backup);
     $('refreshButton').addEventListener('click', function () { loadOverview().then(function () { say(''); }).catch(function (e) { say('Actualisation impossible : ' + e.message, true); }); });
     $('refreshExamsButton').addEventListener('click', function () { loadExams().catch(function (e) { $('examManagementStatus').textContent = 'Actualisation impossible : ' + e.message; }); });
