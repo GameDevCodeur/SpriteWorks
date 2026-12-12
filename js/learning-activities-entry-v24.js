@@ -1,6 +1,7 @@
 /* SpriteWorks V2.4.1 — accès visible aux quiz et exercices sur toutes les pages des cours concernés. */
 (function(){
   'use strict';
+  if(location.pathname.endsWith('/cours/pong-en-profondeur/exemple/index.html')) return; /* pas de carte quiz/exercices dans la page de démonstration Pong */
   var match=location.pathname.match(/\/cours\/([^/]+)(?:\/|$)/);
   if(!match) return;
   var slug; try { slug=decodeURIComponent(match[1]); } catch(e) { slug=match[1]; }
