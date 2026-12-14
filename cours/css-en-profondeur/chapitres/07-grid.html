@@ -39,12 +39,14 @@
       <div class="section-container">
         <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
         <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 7 sur 10 · 35 min</span><h1>CSS Grid : la mise en page à deux dimensions</h1><p class="section-subtitle">La mise en page : boîtes, positionnement, Flexbox et Grid</p></div></div>
+        <div data-sw-progress-anchor></div>
         <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Définir des colonnes et des lignes avec <code>grid-template</code></li><li>Utiliser l'unité <code>fr</code> et <code>repeat</code></li><li>Construire une page avec <code>grid-template-areas</code></li></ul></div>
         <p>Là où Flexbox travaille sur un axe, <strong>CSS Grid</strong> organise en <strong>lignes et colonnes à la fois</strong> : idéal pour la structure d'une page, des galeries et des tableaux de bord. Comme pour Flexbox, on déclare <code>display: grid</code> sur le conteneur.</p>
         <h2>1. Définir des colonnes</h2>
-        <ul class="plain"><li><code>grid-template-columns</code> : largeur de chaque colonne. Exemple : <code>200px 1fr 1fr</code>.</li><li><strong>L'unité <code>fr</code></strong> (« fraction ») : part de l'espace disponible. <code>1fr 2fr</code> donne une colonne deux fois plus large que l'autre.</li><li><code>repeat(3, 1fr)</code> : trois colonnes égales, sans se répéter.</li><li><code>minmax(200px, 1fr)</code> : une colonne d'au moins 200 px, qui grandit si possible.</li><li><code>gap</code> : espace entre lignes et colonnes.</li></ul>
+        <ul class="plain"><li><code>grid-template-columns</code> : largeur de chaque colonne. Exemple : <code>200px 1fr 1fr</code>.</li><li><strong>L'unité <code>fr</code></strong> (« fraction ») : part de l'espace disponible. <code>1fr 2fr</code> donne une colonne deux fois plus large que l'autre.</li><li><code>repeat(3, 1fr)</code> : trois colonnes égales, sans se répéter.</li><li><code>minmax(200px, 1fr)</code> : une colonne d’au moins 200 px, qui grandit si possible. Pour permettre au contenu de rétrécir sans imposer une largeur minimale automatique, on peut employer <code>minmax(0, 1fr)</code>.</li><li><code>gap</code> : espace entre lignes et colonnes.</li></ul>
+        <p><strong>Pistes explicites et implicites :</strong> les pistes déclarées avec <code>grid-template-columns</code> ou <code>grid-template-rows</code> forment la grille explicite. Si des éléments nécessitent d’autres lignes ou colonnes, Grid crée des pistes implicites, dont la taille peut être réglée avec <code>grid-auto-rows</code> ou <code>grid-auto-columns</code>.</p>
         <h2>2. Une galerie qui s'adapte seule</h2>
-        <p>La combinaison <code>repeat(auto-fit, minmax(150px, 1fr))</code> est un classique : le navigateur place autant de colonnes de 150 px minimum que la place le permet, et les étire pour remplir la ligne. <strong>Zéro media query.</strong></p>
+        <p>La combinaison <code>repeat(auto-fit, minmax(min(100%, 9rem), 1fr))</code> répète automatiquement des pistes : le navigateur en place autant que l’espace disponible le permet, puis les étire. <code>repeat()</code> est la fonction de répétition ; <code>auto-fit</code> choisit le nombre de pistes et replie les pistes vides pour répartir l’espace. <strong>Pas besoin de media query pour cette galerie.</strong></p>
         <div class="css-example-editor" data-example="07-grid-ex1">
   <div class="cee-head"><strong>Chapitre 07 — exemple 1</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
@@ -58,7 +60,7 @@
 &lt;/div&gt;</textarea>
   <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.galerie {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: 0.75rem;
 }
 .galerie div {
@@ -142,7 +144,7 @@
         <section class="callout practice-challenge" aria-labelledby="practice-challenge-7">
           <h2 id="practice-challenge-7">Défi pratique complémentaire</h2>
           <h3>Défi 7 — Faire varier la grille technique</h3>
-          <p>Comparez une grille fixe et une grille adaptative.</p>
+          <p>Comparez une grille fixe et une grille adaptative, puis observez comment <code>minmax()</code> protège la largeur minimale des pistes sans provoquer de débordement.</p>
           <ol><li>Dans une copie, remplacez temporairement la définition des colonnes par <code>repeat(2, minmax(0, 1fr))</code>.</li><li>Observez la grille sur un écran large puis sur une fenêtre étroite.</li><li>Rétablissez une grille adaptative avec <code>repeat(auto-fit, minmax(min(100%, 12rem), 1fr))</code>.</li></ol>
           <h4>Critères de réussite</h4>
           <ul><li>Les cartes occupent deux colonnes dans le premier essai.</li><li>La grille adaptative ajuste le nombre de colonnes à l'espace disponible.</li><li>Aucune carte ne provoque de débordement horizontal.</li></ul>
