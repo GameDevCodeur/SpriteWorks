@@ -254,8 +254,8 @@
       },
       {
             "titre": "4/10 — Modèle de boîte",
-            "explication": "box-sizing: border-box est déjà actif globalement. Cette étape ajoute le fond de page, le padding de la fiche et les espacements des sections.",
-            "code": "body[data-step=\"4\"] { background: #eef3f1; }\n\n[data-step=\"4\"] .fiche-jeu {\n  padding: clamp(1rem, 4vw, 2.5rem);\n  box-shadow: 0 1rem 2rem rgb(20 50 42 / 10%);\n}\n\n[data-step=\"4\"] .section-fiche {\n  padding: 1.5rem 0;\n  border-bottom: 1px solid #d8e2df;\n}"
+            "explication": "box-sizing: border-box a été acquis au chapitre 1. Cette étape construit la carte Pong : largeur fluide plafonnée, centrage, padding responsive, bordure, coins arrondis, fond, ombre et espacement des sections. Le rognage overflow n’est pas ajouté par défaut afin de préserver les contenus et les contours de focus.",
+            "code": "body[data-step=\"4\"] { background: #eef3f1; }\n\n[data-step=\"4\"] .fiche-jeu {\n  width: min(100%, 68rem);\n  margin-inline: auto;\n  padding: clamp(1.25rem, 5vw, 3.5rem);\n  border: 1px solid #d8e2df;\n  border-radius: 1.25rem;\n  background: #fff;\n  box-shadow: 0 1rem 2.5rem rgb(20 50 42 / 10%);\n}\n\n[data-step=\"4\"] .section-fiche {\n  padding: 1.5rem 0;\n  border-bottom: 1px solid #d8e2df;\n}"
       },
       {
             "titre": "5/10 — Positionnement",
