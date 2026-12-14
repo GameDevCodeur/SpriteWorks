@@ -39,6 +39,7 @@
       <div class="section-container">
         <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
         <div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 9 sur 10 · 35 min</span><h1>Transitions, animations et réduction des mouvements</h1><p class="section-subtitle">Transitions, animations et accessibilité du mouvement</p></div></div>
+        <div data-sw-progress-anchor></div>
         <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Réutiliser les variables CSS déjà introduites au chapitre 1</li><li>Distinguer une transition d'une animation avec <code>@keyframes</code></li><li>Respecter la préférence de réduction des mouvements avec <code>prefers-reduced-motion</code></li></ul></div>
         <p>Les variables ont été créées au chapitre 1 et une première transition a été utilisée au chapitre 6. Ce chapitre reprend ces notions, explique la différence entre transition et animation, puis applique au projet Pong une règle essentielle : réduire les mouvements lorsque l'utilisateur le demande. Les exemples <code>@keyframes</code> servent à l'approfondissement ; ils ne sont pas ajoutés à la feuille CSS finale.</p>
         <h2>1. Rappel : les variables CSS (propriétés personnalisées)</h2>
@@ -61,7 +62,7 @@
         <h2>2. Les transitions</h2>
         <p>Par défaut, un changement de style (au survol, par exemple) est instantané. <code>transition</code> le rend progressif : on indique <em>quelle propriété</em>, <em>quelle durée</em> et éventuellement la <em>courbe d'accélération</em> (<code>ease</code>, <code>ease-in-out</code>, <code>linear</code>...). On la place sur l'état de <em>départ</em> de l'élément.</p>
         <h2>3. Les transformations</h2>
-        <p><code>transform</code> déplace, tourne ou déforme un élément <em>sans perturber la mise en page</em> : <code>translate(x, y)</code>, <code>scale(1.1)</code>, <code>rotate(5deg)</code>. Ce sont, avec <code>opacity</code>, les propriétés les plus fluides à animer, car le navigateur les traite directement par la carte graphique.</p>
+        <p><code>transform</code> déplace, tourne ou déforme un élément <em>sans perturber la mise en page</em> : <code>translate(x, y)</code>, <code>scale(1.1)</code>, <code>rotate(5deg)</code>. Une transformation peut être instantanée ; si une <code>transition</code> est définie sur l'état initial, le navigateur fait évoluer progressivement la propriété lors du changement (par exemple au survol). Avec <code>opacity</code>, ces propriétés sont souvent plus faciles à animer de façon fluide que celles qui déclenchent un recalcul de mise en page.</p>
         <div class="css-example-editor" data-example="09-variables-transitions-animations-ex1">
   <div class="cee-head"><strong>Chapitre 09 — exemple 1</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
@@ -142,7 +143,7 @@
 </div>
         <div class="callout"><strong>À savoir.</strong> Animez de préférence <code>transform</code> et <code>opacity</code>. Animer <code>width</code>, <code>height</code> ou <code>margin</code> force le navigateur à recalculer la mise en page à chaque image : l'animation saccade. Et pensez toujours à <code>prefers-reduced-motion</code> pour les personnes sensibles aux mouvements.</div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Les cartes se soulèvent, penchent et grossissent en douceur au survol. La balle rouge rebondit sans fin, et la balle verte pulse.</div>
-        <div class="callout exercise"><strong>À vous de jouer.</strong> Créez un bouton qui change de couleur de fond au survol en 0,3 seconde, avec une variable <code>--accent</code> déclarée dans <code>:root</code>. Puis faites-le « respirer » avec une animation de <code>scale</code> légère.</div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Dans un exemple séparé, créez un bouton dont la couleur de fond transitionne vers <code>var(--accent)</code> en 0,3 seconde au survol. Ajoutez ensuite une animation de <code>scale</code> très discrète et non essentielle. Vérifiez que cette animation est supprimée ou fortement réduite lorsque <code>prefers-reduced-motion: reduce</code> est actif ; le bouton doit rester compréhensible et utilisable sans mouvement.</div>
         <div class="callout"><strong>Pièges fréquents — variables et animations</strong><ul class="plain"><li><strong>Déclarer une variable sans portée :</strong> placez les valeurs partagées dans <code>:root</code>, puis utilisez <code>var(--nom)</code>.</li><li><strong>Confondre transition et animation :</strong> une transition accompagne un changement d'état ; <code>@keyframes</code> décrit une séquence d'étapes.</li><li><strong>Animer trop de propriétés :</strong> privilégiez des effets sobres sur <code>transform</code> et <code>opacity</code>, et respectez <code>prefers-reduced-motion</code>.</li></ul></div>
 <section class="callout check" aria-labelledby="css-explication-9">
   <h2 id="css-explication-9">Comprendre le CSS du résultat attendu</h2>
@@ -172,7 +173,7 @@
 
         <section class="pong-demo-lesson" aria-labelledby="pong-demo-title-9">
           <h2 id="pong-demo-title-9">Application au projet fil rouge : Pong</h2>
-          <p>Les couleurs réutilisables, les transitions au survol et la prise en compte de <code>prefers-reduced-motion</code> complètent la feuille de style finale.</p>
+          <p>Les variables réutilisables, les transitions discrètes au survol et la prise en compte de <code>prefers-reduced-motion</code> complètent la feuille de style finale. Une transition anime le changement d'état ; aucune animation d'entrée basée sur <code>@keyframes</code> n'est nécessaire au fil rouge Pong.</p>
           <div class="callout check"><strong>Important pour le projet final.</strong> Les animations <code>@keyframes</code> vues dans les exercices complémentaires ne sont pas ajoutées à <code>cours/css-en-profondeur/exemple/style.css</code>. Le fichier final conserve des transitions discrètes et respecte les préférences de réduction du mouvement.</div>
           <div class="demo pong-project-link">
             <a class="btn btn-primary" href="../exemple/atelier-pong.html?etape=9" target="_blank" rel="noopener noreferrer">Voir le projet fil rouge Pong — étape 9/10 ↗</a>
