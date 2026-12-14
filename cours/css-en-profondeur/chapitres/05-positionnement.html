@@ -39,11 +39,12 @@
     <section class="catalog-section course-page lesson">
       <div class="section-container">
         <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
-        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 5 sur 10 · 25 min</span><h1>Le positionnement</h1><p class="section-subtitle">La mise en page : boîtes, positionnement, Flexbox et Grid</p></div></div>
+        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 5 sur 10 · 25 min</span><h1>Le positionnement</h1><p class="section-subtitle">Repères, superposition et éléments fixes</p></div></div>
+        <div data-sw-progress-anchor aria-hidden="true"></div>
         <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Distinguer les cinq valeurs de <code>position</code></li><li>Superposer des éléments avec <code>z-index</code></li><li>Créer un en-tête collant</li></ul></div>
         <p>Par défaut, les éléments se suivent dans le <strong>flux normal</strong> du document. La propriété <code>position</code> permet d'en sortir (ou de s'y ancrer différemment), toujours avec les décalages <code>top</code>, <code>right</code>, <code>bottom</code> et <code>left</code>.</p>
         <h2>1. Les cinq valeurs de position</h2>
-        <ul class="plain"><li><strong>static</strong> : la valeur par défaut. Les décalages n'ont aucun effet.</li><li><strong>relative</strong> : l'élément reste dans le flux, mais peut être décalé par rapport à sa place d'origine. Surtout, il devient un <em>repère</em> pour ses enfants absolus.</li><li><strong>absolute</strong> : l'élément sort du flux et se place par rapport à son ancêtre positionné le plus proche (celui qui a une position autre que <code>static</code>).</li><li><strong>fixed</strong> : généralement positionné par rapport à la fenêtre (viewport) et reste à la même place pendant le défilement. Attention : un ancêtre qui crée un bloc conteneur, par exemple avec <code>transform</code>, peut modifier ce repère.</li><li><strong>sticky</strong> : conserve sa place dans le flux, puis se « colle » à un seuil défini par un décalage comme <code>top: 0</code>. Il reste limité par son conteneur et dépend du contexte de défilement.</li></ul>
+        <ul class="plain"><li><strong>static</strong> : valeur par défaut ; l’élément suit le flux normal et les décalages <code>top</code>, <code>right</code>, <code>bottom</code> et <code>left</code> ne le déplacent pas.</li><li><strong>relative</strong> : l’élément conserve sa place dans le flux. Les décalages le déplacent visuellement depuis cette place et il peut devenir le repère des descendants en <code>absolute</code>.</li><li><strong>absolute</strong> : l’élément est retiré du flux et se positionne par rapport à son ancêtre de référence le plus proche, généralement le premier ancêtre dont <code>position</code> n’est pas <code>static</code>.</li><li><strong>fixed</strong> : l’élément est retiré du flux et reste généralement fixé au viewport pendant le défilement. Un ancêtre qui crée un bloc conteneur, par exemple avec <code>transform</code>, peut toutefois devenir son repère.</li><li><strong>sticky</strong> : l’élément conserve sa place dans le flux puis se colle à un seuil, défini par un décalage comme <code>top: 0</code>. Il reste limité par son conteneur et par le contexte de défilement le plus proche.</li></ul>
         <p>Le schéma classique : un parent en <code>position: relative</code> et un enfant en <code>position: absolute</code> pour placer un badge dans un coin.</p>
         <div class="css-example-editor" data-example="05-positionnement-ex1">
   <div class="cee-head"><strong>Chapitre 05 — exemple 1</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
@@ -75,9 +76,57 @@
   <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
 </div>
         <h2>2. L'empilement : z-index</h2>
-        <p>Quand des éléments positionnés se chevauchent, <code>z-index</code> décide lequel passe devant : le plus grand nombre gagne. Ne tombez pas dans la course aux valeurs absurdes (<code>z-index: 99999</code>) : gardez une petite échelle cohérente (par exemple 1, 10, 100). Attention : <code>z-index</code> ne fonctionne que sur les éléments positionnés (ou dans un conteneur flex ou grid).</p>
+        <p>La propriété <code>z-index</code> règle l’ordre de peinture sur l’axe de profondeur. Elle s’applique notamment aux éléments positionnés dont <code>z-index</code> n’est pas <code>auto</code>, ainsi qu’aux enfants directs d’un conteneur Flexbox ou Grid, même s’ils ne sont pas positionnés. Le nombre le plus élevé ne gagne qu’à l’intérieur du même contexte d’empilement : un enfant ne peut pas sortir du contexte créé par un ancêtre. Préférez une échelle courte et cohérente (par exemple 1, 10, 100) plutôt que des valeurs arbitraires comme <code>99999</code>.</p>
+        <div class="css-example-editor" data-example="05-positionnement-ex3">
+  <div class="cee-head"><strong>Chapitre 05 — exemple 3 : z-index et fixed</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait HTML de la scène de superposition" spellcheck="false">&lt;div class="scene"&gt;
+  &lt;div class="carte carte-arriere"&gt;Carte · z-index 1&lt;/div&gt;
+  &lt;div class="carte carte-avant"&gt;Carte · z-index 2&lt;/div&gt;
+  &lt;p&gt;Le bouton reste fixé dans le coin inférieur de l’aperçu.&lt;/p&gt;
+  &lt;button class="action-fixe" type="button"&gt;Action fixe&lt;/button&gt;
+&lt;/div&gt;</textarea>
+  <textarea class="cee-code" data-code="css" aria-label="CSS de la scène de superposition" spellcheck="false">.scene {
+  position: relative;
+  min-height: 190px;
+  padding: 1rem;
+  background: #eef3f1;
+}
+.carte {
+  position: absolute;
+  width: 150px;
+  padding: 1rem;
+  border: 2px solid #176b55;
+  border-radius: 10px;
+  background: #fff;
+}
+.carte-arriere {
+  top: 25px;
+  left: 20px;
+  z-index: 1;
+}
+.carte-avant {
+  top: 65px;
+  left: 85px;
+  z-index: 2;
+}
+.action-fixe {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  padding: .6rem .9rem;
+  border: 0;
+  border-radius: 999px;
+  background: #176b55;
+  color: #fff;
+}</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de la superposition z-index et du bouton fixed" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter. Le bouton fixed est positionné par rapport à la fenêtre de cet aperçu.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
         <h2>3. Position sticky et débordement</h2>
-        <p>Avec <code>position: sticky; top: 0;</code>, un titre reste visible en haut de son conteneur pendant qu'on fait défiler le contenu. La propriété <code>overflow</code> (<code>visible</code>, <code>hidden</code>, <code>auto</code>, <code>scroll</code>) gère ce qui dépasse d'une boîte.</p>
+        <p>Avec <code>position: sticky</code>, définissez un seuil sur l’axe concerné, par exemple <code>top: 0</code> pour un collage en haut. L’élément conserve sa place dans le flux et ne peut pas dépasser les limites de son conteneur. Il se réfère au conteneur de défilement le plus proche : un ancêtre avec <code>overflow: hidden</code>, <code>auto</code> ou <code>scroll</code> peut donc modifier le comportement attendu, même si ce n’est pas lui que vous faites défiler. Vérifiez aussi que le conteneur offre assez de hauteur pour observer le collage.</p>
         <div class="css-example-editor" data-example="05-positionnement-ex2">
   <div class="cee-head"><strong>Chapitre 05 — exemple 2</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
@@ -116,9 +165,9 @@
   <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
   <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
 </div>
-        <div class="callout"><strong>À savoir.</strong> Un élément en <code>position: absolute</code> ou <code>fixed</code> sort du flux : il ne prend plus de place et le contenu suivant remonte. Si vous ne voyez pas votre élément, vérifiez qu'il n'est pas caché derrière un autre (<code>z-index</code>) ou coupé par un parent en <code>overflow: hidden</code>.</div>
+        <div class="callout"><strong>À savoir.</strong> Les éléments en <code>absolute</code> et <code>fixed</code> sortent du flux : ils ne réservent plus leur place et le contenu suivant peut remonter. Si un élément semble passer derrière un autre, examinez les contextes d’empilement avant d’augmenter <code>z-index</code>. Si un élément sticky ne colle pas, inspectez les ancêtres et leurs propriétés <code>overflow</code>.</div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Le badge « Promo » déborde du coin de la carte. Dans la liste défilante, le titre de la lettre reste collé en haut pendant le défilement.</div>
-        <div class="callout exercise"><strong>À vous de jouer.</strong> Réalisez un bouton « Retour en haut » fixé en bas à droite de la fenêtre : <code>position: fixed; bottom: 1rem; right: 1rem;</code>. Ajoutez un <code>z-index</code> pour qu'il passe devant le contenu.</div><div class="callout"><strong>Pièges fréquents — positionnement</strong><ul class="plain"><li><strong>Placer un badge en <code>absolute</code> sans ancêtre repère :</strong> donnez <code>position: relative</code> au conteneur de la fiche ou de l'en-tête.</li><li><strong>Penser que <code>z-index</code> fonctionne toujours globalement :</strong> certaines propriétés créent un contexte d'empilement ; un enfant ne peut pas passer au-dessus de tout élément extérieur à ce contexte.</li><li><strong>Utiliser <code>fixed</code> pour un élément qui doit rester dans la carte :</strong> <code>fixed</code> se réfère généralement au viewport, alors que <code>absolute</code> se réfère à son ancêtre positionné.</li></ul></div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Dans une copie de la page, réalisez un bouton « Retour en haut » fixé en bas à droite : <code>position: fixed; right: 1rem; bottom: 1rem; z-index: 10;</code>. Créez ensuite deux cartes qui se chevauchent et modifiez leurs <code>z-index</code> pour observer l’ordre d’empilement. Vérifiez aussi le résultat au clavier et sur un petit écran.</div><div class="callout"><strong>Pièges fréquents — positionnement</strong><ul class="plain"><li><strong>Placer un badge en <code>absolute</code> sans ancêtre repère :</strong> donnez <code>position: relative</code> au conteneur de la fiche ou de l'en-tête.</li><li><strong>Penser que <code>z-index</code> fonctionne toujours globalement :</strong> certaines propriétés créent un contexte d'empilement ; un enfant ne peut pas passer au-dessus de tout élément extérieur à ce contexte.</li><li><strong>Utiliser <code>fixed</code> pour un élément qui doit rester dans la carte :</strong> <code>fixed</code> se réfère généralement au viewport, alors que <code>absolute</code> se réfère à son ancêtre positionné.</li></ul></div>
 <section class="callout check" aria-labelledby="css-explication-5">
   <h2 id="css-explication-5">Comprendre le CSS du résultat attendu</h2>
   <p>Le badge « 1972 » doit être positionné dans le coin de l'en-tête, sans déplacer le titre.</p>
@@ -152,7 +201,7 @@
             <a class="btn btn-primary" href="../exemple/atelier-pong.html?etape=5" target="_blank" rel="noopener noreferrer">Voir le projet fil rouge Pong — étape 5/10 ↗</a>
           </div>
           <p class="note">Utilisez les boutons de la démonstration pour parcourir les dix étapes. Le code CSS affiché correspond à la notion étudiée.</p>
-                <div id="css-activities" data-chapter="05-positionnement" data-title="La mise en page : boîtes, positionnement, Flexbox et Grid" data-step="5"></div>
+                <div id="css-activities" data-chapter="05-positionnement" data-title="Le positionnement" data-step="5"></div>
         </section>
 
         <div class="lesson-nav"><a class="btn btn-outline" href="04-modele-de-boite.html">&larr; Chapitre 4</a><a class="btn btn-primary" href="06-flexbox.html">Chapitre 6 &rarr;</a></div>
@@ -182,7 +231,7 @@
 
 
 <script>window.SW_MODULE = 2; window.SW_MODULE_TITLE = "Construire la fiche Pong";</script>
-<script src="../css-activities.js?v=20261207-9" defer></script><script src="../quiz.js?v=20261207-2" defer></script><script src="../progress.js" defer></script><script src="../gate.js" defer></script><script src="../../../js/activity-sync.js" defer></script>
+<script src="../css-activities.js?v=20261214-5" defer></script><script src="../quiz.js?v=20261207-2" defer></script><script src="../progress.js" defer></script><script src="../gate.js" defer></script><script src="../../../js/activity-sync.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
 </body>
 </html>
