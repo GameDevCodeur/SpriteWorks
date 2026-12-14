@@ -159,9 +159,15 @@
         paint(box);
       });
       var host = document.querySelector('.lesson-nav') || document.querySelector('.section-container') || document.querySelector('main');
-      // Module verrouillé (écran « 🔒 Module N verrouillé » de gate.js) : pas de boîte non plus.
+      var progressAnchor = document.querySelector('[data-sw-progress-anchor]');
+      // Un chapitre peut demander un emplacement explicite ; les autres conservent leur placement habituel.
       var isLocked = !!document.querySelector('.lesson .callout.gate');
-      if (host && !isPrologue && !isLocked) host.parentNode.insertBefore(box, host.classList.contains('lesson-nav') ? host : host.querySelector('.lesson-nav') || null);
+      if (progressAnchor && !isPrologue && !isLocked) {
+        progressAnchor.parentNode.insertBefore(box, progressAnchor);
+        progressAnchor.remove();
+      } else if (host && !isPrologue && !isLocked) {
+        host.parentNode.insertBefore(box, host.classList.contains('lesson-nav') ? host : host.querySelector('.lesson-nav') || null);
+      }
     } else {
       box = makeBox();
       var actions2 = box.querySelector('.sw-v23-actions');
