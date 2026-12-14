@@ -4,12 +4,12 @@
   "level": "advanced",
   "description": "Concevez un moteur Tetris complet : plateau, tétriminos, collisions, rotations SRS, générateur 7-bag, boucle de jeu, commandes, score et architecture logicielle.",
   "available_chapters": 10,
-  "planned_chapters": 20,
-  "duration_minutes": 1002,
+  "planned_chapters": 21,
+  "duration_minutes": 1047,
   "duration_scope": "Parcours complet estimé ; seuls 10 chapitres sont actuellement publiés dans cette branche.",
   "meta": [
-    "10 chapitres disponibles / 20 prévus",
-    "16h 42 estimées pour le parcours complet",
+    "10 chapitres disponibles / 21 prévus",
+    "17h 27 estimées pour le parcours complet",
     "Canvas · JavaScript · POO"
   ],
   "syllabus": [
@@ -20,6 +20,6 @@
     "Module 4 : Règles, finitions et projet final",
     "Module 5 : Programmation orientée objet",
     "Module 6 : Déboguer, fiabiliser et optimiser",
-    "Module 7 : Aller plus loin"
+    "Module 7 : Architecture et qualité du code"
   ]
 }
