@@ -88,13 +88,23 @@
 &lt;/div&gt;</textarea>
   <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.page {
   display: grid;
-  grid-template-columns: 160px 1fr;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
   grid-template-areas:
-  "entete entete"
-  "menu   contenu"
-  "pied   pied";
+    "entete entete"
+    "menu   contenu"
+    "pied   pied";
   gap: 0.5rem;
   min-height: 260px;
+}
+@media (max-width: 38rem) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "entete"
+      "menu"
+      "contenu"
+      "pied";
+  }
 }
 .page &gt; * {
   padding: 0.75rem;
