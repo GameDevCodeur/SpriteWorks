@@ -39,11 +39,12 @@
     <section class="catalog-section course-page lesson">
       <div class="section-container">
         <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
-        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 6 sur 10 · 30 min</span><h1>Flexbox : la mise en page sur un axe</h1><p class="section-subtitle">La mise en page : boîtes, positionnement, Flexbox et Grid</p></div></div>
+        <div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 6 sur 10 · 30 min</span><h1>Flexbox : la mise en page sur un axe</h1><p class="section-subtitle">Organiser, aligner et répartir les éléments sur un axe principal.</p></div></div>
+        <span data-sw-progress-anchor aria-hidden="true"></span>
         <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Aligner et répartir des éléments sur une ligne ou une colonne</li><li>Régler la croissance et la réduction des éléments</li><li>Résoudre les centrages classiques</li></ul></div>
         <p><strong>Flexbox</strong> (boîte flexible) organise des éléments le long d'<strong>un seul axe</strong> : horizontal ou vertical. Il excelle pour les barres de navigation, les rangées de cartes, les centrages et la répartition de l'espace. On l'active sur le <em>conteneur</em> ; ses enfants directs deviennent des « éléments flex ».</p>
         <h2>1. Le conteneur</h2>
-        <ul class="plain"><li><code>display: flex</code> : active Flexbox.</li><li><code>flex-direction</code> : <code>row</code> (par défaut, ligne), <code>column</code> (colonne), et leurs versions inversées.</li><li><code>justify-content</code> : répartition sur l'<strong>axe principal</strong> : <code>flex-start</code>, <code>center</code>, <code>flex-end</code>, <code>space-between</code>, <code>space-around</code>, <code>space-evenly</code>.</li><li><code>align-items</code> : alignement sur l'<strong>axe secondaire</strong> : <code>stretch</code> (par défaut), <code>flex-start</code>, <code>center</code>, <code>flex-end</code>, <code>baseline</code>.</li><li><code>flex-wrap: wrap</code> : autorise le retour à la ligne quand la place manque.</li><li><code>gap</code> : espace régulier entre les éléments (fini les marges bricolées).</li></ul>
+        <ul class="plain"><li><code>display: flex</code> : active Flexbox sur le conteneur ; ses enfants directs deviennent des éléments flex.</li><li><code>flex-direction: row</code> (valeur par défaut) : axe principal horizontal ; <code>column</code> : axe principal vertical. Les variantes <code>row-reverse</code> et <code>column-reverse</code> inversent le sens.</li><li><code>justify-content</code> : répartit l’espace sur l’axe principal, donc horizontal en <code>row</code> et vertical en <code>column</code>.</li><li><code>align-items</code> : aligne les éléments sur l’axe transversal, perpendiculaire à l’axe principal.</li><li><code>flex-wrap: wrap</code> : autorise plusieurs lignes lorsque les éléments ne tiennent plus sur une seule.</li><li><code>gap</code> : définit l’espace entre les éléments, horizontalement et verticalement lorsqu’il y a plusieurs lignes.</li></ul>
         <div class="css-example-editor" data-example="06-flexbox-ex1">
   <div class="cee-head"><strong>Chapitre 06 — exemple 1</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
@@ -87,10 +88,11 @@
   <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
   <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
 </div>
-        <div class="callout"><strong>À savoir.</strong> Le centrage parfait, qui fut longtemps un casse-tête, tient désormais en trois lignes : <code>display: flex; justify-content: center; align-items: center;</code>.</div>
+        <div class="callout"><strong>À savoir — les deux axes.</strong> Avec <code>flex-direction: row</code>, l’axe principal est horizontal : <code>justify-content</code> agit horizontalement et <code>align-items</code> verticalement. Avec <code>flex-direction: column</code>, les axes s’inversent : <code>justify-content</code> agit verticalement et <code>align-items</code> horizontalement. Le centrage se fait avec <code>display: flex; justify-content: center; align-items: center;</code>, quelle que soit la direction.</div>
         <h2>2. Les éléments flex</h2>
-        <p>Chaque enfant peut régler la façon dont il partage l'espace avec le raccourci <code>flex: grow shrink basis</code> :</p>
-        <ul class="plain"><li><code>flex-grow</code> : part de l'espace libre qu'il absorbe (0 = ne grandit pas).</li><li><code>flex-shrink</code> : capacité à rétrécir quand l'espace manque.</li><li><code>flex-basis</code> : taille de départ avant répartition.</li><li><code>flex: 1</code> : valeur très courante : « partage l'espace à parts égales ». <code>flex: 0 0 200px</code> : taille fixe de 200 px.</li><li><code>align-self</code> : aligne <em>un</em> élément différemment des autres ; <code>order</code> : change l'ordre d'affichage.</li></ul>
+        <p>Chaque enfant direct peut régler sa part d’espace avec les trois composantes de <code>flex</code>, dans cet ordre : <code>flex-grow flex-shrink flex-basis</code>.</p>
+        <ul class="plain"><li><code>flex-grow</code> : facteur de croissance. Il répartit l’espace libre entre les éléments qui peuvent grandir.</li><li><code>flex-shrink</code> : facteur de réduction lorsque la somme des bases dépasse l’espace disponible.</li><li><code>flex-basis</code> : taille de départ avant la distribution de l’espace libre ou du manque de place.</li><li><code>flex: 1 1 0</code> : les éléments partent d’une base nulle et se partagent l’espace libre proportionnellement à leur facteur de croissance. <code>flex: 0 0 200px</code> : base de 200 px, sans croissance ni réduction.</li><li><code>align-self</code> : remplace l’alignement transversal pour un seul élément ; <code>order</code> modifie son ordre visuel sans changer l’ordre du HTML.</li></ul>
+        <div class="callout"><strong>Attention au raccourci.</strong> <code>flex: 1</code> est généralement développé en <code>1 1 0%</code>. Il ne signifie pas que l’élément aura toujours exactement la même largeur que ses voisins : les contraintes de taille minimale, les bases flexibles et le retour à la ligne interviennent aussi. Les facteurs de croissance donnent une proportion de l’espace libre, pas une garantie de largeur finale universelle.</div>
         <div class="css-example-editor" data-example="06-flexbox-ex2">
   <div class="cee-head"><strong>Chapitre 06 — exemple 2</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
@@ -102,9 +104,9 @@
   <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.rangee {
   display: flex;
   gap: 0.75rem;
-  flex-wrap: wrap;
 }
-.rangee div {
+.rangee > div {
+  min-width: 0;
   padding: 1rem;
   background: #eef6f2;
   border: 1px solid #2aa379;
@@ -114,28 +116,67 @@
   flex: 0 0 120px;
 }
 .souple {
-  flex: 1;
+  flex: 1 1 0;
 }
 .double {
-  flex: 2;
+  flex: 2 1 0;
+}
+@media (max-width: 560px) {
+  .rangee {
+    flex-wrap: wrap;
+  }
+  .rangee > div {
+    flex-basis: 100%;
+  }
 }</textarea>
   <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 06 — exemple 2" class="cee-preview"></iframe>
   <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
   <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
 </div>
-        <div class="callout check"><strong>Ce que vous devez voir.</strong> La barre répartit le logo à gauche et les liens à droite. Le dernier exemple partage l'espace : la boîte « flex: 2 » est deux fois plus large que « flex: 1 ». Étirez ou réduisez la fenêtre pour voir les éléments s'adapter.</div>
+                <div class="css-example-editor" data-example="06-flexbox-ex3">
+  <div class="cee-head"><strong>Chapitre 06 — exemple 3 : inverser les axes</strong><div class="cee-actions"><button type="button" class="cee-run">▶ Exécuter</button><button type="button" class="cee-reset">↺ Réinitialiser</button></div></div>
+  <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
+  <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false"><div class="axes">
+  <div class="element">Un</div>
+  <div class="element">Deux</div>
+  <div class="element">Trois</div>
+</div></textarea>
+  <textarea class="cee-code" data-code="css" aria-label="Contenu du fichier style.css" spellcheck="false">.axes {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 180px;
+  padding: 1rem;
+  border: 2px dashed #2aa379;
+  background: #eef6f2;
+}
+.element {
+  padding: 1rem;
+  border-radius: 8px;
+  background: #176b55;
+  color: white;
+  font-weight: 700;
+}
+</textarea>
+  <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 06 — exemple 3" class="cee-preview"></iframe>
+  <div class="cee-status" role="status" aria-live="polite">Passez flex-direction de row à column, puis observez comment les axes de justify-content et align-items s'inversent.</div>
+  <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
+</div>
+        <div class="callout check"><strong>Ce que vous devez voir.</strong> La barre répartit le logo à gauche et les liens à droite. Dans le deuxième exemple, la boîte « flex: 2 1 0 » reçoit deux fois la part d’espace libre de « flex: 1 1 0 » ; la base commune à zéro rend cette comparaison plus lisible. Sur petit écran, les cartes passent sous les autres. Le rapport peut varier si vous changez les bases, les tailles minimales ou les contraintes de ligne.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Réalisez une rangée de trois cartes égales avec <code>flex: 1</code> et <code>gap: 1rem</code>. Ajoutez <code>flex-wrap: wrap</code> et <code>flex-basis: 200px</code> : les cartes passent à la ligne sur petit écran.</div>
         <div class="callout"><strong>Pièges fréquents — Flexbox</strong><ul class="plain"><li><strong>Confondre les axes :</strong> <code>justify-content</code> agit sur l'axe principal, qui dépend de <code>flex-direction</code> ; <code>align-items</code> agit sur l'axe transversal.</li><li><strong>Oublier le retour à la ligne :</strong> ajoutez <code>flex-wrap: wrap</code> lorsque les liens de navigation doivent passer sur plusieurs lignes.</li><li><strong>Voir un élément refuser de rétrécir :</strong> essayez <code>min-width: 0</code> sur l'élément flex concerné et vérifiez les contenus trop longs.</li></ul></div>
 <section class="callout check" aria-labelledby="css-explication-6">
   <h2 id="css-explication-6">Comprendre le CSS du résultat attendu</h2>
-  <p>La navigation devient une rangée de liens souples. Le conteneur organise les liens ; la règle sur les liens définit leur apparence de départ.</p>
+  <p>La navigation Pong devient une rangée flexible et les liens se répartissent avec un espacement constant. La liste des règles utilise également Flexbox avec retour à la ligne. Les deux conteneurs sont indépendants : chacun possède son propre axe principal.</p>
   <ul class="plain">
     <li><strong><code>.navigation-fiche { display: flex; }</code> :</strong> active Flexbox. Les liens enfants deviennent des éléments flex et se placent sur l'axe principal, horizontal par défaut.</li>
     <li><strong><code>flex-wrap: wrap</code> :</strong> autorise les liens à passer sur une nouvelle ligne si la largeur disponible est insuffisante.</li>
-    <li><strong><code>gap</code> :</strong> crée un espacement régulier entre les liens, sans ajouter de marges à chaque lien.</li>
+    <li><strong><code>gap: 1rem</code> :</strong> crée un espacement régulier de 1 rem entre les liens, sans ajouter de marges à chaque lien.</li>
+    <li><strong><code>.section-regles ul</code> :</strong> utilise aussi <code>display: flex</code> et <code>flex-wrap: wrap</code> pour placer les règles sur plusieurs lignes, avec un espacement horizontal et vertical.</li>
     <li><strong><code>.navigation-fiche a</code> :</strong> cible uniquement les liens de cette navigation. <code>padding</code> agrandit leur zone cliquable ; <code>border</code> et <code>border-radius</code> dessinent leur forme de pilule.</li>
     <li><strong>Texte des liens :</strong> <code>color</code>, <code>font-size</code> et <code>font-weight</code> définissent couleur, taille et graisse. <code>text-decoration: none</code> retire le soulignement par défaut.</li>
-    <li><strong><code>transition</code> :</strong> prépare un changement progressif des couleurs, de la bordure et de la transformation lorsque le lien passe à l'état survolé. La transition est placée sur l'état normal pour fonctionner dans les deux sens. Vous l'utilisez ici simplement ; ses paramètres et la différence avec une animation seront approfondis au chapitre 9.</li>
+    <li><strong>Styles des liens :</strong> le padding agrandit la zone cliquable, la bordure et le rayon dessinent les pastilles. Le soulignement et les états de survol/focus ont déjà été préparés au chapitre 2 ; les transitions seront approfondies au chapitre 9.</li>
   </ul>
   <p><strong>À retenir :</strong> Flexbox s'applique au conteneur, tandis que le style et les transitions s'appliquent aux liens enfants.</p>
 </section>
@@ -160,7 +201,7 @@
             <a class="btn btn-primary" href="../exemple/atelier-pong.html?etape=6" target="_blank" rel="noopener noreferrer">Voir le projet fil rouge Pong — étape 6/10 ↗</a>
           </div>
           <p class="note">Utilisez les boutons de la démonstration pour parcourir les dix étapes. Le code CSS affiché correspond à la notion étudiée.</p>
-                <div id="css-activities" data-chapter="06-flexbox" data-title="La mise en page : boîtes, positionnement, Flexbox et Grid" data-step="6"></div>
+                <div id="css-activities" data-chapter="06-flexbox" data-title="Flexbox — organiser les éléments sur un axe" data-step="6"></div>
         </section>
 
         <div class="lesson-nav"><a class="btn btn-outline" href="05-positionnement.html">&larr; Chapitre 5</a><a class="btn btn-primary" href="07-grid.html">Chapitre 7 &rarr;</a></div>
@@ -188,7 +229,7 @@
 
   <script src="../../../js/learning-activities-entry-v24.js" defer></script>
 <script>window.SW_MODULE = 2; window.SW_MODULE_TITLE = "Construire la fiche Pong";</script>
-<script src="../css-activities.js?v=20261207-9" defer></script><script src="../quiz.js?v=20261207-2" defer></script><script src="../progress.js" defer></script><script src="../gate.js" defer></script><script src="../../../js/activity-sync.js" defer></script>
+<script src="../css-activities.js?v=20261214-6" defer></script><script src="../quiz.js?v=20261207-2" defer></script><script src="../progress.js" defer></script><script src="../gate.js" defer></script><script src="../../../js/activity-sync.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
 </body>
 </html>
