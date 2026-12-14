@@ -47,7 +47,6 @@ a {
   width: min(100%, 68rem);
   margin-inline: auto;
   padding: clamp(1.25rem, 5vw, 3.5rem);
-  overflow: hidden;
   border: 1px solid var(--couleur-bordure);
   border-radius: calc(var(--arrondi) * 1.25);
   background: var(--couleur-surface);
@@ -85,8 +84,8 @@ h1 {
 
 .badge-annee {
   position: absolute;
-  top: 1.5rem;
-  right: 0;
+  top: .7rem;
+  right: .8rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -102,11 +101,11 @@ h1 {
 .navigation-fiche {
   display: flex;
   flex-wrap: wrap;
-  gap: .65rem;
+  gap: 1rem;
 }
 
 .navigation-fiche a {
-  padding: .55rem .9rem;
+  padding: .5rem .8rem;
   border: 1px solid var(--couleur-bordure);
   border-radius: 999px;
   color: var(--couleur-texte);
@@ -193,7 +192,7 @@ h1 {
 }
 
 /* 8. Mobile et préférences d'accessibilité */
-@media (max-width: 40rem) {
+@media (max-width: 42rem) {
   body {
     padding: .65rem;
   }
@@ -220,6 +219,10 @@ h1 {
   .navigation-fiche a {
     padding: .5rem .7rem;
     font-size: .85rem;
+  }
+
+  .section-regles ul {
+    display: block;
   }
 }
 

@@ -39,6 +39,7 @@
       <div class="section-container">
         <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
         <div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 10 sur 10 · 40 min</span><h1>Projet final : finaliser la fiche Pong</h1><p class="section-subtitle">Assembler, vérifier et améliorer le projet commencé en HTML5</p></div></div>
+        <div data-sw-progress-anchor></div>
 
         <div class="callout goals">
           <strong>Objectifs du chapitre</strong>
@@ -145,7 +146,7 @@ body {
 /* 3. Structure et composants de la fiche */
 .fiche-jeu {
   position: relative;
-  width: min(100% - 2rem, 64rem);
+  width: min(100%, 68rem);
   margin: 2rem auto;
   padding: clamp(1rem, 4vw, 2.5rem);
   border-radius: var(--arrondi);
@@ -161,7 +162,7 @@ a:focus-visible {
   outline-offset: 3px;
 }
 /* 5. Adaptations aux écrans */
-@media (max-width: 40rem) {
+@media (max-width: 42rem) {
   .fiche-jeu {
     margin-block: 1rem;
   }
@@ -530,11 +531,11 @@ a:focus-visible {
             <li>Inspectez la console et corrigez les débordements, les contrastes insuffisants et les erreurs CSS.</li>
           </ol>
           <h4>Critères de réussite</h4>
-          <ul>
-            <li>La feuille finale correspond aux dix étapes du parcours.</li>
-            <li>La fiche est utilisable au clavier et sur petit écran.</li>
-            <li>Aucun élément ne déborde horizontalement et aucune information essentielle ne dépend de la couleur ou du mouvement.</li>
-            <li>Les règles restent organisées et les variables centralisent les valeurs communes.</li>
+          <ul class="plain livraison-checklist">
+            <li><label><input type="checkbox"> La feuille finale correspond aux dix étapes du parcours.</label></li>
+            <li><label><input type="checkbox"> La fiche est utilisable au clavier et sur petit écran.</label></li>
+            <li><label><input type="checkbox"> Aucun élément ne déborde horizontalement et aucune information essentielle ne dépend de la couleur ou du mouvement.</label></li>
+            <li><label><input type="checkbox"> Les règles restent organisées et les variables centralisent les valeurs communes.</label></li>
           </ul>
           <details>
             <summary>Besoin d'un indice ?</summary>
