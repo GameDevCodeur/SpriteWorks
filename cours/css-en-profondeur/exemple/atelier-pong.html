@@ -7,6 +7,7 @@
   <title>Atelier progressif — Fiche Pong | SpriteWorks</title>
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #202a35; background: #f3f6f5; }
+    html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
     * { box-sizing: border-box; }
     body { margin: 0; padding: 1rem; line-height: 1.55; }
     .atelier { max-width: 70rem; margin: 0 auto; }
@@ -73,7 +74,7 @@
     [data-step="1"] .entete-fiche, [data-step="2"] .entete-fiche, [data-step="3"] .entete-fiche, [data-step="4"] .entete-fiche, [data-step="5"] .entete-fiche, [data-step="6"] .entete-fiche, [data-step="7"] .entete-fiche, [data-step="8"] .entete-fiche, [data-step="9"] .entete-fiche, [data-step="10"] .entete-fiche { border-bottom: 1px solid #d8e2df; }
     /* Étape 2 — combinateurs, attributs, pseudo-classes et pseudo-éléments. */
     [data-step="2"] .navigation-fiche a, [data-step="3"] .navigation-fiche a, [data-step="4"] .navigation-fiche a, [data-step="5"] .navigation-fiche a, [data-step="6"] .navigation-fiche a, [data-step="7"] .navigation-fiche a, [data-step="8"] .navigation-fiche a, [data-step="9"] .navigation-fiche a, [data-step="10"] .navigation-fiche a { text-decoration: none; }
-    [data-step="2"] .navigation-fiche a:hover, [data-step="3"] .navigation-fiche a:hover, [data-step="4"] .navigation-fiche a:hover, [data-step="5"] .navigation-fiche a:hover, [data-step="6"] .navigation-fiche a:hover, [data-step="7"] .navigation-fiche a:hover, [data-step="8"] .navigation-fiche a:hover, [data-step="9"] .navigation-fiche a:hover, [data-step="10"] .navigation-fiche a:hover { text-decoration: underline; }
+    [data-step="2"] .navigation-fiche a:hover, [data-step="3"] .navigation-fiche a:hover, [data-step="4"] .navigation-fiche a:hover, [data-step="5"] .navigation-fiche a:hover, [data-step="6"] .navigation-fiche a:hover, [data-step="7"] .navigation-fiche a:hover, [data-step="8"] .navigation-fiche a:hover, [data-step="9"] .navigation-fiche a:hover, [data-step="10"] .navigation-fiche a:hover { transform: translateY(-2px); border-color: #176b55; background: #176b55; color: #fff; }
     [data-step="2"] .navigation-fiche a:focus-visible, [data-step="3"] .navigation-fiche a:focus-visible, [data-step="4"] .navigation-fiche a:focus-visible, [data-step="5"] .navigation-fiche a:focus-visible, [data-step="6"] .navigation-fiche a:focus-visible, [data-step="7"] .navigation-fiche a:focus-visible, [data-step="8"] .navigation-fiche a:focus-visible, [data-step="9"] .navigation-fiche a:focus-visible, [data-step="10"] .navigation-fiche a:focus-visible { outline: 3px solid #d49b20; outline-offset: 3px; }
     [data-step="2"] .section-fiche > h2::after, [data-step="3"] .section-fiche > h2::after, [data-step="4"] .section-fiche > h2::after, [data-step="5"] .section-fiche > h2::after, [data-step="6"] .section-fiche > h2::after, [data-step="7"] .section-fiche > h2::after, [data-step="8"] .section-fiche > h2::after, [data-step="9"] .section-fiche > h2::after, [data-step="10"] .section-fiche > h2::after { content: " "; display: block; width: 2.5rem; margin-top: .35rem; border-bottom: 3px solid #2aa379; }
     /* Étape 3 — unités relatives, couleurs et typographie fluide. */
