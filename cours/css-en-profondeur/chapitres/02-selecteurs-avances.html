@@ -115,8 +115,8 @@ li:not(:last-child) {
           <h3>Défi 2 — Cibler les liens sans ajouter de classes</h3>
           <p>Utilisez plusieurs types de sélecteurs sur les liens déjà présents dans la fiche.</p>
           <ol><li>Ciblez uniquement les liens internes avec <code>a[href^="#"]</code>.</li><li>Ajoutez un style de survol à ces liens, puis un style de focus visible avec <code>:focus-visible</code>.</li><li>Naviguez avec la touche Tab : vérifiez que le focus est perceptible sans utiliser la souris.</li></ol>
-          <h4>Critères de réussite</h4>
-          <ul><li>Les liens internes sont ciblés sans modifier le HTML.</li><li>Le survol et le focus clavier restent deux états distincts.</li><li>Le contour de focus n'est pas supprimé.</li></ul>
+          <h4>Critères de réussite — vérification pas à pas</h4>
+          <ul><li>Le sélecteur <code>a[href^="#"]</code> cible uniquement les liens dont la valeur de <code>href</code> commence par <code>#</code>.</li><li>Dans une copie de l'exemple, ajoutez un lien externe (par exemple <code>href="https://example.com"</code>) : il ne reçoit pas le style réservé aux liens internes.</li><li>Le survol à la souris et le focus clavier avec la touche Tab produisent des états distincts.</li><li>Le contour du focus reste perceptible et n'est jamais supprimé.</li></ul>
           <details>
             <summary>Besoin d'un indice ?</summary>
             <p>Le sélecteur d'attribut <code>[href^="#"]</code> vérifie le début de la valeur de href. La pseudo-classe <code>:focus-visible</code> cible le focus lorsqu'il doit être visuellement signalé.</p>
