@@ -92,7 +92,7 @@
     [data-step="5"] .badge-annee, [data-step="6"] .badge-annee, [data-step="7"] .badge-annee, [data-step="8"] .badge-annee, [data-step="9"] .badge-annee, [data-step="10"] .badge-annee { position: absolute; top: .7rem; right: .8rem; padding: .3rem .8rem; border-radius: 99px; background: #176b55; color: white; font-weight: 800; }
     /* Étape 6 — Flexbox pour la navigation et les règles. */
     [data-step="6"] .navigation-fiche, [data-step="7"] .navigation-fiche, [data-step="8"] .navigation-fiche, [data-step="9"] .navigation-fiche, [data-step="10"] .navigation-fiche { display: flex; flex-wrap: wrap; gap: 1rem; }
-    [data-step="6"] .navigation-fiche a, [data-step="7"] .navigation-fiche a, [data-step="8"] .navigation-fiche a, [data-step="9"] .navigation-fiche a, [data-step="10"] .navigation-fiche a { margin: 0; padding: .5rem .8rem; border: 1px solid #d8e2df; border-radius: 99px; }
+    [data-step="6"] .navigation-fiche a, [data-step="7"] .navigation-fiche a, [data-step="8"] .navigation-fiche a, [data-step="9"] .navigation-fiche a, [data-step="10"] .navigation-fiche a { margin: 0; padding: .5rem .8rem; border: 1px solid #d8e2df; border-radius: 99px; color: #202a35; font-size: .9rem; font-weight: 650; }
     [data-step="6"] .section-regles ul, [data-step="7"] .section-regles ul, [data-step="8"] .section-regles ul, [data-step="9"] .section-regles ul, [data-step="10"] .section-regles ul { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; padding-left: 1.2rem; }
     /* Étape 7 — grille de cartes pour les caractéristiques du jeu. */
     [data-step="7"] .fiche-technique, [data-step="8"] .fiche-technique, [data-step="9"] .fiche-technique, [data-step="10"] .fiche-technique { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1rem; }
@@ -265,7 +265,7 @@
       {
             "titre": "6/10 — Flexbox",
             "explication": "Flexbox organise les liens de navigation et la liste des règles. Le conteneur de navigation utilise un gap de 1rem ; les liens reçoivent une zone cliquable plus grande. flex-wrap autorise le retour à la ligne dans les deux conteneurs.",
-            "code": "[data-step=\"6\"] .navigation-fiche {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n\n[data-step=\"6\"] .navigation-fiche a {\n  padding: .5rem .8rem;\n  border: 1px solid #d8e2df;\n  border-radius: 99px;\n}\n\n[data-step=\"6\"] .section-regles ul {\n  display: flex;\n  flex-wrap: wrap;\n  gap: .6rem 1.5rem;\n  padding-left: 1.2rem;\n}"
+            "code": "[data-step=\"6\"] .navigation-fiche {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n}\n\n[data-step=\"6\"] .navigation-fiche a {\n  padding: .5rem .8rem;\n  border: 1px solid #d8e2df;\n  border-radius: 99px;\n  color: #202a35;\n  font-size: .9rem;\n  font-weight: 650;\n}\n\n[data-step=\"6\"] .section-regles ul {\n  display: flex;\n  flex-wrap: wrap;\n  gap: .6rem 1.5rem;\n  padding-left: 1.2rem;\n}"
       },
       {
             "titre": "7/10 — CSS Grid",
