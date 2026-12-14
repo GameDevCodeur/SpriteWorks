@@ -20,7 +20,9 @@
 
     var initialHTML = htmlArea.value;
     var checks = [];
+    var sourceChecks = [];
     try { checks = JSON.parse(lab.getAttribute('data-checks') || '[]'); } catch (e) { checks = []; }
+    try { sourceChecks = JSON.parse(lab.getAttribute('data-source-checks') || '[]'); } catch (e) { sourceChecks = []; }
     var storageKey = COURSE_KEY + location.pathname + ':' + index;
     var initialCSS = '/* Personnalisez l’apparence de votre page */\nbody {\n  font-family: Arial, sans-serif;\n  line-height: 1.5;\n  margin: 1.5rem;\n  color: #243142;\n}\nh1 {\n  color: #2457a7;\n}\n';
     var cssArea = make('textarea', 'pg-code pg-css-code');
@@ -139,10 +141,17 @@
         if (ok) passed++;
         line(ok ? 'info' : 'error', (ok ? '✔ ' : '✘ ') + test.label);
       });
-      line(passed === checks.length && cssOK ? 'info' : 'system', passed + '/' + checks.length + ' tests HTML réussis' + (cssOK ? ' · CSS valide.' : ' · corrigez le CSS.'));
+      sourceChecks.forEach(function (test) {
+        var ok = false;
+        try { ok = new RegExp(test.pattern, test.flags || 'i').test(html); } catch (e) {}
+        if (ok) passed++;
+        line(ok ? 'info' : 'error', (ok ? '✔ ' : '✘ ') + test.label);
+      });
+      var totalChecks = checks.length + sourceChecks.length;
+      line(passed === totalChecks && cssOK ? 'info' : 'system', passed + '/' + totalChecks + ' tests HTML réussis' + (cssOK ? ' · CSS valide.' : ' · corrigez le CSS.'));
       diagnostic(parsed);
       save();
-      lab.dispatchEvent(new CustomEvent('spriteworks:exercise-run', { bubbles: true, detail: { passed: passed, total: checks.length, success: passed === checks.length && cssOK } }));
+      lab.dispatchEvent(new CustomEvent('spriteworks:exercise-run', { bubbles: true, detail: { passed: passed, total: totalChecks, success: passed === totalChecks && cssOK } }));
     }
     run.addEventListener('click', execute);
     reset.addEventListener('click', function () {
