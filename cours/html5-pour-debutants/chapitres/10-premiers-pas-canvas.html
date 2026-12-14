@@ -328,7 +328,7 @@
 <div class="exo">
 <p class="exo-title">Afficher votre première animation</p>
 <p>Le script qui anime le carré est déjà écrit, mais il lui manque sa toile. Ajoutez la balise <code>canvas</code> pour que l'animation apparaisse dans l'aperçu. Pensez aussi à fournir une description accessible avec <code>role="img"</code> et <code>aria-label</code>.</p><p class="muted-note">Dans cet atelier, votre JavaScript est exécuté dans un cadre isolé du reste du site.</p>
-<div class="hp" data-checks='[{"selector": "canvas#jeu", "label": "Une balise canvas d’identifiant jeu est présente"}, {"selector": "canvas#jeu[width=\"320\"][height=\"160\"]", "label": "Le canvas mesure 320 × 160 pixels (attributs width et height)"}, {"selector": "canvas#jeu:not(:empty)", "label": "Le canvas contient un texte de repli"}, {"selector": "canvas#jeu[role=\"img\"][aria-label]", "label": "Le canvas possède un rôle et une description accessibles"}, {"selector": "canvas#jeu ~ script", "label": "Le script est placé après le canvas"}]'>
+<div class="hp" data-checks='[{"selector": "canvas#jeu", "label": "Une balise canvas d’identifiant jeu est présente"}, {"selector": "canvas#jeu[width=\"320\"][height=\"160\"]", "label": "Le canvas mesure 320 × 160 pixels (attributs width et height)"}, {"selector": "canvas#jeu:not(:empty)", "label": "Le canvas contient un texte de repli"}, {"selector": "canvas#jeu[role=\"img\"][aria-label]", "label": "Le canvas possède un rôle et une description accessibles"}, {"selector": "canvas#jeu ~ script", "label": "Le script est placé après le canvas"}]' data-source-checks="[{&quot;pattern&quot;:&quot;^(?![\\s\\S]*&lt;main\\b[\\s\\S]*&lt;main\\b)[\\s\\S]*&lt;main\\b[\\s\\S]*$&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;Le code source contient un seul élément main ouvrant&quot;},{&quot;pattern&quot;:&quot;^(?![\\s\\S]*&lt;/main\\s*&gt;[\\s\\S]*&lt;/main\\s*&gt;)[\\s\\S]*&lt;/main\\s*&gt;[\\s\\S]*$&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;Le code source contient un seul élément main fermant&quot;},{&quot;pattern&quot;:&quot;&lt;main\\b[^&gt;]*&gt;[\\s\\S]*?&lt;/main\\s*&gt;&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;L’élément main possède bien une balise ouvrante et une balise fermante&quot;}]">
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;!DOCTYPE html&gt;
 &lt;html lang="fr"&gt;
@@ -363,6 +363,7 @@
       boucle();
     }
   &lt;/script&gt;
+&lt;/main&gt;
 &lt;/body&gt;
 &lt;/html&gt;</textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="allow-scripts" title="Aperçu HTML de l’exercice"></iframe></div>
@@ -389,7 +390,7 @@
 <div class="exo exo-bonus" data-bonus="1">
 <p class="exo-title"><span class="exo-badge">Bonus · Trouvez l’erreur</span> Pourquoi le carré ne s'affiche pas ?</p>
 <p>Ce script devrait dessiner un carré rouge, mais rien n'apparaît : regardez où le script est placé, comment l'identifiant du canvas est écrit, et ses dimensions.</p>
-<div class="hp" data-checks="[{&quot;selector&quot;: &quot;canvas#jeu&quot;, &quot;label&quot;: &quot;L’identifiant est exactement jeu (en minuscules)&quot;}, {&quot;selector&quot;: &quot;canvas#jeu[width][height]&quot;, &quot;label&quot;: &quot;Le canvas a ses dimensions (width et height)&quot;}, {&quot;selector&quot;: &quot;canvas#jeu ~ script&quot;, &quot;label&quot;: &quot;Le script est placé après le canvas&quot;}, {&quot;selector&quot;: &quot;head:not(:has(script))&quot;, &quot;label&quot;: &quot;Plus de script dans head&quot;}]">
+<div class="hp" data-checks="[{&quot;selector&quot;: &quot;canvas#jeu&quot;, &quot;label&quot;: &quot;L’identifiant est exactement jeu (en minuscules)&quot;}, {&quot;selector&quot;: &quot;canvas#jeu[width][height]&quot;, &quot;label&quot;: &quot;Le canvas a ses dimensions (width et height)&quot;}, {&quot;selector&quot;: &quot;canvas#jeu ~ script&quot;, &quot;label&quot;: &quot;Le script est placé après le canvas&quot;}, {&quot;selector&quot;: &quot;head:not(:has(script))&quot;, &quot;label&quot;: &quot;Plus de script dans head&quot;}]" data-source-checks="[{&quot;pattern&quot;:&quot;^(?![\\s\\S]*&lt;main\\b[\\s\\S]*&lt;main\\b)[\\s\\S]*&lt;main\\b[\\s\\S]*$&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;Le code source contient un seul élément main ouvrant&quot;},{&quot;pattern&quot;:&quot;^(?![\\s\\S]*&lt;/main\\s*&gt;[\\s\\S]*&lt;/main\\s*&gt;)[\\s\\S]*&lt;/main\\s*&gt;[\\s\\S]*$&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;Le code source contient un seul élément main fermant&quot;},{&quot;pattern&quot;:&quot;&lt;main\\b[^&gt;]*&gt;[\\s\\S]*?&lt;/main\\s*&gt;&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;L’élément main possède bien une balise ouvrante et une balise fermante&quot;}]">
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="18" spellcheck="false">&lt;!DOCTYPE html&gt;
 &lt;html lang="fr"&gt;
@@ -406,6 +407,7 @@
 &lt;/head&gt;
 &lt;body&gt;&lt;main&gt;
   &lt;canvas id="Jeu"&gt;&lt;/canvas&gt;
+&lt;/main&gt;
 &lt;/body&gt;
 &lt;/html&gt;</textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="allow-scripts" title="Aperçu HTML de l’exercice bonus"></iframe></div>
@@ -427,13 +429,14 @@
     ctx.fillStyle = 'red';
     ctx.fillRect(20, 20, 50, 50);
   &lt;/script&gt;
+&lt;/main&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre></div></details>
 </div>
 <div class="exo exo-bonus" data-bonus="2">
 <p class="exo-title"><span class="exo-badge">Bonus · Défi</span> Dessiner un décor</p>
 <p>Créez un canvas <code>decor</code> de 320 × 160 pixels avec un texte de repli, puis un script qui dessine un ciel bleu, un sol vert et un soleil jaune (trois rectangles suffisent). Vérifiez le résultat dans l'aperçu.</p>
-<div class="hp" data-checks="[{&quot;selector&quot;: &quot;canvas#decor[width=\&quot;320\&quot;][height=\&quot;160\&quot;]&quot;, &quot;label&quot;: &quot;Un canvas decor de 320 × 160 pixels&quot;}, {&quot;selector&quot;: &quot;canvas#decor:not(:empty)&quot;, &quot;label&quot;: &quot;Le canvas contient un texte de repli&quot;}, {&quot;selector&quot;: &quot;canvas#decor ~ script&quot;, &quot;label&quot;: &quot;Le script est placé après le canvas&quot;}]">
+<div class="hp" data-checks="[{&quot;selector&quot;: &quot;canvas#decor[width=\&quot;320\&quot;][height=\&quot;160\&quot;]&quot;, &quot;label&quot;: &quot;Un canvas decor de 320 × 160 pixels&quot;}, {&quot;selector&quot;: &quot;canvas#decor:not(:empty)&quot;, &quot;label&quot;: &quot;Le canvas contient un texte de repli&quot;}, {&quot;selector&quot;: &quot;canvas#decor ~ script&quot;, &quot;label&quot;: &quot;Le script est placé après le canvas&quot;}]" data-source-checks="[{&quot;pattern&quot;:&quot;^(?![\\s\\S]*&lt;main\\b[\\s\\S]*&lt;main\\b)[\\s\\S]*&lt;main\\b[\\s\\S]*$&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;Le code source contient un seul élément main ouvrant&quot;},{&quot;pattern&quot;:&quot;^(?![\\s\\S]*&lt;/main\\s*&gt;[\\s\\S]*&lt;/main\\s*&gt;)[\\s\\S]*&lt;/main\\s*&gt;[\\s\\S]*$&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;Le code source contient un seul élément main fermant&quot;},{&quot;pattern&quot;:&quot;&lt;main\\b[^&gt;]*&gt;[\\s\\S]*?&lt;/main\\s*&gt;&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;L’élément main possède bien une balise ouvrante et une balise fermante&quot;}]">
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="11" spellcheck="false">&lt;!DOCTYPE html&gt;
 &lt;html lang="fr"&gt;
@@ -443,6 +446,7 @@
 &lt;/head&gt;
 &lt;body&gt;&lt;main&gt;
   &lt;!-- Le canvas, puis le script --&gt;
+&lt;/main&gt;
 &lt;/body&gt;
 &lt;/html&gt;</textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="allow-scripts" title="Aperçu HTML de l’exercice bonus"></iframe></div>
