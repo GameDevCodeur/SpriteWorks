@@ -95,7 +95,7 @@
     [data-step="6"] .navigation-fiche a, [data-step="7"] .navigation-fiche a, [data-step="8"] .navigation-fiche a, [data-step="9"] .navigation-fiche a, [data-step="10"] .navigation-fiche a { margin: 0; padding: .5rem .8rem; border: 1px solid #d8e2df; border-radius: 99px; color: #202a35; font-size: .9rem; font-weight: 650; }
     [data-step="6"] .section-regles ul, [data-step="7"] .section-regles ul, [data-step="8"] .section-regles ul, [data-step="9"] .section-regles ul, [data-step="10"] .section-regles ul { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; padding-left: 1.2rem; }
     /* Étape 7 — grille de cartes pour les caractéristiques du jeu. */
-    [data-step="7"] .fiche-technique, [data-step="8"] .fiche-technique, [data-step="9"] .fiche-technique, [data-step="10"] .fiche-technique { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1rem; }
+    [data-step="7"] .fiche-technique, [data-step="8"] .fiche-technique, [data-step="9"] .fiche-technique, [data-step="10"] .fiche-technique { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; }
     [data-step="7"] .fiche-technique article, [data-step="8"] .fiche-technique article, [data-step="9"] .fiche-technique article, [data-step="10"] .fiche-technique article { padding: 1rem; border: 1px solid #d8e2df; border-radius: .8rem; background: #f7faf8; }
     [data-step="7"] .fiche-technique h3, [data-step="8"] .fiche-technique h3, [data-step="9"] .fiche-technique h3, [data-step="10"] .fiche-technique h3 { color: #52616b; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
     /* Étape 8 — adaptation au viewport étroit. */
@@ -269,7 +269,7 @@
       },
       {
             "titre": "7/10 — CSS Grid",
-            "explication": "La fiche technique devient une grille adaptative. auto-fit crée autant de colonnes que possible et minmax protège la largeur minimale des cartes.",
+            "explication": "La fiche technique devient une grille adaptative cohérente avec l’exercice : repeat(auto-fit, minmax(min(100%, 12rem), 1fr)) crée autant de colonnes d’au moins 12rem que l’espace le permet. auto-fit replie les pistes vides pour répartir l’espace ; min(100%, 12rem) évite que la largeur minimale dépasse celle du conteneur.",
             "code": "[data-step=\"7\"] .fiche-technique {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));\n  gap: 1rem;\n}\n\n[data-step=\"7\"] .fiche-technique article {\n  padding: 1rem;\n  border: 1px solid #d8e2df;\n  border-radius: .8rem;\n  background: #f7faf8;\n}"
       },
       {
