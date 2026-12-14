@@ -111,8 +111,7 @@
     [data-step="9"] .navigation-fiche a:hover, [data-step="10"] .navigation-fiche a:hover { transform: translateY(-2px); background: var(--accent); color: #fff; }
     [data-step="9"] .fiche-technique article, [data-step="10"] .fiche-technique article { transition: transform .18s ease, box-shadow .18s ease; }
     [data-step="9"] .fiche-technique article:hover, [data-step="10"] .fiche-technique article:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgb(20 50 42 / 10%); }
-    [data-step="9"] .badge-annee, [data-step="10"] .badge-annee { animation: badge-entree .5s ease both; }
-    @keyframes badge-entree { from { opacity: 0; transform: translateY(-.4rem); } to { opacity: 1; transform: translateY(0); } }
+    [data-step="9"] .badge-annee, [data-step="10"] .badge-annee { animation: none; }
     @media (prefers-reduced-motion: reduce) {
       [data-step="9"] *, [data-step="10"] * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
     }
@@ -279,8 +278,8 @@
       },
       {
             "titre": "9/10 — Variables, transitions et animations",
-            "explication": "Les variables centralisent les couleurs. Les liens et les cartes réagissent au survol, tandis que l'animation du badge respecte la préférence de réduction des mouvements.",
-            "code": "[data-step=\"9\"] {\n  --accent: #176b55;\n  --bordure: #d8e2df;\n  --surface-douce: #f7faf8;\n}\n\n[data-step=\"9\"] .navigation-fiche a:hover {\n  transform: translateY(-2px);\n  background: var(--accent);\n  color: #fff;\n}\n\n[data-step=\"9\"] .badge-annee {\n  animation: badge-entree .5s ease both;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  [data-step=\"9\"] * {\n    scroll-behavior: auto !important;\n    transition-duration: .01ms !important;\n    animation-duration: .01ms !important;\n    animation-iteration-count: 1 !important;\n  }\n}"
+            "explication": "Les variables centralisent les couleurs. Les liens et les cartes réagissent avec des transitions discrètes au survol. Le fil rouge n’utilise pas d’animation d’entrée du badge ; la préférence de réduction des mouvements reste prise en compte.",
+            "code": "[data-step=\"9\"] {\n  --accent: #176b55;\n  --bordure: #d8e2df;\n  --surface-douce: #f7faf8;\n}\n\n[data-step=\"9\"] .navigation-fiche a:hover {\n  transform: translateY(-2px);\n  background: var(--accent);\n  color: #fff;\n}\n\n[data-step=\"9\"] .badge-annee {\n  animation: none;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  [data-step=\"9\"] * {\n    scroll-behavior: auto !important;\n    transition-duration: .01ms !important;\n    animation-duration: .01ms !important;\n    animation-iteration-count: 1 !important;\n  }\n}"
       },
       {
             "titre": "10/10 — La fiche Pong finalisée",
