@@ -63,8 +63,9 @@ body {
   <div class="cee-tabs"><button type="button" class="cee-tab is-active" data-tab="html" aria-pressed="true">HTML · index.html</button><button type="button" class="cee-tab" data-tab="css" aria-pressed="false">CSS · style.css</button></div>
   <textarea class="cee-code is-active" data-code="html" aria-label="Extrait du body du fichier index.html" spellcheck="false">&lt;main class="fiche-jeu"&gt;
   &lt;header class="entete-fiche"&gt;
+    &lt;p class="surtitre"&gt;Jeu vidéo historique · 1972&lt;/p&gt;
     &lt;h1&gt;Pong — le jeu qui a marqué 1972&lt;/h1&gt;
-    &lt;p class="intro"&gt;Un jeu d'arcade emblématique.&lt;/p&gt;
+    &lt;p class="accroche"&gt;Un jeu d'arcade emblématique.&lt;/p&gt;
   &lt;/header&gt;
   &lt;section class="histoire"&gt;
     &lt;h2&gt;Histoire&lt;/h2&gt;
@@ -76,13 +77,15 @@ body {
 h1 { color: #176b55; }
 
 /* Résultat du chapitre 2 — 02-selecteurs-avances */
-nav a:hover { color: #176b55; }</textarea>
+nav a:hover { color: #176b55; }
+
+/* Chapitre 3 — à compléter : unités, couleurs et typographie */</textarea>
   <div class="cee-preview-title">Aperçu exécutable</div><iframe sandbox="" title="Aperçu de Chapitre 03 — exemple 1" class="cee-preview"></iframe>
   <div class="cee-status" role="status" aria-live="polite">Modifiez HTML ou CSS puis cliquez sur Exécuter.</div>
   <details class="cee-launch"><summary>Commandes de lancement</summary><p><strong>VS Code :</strong> ouvrez le dossier de l’exemple, clic droit sur <code>index.html</code> → « Open with Live Server ».</p><p><strong>Terminal :</strong> dans le dossier contenant <code>index.html</code> et <code>style.css</code>, lancez <code>python -m http.server 8000</code>, puis ouvrez <code>http://localhost:8000</code>.</p></details>
 </div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> La fiche Pong possède un titre fluide, une typographie lisible, une largeur de lecture limitée et une note teintée en HSL. Réduisez ou agrandissez l'aperçu pour observer l'adaptation du titre.</div>
-        <div class="callout exercise"><strong>À vous de jouer.</strong> Sur la fiche Pong, réglez <code>font-size: 1rem</code> sur <code>&lt;body&gt;</code>, un interligne de <code>1.8</code> pour les paragraphes et une largeur maximale de <code>65ch</code>. Comparez le confort de lecture avant et après.</div><div class="callout"><strong>Pièges fréquents — unités et typographie</strong><ul class="plain"><li><strong>Fixer toutes les tailles en pixels :</strong> privilégiez <code>rem</code> pour les tailles liées au texte et <code>clamp()</code> pour une typographie fluide.</li><li><strong>Confondre <code>vh</code> et <code>vw</code> :</strong> le premier dépend de la hauteur du viewport, le second de sa largeur.</li><li><strong>Allonger les lignes sans limite :</strong> une largeur de lecture autour de 60 à 70 caractères (<code>ch</code>) améliore souvent le confort des paragraphes de la fiche Pong.</li></ul></div>
+        <div class="callout exercise"><strong>À vous de jouer.</strong> Sur la fiche Pong, définissez une pile de polices système sur <code>body</code>, un interligne de <code>1.65</code>, une largeur de lecture de <code>65ch</code> pour l’accroche, puis remplacez la taille fixe du titre par <code>clamp(2.5rem, 9vw, 5rem)</code>. Utilisez une couleur HSL pour la note et vérifiez le contraste.</div><div class="callout"><strong>Pièges fréquents — unités et typographie</strong><ul class="plain"><li><strong>Fixer toutes les tailles en pixels :</strong> privilégiez <code>rem</code> pour les tailles liées au texte et <code>clamp()</code> pour une typographie fluide.</li><li><strong>Confondre <code>vh</code> et <code>vw</code> :</strong> le premier dépend de la hauteur du viewport, le second de sa largeur.</li><li><strong>Allonger les lignes sans limite :</strong> une largeur de lecture autour de 60 à 70 caractères (<code>ch</code>) améliore souvent le confort des paragraphes de la fiche Pong.</li></ul></div>
 <section class="callout check" aria-labelledby="css-explication-3">
   <h2 id="css-explication-3">Comprendre le CSS du résultat attendu</h2>
   <p>Ce chapitre applique le thème à la page et construit sa hiérarchie typographique. Les couleurs font appel aux variables du chapitre 1.</p>
@@ -99,10 +102,10 @@ nav a:hover { color: #176b55; }</textarea>
         <section class="callout practice-challenge" aria-labelledby="practice-challenge-3">
           <h2 id="practice-challenge-3">Défi pratique complémentaire</h2>
           <h3>Défi 3 — Rendre la typographie fluide</h3>
-          <p>Faites varier les tailles de texte sans multiplier les media queries.</p>
+          <p>Faites varier les tailles de texte sans multiplier les media queries, en reprenant les bornes de l’étape 3 du projet Pong.</p>
           <ol><li>Dans une copie, remplacez la taille fixe de <code>h1</code> par une fonction <code>clamp()</code>.</li><li>Faites varier la taille entre <code>2.5rem</code> et <code>6rem</code>, avec une valeur fluide basée sur <code>8vw</code>.</li><li>Testez la page en élargissant puis en réduisant la fenêtre.</li></ol>
           <h4>Critères de réussite</h4>
-          <ul><li>Le titre reste lisible sur petit écran.</li><li>Il grandit progressivement sur écran large sans dépasser la borne maximale.</li><li>L'interligne reste adapté et le titre ne chevauche pas le badge.</li></ul>
+          <ul><li>Le titre reste lisible sur petit écran et reprend la règle <code>clamp(2.5rem, 9vw, 5rem)</code> utilisée dans l’atelier Pong.</li><li>Il grandit progressivement sur écran large sans dépasser la borne maximale.</li><li>L'interligne reste adapté et le titre ne chevauche pas le badge.</li></ul>
           <details>
             <summary>Besoin d'un indice ?</summary>
             <p>La forme générale est <code>clamp(valeur-minimale, valeur-fluide, valeur-maximale)</code>. Vérifiez aussi l'effet du zoom du navigateur.</p>
@@ -117,7 +120,7 @@ nav a:hover { color: #176b55; }</textarea>
             <a class="btn btn-primary" href="../exemple/atelier-pong.html?etape=3" target="_blank" rel="noopener noreferrer">Voir le projet fil rouge Pong — étape 3/10 ↗</a>
           </div>
           <p class="note">Utilisez les boutons de la démonstration pour parcourir les dix étapes. Le code CSS affiché correspond à la notion étudiée.</p>
-                <div id="css-activities" data-chapter="03-unites-couleurs-typographie" data-title="Les fondations : cascade, sélecteurs et typographie" data-step="3"></div>
+                <div id="css-activities" data-chapter="03-unites-couleurs-typographie" data-title="Unités, couleurs et typographie" data-step="3"></div>
         </section>
 
         <div class="lesson-nav"><a class="btn btn-outline" href="02-selecteurs-avances.html">&larr; Chapitre 2</a><a class="btn btn-primary" href="04-modele-de-boite.html">Chapitre 4 &rarr;</a></div>
