@@ -181,7 +181,7 @@ ouvrante           de        fermante
 <p class="exo-bonus-intro">Facultatifs : ils ne comptent pas pour valider le chapitre, mais ils entraînent l'œil. Le premier contient des erreurs à corriger, le second se fait sans modèle. Vos réussites sont enregistrées sur votre compte si vous êtes connecté.</p>
 <div class="exo exo-bonus" data-bonus="1">
 <p class="exo-title"><span class="exo-badge">Bonus · Trouvez l’erreur</span> Réparer une page mal construite</p>
-<p>Cette page s'affiche, mais elle contient quatre erreurs à corriger : la langue n'est pas déclarée, l'encodage manque, le titre de l'onglet n'est pas à sa place, et le contenu visible n'est pas regroupé dans un élément main.</p>
+<p>Cette page s'affiche, mais elle contient trois erreurs à corriger : la langue n'est pas déclarée, l'encodage manque et le titre de l'onglet est placé au mauvais endroit. La structure conserve déjà un élément <code>&lt;main&gt;</code> pour accueillir le contenu principal.</p>
 <div class="hp" data-checks="[{&quot;selector&quot;:&quot;html[lang=\&quot;fr\&quot;]&quot;,&quot;label&quot;:&quot;La langue française est déclarée&quot;},{&quot;selector&quot;:&quot;head &gt; meta[charset]&quot;,&quot;label&quot;:&quot;L’encodage est déclaré dans head&quot;},{&quot;selector&quot;:&quot;head &gt; title:not(:empty)&quot;,&quot;label&quot;:&quot;Le titre de l’onglet est présent dans head&quot;},{&quot;selector&quot;:&quot;body &gt; main:only-of-type&quot;,&quot;label&quot;:&quot;Un seul main direct est présent dans body&quot;},{&quot;selector&quot;:&quot;body &gt; main &gt; h1:only-of-type&quot;,&quot;label&quot;:&quot;Le titre visible est unique et placé dans main&quot;}]" data-source-checks='[{"pattern":"&lt;head\\b[^&gt;]*&gt;[\\s\\S]*?&lt;title\\b[^&gt;]*&gt;[\\s\\S]*?&lt;/title&gt;[\\s\\S]*?&lt;/head&gt;","flags":"i","label":"Le titre est réellement placé dans head dans le code source"},{"pattern":"&lt;meta\\b[^&gt;]*\\bcharset\\s*=\\s*[&#39;\"]utf-8[&#39;\"][^&gt;]*&gt;","flags":"i","label":"L’encodage du document est bien UTF-8"},{"pattern":"^(?![\\s\\S]*&lt;body\\b[\\s\\S]*?&lt;title\\b)[\\s\\S]*$","flags":"i","label":"Aucun title ne reste dans body dans le code source"},{"pattern":"^(?![\\s\\S]*&lt;main\\b[\\s\\S]*&lt;main\\b)[\\s\\S]*&lt;main\\b[\\s\\S]*$","flags":"i","label":"Le code source contient un seul élément main ouvrant"},{"pattern":"^(?![\\s\\S]*&lt;/main\\s*&gt;[\\s\\S]*&lt;/main\\s*&gt;)[\\s\\S]*&lt;/main\\s*&gt;[\\s\\S]*$","flags":"i","label":"Le code source contient un seul élément main fermant"},{"pattern":"&lt;main\\b[^&gt;]*&gt;[\\s\\S]*?&lt;/main\\s*&gt;","flags":"i","label":"L’élément main possède bien une balise ouvrante et une balise fermante"}]'>
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="11" spellcheck="false">&lt;!DOCTYPE html&gt;
@@ -189,9 +189,11 @@ ouvrante           de        fermante
 &lt;head&gt;
 &lt;/head&gt;
 &lt;body&gt;
-  &lt;title&gt;Ma page de jeu&lt;/title&gt;
-  &lt;h1&gt;Bienvenue&lt;/h1&gt;
-  &lt;p&gt;Ceci est ma page.&lt;/p&gt;
+  &lt;main&gt;
+    &lt;title&gt;Ma page de jeu&lt;/title&gt;
+    &lt;h1&gt;Bienvenue&lt;/h1&gt;
+    &lt;p&gt;Ceci est ma page.&lt;/p&gt;
+  &lt;/main&gt;
 &lt;/body&gt;
 &lt;/html&gt;</textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice bonus"></iframe></div>
@@ -215,10 +217,22 @@ ouvrante           de        fermante
 </div>
 <div class="exo exo-bonus" data-bonus="2">
 <p class="exo-title"><span class="exo-badge">Bonus · Défi</span> Écrire une page complète de mémoire</p>
-<p>Sans regarder le cours, écrivez une page complète : déclaration HTML5, langue, encodage, affichage mobile, titre d'onglet, un titre principal et deux paragraphes.</p>
+<p>Complétez cette structure de page : vérifiez la déclaration HTML5, ajoutez la langue, l'encodage, l'affichage mobile et le titre d'onglet dans <code>&lt;head&gt;</code>, puis écrivez dans <code>&lt;main&gt;</code> un titre principal et deux paragraphes.</p>
 <div class="hp" data-checks="[{&quot;selector&quot;:&quot;html[lang=\&quot;fr\&quot;]&quot;,&quot;label&quot;:&quot;La langue française est déclarée&quot;},{&quot;selector&quot;:&quot;head &gt; meta[charset]&quot;,&quot;label&quot;:&quot;L’encodage est déclaré&quot;},{&quot;selector&quot;:&quot;head &gt; meta[name=\&quot;viewport\&quot;]&quot;,&quot;label&quot;:&quot;L’affichage mobile est réglé (viewport)&quot;},{&quot;selector&quot;:&quot;head &gt; title:not(:empty)&quot;,&quot;label&quot;:&quot;Le titre de l’onglet existe&quot;},{&quot;selector&quot;:&quot;body &gt; main:only-of-type&quot;,&quot;label&quot;:&quot;Un seul main direct est présent dans body&quot;},{&quot;selector&quot;:&quot;body &gt; main &gt; h1:only-of-type&quot;,&quot;label&quot;:&quot;Le titre principal est unique&quot;},{&quot;selector&quot;:&quot;body &gt; main &gt; p ~ p&quot;,&quot;label&quot;:&quot;Il y a au moins deux paragraphes dans main&quot;}]" data-source-checks='[{"pattern":"^\\s*&lt;!doctype\\s+html\\s*&gt;","flags":"i","label":"La déclaration DOCTYPE HTML5 est présente au début du fichier"},{"pattern":"&lt;meta\\b[^&gt;]*\\bcharset\\s*=\\s*[&#39;\"]utf-8[&#39;\"][^&gt;]*&gt;","flags":"i","label":"L’encodage du document est bien UTF-8"},{"pattern":"^(?![\\s\\S]*&lt;main\\b[\\s\\S]*&lt;main\\b)[\\s\\S]*&lt;main\\b[\\s\\S]*$","flags":"i","label":"Le code source contient un seul élément main ouvrant"},{"pattern":"^(?![\\s\\S]*&lt;/main\\s*&gt;[\\s\\S]*&lt;/main\\s*&gt;)[\\s\\S]*&lt;/main\\s*&gt;[\\s\\S]*$","flags":"i","label":"Le code source contient un seul élément main fermant"},{"pattern":"&lt;main\\b[^&gt;]*&gt;[\\s\\S]*?&lt;/main\\s*&gt;","flags":"i","label":"L’élément main possède bien une balise ouvrante et une balise fermante"}]'>
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
-<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="8" spellcheck="false">&lt;!-- Écrivez votre page complète ici, de la première à la dernière ligne --&gt;</textarea>
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="8" spellcheck="false">&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Ma page à compléter&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;!-- Ajoutez ici un h1 et deux paragraphes --&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice bonus"></iframe></div>
 <div aria-live="polite" class="pg-out"></div>
 </div>
