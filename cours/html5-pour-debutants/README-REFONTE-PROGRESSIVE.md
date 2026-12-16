@@ -26,6 +26,7 @@ Le niveau reste débutant avec une progression vers les premières pratiques int
 
 - `cours/html5-pour-debutants/chapitres/01-premier-fichier-html5.html` : correction des squelettes d’exercice et des consignes.
 - `cours/html5-pour-debutants/chapitres/02-titres-et-textes.html` : contrôle explicite du conteneur `main` dans les trois ateliers.
+- `cours/html5-pour-debutants/chapitres/03-listes-et-liens.html` à `07-balises-semantiques.html`, ainsi que `10-premiers-pas-canvas.html` : indication explicite que les extraits de solutions fil rouge sont à insérer dans `main` ; le squelette du chapitre 7 inclut le conteneur.
 - `cours/html5-pour-debutants/cours.json` : description, durée et syllabus actualisés ; slug et niveau machine conservés.
 - `cours/html5-pour-debutants/index.html` : durée harmonisée et ajout du module d’évaluation finale.
 - `cours/html5-pour-debutants/html-playground.js` et `js/certification-cta.js` : correctifs de l’atelier et du module d’examen.
@@ -36,6 +37,7 @@ Le niveau reste débutant avec une progression vers les premières pratiques int
 
 - Contrôle de présence des 11 fichiers de chapitres.
 - Contrôle de conservation des liens vers les 11 chapitres et des identifiants `SW_MODULE`.
+- Contrôle des 33 ateliers (3 par chapitre) : chaque éditeur démarre avec un élément `main` ; les solutions HTML d’exercices et de mini-projets sont dans `main` ou clairement identifiées comme fragments à insérer dans `main`.
 - Contrôle des blocs d’exercice `.hp`, des quiz `.qz` et des liens de navigation.
 - Contrôle de syntaxe JSON de `cours.json`.
 
