@@ -38,25 +38,106 @@
 }</code></pre></div>
 <ul class="plain"><li>La première comparaison vérifie que le bord gauche de A est avant le bord droit de B.</li><li>La deuxième vérifie que le bord droit de A dépasse le bord gauche de B.</li><li>Les deux dernières font la même vérification sur l’axe vertical.</li><li>Si les quatre conditions sont vraies, les rectangles se chevauchent. Si un bord touche exactement l’autre, cette version considère qu’il n’y a pas de chevauchement.</li></ul>
 <h2>2. Une scène interactive</h2>
-<p>Déplacez le carré bleu avec les flèches du clavier dans l’aperçu. Lorsque vous attrapez la cible jaune, le score augmente et la cible change de position. Le score est écrit dans un élément HTML : il reste ainsi lisible en dehors du canvas.</p>
-<div class="demo"><div class="demo-head">Mini-jeu : attrape la cible</div><iframe sandbox="allow-scripts" title="Mini-jeu Canvas de détection de collision" style="height:300px" srcdoc="&lt;!doctype html&gt;&lt;html lang='fr'&gt;&lt;head&gt;&lt;meta charset='utf-8'&gt;&lt;style&gt;body{font:16px Arial;margin:12px;color:#222}canvas{background:#101820;border:1px solid #ccd;max-width:100%}p{margin:8px 0}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;p&gt;Score : &lt;strong id='score' aria-live='polite'&gt;0&lt;/strong&gt; — flèches pour bouger&lt;/p&gt;&lt;canvas id='jeu' width='320' height='180' aria-label='Carré bleu à déplacer pour toucher la cible jaune'&gt;Mini-jeu de collision&lt;/canvas&gt;&lt;script&gt;
-const canvas=document.getElementById('jeu'),ctx=canvas.getContext('2d'),scoreEl=document.getElementById('score');
+<p>Déplacez le carré bleu avec les flèches du clavier dans l’aperçu, ou avec les boutons fléchés sur téléphone. Lorsque vous attrapez la cible jaune, le score augmente et la cible change de position. Le score est écrit dans un élément HTML : il reste ainsi lisible en dehors du canvas.</p>
+<div class="demo"><div class="demo-head">Mini-jeu : attrape la cible</div><iframe sandbox="allow-scripts" title="Mini-jeu Canvas de détection de collision" style="height:300px" srcdoc="&lt;!doctype html&gt;&lt;html lang=&#x27;fr&#x27;&gt;&lt;head&gt;&lt;meta charset=&#x27;utf-8&#x27;&gt;&lt;style&gt;body{font:16px Arial;margin:12px;color:#222}canvas{background:#101820;border:1px solid #ccd;max-width:100%}p{margin:8px 0}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;p&gt;Score : &lt;strong id=&#x27;score&#x27; aria-live=&#x27;polite&#x27;&gt;0&lt;/strong&gt; — flèches pour bouger&lt;/p&gt;&lt;canvas id=&#x27;jeu&#x27; width=&#x27;320&#x27; height=&#x27;180&#x27; aria-label=&#x27;Carré bleu à déplacer pour toucher la cible jaune&#x27;&gt;Mini-jeu de collision&lt;/canvas&gt;&lt;style&gt;.pad{display:flex;gap:8px;margin-top:8px}.pad button{width:52px;height:48px;font-size:20px;border:1px solid #99a;border-radius:8px;background:#f2f4f7;touch-action:none;user-select:none;-webkit-user-select:none}&lt;/style&gt;&lt;div class=&#x27;pad&#x27;&gt;&lt;button type=&#x27;button&#x27; data-k=&#x27;ArrowLeft&#x27; aria-label=&#x27;Aller à gauche&#x27;&gt;←&lt;/button&gt;&lt;button type=&#x27;button&#x27; data-k=&#x27;ArrowUp&#x27; aria-label=&#x27;Monter&#x27;&gt;↑&lt;/button&gt;&lt;button type=&#x27;button&#x27; data-k=&#x27;ArrowDown&#x27; aria-label=&#x27;Descendre&#x27;&gt;↓&lt;/button&gt;&lt;button type=&#x27;button&#x27; data-k=&#x27;ArrowRight&#x27; aria-label=&#x27;Aller à droite&#x27;&gt;→&lt;/button&gt;&lt;/div&gt;&lt;script&gt;(function(){function f(t,k){window.dispatchEvent(new KeyboardEvent(t,{key:k}))}document.querySelectorAll(&#x27;.pad button&#x27;).forEach(function(b){var k=b.dataset.k;b.addEventListener(&#x27;pointerdown&#x27;,function(e){e.preventDefault();b.setPointerCapture(e.pointerId);f(&#x27;keydown&#x27;,k)});[&#x27;pointerup&#x27;,&#x27;pointercancel&#x27;,&#x27;lostpointercapture&#x27;].forEach(function(t){b.addEventListener(t,function(){f(&#x27;keyup&#x27;,k)})});b.addEventListener(&#x27;contextmenu&#x27;,function(e){e.preventDefault()})})})();&lt;/script&gt;&lt;script&gt;
+const canvas=document.getElementById(&#x27;jeu&#x27;),ctx=canvas.getContext(&#x27;2d&#x27;),scoreEl=document.getElementById(&#x27;score&#x27;);
 const joueur={x:12,y:75,largeur:22,hauteur:22,vitesse:150}, cible={x:230,y:70,largeur:18,hauteur:18}, touches={};
 let score=0,dernier=0;
 function rectanglesEnCollision(a,b){return a.x&lt;b.x+b.largeur&amp;&amp;a.x+a.largeur&gt;b.x&amp;&amp;a.y&lt;b.y+b.hauteur&amp;&amp;a.y+a.hauteur&gt;b.y;}
-addEventListener('keydown',e=&gt;{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){touches[e.key]=true;e.preventDefault();}});
-addEventListener('keyup',e=&gt;touches[e.key]=false);addEventListener('blur',()=&gt;{for(const k in touches)touches[k]=false;});
+addEventListener(&#x27;keydown&#x27;,e=&gt;{if([&#x27;ArrowLeft&#x27;,&#x27;ArrowRight&#x27;,&#x27;ArrowUp&#x27;,&#x27;ArrowDown&#x27;].includes(e.key)){touches[e.key]=true;e.preventDefault();}});
+addEventListener(&#x27;keyup&#x27;,e=&gt;touches[e.key]=false);addEventListener(&#x27;blur&#x27;,()=&gt;{for(const k in touches)touches[k]=false;});
 function boucle(t){const dt=dernier?(t-dernier)/1000:0;dernier=t;
 if(touches.ArrowLeft)joueur.x-=joueur.vitesse*dt;if(touches.ArrowRight)joueur.x+=joueur.vitesse*dt;
 if(touches.ArrowUp)joueur.y-=joueur.vitesse*dt;if(touches.ArrowDown)joueur.y+=joueur.vitesse*dt;
 joueur.x=Math.max(0,Math.min(canvas.width-joueur.largeur,joueur.x));joueur.y=Math.max(0,Math.min(canvas.height-joueur.hauteur,joueur.y));
 if(rectanglesEnCollision(joueur,cible)){score++;scoreEl.textContent=score;cible.x=Math.random()*(canvas.width-cible.largeur);cible.y=Math.random()*(canvas.height-cible.hauteur);}
-ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#f0bb5a';ctx.fillRect(cible.x,cible.y,cible.largeur,cible.hauteur);ctx.fillStyle='#36a2f0';ctx.fillRect(joueur.x,joueur.y,joueur.largeur,joueur.hauteur);requestAnimationFrame(boucle);}
+ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle=&#x27;#f0bb5a&#x27;;ctx.fillRect(cible.x,cible.y,cible.largeur,cible.hauteur);ctx.fillStyle=&#x27;#36a2f0&#x27;;ctx.fillRect(joueur.x,joueur.y,joueur.largeur,joueur.hauteur);requestAnimationFrame(boucle);}
 requestAnimationFrame(boucle);
 &lt;/script&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
 <h2>3. Lire et adapter le code</h2>
 <p>La collision est testée à chaque image après le déplacement du joueur et avant le dessin. Dès que la fonction renvoie <code>true</code>, nous ajoutons un point et repositionnons la cible. Dans un jeu plus avancé, on pourrait jouer un son, déclencher une animation ou retirer un objet de la scène.</p>
 <div class="callout check"><strong>À retenir.</strong> L’ordre courant est : lire les commandes → déplacer les objets → vérifier les collisions → mettre à jour le score et l’état → dessiner la scène.</div>
+<div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">à essayer</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Attrape la cible&lt;/title&gt;
+  &lt;style&gt;canvas { background: #101820; }&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;p&gt;Score : &lt;strong id="score" aria-live="polite"&gt;0&lt;/strong&gt;&lt;/p&gt;
+    &lt;canvas id="jeu" width="320" height="180"
+            aria-label="Carré bleu à déplacer pour toucher la cible jaune"&gt;
+      Votre navigateur ne prend pas en charge canvas.
+    &lt;/canvas&gt;
+  &lt;/main&gt;
+
+  &lt;script&gt;
+    const canvas = document.getElementById('jeu');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+
+    // Les objets du jeu : une position et une taille.
+    const joueur = { x: 12, y: 75, largeur: 22, hauteur: 22, vitesse: 150 };
+    const cible  = { x: 230, y: 70, largeur: 18, hauteur: 18 };
+    const touches = {};
+    let score = 0;
+    let dernierTemps = 0;
+
+    function rectanglesEnCollision(a, b) {
+      return a.x &lt; b.x + b.largeur &amp;&amp;
+             a.x + a.largeur &gt; b.x &amp;&amp;
+             a.y &lt; b.y + b.hauteur &amp;&amp;
+             a.y + a.hauteur &gt; b.y;
+    }
+
+    // 1. Lire les commandes
+    window.addEventListener('keydown', (e) =&gt; {
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+        touches[e.key] = true;
+        e.preventDefault();
+      }
+    });
+    window.addEventListener('keyup', (e) =&gt; { touches[e.key] = false; });
+    window.addEventListener('blur', () =&gt; {
+      for (const t in touches) touches[t] = false;
+    });
+
+    function boucle(temps) {
+      const dt = dernierTemps ? (temps - dernierTemps) / 1000 : 0;
+      dernierTemps = temps;
+
+      // 2. Déplacer le joueur, sans le laisser sortir du canvas
+      if (touches.ArrowLeft)  joueur.x -= joueur.vitesse * dt;
+      if (touches.ArrowRight) joueur.x += joueur.vitesse * dt;
+      if (touches.ArrowUp)    joueur.y -= joueur.vitesse * dt;
+      if (touches.ArrowDown)  joueur.y += joueur.vitesse * dt;
+      joueur.x = Math.max(0, Math.min(canvas.width - joueur.largeur, joueur.x));
+      joueur.y = Math.max(0, Math.min(canvas.height - joueur.hauteur, joueur.y));
+
+      // 3. Vérifier la collision, puis mettre à jour le score et la cible
+      if (rectanglesEnCollision(joueur, cible)) {
+        score++;
+        scoreEl.textContent = score;
+        cible.x = Math.random() * (canvas.width - cible.largeur);
+        cible.y = Math.random() * (canvas.height - cible.hauteur);
+      }
+
+      // 4. Dessiner la scène
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#f0bb5a';
+      ctx.fillRect(cible.x, cible.y, cible.largeur, cible.hauteur);
+      ctx.fillStyle = '#36a2f0';
+      ctx.fillRect(joueur.x, joueur.y, joueur.largeur, joueur.hauteur);
+
+      requestAnimationFrame(boucle);
+    }
+    requestAnimationFrame(boucle);
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<div class="callout exercise"><strong>À vous de jouer.</strong> Copiez ce code dans un fichier <code>index.html</code> et ouvrez-le. Passez <code>vitesse</code> de 150 à 300, puis réduisez la <code>largeur</code> et la <code>hauteur</code> de la cible à 10. Le jeu devient-il plus facile ou plus difficile ?</div>
 <h2>4. Éviter les erreurs courantes</h2>
 <div class="callout errors"><strong>Erreurs fréquentes</strong><ul class="err-list">
 <li>Tester la collision avant de mettre à jour les positions : la détection utilise alors l’ancienne position.</li><li>Oublier une des quatre comparaisons : les rectangles peuvent être déclarés en collision alors qu’ils sont séparés.</li><li>Incrémenter le score chaque image pendant que les objets se chevauchent : la cible doit être déplacée, retirée ou marquée comme déjà collectée.</li><li>Ne pas borner le joueur aux dimensions du canvas : il peut sortir de la zone de jeu.</li><li>Rendre le score visible uniquement dans le dessin : une information HTML séparée peut être plus accessible et plus facile à actualiser.</li></ul></div>
@@ -76,7 +157,7 @@ requestAnimationFrame(boucle);
 &lt;/body&gt;
 &lt;/html&gt;</textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="allow-scripts" title="Aperçu HTML de l’exercice"></iframe></div><div aria-live="polite" class="pg-out"></div></div>
-<p>Ajoutez le canvas, puis cliquez sur « Exécuter et tester ». Les cinq tests doivent afficher ✔.</p>
+<p>Ajoutez le canvas, puis cliquez sur « Exécuter et tester ». Tous les tests doivent afficher ✔.</p>
 <details class="exo-hint"><summary>Indice</summary><p>Utilisez <code>&lt;canvas id="jeu" width="320" height="180" aria-label="Zone de jeu"&gt;Votre navigateur ne prend pas en charge canvas.&lt;/canvas&gt;</code>.</p></details>
 <details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;main&gt;
 &lt;canvas id="jeu" width="320" height="180" aria-label="Zone de jeu"&gt;

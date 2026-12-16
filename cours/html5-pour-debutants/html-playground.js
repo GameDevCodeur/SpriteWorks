@@ -23,7 +23,9 @@
     var sourceChecks = [];
     try { checks = JSON.parse(lab.getAttribute('data-checks') || '[]'); } catch (e) { checks = []; }
     try { sourceChecks = JSON.parse(lab.getAttribute('data-source-checks') || '[]'); } catch (e) { sourceChecks = []; }
-    var storageKey = COURSE_KEY + location.pathname + ':' + index;
+    // data-draft-version : à incrémenter quand le code de départ change, pour ne pas restaurer un ancien brouillon.
+    var draftVersion = lab.getAttribute('data-draft-version');
+    var storageKey = COURSE_KEY + location.pathname + ':' + index + (draftVersion ? ':v' + draftVersion : '');
     var initialCSS = '/* Personnalisez l’apparence de votre page */\nbody {\n  font-family: Arial, sans-serif;\n  line-height: 1.5;\n  margin: 1.5rem;\n  color: #243142;\n}\nh1 {\n  color: #2457a7;\n}\n';
     var cssArea = make('textarea', 'pg-code pg-css-code');
     cssArea.setAttribute('spellcheck', 'false');
@@ -103,16 +105,33 @@
       warnings.forEach(function (item) { line(item[0], (item[0] === 'error' ? '✘ ' : '⚠ ') + item[1]); });
       if (!warnings.length) line('info', 'Diagnostic : aucun problème courant détecté.');
     }
-    function validateCSS(css) {
-      if (!css.trim()) return true;
-      try {
-        var sheet = new CSSStyleSheet();
-        sheet.replaceSync(css);
-        return true;
-      } catch (e) {
-        line('error', '✘ CSS : ' + (e.message || 'syntaxe invalide') + '.');
-        return false;
+    // Le navigateur ne signale pas les erreurs de syntaxe CSS (replaceSync les ignore) :
+    // on vérifie ce qui peut l'être de façon fiable, sans annoncer que le CSS est « valide ».
+    function cssProblem(css) {
+      var depth = 0, i = 0, c, q;
+      while (i < css.length) {
+        c = css[i];
+        if (c === '/' && css[i + 1] === '*') {
+          var end = css.indexOf('*/', i + 2);
+          if (end < 0) return 'un commentaire /* n’est pas fermé par */';
+          i = end + 2; continue;
+        }
+        if (c === '\\') { i += 2; continue; }
+        if (c === '"' || c === "'") {
+          q = c; i++;
+          while (i < css.length && css[i] !== q && css[i] !== '\n') i += css[i] === '\\' ? 2 : 1;
+          i++; continue;
+        }
+        if (c === '{') depth++;
+        else if (c === '}' && --depth < 0) return 'une accolade } est en trop';
+        i++;
       }
+      return depth ? 'une accolade { n’est pas fermée' : '';
+    }
+    function validateCSS(css) {
+      var problem = cssProblem(css);
+      if (problem) line('error', '✘ CSS : ' + problem + '.');
+      return !problem;
     }
     function save() {
       try { localStorage.setItem(storageKey, JSON.stringify({ html: htmlArea.value, css: cssArea.value })); }
@@ -148,7 +167,7 @@
         line(ok ? 'info' : 'error', (ok ? '✔ ' : '✘ ') + test.label);
       });
       var totalChecks = checks.length + sourceChecks.length;
-      line(passed === totalChecks && cssOK ? 'info' : 'system', passed + '/' + totalChecks + ' tests HTML réussis' + (cssOK ? ' · CSS valide.' : ' · corrigez le CSS.'));
+      line(passed === totalChecks && cssOK ? 'info' : 'system', passed + '/' + totalChecks + ' tests HTML réussis' + (cssOK ? '.' : ' · corrigez le CSS.'));
       diagnostic(parsed);
       save();
       lab.dispatchEvent(new CustomEvent('spriteworks:exercise-run', { bubbles: true, detail: { passed: passed, total: totalChecks, success: passed === totalChecks && cssOK } }));
