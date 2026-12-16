@@ -2,7 +2,7 @@
 
 ## Périmètre
 
-Cette mise à jour conserve les 10 chapitres existants et leur ordre. Elle enrichit chaque chapitre avec une séquence « Approfondissement progressif » comprenant :
+Cette mise à jour conserve les 11 chapitres existants et leur ordre. Elle enrichit chaque chapitre avec une séquence « Approfondissement progressif » comprenant :
 
 - une explication contextualisée ;
 - des étapes de mise en pratique ;
@@ -15,7 +15,7 @@ Le niveau reste débutant avec une progression vers les premières pratiques int
 ## Compatibilité SpriteWorks Academy / Supabase
 
 - Identifiant du cours conservé : `html5-pour-debutants`.
-- Les 10 noms de fichiers de chapitres et leurs URL sont conservés.
+- Les 11 noms de fichiers de chapitres et leurs URL sont conservés.
 - Les identifiants de modules `window.SW_MODULE` et les titres de modules sont conservés.
 - Les exercices, sélecteurs `data-checks`, quiz, seuils et scripts existants sont conservés.
 - `progress.js`, `gate.js`, `course-progress-v23.js` et les scripts d’authentification ne sont pas modifiés.
@@ -31,8 +31,18 @@ Le niveau reste débutant avec une progression vers les premières pratiques int
 ## Vérifications effectuées
 
 - Contrôle de présence des 10 fichiers de chapitres.
-- Contrôle de conservation des liens vers les 10 chapitres et des identifiants `SW_MODULE`.
+- Contrôle de conservation des liens vers les 11 chapitres et des identifiants `SW_MODULE`.
 - Contrôle des blocs d’exercice `.hp`, des quiz `.qz` et des liens de navigation.
 - Contrôle de syntaxe JSON de `cours.json`.
 
 Les tests de navigation dans un vrai navigateur et les tests de bout en bout contre le projet Supabase déployé restent à effectuer après remplacement des fichiers.
+
+
+## Correctifs V2.5.3
+
+- Les trois ateliers du chapitre 1 démarrent désormais avec un élément `main` ; le défi « trouver l’erreur » conserve ses autres erreurs pédagogiques sans proposer une structure de départ contraire à la règle du cours.
+- Le bonus de rédaction du chapitre 1 fournit une structure HTML complète à compléter, avec `main` déjà présent.
+- Le chapitre 2 conserve ses trois ateliers et ses solutions avec `main` ; les tests et les sélecteurs de validation sont maintenus.
+- La durée est harmonisée à 5 h 10, tests d’entrée compris (4 h 50 de chapitres et 20 minutes de tests).
+- Le module « ÉVALUATION FINALE · VALIDATION DES ACQUIS » est affiché dans le sommaire ; l’accès à l’examen reste conditionné à sa publication dans Academy.
+- L’exemple `exemple/mon-site/index.html` utilise désormais le même prénom dans ses métadonnées, son contenu et ses textes alternatifs.
