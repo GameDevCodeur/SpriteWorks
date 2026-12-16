@@ -20,7 +20,7 @@ Le niveau reste débutant avec une progression vers les premières pratiques int
 - Les exercices, sélecteurs `data-checks`, quiz, seuils et scripts existants sont conservés.
 - `progress.js`, `gate.js`, `course-progress-v23.js` et les scripts d’authentification ne sont pas modifiés.
 - Aucun SQL, schéma, policy RLS ou appel Supabase supplémentaire n’est requis.
-- Les brouillons de l’atelier HTML/CSS continuent d’utiliser le stockage local du navigateur comme avant.
+- Les brouillons de l’atelier HTML/CSS continuent d’utiliser le stockage local du navigateur ; la clé de stockage est versionnée en V2.5.3 pour ne pas restaurer des brouillons créés avec l’ancienne version des exercices.
 
 ## Fichiers modifiés
 
@@ -42,7 +42,7 @@ Les tests de navigation dans un vrai navigateur et les tests de bout en bout con
 
 - Les trois ateliers du chapitre 1 démarrent désormais avec un élément `main` ; le défi « trouver l’erreur » conserve ses autres erreurs pédagogiques sans proposer une structure de départ contraire à la règle du cours.
 - Le bonus de rédaction du chapitre 1 fournit une structure HTML complète à compléter, avec `main` déjà présent.
-- Le chapitre 2 conserve ses trois ateliers et ses solutions avec `main` ; les tests et les sélecteurs de validation sont maintenus.
+- Le chapitre 2 conserve ses trois ateliers et ses solutions avec `main` ; chaque atelier vérifie explicitement qu’un unique `main` est directement placé dans `body`.
 - La durée est harmonisée à 5 h 10, tests d’entrée compris (4 h 50 de chapitres et 20 minutes de tests).
 - Le module « ÉVALUATION FINALE · VALIDATION DES ACQUIS » est affiché dans le sommaire ; l’accès à l’examen reste conditionné à sa publication dans Academy.
 - L’exemple `exemple/mon-site/index.html` utilise désormais le même prénom dans ses métadonnées, son contenu et ses textes alternatifs.
