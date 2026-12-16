@@ -14,7 +14,6 @@
     .then(function (rows) {
       var e = rows && rows[0];
       if (!e) return;
-      var h = document.createElement('h3'); h.textContent = box.dataset.title || 'Certification gratuite';
       var p = document.createElement('p');
       p.textContent = 'Quand vous avez validé tous les chapitres, passez l’examen final : ' + e.question_count + ' questions, ' +
         e.duration_minutes + ' minutes, ' + e.pass_percent + ' % de bonnes réponses pour réussir. Vous obtenez un certificat à votre nom, vérifiable en ligne.';
@@ -22,7 +21,7 @@
       var a = document.createElement('a'); a.className = 'btn btn-primary'; a.href = root + 'examen.html?cours=' + encodeURIComponent(course); a.textContent = 'Passer l’examen';
       var b = document.createElement('a'); b.className = 'btn btn-outline'; b.href = root + 'mes-certificats.html'; b.textContent = 'Mes certificats';
       cta.appendChild(a); cta.appendChild(b);
-      box.append(h, p, cta);
+      box.append(p, cta);
       box.hidden = false;
     })
     .catch(function () {});
