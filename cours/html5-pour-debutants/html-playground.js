@@ -1,7 +1,7 @@
-/* Atelier HTML/CSS V2.5.2 : aperçu isolé, diagnostics, accessibilité et sauvegarde locale. */
+/* Atelier HTML/CSS V2.5.3 : aperçu isolé, diagnostics, accessibilité et sauvegarde locale. */
 (function () {
   'use strict';
-  var COURSE_KEY = 'spriteworks-html5-atelier-v252:';
+  var COURSE_KEY = 'spriteworks-html5-atelier-v253:';
   document.querySelectorAll('.hp').forEach(init);
 
   function make(tag, cls, text) {
