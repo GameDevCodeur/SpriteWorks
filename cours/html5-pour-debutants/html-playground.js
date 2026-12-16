@@ -110,7 +110,7 @@
         sheet.replaceSync(css);
         return true;
       } catch (e) {
-        line('error', '✘ CSS : ' + (e.message || 'syntaxe invalide') + '.');
+        line('error', '✘ CSS : le navigateur a refusé la feuille (' + (e.message || 'erreur de parsing') + ').');
         return false;
       }
     }
@@ -148,7 +148,7 @@
         line(ok ? 'info' : 'error', (ok ? '✔ ' : '✘ ') + test.label);
       });
       var totalChecks = checks.length + sourceChecks.length;
-      line(passed === totalChecks && cssOK ? 'info' : 'system', passed + '/' + totalChecks + ' tests HTML réussis' + (cssOK ? ' · CSS valide.' : ' · corrigez le CSS.'));
+      line(passed === totalChecks && cssOK ? 'info' : 'system', passed + '/' + totalChecks + ' tests HTML réussis' + (cssOK ? ' · feuille CSS acceptée par le navigateur (diagnostic indicatif).' : ' · corrigez le CSS.'));
       diagnostic(parsed);
       save();
       lab.dispatchEvent(new CustomEvent('spriteworks:exercise-run', { bubbles: true, detail: { passed: passed, total: totalChecks, success: passed === totalChecks && cssOK } }));
