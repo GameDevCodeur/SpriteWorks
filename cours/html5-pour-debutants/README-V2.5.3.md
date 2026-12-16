@@ -11,7 +11,7 @@ Les 33 ateliers (un exercice principal et deux bonus dans chacun des 11 chapitre
 - contrôles du code source brut définis dans `data-source-checks`, avant la normalisation du HTML par le navigateur ;
 - contrôle de la présence d’un seul élément `<main>` correctement fermé dans les exercices et les solutions ;
 - diagnostics courants : langue du document, titre, viewport, identifiants dupliqués, texte alternatif des images, liens sans nom et labels de formulaire ;
-- diagnostic CSS indicatif via CSSStyleSheet : certaines déclarations invalides peuvent être ignorées par le navigateur sans lever d’exception ;
+- diagnostic CSS indicatif via CSSStyleSheet lorsque l’API est disponible ; les navigateurs qui ne la prennent pas en charge ne bloquent pas l’exercice, et certaines déclarations invalides peuvent être ignorées sans lever d’exception ;
 - sauvegarde locale des brouillons par chapitre et exercice ;
 - raccourci Ctrl+Entrée / Cmd+Entrée pour exécuter.
 
