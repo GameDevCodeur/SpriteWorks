@@ -379,8 +379,22 @@
 &lt;script&gt;
   const canvas = document.getElementById('jeu');
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = 'orange';
-  ctx.fillRect(20, 20, 40, 40);
+  let x = 40;
+  let vitesse = 2;
+
+  function boucle() {
+    x += vitesse;
+    if (x &lt;= 0 || x + 24 &gt;= canvas.width) {
+      vitesse = -vitesse;
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#f0bb5a';
+    ctx.fillRect(x, 116, 24, 24);
+    requestAnimationFrame(boucle);
+  }
+
+  requestAnimationFrame(boucle);
 &lt;/script&gt;
 &lt;/main&gt;</code></pre></div></details>
 </div>
