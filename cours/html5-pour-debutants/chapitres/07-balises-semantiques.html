@@ -61,7 +61,7 @@
       }
     &lt;/style&gt;
   &lt;/head&gt;
-  &lt;body&gt;&lt;main&gt;
+  &lt;body&gt;
     &lt;header&gt;
       &lt;h1&gt;Mon blog&lt;/h1&gt;
       &lt;nav&gt;
@@ -107,7 +107,7 @@
       }
     &lt;/style&gt;
   &lt;/head&gt;
-  &lt;body&gt;&lt;main&gt;
+  &lt;body&gt;
     &lt;header&gt;
       &lt;h1&gt;Mon blog&lt;/h1&gt;
       &lt;nav&gt;
@@ -156,7 +156,7 @@
 <p>Un texte gris clair sur fond blanc fatigue tout le monde et devient illisible au soleil ou pour une vue faible. Les règles d'accessibilité (<abbr title="Web Content Accessibility Guidelines">WCAG</abbr>) demandent un <strong>rapport de contraste</strong> d'au moins 4,5 pour 1 pour le texte courant, et 3 pour 1 pour les grands titres. Dans Chrome, l'inspecteur l'affiche quand vous survolez un texte avec l'outil de sélection.</p>
 <h3>Le lien d'évitement</h3>
 <p>Au clavier, il faut traverser tout le menu avant d'atteindre le contenu, et cela à chaque page. Un <strong>lien d'évitement</strong>, placé tout en haut, mène directement à <code>&lt;main&gt;</code>. Il reste caché jusqu'à ce qu'on appuie sur <kbd>Tab</kbd>. Le site SpriteWorks en possède un : appuyez sur <kbd>Tab</kbd> au chargement de n'importe quelle page pour le voir.</p>
-<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;&lt;main&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;a class="evitement" href="#contenu"&gt;Aller au contenu&lt;/a&gt;
+<div class="code-block"><div class="code-head"><span>fragment à placer dans &lt;body&gt;</span><span class="code-tag">à essayer</span></div><pre><code>&lt;a class="evitement" href="#contenu"&gt;Aller au contenu&lt;/a&gt;
 &lt;header&gt;
   &lt;nav&gt;
     &lt;a href="#"&gt;Accueil&lt;/a&gt; · &lt;a href="#"&gt;Le jeu&lt;/a&gt; · &lt;a href="#"&gt;Contact&lt;/a&gt;
@@ -176,7 +176,7 @@
   background: #fff;
   padding: .5rem;
 }</code></pre></div>
-<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}.evitement {  position: absolute;  left: -999px;}.evitement:focus {  left: 1rem;  top: 1rem;  background: #fff;  padding: .5rem;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;a class=&quot;evitement&quot; href=&quot;#contenu&quot;&gt;Aller au contenu&lt;/a&gt;
+<div class="demo"><div class="demo-head">Résultat dans le navigateur</div><iframe sandbox="" srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;fr&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;body{font-family:Arial,sans-serif;padding:12px;color:#222;line-height:1.5}.evitement {  position: absolute;  left: -999px;}.evitement:focus {  left: 1rem;  top: 1rem;  background: #fff;  padding: .5rem;}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;a class=&quot;evitement&quot; href=&quot;#contenu&quot;&gt;Aller au contenu&lt;/a&gt;
 &lt;header&gt;
   &lt;nav&gt;
     &lt;a href=&quot;#&quot;&gt;Accueil&lt;/a&gt; · &lt;a href=&quot;#&quot;&gt;Le jeu&lt;/a&gt; · &lt;a href=&quot;#&quot;&gt;Contact&lt;/a&gt;
@@ -185,7 +185,7 @@
 &lt;main id=&quot;contenu&quot;&gt;
   &lt;h1&gt;Space Pong&lt;/h1&gt;
   &lt;p&gt;Cliquez dans ce cadre, puis appuyez sur Tab.&lt;/p&gt;
-&lt;/main&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;" style="height:210px" title="Résultat de l'exemple"></iframe></div>
+&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;" style="height:210px" title="Résultat de l'exemple"></iframe></div>
 <div class="callout check"><strong>Ce que vous devez voir.</strong> Le lien « Aller au contenu » est invisible. Cliquez dans le cadre, puis appuyez sur <kbd>Tab</kbd> : il apparaît en haut à gauche. Appuyez encore sur <kbd>Tab</kbd> : le focus passe aux liens du menu.</div>
 <div class="callout errors"><strong>Erreurs fréquentes</strong><ul class="err-list"><li>Mettre plusieurs <code>&lt;main&gt;</code> dans la page : il n'y en a qu'un, pour le contenu principal.</li><li>Remplacer toutes les <code>&lt;div&gt;</code> par des <code>&lt;section&gt;</code> : une section est une partie du contenu qui a son propre titre.</li><li>Entourer chaque lien d'un <code>&lt;nav&gt;</code> : réservez-le aux blocs de navigation importants (menu, sommaire).</li><li>Choisir une balise pour son apparence : choisissez-la pour son sens. L'apparence se règle en CSS.</li></ul></div>
 <section class="progressive-deepening"><h2>Approfondissement progressif</h2><p>Les balises sémantiques décrivent la fonction des différentes zones. Elles rendent le document plus facile à parcourir pour les visiteurs, les navigateurs et les technologies d’assistance.</p><h3>Donner du sens à la structure de la page</h3><ol class="plain"><li><strong>Identifier les grandes régions. </strong>header présente la page ou une section ; nav regroupe les liens de navigation ; main contient le contenu principal ; footer regroupe les informations de fin.</li><li><strong>Choisir entre article et section. </strong>article représente un contenu autonome qui pourrait être repris séparément. section regroupe un thème et devrait généralement posséder un titre.</li><li><strong>Réserver div et span aux besoins neutres. </strong>Ces éléments n’ajoutent pas de sens particulier. Utilisez-les lorsque vous avez besoin d’un conteneur pour le CSS ou JavaScript et qu’aucune balise sémantique ne convient.</li><li><strong>Penser navigation clavier. </strong>Gardez un ordre de lecture logique, des liens explicites et des titres hiérarchisés. Les éléments interactifs natifs sont généralement accessibles au clavier.</li></ol><div class="code-block"><div class="code-head"><span>Exemple guidé</span><span class="code-tag">à adapter</span></div><pre><code>&lt;header&gt;&lt;h1&gt;Pixel Quest&lt;/h1&gt;&lt;/header&gt;
@@ -203,26 +203,27 @@
 <div class="exo">
 <p class="exo-title">Organiser une page avec les balises sémantiques</p>
 <p>Construisez la structure générale d’un site : en-tête, navigation, contenu principal, une section thématique avec son titre, un article et pied de page.</p>
-<div class="hp" data-checks='[{"selector":"header","label":"La zone d’en-tête header est présente"},{"selector":"nav[aria-label]","label":"La navigation possède un nom accessible"},{"selector":"main","label":"Le contenu principal main est présent"},{"selector":"main section > h2","label":"Une section thématique possède un titre h2"},{"selector":"main article","label":"Un article autonome est placé dans main"},{"selector":"footer","label":"Le pied de page footer est présent"}]' data-source-checks="[{&quot;pattern&quot;:&quot;^(?![\\s\\S]*&lt;main\\b[\\s\\S]*&lt;main\\b)[\\s\\S]*&lt;main\\b[\\s\\S]*$&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;Le code source contient un seul élément main ouvrant&quot;},{&quot;pattern&quot;:&quot;^(?![\\s\\S]*&lt;/main\\s*&gt;[\\s\\S]*&lt;/main\\s*&gt;)[\\s\\S]*&lt;/main\\s*&gt;[\\s\\S]*$&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;Le code source contient un seul élément main fermant&quot;},{&quot;pattern&quot;:&quot;&lt;main\\b[^&gt;]*&gt;[\\s\\S]*?&lt;/main\\s*&gt;&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;L’élément main possède bien une balise ouvrante et une balise fermante&quot;}]">
+<div class="hp" data-draft-version="2" data-checks='[{"selector":"header","label":"La zone d’en-tête header est présente"},{"selector":"nav[aria-label]","label":"La navigation possède un nom accessible"},{"selector":"main","label":"Le contenu principal main est présent"},{"selector":"main section > h2","label":"Une section thématique possède un titre h2"},{"selector":"main article","label":"Un article autonome est placé dans main"},{"selector":"footer","label":"Le pied de page footer est présent"}]' data-source-checks="[{&quot;pattern&quot;:&quot;^(?![\\s\\S]*&lt;main\\b[\\s\\S]*&lt;main\\b)[\\s\\S]*&lt;main\\b[\\s\\S]*$&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;Le code source contient un seul élément main ouvrant&quot;},{&quot;pattern&quot;:&quot;^(?![\\s\\S]*&lt;/main\\s*&gt;[\\s\\S]*&lt;/main\\s*&gt;)[\\s\\S]*&lt;/main\\s*&gt;[\\s\\S]*$&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;Le code source contient un seul élément main fermant&quot;},{&quot;pattern&quot;:&quot;&lt;main\\b[^&gt;]*&gt;[\\s\\S]*?&lt;/main\\s*&gt;&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;L’élément main possède bien une balise ouvrante et une balise fermante&quot;}]">
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
-<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;header&gt;
+<textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="12" spellcheck="false">&lt;!-- Cette page n'est faite que de div. Remplacez chacune par la balise
+     sémantique adaptée, et donnez un nom accessible au menu avec aria-label. --&gt;
+&lt;div class="en-tete"&gt;
   &lt;h1&gt;Mon site&lt;/h1&gt;
-&lt;/header&gt;
-&lt;nav aria-label="Navigation principale"&gt;
+&lt;/div&gt;
+&lt;div class="menu"&gt;
   &lt;a href="#accueil"&gt;Accueil&lt;/a&gt;
-&lt;/nav&gt;
-&lt;main id="accueil"&gt;
-  &lt;section&gt;
+&lt;/div&gt;
+&lt;div class="contenu" id="accueil"&gt;
+  &lt;div class="partie"&gt;
     &lt;h2&gt;Bienvenue&lt;/h2&gt;
     &lt;p&gt;Découvrez mon site.&lt;/p&gt;
-  &lt;/section&gt;
-  &lt;article&gt;
+  &lt;/div&gt;
+  &lt;div class="billet"&gt;
     &lt;h2&gt;Un contenu autonome&lt;/h2&gt;
     &lt;p&gt;Cet article peut être lu séparément.&lt;/p&gt;
-  &lt;/article&gt;
-&lt;/main&gt;
-&lt;footer&gt;© 2026 Mon site&lt;/footer&gt;
-
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="pied"&gt;© 2026 Mon site&lt;/div&gt;
 </textarea>
 <div class="hp-preview"><div class="hp-preview-head">Aperçu de la page</div><iframe sandbox="" title="Aperçu HTML de l’exercice"></iframe></div>
 <div aria-live="polite" class="pg-out"></div>

@@ -5,7 +5,7 @@
 Les 33 ateliers (un exercice principal et deux bonus dans chacun des 11 chapitres) utilisent le même éditeur enrichi :
 
 - éditeur HTML et éditeur CSS séparés par onglets ;
-- aperçu en direct dans une iframe sandboxée (les scripts de l'apprenant ne sont pas exécutés) ;
+- aperçu en direct dans une iframe sandboxée (les scripts de l'apprenant ne sont exécutés que dans les ateliers des chapitres 10 et 11, avec `sandbox="allow-scripts"`) ;
 - bascule de largeur d'aperçu ordinateur/mobile ;
 - tests pédagogiques définis dans `data-checks` ;
 - contrôles du code source brut définis dans `data-source-checks`, avant la normalisation du HTML par le navigateur ;
@@ -23,4 +23,4 @@ Les 33 ateliers (un exercice principal et deux bonus dans chacun des 11 chapitre
 
 ## Stockage et sécurité
 
-Les brouillons sont conservés dans le stockage local du navigateur. Les exercices ne nécessitent aucune modification SQL Supabase. L'aperçu utilise `iframe sandbox` sans autorisation de script : le code JavaScript saisi par l'apprenant n'est pas exécuté. La progression du cours continue d'utiliser les mécanismes déjà présents dans le projet.
+Les brouillons sont conservés dans le stockage local du navigateur. Les exercices ne nécessitent aucune modification SQL Supabase. L'aperçu utilise `iframe sandbox` sans autorisation de script, sauf aux chapitres 10 et 11 (canvas) où `allow-scripts` est accordé, sans `allow-same-origin`. La progression du cours continue d'utiliser les mécanismes déjà présents dans le projet.
