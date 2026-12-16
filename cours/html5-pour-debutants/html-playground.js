@@ -105,6 +105,7 @@
     }
     function validateCSS(css) {
       if (!css.trim()) return true;
+      if (typeof CSSStyleSheet === 'undefined' || typeof CSSStyleSheet.prototype.replaceSync !== 'function') return null;
       try {
         var sheet = new CSSStyleSheet();
         sheet.replaceSync(css);
@@ -148,10 +149,10 @@
         line(ok ? 'info' : 'error', (ok ? '✔ ' : '✘ ') + test.label);
       });
       var totalChecks = checks.length + sourceChecks.length;
-      line(passed === totalChecks && cssOK ? 'info' : 'system', passed + '/' + totalChecks + ' tests HTML réussis' + (cssOK ? ' · feuille CSS acceptée par le navigateur (diagnostic indicatif).' : ' · corrigez le CSS.'));
+      line(passed === totalChecks && cssOK !== false ? 'info' : 'system', passed + '/' + totalChecks + ' tests HTML réussis' + (cssOK === null ? ' · diagnostic CSS indisponible dans ce navigateur.' : cssOK ? ' · feuille CSS acceptée par le navigateur (diagnostic indicatif).' : ' · corrigez le CSS.'));
       diagnostic(parsed);
       save();
-      lab.dispatchEvent(new CustomEvent('spriteworks:exercise-run', { bubbles: true, detail: { passed: passed, total: totalChecks, success: passed === totalChecks && cssOK } }));
+      lab.dispatchEvent(new CustomEvent('spriteworks:exercise-run', { bubbles: true, detail: { passed: passed, total: totalChecks, success: passed === totalChecks && cssOK !== false } }));
     }
     run.addEventListener('click', execute);
     reset.addEventListener('click', function () {
