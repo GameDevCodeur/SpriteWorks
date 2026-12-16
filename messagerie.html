@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Messagerie — SpriteWorks</title>
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/academy.css"><link rel="stylesheet" href="css/support.css"></head>
+<body><a class="skip-link" href="#contenu">Aller au contenu</a>
+<header><div class="nav-container"><a href="index.html" class="brand"><span class="brand-badge">SW</span><span>SpriteWorks</span></a><nav aria-label="Navigation principale"><ul><li><a href="catalogue.html">Formations</a></li><li><a href="mon-espace.html">Mon espace</a></li></ul></nav></div></header>
+<main id="contenu" class="academy-main support-main">
+<section class="academy-hero"><span class="academy-kicker">Accompagnement pédagogique</span><h1>Messagerie SpriteWorks</h1><p>Posez une question à l’équipe pédagogique et retrouvez ici toutes les réponses.</p></section>
+<p id="supportStatus" class="support-status" role="status" aria-live="polite">Vérification de votre compte…</p>
+<section id="newRequest" class="academy-panel" hidden><h2>Nouvelle demande</h2>
+<form id="requestForm" class="support-form">
+<label for="requestSubject">Sujet</label><input id="requestSubject" maxlength="160" minlength="4" required placeholder="Ex. : Question sur un exercice CSS">
+<label for="requestCategory">Catégorie</label><select id="requestCategory"><option value="course">Question sur une formation</option><option value="correction">Correction d’un exercice</option><option value="technical">Problème technique</option><option value="exam">Examen ou certification</option><option value="other">Autre demande</option></select>
+<label for="requestCourse">Formation concernée (facultatif)</label><select id="requestCourse"><option value="">Aucune formation précisée</option></select>
+<label for="requestBody">Votre message</label><textarea id="requestBody" rows="6" maxlength="10000" required placeholder="Décrivez votre question ou le problème rencontré…"></textarea>
+<button class="btn btn-primary" type="submit">Envoyer la demande</button></form></section>
+<section class="support-layout"><div class="academy-panel"><div class="support-heading"><h2 id="inboxTitle">Mes demandes</h2><button id="refreshSupport" class="btn btn-outline btn-sm" type="button">Actualiser</button></div><div id="conversationList" class="support-list"><p class="muted-note">Chargement…</p></div></div>
+<div class="academy-panel" id="threadPanel"><h2>Conversation</h2><div id="threadMessages" class="support-thread"><p class="muted-note">Sélectionnez une demande pour afficher les messages.</p></div>
+<form id="replyForm" class="support-form" hidden><label for="replyBody">Votre réponse</label><textarea id="replyBody" rows="4" maxlength="10000" required placeholder="Écrire un message…"></textarea><button class="btn btn-primary" type="submit">Envoyer le message</button></form>
+<div id="staffControls" class="support-staff-controls" hidden><label for="conversationStatus">Statut de la demande</label><select id="conversationStatus"><option value="pending">En attente</option><option value="in_progress">En cours</option><option value="answered">Répondu</option><option value="closed">Clôturé</option></select><button id="saveStatus" type="button" class="btn btn-outline btn-sm">Mettre à jour</button>
+<div id="assignmentControl" hidden><label for="assignCorrector">Attribuer à un correcteur</label><select id="assignCorrector"></select><button id="saveAssignment" type="button" class="btn btn-outline btn-sm">Enregistrer l’attribution</button></div></div></div></section>
+<section id="correctorManagement" class="academy-panel" hidden><h2>Gestion des correcteurs</h2><p class="muted-note">Ajoutez un compte existant à l’équipe des correcteurs. Un correcteur ne verra que les demandes qui lui sont attribuées.</p><form id="correctorForm" class="support-inline-form"><label for="correctorEmail">Adresse e-mail du compte</label><input id="correctorEmail" type="email" required placeholder="correcteur@exemple.fr"><button class="btn btn-outline" type="submit">Ajouter comme correcteur</button></form><div id="correctorList" class="support-list"></div></section>
+</main><script src="js/vendor/supabase.min.js"></script><script src="js/supabase.js"></script><script src="js/messagerie.js"></script><script src="js/nav-auth.js" defer></script></body></html>
