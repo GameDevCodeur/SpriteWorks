@@ -17,20 +17,24 @@ Le niveau reste débutant avec une progression vers les premières pratiques int
 - Identifiant du cours conservé : `html5-pour-debutants`.
 - Les 11 noms de fichiers de chapitres et leurs URL sont conservés.
 - Les identifiants de modules `window.SW_MODULE` et les titres de modules sont conservés.
-- Les exercices, sélecteurs `data-checks`, quiz, seuils et scripts existants sont conservés.
-- `progress.js`, `gate.js`, `course-progress-v23.js` et les scripts d’authentification ne sont pas modifiés.
+- Les exercices et quiz conservent leurs identifiants et seuils ; les ateliers du chapitre 2 reçoivent un contrôle structurel supplémentaire.
+- `progress.js`, `gate.js`, `course-progress-v23.js` et les scripts d’authentification ne sont pas modifiés. `html-playground.js` est mis à jour pour versionner les brouillons ; `certification-cta.js` évite le doublon de titre dans le module final.
 - Aucun SQL, schéma, policy RLS ou appel Supabase supplémentaire n’est requis.
 - Les brouillons de l’atelier HTML/CSS continuent d’utiliser le stockage local du navigateur ; la clé de stockage est versionnée en V2.5.3 pour ne pas restaurer des brouillons créés avec l’ancienne version des exercices.
 
 ## Fichiers modifiés
 
-- `cours/html5-pour-debutants/chapitres/01-premier-fichier-html5.html` à `10-premiers-pas-canvas.html` : enrichissement pédagogique.
+- `cours/html5-pour-debutants/chapitres/01-premier-fichier-html5.html` : correction des squelettes d’exercice et des consignes.
+- `cours/html5-pour-debutants/chapitres/02-titres-et-textes.html` : contrôle explicite du conteneur `main` dans les trois ateliers.
 - `cours/html5-pour-debutants/cours.json` : description, durée et syllabus actualisés ; slug et niveau machine conservés.
-- `cours/html5-pour-debutants/index.html` : description et durée du sommaire actualisées.
+- `cours/html5-pour-debutants/index.html` : durée harmonisée et ajout du module d’évaluation finale.
+- `cours/html5-pour-debutants/html-playground.js` et `js/certification-cta.js` : correctifs de l’atelier et du module d’examen.
+- `cours/html5-pour-debutants/exemple/mon-site/index.html` : cohérence du nom de la personne présentée.
+- `index.html` : durée harmonisée sur la carte de la formation.
 
 ## Vérifications effectuées
 
-- Contrôle de présence des 10 fichiers de chapitres.
+- Contrôle de présence des 11 fichiers de chapitres.
 - Contrôle de conservation des liens vers les 11 chapitres et des identifiants `SW_MODULE`.
 - Contrôle des blocs d’exercice `.hp`, des quiz `.qz` et des liens de navigation.
 - Contrôle de syntaxe JSON de `cours.json`.
