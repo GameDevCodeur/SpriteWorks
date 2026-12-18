@@ -59,14 +59,14 @@ begin
     true
   );
 
-  -- La progression doit être calculée sur trois chapitres : 33 %, 67 %, puis 100 %.
+  -- La progression doit être calculée sur trois chapitres : 33 %%, 67 %%, puis 100 %%.
   v_pct := public.sw_set_lesson_completed(
     'assembleur-z80-amstrad-cpc',
     'chapitres/01-binaire-hexadecimal-memoire',
     true
   );
   if v_pct <> 33 then
-    raise exception 'Après le chapitre 1, progression attendue : 33 % ; reçue : %.', v_pct;
+    raise exception 'Après le chapitre 1, progression attendue : 33 %% ; reçue : %.', v_pct;
   end if;
 
   v_pct := public.sw_set_lesson_completed(
@@ -75,7 +75,7 @@ begin
     true
   );
   if v_pct <> 67 then
-    raise exception 'Après le chapitre 2, progression attendue : 67 % ; reçue : %.', v_pct;
+    raise exception 'Après le chapitre 2, progression attendue : 67 %% ; reçue : %.', v_pct;
   end if;
 
   v_pct := public.sw_set_lesson_completed(
@@ -84,7 +84,7 @@ begin
     true
   );
   if v_pct <> 100 then
-    raise exception 'Après le chapitre 3, progression attendue : 100 % ; reçue : %.', v_pct;
+    raise exception 'Après le chapitre 3, progression attendue : 100 %% ; reçue : %.', v_pct;
   end if;
 
   select progress_percent, completed_at, last_lesson_id
@@ -118,7 +118,7 @@ begin
     ]::text[]
   );
   if v_pct <> 100 then
-    raise exception 'La fusion d’une progression locale complète doit conserver 100 % ; reçu : %.', v_pct;
+    raise exception 'La fusion d’une progression locale complète doit conserver 100 %% ; reçu : %.', v_pct;
   end if;
 
   select count(*) into v_done_count
@@ -147,7 +147,7 @@ begin
     raise exception 'Le rôle anon ne doit pas pouvoir appeler sw_set_lesson_completed.';
   end if;
 
-  raise notice 'OK — catalogue, RPC, 33/67/100 %, reprise et fusion idempotente.';
+  raise notice 'OK — catalogue, RPC, 33/67/100 %%, reprise et fusion idempotente.';
 end;
 $$;
 
