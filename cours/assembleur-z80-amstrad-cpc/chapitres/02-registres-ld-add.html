@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 2 — Registres, LD et ADD : votre premier programme · Assembleur Z80 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<link href="../../../css/z80.css" rel="stylesheet"/>
+<script defer src="../../../js/z80/z80-core.js"></script>
+<script defer src="../../../js/z80/z80-asm.js"></script>
+<script defer src="../../../js/z80/z80-playground.js"></script>
+<script defer src="../quiz.js"></script>
+<script defer src="../z80-chapter.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 2 sur 15 · 40 min</span><h1>Registres, LD et ADD : votre premier programme</h1><p class="section-subtitle">Les cases de travail du processeur, copier des valeurs et calculer.</p></div></div>
+
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain">
+<li>Nommer les registres du Z80 et dire à quoi ils servent.</li>
+<li>Copier des valeurs avec <code>LD</code> et calculer avec <code>ADD</code>, <code>SUB</code>, <code>INC</code> et <code>DEC</code>.</li>
+<li>Expliquer ce qui se passe quand un résultat dépasse 255, et lire les drapeaux <code>Z</code> et <code>C</code>.</li>
+<li>Suivre un programme instruction par instruction dans le simulateur.</li></ul></div>
+
+<h2>1. Les registres</h2>
+<p>Pour calculer, le processeur ne travaille pas directement dans la mémoire : il dispose de quelques cases de travail ultra-rapides, intégrées à la puce, les <strong>registres</strong>. Ceux qui nous intéressent :</p>
+<table class="table-demo"><caption>Registres principaux du Z80</caption><thead><tr><th scope="col">Registre</th><th scope="col">Taille</th><th scope="col">Rôle</th></tr></thead><tbody>
+<tr><td><code>A</code></td><td>8 bits</td><td>L’<em>accumulateur</em> : presque tous les calculs passent par lui.</td></tr>
+<tr><td><code>B, C, D, E, H, L</code></td><td>8 bits</td><td>Registres de travail généraux.</td></tr>
+<tr><td><code>F</code></td><td>8 bits</td><td>Les <em>drapeaux</em> : des indicateurs positionnés après certaines instructions (voir plus bas).</td></tr>
+<tr><td><code>BC, DE, HL</code></td><td>16 bits</td><td>Les registres 8 bits se <strong>couplent par deux</strong> : B avec C, D avec E, H avec L.</td></tr>
+<tr><td><code>SP</code></td><td>16 bits</td><td>Pointeur de pile (chapitre 7).</td></tr>
+<tr><td><code>PC</code></td><td>16 bits</td><td>Compteur ordinal : l’adresse de la <strong>prochaine instruction</strong>.</td></tr></tbody></table>
+<p>Dans la paire <code>BC</code>, <code>B</code> est la moitié haute et <code>C</code> la moitié basse : si <code>B = &amp;12</code> et <code>C = &amp;34</code>, alors <code>BC = &amp;1234</code>.</p>
+
+<h2>2. Copier avec LD</h2>
+<p><code>LD</code> (<em>load</em>) copie une valeur : <code>LD destination,source</code>. La destination est toujours <strong>à gauche</strong>. La source est copiée, elle n’est pas modifiée.</p>
+<div class="code-block"><div class="code-head"><span>trois formes de LD</span><span class="code-tag">exemple</span></div><pre><code>LD B,7        ; B reçoit le nombre 7
+LD A,B        ; A reçoit une copie de B (B vaut toujours 7)
+LD A,&amp;FF      ; A reçoit 255</code></pre></div>
+<p>Le premier exemple charge une valeur immédiate dans un registre, le deuxième copie un registre dans un autre. Voici un premier programme complet. Utilisez <em>Pas à pas</em> pour exécuter une instruction à la fois et regardez les registres changer (ils s’affichent en orange quand ils viennent de bouger).</p>
+<div class="z80pg" data-id="premier-programme" data-title="Un premier calcul" data-rows="7"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD A,5          ; A = 5
+        LD B,3          ; B = 3
+        ADD A,B         ; A = A + B
+        HALT            ; fin
+</script></div>
+<p>À la fin, <code>A</code> vaut 8. Notez la colonne « Prochaine instruction » : à chaque pas, <code>PC</code> avance de la taille de l’instruction exécutée (<code>LD A,5</code> occupe deux octets).</p>
+
+<h2>3. Calculer</h2>
+<table class="table-demo"><caption>Les opérations de base sur 8 bits</caption><thead><tr><th scope="col">Instruction</th><th scope="col">Effet</th></tr></thead><tbody>
+<tr><td><code>ADD A,B</code> · <code>ADD A,12</code></td><td>A = A + B, ou A = A + 12.</td></tr>
+<tr><td><code>SUB B</code> · <code>SUB 12</code></td><td>A = A − B, ou A = A − 12.</td></tr>
+<tr><td><code>INC B</code></td><td>B = B + 1 (n’importe quel registre).</td></tr>
+<tr><td><code>DEC B</code></td><td>B = B − 1.</td></tr></tbody></table>
+<div class="callout info"><strong>Le résultat va toujours dans A</strong><p><code>ADD</code> et <code>SUB</code> travaillent uniquement sur <code>A</code>. Écrire <code>ADD B,C</code> est une erreur : cette instruction n’existe pas sur le Z80. Pour additionner deux registres quelconques, on passe par A.</p></div>
+
+<h2>4. Quand le résultat dépasse 255</h2>
+<p>Un registre 8 bits ne contient pas plus que 255. Que devient 200 + 100 ? Le processeur garde les 8 bits de poids faible (300 − 256 = 44) et lève le drapeau <strong>C</strong> (<em>carry</em>, retenue) pour signaler qu’une retenue a été perdue. Essayez :</p>
+<div class="z80pg" data-id="depassement" data-title="Dépasser 255" data-rows="6"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD A,200
+        ADD A,100       ; 300 ne tient pas sur 8 bits
+        HALT
+</script></div>
+<p>Vous obtenez <code>A = 44</code> et le drapeau <code>C = 1</code>. Autre drapeau important, <code>Z</code> (<em>zero</em>) : il vaut 1 quand le <strong>dernier résultat</strong> est nul. Essayez <code>LD A,5</code> suivi de <code>SUB 5</code>. Ces drapeaux serviront à décider (chapitre 4). Attention à une subtilité : <code>INC</code> et <code>DEC</code> mettent à jour <code>Z</code> mais <strong>ne touchent pas</strong> à <code>C</code>.</p>
+
+<h2>5. Les registres 16 bits</h2>
+<p>On peut aussi charger une paire d’un coup : <code>LD HL,&amp;1234</code> met <code>H = &amp;12</code> et <code>L = &amp;34</code>. Et <code>INC HL</code> ajoute 1 à la paire entière, retenue comprise, <strong>sans toucher aux drapeaux</strong>.</p>
+<div class="z80pg" data-id="seize-bits" data-title="Une paire de registres" data-rows="6"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD HL,&12FF     ; H = &12, L = &FF
+        INC HL          ; la retenue passe de L à H
+        LD BC,1000
+        HALT
+</script></div>
+<p>Après <code>INC HL</code>, on trouve <code>HL = &amp;1300</code> : le <code>FF</code> de L est devenu <code>00</code> et H a gagné 1. Remarquez aussi qu’il n’existe pas de <code>LD BC,DE</code> : on ne copie pas directement une paire dans une autre (il faut copier B puis C séparément).</p>
+
+<h2>Exercices</h2>
+<div class="callout exercise"><strong>Exercice 2 · Une somme</strong><p>Au début du programme, <code>B</code> et <code>C</code> contiennent deux nombres (différents à chaque essai). Placez leur <strong>somme dans A</strong>, puis terminez par <code>HALT</code>. Le programme est testé sur trois paires de nombres : écrire directement un résultat ne suffit donc pas.</p></div>
+<div class="z80pg" data-id="somme" data-title="Exercice 2 · A = B + C" data-rows="7" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; B et C contiennent deux nombres.
+        ; Placez leur somme dans A.
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Essai 1 : B = 3, C = 4", "init": {"B": "3", "C": "4"}, "checks": [{"label": "A vaut 7", "reg": "A", "eq": "7"}, {"label": "Le programme utilise ADD", "source": "\\bADD\\b", "hint": "Utilisez l’instruction ADD."}]}, {"name": "Essai 2 : B = 10, C = 20", "init": {"B": "10", "C": "20"}, "checks": [{"label": "A vaut 30", "reg": "A", "eq": "30"}]}, {"name": "Essai 3 : B = 100, C = 55", "init": {"B": "100", "C": "55"}, "checks": [{"label": "A vaut 155", "reg": "A", "eq": "155"}]}], "hints": ["ADD travaille toujours sur A : commencez par mettre l’un des deux nombres dans A.", "LD A,B copie B dans A ; il reste à ajouter C avec ADD A,C."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD A,B
+        ADD A,C
+        HALT</code></pre></div></details>
+<div class="callout exercise"><strong>Exercice 3 · Échanger deux registres</strong><p><code>B</code> et <code>C</code> contiennent deux valeurs. À la fin du programme, <code>B</code> doit contenir l’ancienne valeur de <code>C</code>, et <code>C</code> l’ancienne valeur de <code>B</code>. Réfléchissez : si vous copiez B dans C directement, que devient l’ancienne valeur de C ?</p></div>
+<div class="z80pg" data-id="echange" data-title="Exercice 3 · Échanger B et C" data-rows="6" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; Échangez les contenus de B et C.
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Essai 1 : B = 1, C = 2", "init": {"B": "1", "C": "2"}, "checks": [{"label": "B vaut 2", "reg": "B", "eq": "2"}, {"label": "C vaut 1", "reg": "C", "eq": "1"}]}, {"name": "Essai 2 : B = 9, C = 200", "init": {"B": "9", "C": "200"}, "checks": [{"label": "B vaut 200", "reg": "B", "eq": "200"}, {"label": "C vaut 9", "reg": "C", "eq": "9"}]}], "hints": ["Il faut une troisième case pour garder une valeur de côté : un registre libre, par exemple A.", "Mettez B dans A, puis C dans B, puis A dans C."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD A,B          ; A garde l&#x27;ancienne valeur de B
+        LD B,C
+        LD C,A
+        HALT</code></pre></div></details>
+
+<div class="callout goals"><strong>À retenir</strong><ul class="plain">
+<li><code>LD destination,source</code> copie ; la destination est à gauche.</li>
+<li><code>A</code> est le registre central : <code>ADD</code> et <code>SUB</code> travaillent sur lui.</li>
+<li>Un registre 8 bits garde 8 bits : 200 + 100 donne 44 et lève le drapeau <code>C</code>.</li>
+<li><code>Z</code> vaut 1 si le dernier résultat est nul ; <code>INC</code>/<code>DEC</code> ne modifient pas <code>C</code>.</li>
+<li>BC, DE et HL sont des paires de registres 8 bits ; <code>INC HL</code> ne touche pas aux drapeaux.</li></ul></div>
+
+<h2>Quiz de compréhension</h2><p>Le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 9 : recommencez pour en voir d’autres.</p>
+<div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Combien de bits contient le registre <code>A</code> ?</legend><button class="qz-opt" data-ok="0" type="button">4</button><button class="qz-opt" data-ok="1" type="button">8</button><button class="qz-opt" data-ok="0" type="button">16</button><button class="qz-opt" data-ok="0" type="button">32</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>A est un registre 8 bits : il contient une valeur de 0 à 255.</p></fieldset><fieldset class="qz-q"><legend>2. Quelle instruction place le nombre 7 dans le registre B ?</legend><button class="qz-opt" data-ok="0" type="button">LD 7,B</button><button class="qz-opt" data-ok="1" type="button">LD B,7</button><button class="qz-opt" data-ok="0" type="button">MOV B,7</button><button class="qz-opt" data-ok="0" type="button">B = 7</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>La forme est LD destination,source : LD B,7.</p></fieldset><fieldset class="qz-q"><legend>3. Après <code>LD A,200</code> puis <code>ADD A,100</code>, que valent A et le drapeau C ?</legend><button class="qz-opt" data-ok="0" type="button">A = 300, C = 0</button><button class="qz-opt" data-ok="1" type="button">A = 44, C = 1</button><button class="qz-opt" data-ok="0" type="button">A = 255, C = 0</button><button class="qz-opt" data-ok="0" type="button">A = 44, C = 0</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>300 − 256 = 44 ; la retenue perdue est signalée par C = 1.</p></fieldset><fieldset class="qz-q"><legend>4. Après <code>LD A,B</code>, que contient B ?</legend><button class="qz-opt" data-ok="0" type="button">0</button><button class="qz-opt" data-ok="1" type="button">Il garde sa valeur</button><button class="qz-opt" data-ok="0" type="button">La valeur de A avant la copie</button><button class="qz-opt" data-ok="0" type="button">Il est effacé</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>LD copie : la source n’est pas modifiée.</p></fieldset><fieldset class="qz-q"><legend>5. Quelle instruction n’existe pas sur le Z80 ?</legend><button class="qz-opt" data-ok="0" type="button">LD B,C</button><button class="qz-opt" data-ok="0" type="button">ADD A,B</button><button class="qz-opt" data-ok="1" type="button">LD BC,DE</button><button class="qz-opt" data-ok="0" type="button">INC HL</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>On ne copie pas une paire dans une autre en une instruction : il faut copier B,D puis C,E séparément.</p></fieldset><fieldset class="qz-q"><legend>6. Quel drapeau vaut 1 quand le dernier résultat est nul ?</legend><button class="qz-opt" data-ok="0" type="button">C</button><button class="qz-opt" data-ok="1" type="button">Z</button><button class="qz-opt" data-ok="0" type="button">S</button><button class="qz-opt" data-ok="0" type="button">H</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Z comme zéro : il vaut 1 si le résultat est 0.</p></fieldset><fieldset class="qz-q"><legend>7. Après <code>LD A,255</code> puis <code>INC A</code>, que valent A et Z ?</legend><button class="qz-opt" data-ok="0" type="button">A = 256, Z = 0</button><button class="qz-opt" data-ok="1" type="button">A = 0, Z = 1</button><button class="qz-opt" data-ok="0" type="button">A = 255, Z = 0</button><button class="qz-opt" data-ok="0" type="button">A = 1, Z = 0</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>255 + 1 = 256 ne tient pas sur 8 bits : A repasse à 0, donc Z = 1 (et le drapeau C n’est pas modifié par INC).</p></fieldset><fieldset class="qz-q"><legend>8. Si <code>B = &amp;12</code> et <code>C = &amp;34</code>, que vaut la paire <code>BC</code> ?</legend><button class="qz-opt" data-ok="0" type="button">&amp;3412</button><button class="qz-opt" data-ok="1" type="button">&amp;1234</button><button class="qz-opt" data-ok="0" type="button">&amp;4600</button><button class="qz-opt" data-ok="0" type="button">&amp;0046</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>B est la moitié haute, C la moitié basse : BC = &amp;1234.</p></fieldset><fieldset class="qz-q"><legend>9. Quel registre contient l’adresse de la prochaine instruction ?</legend><button class="qz-opt" data-ok="0" type="button">SP</button><button class="qz-opt" data-ok="0" type="button">A</button><button class="qz-opt" data-ok="1" type="button">PC</button><button class="qz-opt" data-ok="0" type="button">HL</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>PC, le compteur ordinal (program counter).</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer avec d’autres questions</button></div>
+<div class="callout info z80-chapter-status" data-z80-status><strong>Pour valider ce chapitre</strong><p data-z80-status-text></p></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="01-binaire-hexadecimal-memoire.html">← Chapitre 1</a><a class="btn btn-primary" href="03-memoire-hl-texte.html">Chapitre 3 →</a></div>
+</div>
+</section>
+</main>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer src="../../../js/course-progress-v23.js"></script>
+<script defer src="../../../js/activity-sync.js"></script>
+<script defer src="../../../js/nav-auth.js"></script>
+</body>
+</html>

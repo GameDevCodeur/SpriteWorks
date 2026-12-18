@@ -1,0 +1,8 @@
+Tests du simulateur Z80 (développeurs uniquement : le site n'en a pas besoin).
+
+1) Assembleur : valeurs de référence, erreurs attendues, aller-retour désassembleur/assembleur sur tous les opcodes.
+     node tests/z80/test-assembleur.js
+2) Cœur Z80 : comparaison instruction par instruction (registres, drapeaux, mémoire, cycles) avec l'émulateur
+   MIT « z80-emulator » de Lawrence Kesteloot, sur ~290 000 instructions aléatoires.
+     cd tests/z80 && npm init -y && npm install z80-emulator && node test-coeur-vs-reference.mjs
+   Écarts volontairement ignorés : bits 3 et 5 de BIT n,(HL) (dépendent de MEMPTR), HALT, IN/OUT, préfixes DD/FD.
