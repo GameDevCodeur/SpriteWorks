@@ -185,9 +185,9 @@ Aujourd'hui, nous créons une page web.</code></pre></div>
 <div class="hp" data-checks="[{&quot;selector&quot;: &quot;body:not(:has(img:not([alt])))&quot;, &quot;label&quot;: &quot;Chaque image a un texte alternatif&quot;}, {&quot;selector&quot;: &quot;figure &gt; figcaption&quot;, &quot;label&quot;: &quot;La figure a une légende figcaption&quot;}, {&quot;selector&quot;: &quot;video[controls]&quot;, &quot;label&quot;: &quot;La vidéo affiche ses boutons (controls)&quot;}]" data-source-checks="[{&quot;pattern&quot;:&quot;^(?![\\s\\S]*&lt;main\\b[\\s\\S]*&lt;main\\b)[\\s\\S]*&lt;main\\b[\\s\\S]*$&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;Le code source contient un seul élément main ouvrant&quot;},{&quot;pattern&quot;:&quot;^(?![\\s\\S]*&lt;/main\\s*&gt;[\\s\\S]*&lt;/main\\s*&gt;)[\\s\\S]*&lt;/main\\s*&gt;[\\s\\S]*$&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;Le code source contient un seul élément main fermant&quot;},{&quot;pattern&quot;:&quot;&lt;main\\b[^&gt;]*&gt;[\\s\\S]*?&lt;/main\\s*&gt;&quot;,&quot;flags&quot;:&quot;i&quot;,&quot;label&quot;:&quot;L’élément main possède bien une balise ouvrante et une balise fermante&quot;}]">
 <div class="pg-head"><span>Atelier HTML/CSS — modifiez le code puis exécutez les tests</span><span class="pg-buttons"><button class="pg-run" type="button">▶ Exécuter et tester</button><button class="pg-reset" type="button">Réinitialiser</button></span></div>
 <textarea aria-label="Code HTML modifiable" autocapitalize="off" autocomplete="off" class="pg-code" rows="8" spellcheck="false">&lt;main&gt;
-&lt;img src="../images/bonus-portrait.svg"&gt;
+&lt;img src="../images/bonus-portrait.svg" width="240" height="180"&gt;
 &lt;figure&gt;
-  &lt;img src="../images/bonus-carte.svg" alt="Carte du niveau 1"&gt;
+  &lt;img src="../images/bonus-carte.svg" alt="Carte du niveau 1" width="400" height="225"&gt;
   &lt;p&gt;Le premier niveau&lt;/p&gt;
 &lt;/figure&gt;
 &lt;video src="https://media.w3.org/2010/05/sintel/trailer.mp4"&gt;&lt;/video&gt;
@@ -197,9 +197,9 @@ Aujourd'hui, nous créons une page web.</code></pre></div>
 </div>
 <details class="exo-hint"><summary>Indice</summary><p>Ajoutez <code>alt="…"</code> au premier <code>img</code>, remplacez le <code>&lt;p&gt;</code> de la figure par <code>&lt;figcaption&gt;</code>, et ajoutez <code>controls</code> à la vidéo.</p></details>
 <details class="exo-sol"><summary>Voir la solution</summary><div class="code-block"><div class="code-head"><span>solution HTML</span><span class="code-tag">corrigé</span></div><pre><code>&lt;main&gt;
-&lt;img src="../images/bonus-portrait.svg" alt="Portrait illustré d’une développeuse de jeux vidéo"&gt;
+&lt;img src="../images/bonus-portrait.svg" alt="Portrait illustré d’une développeuse de jeux vidéo" width="240" height="180"&gt;
 &lt;figure&gt;
-  &lt;img src="../images/bonus-carte.svg" alt="Carte du niveau 1"&gt;
+  &lt;img src="../images/bonus-carte.svg" alt="Carte du niveau 1" width="400" height="225"&gt;
   &lt;figcaption&gt;Le premier niveau&lt;/figcaption&gt;
 &lt;/figure&gt;
 &lt;video src="https://media.w3.org/2010/05/sintel/trailer.mp4" controls&gt;&lt;/video&gt;
