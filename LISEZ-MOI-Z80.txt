@@ -13,12 +13,17 @@ MODIFIÉS
  - catalogue.html              une carte « Assembleur Z80 sur Amstrad CPC »
  - cours/cours.json            ajout de l'identifiant du cours
 
-LIMITES DU PROTOTYPE
- - Texte seulement : CALL &BB5A (afficher A), &BC14 (effacer), &BB18 (touche : renvoie toujours 0). Pas d'écran graphique ni de clavier.
- - Pas de IX/IY, de registres I/R, d'interruptions, de IN/OUT par (C). Les durées en µs sont des estimations.
- - Le simulateur a besoin d'un Web Worker : servir le site en http(s), pas depuis un fichier local.
- - Les sauts de ligne : le simulateur accepte le code 10 ; une vraie CPC attend 13 puis 10.
-
+LIMITES DU PROTOTYPE ET COMPATIBILITÉ
+ - Nature : bac à sable pédagogique Z80, pas un émulateur Amstrad CPC complet. Mémoire linéaire de 64 Ko ; pas de cartographie complète RAM/ROM, de pagination mémoire ni de zones matérielles CPC.
+ - Instructions : le cœur documente les instructions sans préfixe, le préfixe CB complet et un sous-ensemble ED (LDI/LDIR/LDD/LDDR, NEG, ADC/SBC HL, LD (nn),rr et LD rr,(nn)). Les préfixes DD/FD (IX/IY) ne sont pas gérés. Les registres I et R ne sont pas gérés.
+ - Interruptions : IM, RETI et RETN ne sont pas gérés ; pas de simulation du contrôleur d’interruptions ni de synchronisation matérielle.
+ - Entrées/sorties : les formes IN A,(n) et OUT (n),A sont assemblées, mais les fonctions d’E/S par défaut sont fictives (lecture &FF, écriture ignorée). Les formes IN/OUT via (C) ne sont pas prises en charge.
+ - Firmware : seules trois routines sont simulées : CALL &BB5A affiche le caractère de A, CALL &BC14 efface la sortie texte et CALL &BB18 renvoie toujours 0 dans A. Ce n’est pas le firmware CPC réel.
+ - Affichage et contrôleurs : sortie texte uniquement ; aucun écran graphique, mode vidéo, palette, CRTC, mémoire vidéo, son, clavier ou joystick n’est émulé.
+ - Temps : compteur de cycles indicatif sans contention mémoire ; les durées en microsecondes ne représentent pas fidèlement les timings d’une CPC.
+ - Exécution : limite de 2 000 000 d’instructions par exécution. Le programme tourne dans un Web Worker ; servir le site en HTTP/HTTPS, pas depuis file://.
+ - Texte : le simulateur accepte le saut de ligne LF (10) ; les routines texte CPC utilisent généralement CR/LF (13 puis 10). Les programmes qui manipulent les fins de ligne doivent adapter leur sortie.
+ - Assembleurs externes : la syntaxe vise une compatibilité de style avec les assembleurs CPC courants, mais il faut assembler et vérifier le source avec l’outil cible (RASM, WinAPE, etc.). Le succès dans le simulateur ne garantit pas l’exécution sur une vraie CPC ou un émulateur complet.
 À FAIRE CÔTÉ SUPABASE (non fait ici, le schéma n'est pas dans le dépôt)
  - Sans ligne dans la table « courses » (id = « assembleur-z80-amstrad-cpc »), la progression reste locale au navigateur : les appels
    sw_touch_course et sw_set_lesson_completed échouent sans casser la page. Vérifier aussi comment les chapitres sont déclarés côté serveur
