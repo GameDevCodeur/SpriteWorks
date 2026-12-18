@@ -47,6 +47,7 @@
 <li>Utiliser une étiquette pour désigner une adresse, et la paire <code>HL</code> comme pointeur.</li>
 <li>Parcourir une petite table d’octets avec <code>(HL)</code> et <code>INC HL</code>.</li>
 <li>Afficher du texte en appelant une routine du firmware de la CPC.</li></ul></div>
+<div class="callout info"><strong>Le lien avec les chapitres précédents</strong><p>Au chapitre 1, vous avez découvert les adresses et les données en mémoire. Au chapitre 2, vous avez appris à manipuler les valeurs dans <code>A</code>, <code>B</code> et les paires de registres. Ce chapitre réunit ces acquis : vous allez utiliser <code>HL</code> comme adresse, lire ou écrire les octets pointés, puis afficher du texte. Les boucles qui automatiseront le parcours des tables seront étudiées ensuite.</p></div>
 
 <h2>1. Les parenthèses : « à l’adresse »</h2>
 <p>Au chapitre 2, tout se passait dans les registres. Mais les données vivent en mémoire. En assembleur Z80, des <strong>parenthèses</strong> autour d’une adresse signifient « le contenu de la case mémoire qui porte cette adresse ». Comparez :</p>
