@@ -1,0 +1,28 @@
+PROTOTYPE — formation « Assembleur Z80 sur Amstrad CPC » (3 chapitres sur 15)
+Fichiers nouveaux ou modifiés par rapport au dépôt GameDevCodeur/SpriteWorks. À copier par-dessus le dépôt en gardant les dossiers. Rien à supprimer.
+
+NOUVEAUX
+ - js/z80/z80-core.js          cœur d'émulation Z80 (sans dépendance, validé contre un émulateur de référence)
+ - js/z80/z80-asm.js           assembleur + désassembleur (messages d'erreur en français)
+ - js/z80/z80-worker.js        machine CPC simplifiée, exécutée dans un Web Worker (limite de 2 000 000 d'instructions)
+ - js/z80/z80-playground.js    éditeur, registres, drapeaux, mémoire, listing, exercices vérifiés
+ - css/z80.css
+ - cours/assembleur-z80-amstrad-cpc/   index.html, cours.json, quiz.js (copie du quiz commun), z80-chapter.js, chapitres/01 à 03
+ - tests/z80/                  tests de l'assembleur et du cœur (voir tests/z80/LISEZ-MOI.txt)
+MODIFIÉS
+ - catalogue.html              une carte « Assembleur Z80 sur Amstrad CPC »
+ - cours/cours.json            ajout de l'identifiant du cours
+
+LIMITES DU PROTOTYPE
+ - Texte seulement : CALL &BB5A (afficher A), &BC14 (effacer), &BB18 (touche : renvoie toujours 0). Pas d'écran graphique ni de clavier.
+ - Pas de IX/IY, de registres I/R, d'interruptions, de IN/OUT par (C). Les durées en µs sont des estimations.
+ - Le simulateur a besoin d'un Web Worker : servir le site en http(s), pas depuis un fichier local.
+ - Les sauts de ligne : le simulateur accepte le code 10 ; une vraie CPC attend 13 puis 10.
+
+À FAIRE CÔTÉ SUPABASE (non fait ici, le schéma n'est pas dans le dépôt)
+ - Sans ligne dans la table « courses » (id = « assembleur-z80-amstrad-cpc »), la progression reste locale au navigateur : les appels
+   sw_touch_course et sw_set_lesson_completed échouent sans casser la page. Vérifier aussi comment les chapitres sont déclarés côté serveur
+   (table course_lessons mentionnée dans course-progress-v23.js).
+ - Pas de parcours ni d'examen pour l'instant.
+
+NON TOUCHÉ : parcours.html, index.html (durée totale), js/learning-activities-*.js (quiz/exercices de la page « Activités »).

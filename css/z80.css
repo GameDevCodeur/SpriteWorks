@@ -1,0 +1,80 @@
+/* SpriteWorks — bac à sable Z80 (formation « Assembleur Z80 sur Amstrad CPC »). Utilise les variables de style.css. */
+.z80pg { margin: 1.25rem 0 1.75rem; border: 1px solid var(--sw-line-strong); border-radius: var(--sw-radius); background: var(--sw-surface); overflow: hidden; }
+.z80pg:not(.z80-ready) { min-height: 6rem; }
+.z80-head { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .55rem .95rem; background: #131a18; border-bottom: 1px solid var(--sw-line); font-family: var(--sw-font-display); }
+.z80-title { font-weight: 600; color: var(--sw-text); }
+.z80-tag { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--sw-green-text); font-family: var(--sw-font-mono); }
+.z80pg.is-done { border-color: var(--sw-green-line); }
+.z80pg.is-done .z80-head { background: var(--sw-green-soft); }
+.z80-body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0; }
+.z80-edit { padding: .9rem; min-width: 0; }
+.z80-side { padding: .9rem; border-left: 1px solid var(--sw-line); background: var(--sw-bg-raised); min-width: 0; }
+.z80-code { width: 100%; box-sizing: border-box; display: block; resize: vertical; min-height: 9rem; padding: .7rem .85rem; border: 1px solid var(--sw-line-strong); border-radius: var(--sw-radius-s);
+  background: var(--sw-code-bg); color: #d7efe4; font: .88rem/1.55 var(--sw-font-mono); tab-size: 8; white-space: pre; overflow: auto; }
+.z80-code:focus-visible, .z80-mem input:focus-visible, .z80-errline:focus-visible { outline: 2px solid var(--sw-green); outline-offset: 2px; }
+.z80-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
+.z80-status { min-height: 1.4em; margin: .7rem 0 0; font-size: .92rem; color: var(--sw-text-muted); }
+.z80-status.is-error { color: var(--sw-red); }
+.z80-errors { list-style: none; margin: .4rem 0 0; padding: 0; font-size: .9rem; }
+.z80-errors:empty { display: none; }
+.z80-errors li { margin: .3rem 0; padding: .4rem .6rem; border-left: 3px solid var(--sw-red); background: var(--sw-red-soft); border-radius: 0 var(--sw-radius-s) var(--sw-radius-s) 0; }
+.z80-errline { font: inherit; font-weight: 700; color: var(--sw-red); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.z80-regs { width: 100%; border-collapse: collapse; font-family: var(--sw-font-mono); font-size: .82rem; }
+.z80-regs th { text-align: left; padding: .22rem .4rem .22rem 0; color: var(--sw-text-dim); font-weight: 600; width: 2.2rem; }
+.z80-regs td { padding: .22rem .5rem .22rem 0; color: var(--sw-text); white-space: nowrap; }
+.z80-regs td small { color: var(--sw-text-dim); font-size: .78em; }
+.z80-regs td.changed { color: var(--sw-amber); font-weight: 700; }
+.z80-flags { display: flex; flex-wrap: wrap; gap: .35rem; margin: .7rem 0; }
+.z80-flag { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .5rem; border: 1px solid var(--sw-line-strong); border-radius: var(--sw-radius-pill); font-family: var(--sw-font-mono); font-size: .78rem; color: var(--sw-text-dim); }
+.z80-flag b { color: var(--sw-text-muted); }
+.z80-flag i { font-style: normal; }
+.z80-flag.on { border-color: var(--sw-green-line); color: var(--sw-green-text); background: var(--sw-green-soft); }
+.z80-flag.changed { box-shadow: 0 0 0 2px var(--sw-amber); }
+.z80-next { min-height: 1.5em; margin: .4rem 0 .8rem; font-size: .85rem; color: var(--sw-text-muted); }
+.z80-next code { font-family: var(--sw-font-mono); }
+.z80-ins { color: var(--sw-green-text); }
+.z80-outlabel { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--sw-text-dim); margin-bottom: .25rem; }
+.z80-out { margin: 0; min-height: 4.2rem; max-height: 9rem; overflow: auto; padding: .55rem .7rem; background: #0a0e0d; color: #ffe27a; border: 1px solid var(--sw-line-strong); border-radius: var(--sw-radius-s); font: .85rem/1.4 var(--sw-font-mono); white-space: pre-wrap; }
+.z80-results { padding: .8rem .95rem; border-top: 1px solid var(--sw-line); font-size: .93rem; }
+.z80-results:empty { display: none; }
+.z80-results ul { list-style: none; margin: .3rem 0; padding: 0; }
+.z80-results li { padding: .2rem 0; }
+.z80-results li.ok { color: var(--sw-green-text); }
+.z80-results li.ko { color: var(--sw-red); }
+.z80-results li small { color: var(--sw-text-muted); }
+.z80-case { margin: .6rem 0 0; font-weight: 700; color: var(--sw-text-muted); font-size: .85rem; }
+.z80-hint { margin: .6rem 0 0; padding: .5rem .75rem; border-left: 3px solid var(--sw-amber); background: var(--sw-amber-soft); border-radius: 0 var(--sw-radius-s) var(--sw-radius-s) 0; }
+.z80-listing, .z80-mem { border-top: 1px solid var(--sw-line); }
+.z80-listing summary, .z80-mem summary { cursor: pointer; padding: .55rem .95rem; color: var(--sw-text-muted); font-size: .9rem; }
+.z80-listing pre, .z80-memdump { margin: 0; padding: .6rem .95rem .9rem; overflow: auto; font: .8rem/1.5 var(--sw-font-mono); color: var(--sw-text-muted); background: var(--sw-code-bg); }
+.z80-memctl { padding: 0 .95rem .5rem; font-size: .88rem; color: var(--sw-text-muted); }
+.z80-mem input { font: .88rem var(--sw-font-mono); padding: .2rem .4rem; background: var(--sw-code-bg); color: var(--sw-text); border: 1px solid var(--sw-line-strong); border-radius: var(--sw-radius-s); }
+@media (max-width: 760px) {
+  .z80-body { grid-template-columns: 1fr; }
+  .z80-side { border-left: 0; border-top: 1px solid var(--sw-line); }
+  .z80-code { font-size: .82rem; }
+}
+@media (prefers-reduced-motion: no-preference) { .z80-regs td, .z80-flag { transition: color .2s, box-shadow .2s; } }
+/* Quiz (même balisage que les autres cours : voir quiz.js) */
+.qz { margin: 1.25rem 0 2rem; padding: 1rem 1.1rem; border: 1px solid var(--accent, #2aa379); border-radius: 6px; background: rgba(42, 163, 121, 0.06); }
+.qz-q { margin: 0 0 1.2rem; padding: 0; border: 0; }
+.qz-q legend { padding: 0; margin-bottom: .5rem; font-weight: 700; }
+.qz-opt { display: block; width: 100%; margin: .3rem 0; padding: .5rem .8rem; text-align: left; font: inherit; color: inherit; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .2); border-radius: 6px; cursor: pointer; }
+.qz-opt:hover:not(:disabled) { border-color: var(--accent, #2aa379); background: rgba(42, 163, 121, .12); }
+.qz-opt:disabled { cursor: default; opacity: .75; }
+.qz-opt.qz-right { opacity: 1; border-color: #2aa379; background: rgba(42, 163, 121, .22); }
+.qz-opt.qz-wrong { opacity: 1; border-color: #e57373; background: rgba(229, 115, 115, .18); }
+.qz-exp { margin: .5rem 0 0; padding: .5rem .8rem; border-left: 3px solid #8497ab; background: rgba(255, 255, 255, .04); }
+.qz-score { font-weight: 700; margin: .5rem 0; }
+.qz-retry { font: inherit; padding: .45rem .9rem; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .3); background: transparent; color: inherit; cursor: pointer; }
+/* Pages du cours Z80 */
+.chapter-list .soon-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .65rem .95rem; border: 1px dashed var(--sw-line-strong); border-radius: var(--sw-radius-s); color: var(--sw-text-dim); }
+.chapter-list .soon-row .soon-pill { font-size: .72rem; }
+.z80-chapter-status.is-complete { border-color: var(--sw-green-line); background: var(--sw-green-soft); }
+details.solution { margin: -1rem 0 1.5rem; }
+details.solution summary { cursor: pointer; color: var(--sw-text-muted); font-size: .9rem; padding: .3rem 0; }
+.table-demo { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .92rem; }
+.table-demo caption { text-align: left; color: var(--sw-text-dim); font-size: .82rem; padding-bottom: .35rem; }
+.table-demo th, .table-demo td { border: 1px solid var(--sw-line-strong); padding: .35rem .6rem; text-align: left; }
+.table-demo thead th { background: var(--sw-surface-2); }
+@media (max-width: 640px) { .table-demo { display: block; overflow-x: auto; } }

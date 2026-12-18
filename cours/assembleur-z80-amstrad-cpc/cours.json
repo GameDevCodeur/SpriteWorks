@@ -1,0 +1,16 @@
+{
+  "title": "Assembleur Z80 sur Amstrad CPC",
+  "level": "beginner",
+  "description": "Apprenez le langage machine du processeur Z80 sur Amstrad CPC : binaire et hexadécimal, registres, mémoire, boucles, écran, puis un premier sprite. Simulateur intégré, sans installation.",
+  "meta": [
+    "3 chapitres disponibles sur 15",
+    "environ 2 h",
+    "Z80 / Amstrad CPC"
+  ],
+  "syllabus": [
+    "Module 1 : Premiers pas : binaire, hexadécimal, registres, mémoire et texte",
+    "Module 2 : Contrôler le programme : boucles, arithmétique 16 bits, logique, pile et sous-programmes",
+    "Module 3 : Dialoguer avec la CPC : firmware, appels depuis le BASIC, écran et mémoire vidéo",
+    "Module 4 : Sprites et jeu : sprite, animation, clavier et projet final"
+  ]
+}

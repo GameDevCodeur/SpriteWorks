@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 1 — Binaire, hexadécimal, octets et mémoire · Assembleur Z80 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<link href="../../../css/z80.css" rel="stylesheet"/>
+<script defer src="../../../js/z80/z80-core.js"></script>
+<script defer src="../../../js/z80/z80-asm.js"></script>
+<script defer src="../../../js/z80/z80-playground.js"></script>
+<script defer src="../quiz.js"></script>
+<script defer src="../z80-chapter.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 1 sur 15 · 35 min</span><h1>Binaire, hexadécimal, octets et mémoire</h1><p class="section-subtitle">Le vocabulaire de la machine : bits, octets, hexadécimal et adresses.</p></div></div>
+
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain">
+<li>Passer d’un nombre décimal à sa forme binaire et hexadécimale, et inversement, pour les petites valeurs.</li>
+<li>Expliquer ce qu’est un octet, une adresse et la mémoire de l’ordinateur.</li>
+<li>Placer des octets en mémoire avec <code>DEFB</code> et <code>DEFW</code>, puis les retrouver dans la vue « Mémoire ».</li>
+<li>Utiliser l’éditeur et le simulateur de cette formation.</li></ul></div>
+
+<p>Un processeur ne comprend ni les mots ni les lettres : il ne manipule que des <strong>nombres</strong>. Le Z80, le processeur de l’Amstrad CPC, lit une suite de nombres en mémoire, et chaque nombre lui dit quoi faire. Le <strong>langage d’assemblage</strong> (on dit « l’assembleur ») est une façon lisible d’écrire ces nombres : <code>LD A,5</code> est plus agréable à lire que <code>3E 05</code>. Un programme appelé <em>assembleur</em> traduit l’un en l’autre.</p>
+<p>Le même Z80 animait aussi le ZX Spectrum, le MSX, la Master System et de nombreuses calculatrices : ce que vous apprenez ici s’y transpose en grande partie. Cette formation vise l’<strong>Amstrad CPC</strong>, et vous programmerez dans votre navigateur grâce à un simulateur intégré.</p>
+
+<h2>1. Bits et octets</h2>
+<p>Un <strong>bit</strong> ne vaut que 0 ou 1. Huit bits forment un <strong>octet</strong>. Chaque bit a un poids, une puissance de 2 :</p>
+<table class="table-demo"><caption>Poids des huit bits d’un octet</caption><thead><tr><th scope="col">Bit 7</th><th scope="col">6</th><th scope="col">5</th><th scope="col">4</th><th scope="col">3</th><th scope="col">2</th><th scope="col">1</th><th scope="col">Bit 0</th></tr></thead>
+<tbody><tr><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr></tbody></table>
+<p>La deuxième ligne se lit <code>00001010</code> : 8 + 2 = <strong>10</strong>. Avec huit bits on obtient 2<sup>8</sup> = <strong>256 valeurs</strong>, de 0 (<code>00000000</code>) à 255 (<code>11111111</code>). C’est la taille d’un registre du Z80 : retenez cette limite, elle explique beaucoup de choses dans la suite.</p>
+
+<h2>2. L’hexadécimal</h2>
+<p>Écrire huit 0 et 1 est pénible et source d’erreurs. On utilise donc la base 16 : les chiffres sont 0 à 9 puis <code>A</code> (10), <code>B</code> (11), <code>C</code> (12), <code>D</code> (13), <code>E</code> (14), <code>F</code> (15). L’intérêt : <strong>un chiffre hexadécimal correspond exactement à quatre bits</strong>, donc un octet s’écrit toujours avec deux chiffres.</p>
+<table class="table-demo"><caption>Les seize chiffres hexadécimaux</caption><thead><tr><th scope="col">Hexa</th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th><th scope="col">E</th><th scope="col">F</th></tr></thead>
+<tbody><tr><th scope="row">Décimal</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td></tr>
+<tr><th scope="row">Binaire</th><td>0000</td><td>0001</td><td>0010</td><td>0011</td><td>0100</td><td>0101</td><td>0110</td><td>0111</td><td>1000</td><td>1001</td><td>1010</td><td>1011</td><td>1100</td><td>1101</td><td>1110</td><td>1111</td></tr></tbody></table>
+<p><strong>Exemple.</strong> <code>&amp;3C</code> se lit « 3 puis C » : 3 × 16 + 12 = <strong>60</strong>. En binaire : <code>0011</code> <code>1100</code>. Et <code>&amp;FF</code> = 15 × 16 + 15 = <strong>255</strong>, le plus grand octet.</p>
+<div class="callout info"><strong>Comment écrire un nombre hexadécimal ?</strong><p>Sur Amstrad CPC, on met le signe <code>&amp;</code> devant : <code>&amp;FF</code>. Ce cours et son simulateur acceptent aussi <code>#FF</code>, <code>0xFF</code> et <code>0FFh</code> (qui doit commencer par un chiffre). Le binaire s’écrit avec <code>%</code> : <code>%00001010</code>. Un caractère entre apostrophes, <code>'A'</code>, vaut son code ASCII (65).</p></div>
+
+<h2>3. La mémoire et les adresses</h2>
+<p>La mémoire de l’ordinateur est une immense rangée de cases, chacune contenant <strong>un octet</strong>. Chaque case a un numéro, son <strong>adresse</strong>, comme une boîte aux lettres. Le Z80 utilise des adresses sur 16 bits : de 0 à 65535, soit de <code>&amp;0000</code> à <code>&amp;FFFF</code>, donc <strong>64 Ko</strong> de mémoire accessible.</p>
+<p>Une adresse tient sur <strong>deux octets</strong>. Le Z80 les range dans un ordre qui surprend : l’octet de poids faible d’abord. L’adresse <code>&amp;1234</code> est stockée <code>34 12</code>. On appelle cela l’ordre <em>little-endian</em> ; vous le verrez de vos yeux plus bas.</p>
+<p>Dans cette formation, nos programmes sont placés à partir de l’adresse <code>&amp;4000</code> (16384), une zone libre sur la CPC. L’écran, lui, vit à partir de <code>&amp;C000</code> : nous y viendrons.</p>
+
+<h2>4. Premier contact avec l’éditeur</h2>
+<p>Une ligne d’assembleur a toujours la même forme : une <strong>étiquette</strong> facultative, une <strong>instruction</strong> (ou directive), ses opérandes et un <strong>commentaire</strong> après <code>;</code>. Quelques <em>directives</em> s’adressent à l’assembleur plutôt qu’au processeur :</p>
+<table class="table-demo"><caption>Directives utilisées dans ce chapitre</caption><thead><tr><th scope="col">Directive</th><th scope="col">Effet</th></tr></thead><tbody>
+<tr><td><code>ORG &amp;4000</code></td><td>Le code qui suit sera placé à partir de l’adresse &amp;4000.</td></tr>
+<tr><td><code>DEFB 10,&amp;0A</code></td><td>Place un ou plusieurs <strong>octets</strong> en mémoire (alias <code>DB</code>).</td></tr>
+<tr><td><code>DEFW &amp;1234</code></td><td>Place un ou plusieurs <strong>mots de 16 bits</strong> (alias <code>DW</code>).</td></tr>
+<tr><td><code>HALT</code></td><td>Instruction qui arrête le processeur : c’est la fin de nos programmes.</td></tr></tbody></table>
+<p><strong>À vous.</strong> Ce programme ne calcule rien : il place cinq octets à l’adresse <code>&amp;8000</code>, écrits de cinq façons différentes. Cliquez sur <em>Assembler et exécuter</em>, puis observez la vue « Mémoire » ouverte sous l’éditeur. Que remarquez-vous ?</p>
+<div class="z80pg" data-id="ecrire-octets" data-title="Cinq écritures du même nombre" data-rows="10" data-mem="&amp;8000" data-open-mem><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        HALT                    ; ce programme ne fait rien d'autre que s'arrêter
+
+        ORG &8000               ; les données commencent à l'adresse &8000
+        DEFB 10                 ; décimal
+        DEFB &0A                ; hexadécimal
+        DEFB %00001010          ; binaire
+        DEFB 0x0A               ; hexadécimal, autre notation
+        DEFB 65                 ; le code du caractère 'A'
+</script></div>
+<p>Les quatre premiers octets sont identiques (<code>0A</code>) : seule l’écriture change, pas la valeur. Le cinquième, <code>41</code>, est 65 en hexadécimal : c’est le code ASCII de la lettre A, ce que la colonne de droite de la vue « Mémoire » affiche en texte.</p>
+<p>Voyons maintenant l’ordre « poids faible d’abord » dont nous parlions :</p>
+<div class="z80pg" data-id="little-endian" data-title="Un mot de 16 bits en mémoire" data-rows="6" data-mem="&amp;8000" data-open-mem><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        HALT
+
+        ORG &8000
+        DEFW &1234              ; un mot de 16 bits : deux octets
+</script></div>
+<p>À l’adresse <code>&amp;8000</code> on lit <code>34</code>, puis <code>12</code> à l’adresse <code>&amp;8001</code> : le Z80 range d’abord l’octet de poids faible. Vous pouvez aussi ouvrir « Listing » pour voir la traduction ligne par ligne en codes machine.</p>
+<div class="callout info"><strong>Lire les messages d’erreur</strong><p>Si vous écrivez quelque chose d’incorrect, l’assembleur indique la ligne et la cause, en français. Essayez : remplacez <code>DEFB 65</code> par <code>DEFB 300</code>. Un octet ne dépasse pas 255 : le message vous le dit.</p></div>
+
+<h2>Exercice : poser des octets</h2>
+<div class="callout exercise"><strong>À faire</strong><p>Écrivez, à partir de l’adresse <code>&amp;8000</code>, une seule ligne <code>DEFB</code> contenant ces quatre octets <strong>dans cet ordre</strong> :</p>
+<ol><li>le nombre décimal <code>100</code> ;</li><li>l’hexadécimal <code>7F</code> ;</li><li>le binaire <code>11110000</code> ;</li><li>le code ASCII de la lettre <code>Z</code>, en écrivant simplement <code>'Z'</code>.</li></ol>
+<p>Puis cliquez sur <em>Vérifier mon exercice</em>.</p></div>
+<div class="z80pg" data-id="octets" data-title="Exercice 1 · Quatre octets" data-rows="8" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        HALT                    ; fin du programme
+
+        ORG &8000
+        ; écrivez ici votre ligne DEFB
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"checks": [{"label": "Octet 1 (adresse &8000) = 100", "mem": "&8000", "eq": "100"}, {"label": "Octet 2 (adresse &8001) = &7F", "mem": "&8001", "eq": "&7F"}, {"label": "Octet 3 (adresse &8002) = %11110000", "mem": "&8002", "eq": "%11110000"}, {"label": "Octet 4 (adresse &8003) = code de « Z »", "mem": "&8003", "eq": "'Z'"}]}], "hints": ["La forme est DEFB valeur1, valeur2, valeur3, valeur4.", "Pour le binaire, faites précéder les huit chiffres du signe % ; pour le caractère, entourez-le d’apostrophes."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        HALT
+
+        ORG &amp;8000
+        DEFB 100, &amp;7F, %11110000, &#x27;Z&#x27;</code></pre></div></details>
+
+<div class="callout goals"><strong>À retenir</strong><ul class="plain">
+<li>Un octet = 8 bits = une valeur de 0 à 255 (<code>&amp;00</code> à <code>&amp;FF</code>).</li>
+<li>Deux chiffres hexadécimaux = un octet ; quatre chiffres = une adresse.</li>
+<li>La mémoire est une suite de 65 536 cases numérotées de <code>&amp;0000</code> à <code>&amp;FFFF</code>.</li>
+<li>Un mot de 16 bits est rangé octet de poids faible en premier (<code>&amp;1234</code> devient <code>34 12</code>).</li>
+<li><code>ORG</code> fixe l’adresse de départ, <code>DEFB</code> et <code>DEFW</code> posent des données, <code>HALT</code> arrête le programme.</li></ul></div>
+
+<h2>Quiz de compréhension</h2><p>Le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 9 : recommencez pour en voir d’autres.</p>
+<div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Combien de valeurs différentes un octet peut-il prendre ?</legend><button class="qz-opt" data-ok="0" type="button">128</button><button class="qz-opt" data-ok="0" type="button">255</button><button class="qz-opt" data-ok="1" type="button">256</button><button class="qz-opt" data-ok="0" type="button">65 536</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Huit bits donnent 2<sup>8</sup> = 256 combinaisons, de 0 à 255.</p></fieldset><fieldset class="qz-q"><legend>2. Que vaut <code>&amp;FF</code> en décimal ?</legend><button class="qz-opt" data-ok="0" type="button">15</button><button class="qz-opt" data-ok="1" type="button">255</button><button class="qz-opt" data-ok="0" type="button">256</button><button class="qz-opt" data-ok="0" type="button">16</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>&FF = 15 × 16 + 15 = 255, le plus grand octet.</p></fieldset><fieldset class="qz-q"><legend>3. Quelle est l’écriture binaire sur 8 bits du nombre décimal 10 ?</legend><button class="qz-opt" data-ok="1" type="button">00001010</button><button class="qz-opt" data-ok="0" type="button">00001100</button><button class="qz-opt" data-ok="0" type="button">10100000</button><button class="qz-opt" data-ok="0" type="button">00000101</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>10 = 8 + 2, donc les bits de poids 8 et 2 valent 1 : 00001010.</p></fieldset><fieldset class="qz-q"><legend>4. Sur Amstrad CPC, que signifie <code>&amp;4000</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Le nombre décimal 4000</button><button class="qz-opt" data-ok="1" type="button">Le nombre hexadécimal 4000, soit 16384</button><button class="qz-opt" data-ok="0" type="button">Le nombre binaire 4000</button><button class="qz-opt" data-ok="0" type="button">Une adresse sur 4000 octets</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le signe & introduit un nombre hexadécimal. &4000 = 4 × 4096 = 16384.</p></fieldset><fieldset class="qz-q"><legend>5. Quelle est la plus grande adresse que le Z80 peut désigner ?</legend><button class="qz-opt" data-ok="0" type="button">&00FF</button><button class="qz-opt" data-ok="0" type="button">&7FFF</button><button class="qz-opt" data-ok="1" type="button">&FFFF</button><button class="qz-opt" data-ok="0" type="button">&FFFFFF</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Une adresse tient sur 16 bits : de &0000 à &FFFF, soit 65 536 cases.</p></fieldset><fieldset class="qz-q"><legend>6. Combien d’octets faut-il pour écrire une adresse ?</legend><button class="qz-opt" data-ok="0" type="button">1</button><button class="qz-opt" data-ok="1" type="button">2</button><button class="qz-opt" data-ok="0" type="button">3</button><button class="qz-opt" data-ok="0" type="button">4</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>16 bits = 2 octets.</p></fieldset><fieldset class="qz-q"><legend>7. Que place la directive <code>DEFB &amp;41</code> en mémoire ?</legend><button class="qz-opt" data-ok="0" type="button">Le nombre 41 en décimal</button><button class="qz-opt" data-ok="1" type="button">L’octet 65, code ASCII de la lettre A</button><button class="qz-opt" data-ok="0" type="button">Deux octets</button><button class="qz-opt" data-ok="0" type="button">Une adresse</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>&41 vaut 4 × 16 + 1 = 65, qui est le code ASCII de « A ».</p></fieldset><fieldset class="qz-q"><legend>8. Pourquoi l’hexadécimal est-il pratique pour un octet ?</legend><button class="qz-opt" data-ok="0" type="button">Parce qu’il est plus court en décimal</button><button class="qz-opt" data-ok="1" type="button">Parce que chaque chiffre représente exactement quatre bits</button><button class="qz-opt" data-ok="0" type="button">Parce que le Z80 ne comprend que lui</button><button class="qz-opt" data-ok="0" type="button">Parce qu’il évite les erreurs de calcul</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Un chiffre hexadécimal = 4 bits, donc un octet = 2 chiffres, sans calcul compliqué.</p></fieldset><fieldset class="qz-q"><legend>9. Comment la directive <code>DEFW &amp;1234</code> range-t-elle ce mot en mémoire ?</legend><button class="qz-opt" data-ok="0" type="button">12 34</button><button class="qz-opt" data-ok="1" type="button">34 12</button><button class="qz-opt" data-ok="0" type="button">12 00 34 00</button><button class="qz-opt" data-ok="0" type="button">1234 sur un seul octet</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le Z80 range d’abord l’octet de poids faible : 34 puis 12.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer avec d’autres questions</button></div>
+<div class="callout info z80-chapter-status" data-z80-status><strong>Pour valider ce chapitre</strong><p data-z80-status-text></p></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="../index.html">← Sommaire</a><a class="btn btn-primary" href="02-registres-ld-add.html">Chapitre 2 →</a></div>
+</div>
+</section>
+</main>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer src="../../../js/course-progress-v23.js"></script>
+<script defer src="../../../js/activity-sync.js"></script>
+<script defer src="../../../js/nav-auth.js"></script>
+</body>
+</html>

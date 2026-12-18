@@ -1,0 +1,109 @@
+/* SpriteWorks — machine Z80 « Amstrad CPC simplifiée », exécutée dans un Web Worker.
+   Le programme de l'élève ne touche jamais à la page : il tourne ici, avec une limite d'instructions.
+   Routines du firmware CPC simulées (CALL &BB5A, etc.) : voir HOOKS ci-dessous. */
+importScripts('z80-core.js');
+(function () {
+  'use strict';
+  var Z80 = SWZ80.Z80;
+  var RETURN_ADDR = 0xff00;          // adresse de retour « vers le BASIC » placée au sommet de la pile
+  var STACK_TOP = 0xbffe;
+  var MAX_STEPS = 2000000, CHUNK = 100000;
+  var mem = new Uint8Array(65536), cpu = new Z80(mem);
+  var out = '', lo = 0, hi = 0, segs = [], finished = null, running = false, stopRequested = false, steps = 0, loaded = false;
+
+  function put(ch) {
+    if (ch === 12) { out = ''; return; }
+    if (ch === 10) { out += '\n'; return; }
+    if (ch === 13) { return; }
+    if (ch < 32 && ch !== 9) { return; }
+    out += String.fromCharCode(ch);
+    if (out.length > 20000) out = out.slice(-20000);
+  }
+  // Routines firmware simulées (adresses du saut de vecteurs de la CPC)
+  var HOOKS = {
+    0xbb5a: function (c) { put(c.r[7]); },                       // TXT OUTPUT : affiche le caractère de A
+    0xbc14: function () { out = ''; },                            // SCR CLEAR : efface l'écran texte
+    0xbb18: function (c) { c.r[7] = 0; }                          // KM WAIT KEY : pas de clavier dans ce simulateur (A = 0)
+  };
+
+  function resetMachine(msg) {
+    mem.fill(0); cpu.reset(); cpu.r.fill(0); cpu.f = 0; cpu.f2 = 0; cpu.hooks = {};
+    Object.keys(HOOKS).forEach(function (k) { cpu.hooks[k] = HOOKS[k]; });
+    out = ''; steps = 0; finished = null; running = false; stopRequested = false;
+    segs = msg.segments || [];
+    lo = 0x10000; hi = 0;
+    segs.forEach(function (s) {
+      for (var i = 0; i < s.bytes.length; i++) mem[(s.org + i) & 0xffff] = s.bytes[i];
+      if (s.org < lo) lo = s.org; if (s.org + s.bytes.length > hi) hi = s.org + s.bytes.length;
+    });
+    cpu.pc = msg.entry & 0xffff; cpu.sp = STACK_TOP; cpu.wr16(STACK_TOP, RETURN_ADDR);
+    var init = msg.init || {};
+    (init.mem || []).forEach(function (m) { for (var i = 0; i < m.bytes.length; i++) mem[(m.addr + i) & 0xffff] = m.bytes[i]; });
+    var names = { A: 7, B: 0, C: 1, D: 2, E: 3, H: 4, L: 5 };
+    Object.keys(init.regs || {}).forEach(function (k) {
+      var v = init.regs[k];
+      if (k in names) cpu.r[names[k]] = v & 255; else if (k === 'BC') cpu.bc = v; else if (k === 'DE') cpu.de = v; else if (k === 'HL') cpu.hl = v; else if (k === 'SP') cpu.sp = v & 0xffff; else if (k === 'AF') cpu.af = v;
+    });
+    loaded = true;
+  }
+  var lastId = null;
+  function send(s) { self.postMessage(s, [s.mem]); }
+  function snapshot(extra) {
+    var f = cpu.f;
+    var s = {
+      type: 'state', loaded: loaded,
+      regs: { A: cpu.r[7], F: f, B: cpu.r[0], C: cpu.r[1], D: cpu.r[2], E: cpu.r[3], H: cpu.r[4], L: cpu.r[5], SP: cpu.sp, PC: cpu.pc },
+      flags: { S: f >> 7 & 1, Z: f >> 6 & 1, H: f >> 4 & 1, PV: f >> 2 & 1, N: f >> 1 & 1, C: f & 1 },
+      out: out, steps: steps, t: cpu.t, halted: cpu.halted, finished: finished, running: running,
+      mem: mem.slice(0).buffer, id: lastId
+    };
+    for (var k in extra) s[k] = extra[k];
+    return s;
+  }
+  function finish(reason, message) { finished = { reason: reason, message: message || '' }; running = false; }
+  function atEnd() {
+    if (cpu.halted) { finish('halt'); return true; }
+    if (cpu.pc === RETURN_ADDR) { finish('return'); return true; }
+    return false;
+  }
+  function outside() {
+    var pc = cpu.pc;
+    if (cpu.hooks[pc]) return false;
+    if (pc >= lo && pc < hi) return false;
+    return true;
+  }
+  function stepOnce() {
+    if (atEnd()) return false;
+    if (outside()) { finish('outside', 'Le processeur est sorti de votre programme à l’adresse ' + SWZ80.hex(cpu.pc, 4) + '. Il manque sans doute un HALT ou un RET à la fin.'); return false; }
+    try { cpu.step(); steps++; }
+    catch (e) { finish('error', e && e.message ? e.message : String(e)); return false; }
+    return !atEnd();
+  }
+  function runChunk() {
+    if (stopRequested) { stopRequested = false; running = false; finish('stopped', 'Exécution arrêtée.'); send(snapshot()); return; }
+    var n = 0;
+    while (n < CHUNK) {
+      if (steps >= MAX_STEPS) { finish('limit', 'Le programme a dépassé ' + MAX_STEPS.toLocaleString('fr-FR') + ' instructions : il tourne probablement dans une boucle infinie.'); break; }
+      if (!stepOnce()) break;
+      n++;
+    }
+    if (finished) { send(snapshot()); return; }
+    send(snapshot({ progress: true }));
+    setTimeout(runChunk, 0);
+  }
+
+  self.onmessage = function (ev) {
+    var m = ev.data; if (m.id !== undefined) lastId = m.id;
+    if (m.type === 'load') { resetMachine(m); send(snapshot()); }
+    else if (m.type === 'step') {
+      if (!loaded || finished) { send(snapshot()); return; }
+      for (var i = 0; i < (m.n || 1); i++) if (!stepOnce()) break;
+      send(snapshot());
+    }
+    else if (m.type === 'run') {
+      if (!loaded || finished) { send(snapshot()); return; }
+      running = true; stopRequested = false; runChunk();
+    }
+    else if (m.type === 'stop') { if (running) stopRequested = true; }
+  };
+})();
