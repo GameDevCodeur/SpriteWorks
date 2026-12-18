@@ -113,7 +113,7 @@ TOTAL:  DEFB 0
         CALL &BB5A
         RET             ; retour au BASIC
 </script></div>
-<p>Sur une vraie CPC, vous lanceriez ce programme depuis le BASIC avec <code>CALL &amp;4000</code>, et <code>RET</code> vous y ramènerait : c’est pourquoi nos programmes peuvent se terminer par <code>RET</code> aussi bien que par <code>HALT</code>. Dans nos exemples, rechargez toujours <code>A</code> avant chaque appel. Pour passer à la ligne, une vraie CPC attend deux codes : 13 (retour chariot) puis 10 (saut de ligne).</p>
+<p>Sur une vraie CPC, <code>CALL &amp;4000</code> lance le programme à cette adresse et <code>RET</code> revient au BASIC. Attention : cette adresse n’est pas libre par défaut. Il faut d’abord s’assurer que le programme BASIC et les autres données ne l’occupent pas. Pour un binaire chargé à partir de <code>&amp;4000</code>, une préparation classique depuis BASIC consiste à exécuter <code>MEMORY &amp;3FFF</code> avant de charger le fichier à cette adresse ; cette commande réserve la mémoire située au-dessus de la nouvelle limite pour le programme machine. Vérifiez toujours que la taille du binaire tient dans la zone réservée et qu’elle ne recouvre pas une zone utilisée par le système ou l’écran. Dans nos exemples, rechargez toujours <code>A</code> avant chaque appel. Pour passer à la ligne, une vraie CPC attend deux codes : 13 (retour chariot) puis 10 (saut de ligne).</p>
 <p>Ces séries de <code>LD A,…</code> et <code>CALL</code> sont répétitives : avec une boucle et une table de lettres, on affichera n’importe quel message. Ce sera pour le module 2.</p>
 
 <h2>Exercices</h2>
