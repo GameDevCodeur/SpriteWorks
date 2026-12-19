@@ -19,7 +19,7 @@
   var FIRMWARE = {
     0xbb06: 'KM WAIT CHAR : attend une touche et la renvoie dans A',
     0xbb09: 'KM READ CHAR : lit une touche sans attendre (retenue C = 1 si une touche est disponible)',
-    0xbb18: 'KM WAIT KEY : renvoie la touche suivante dans A (0 s’il n’y en a pas dans le simulateur)',
+    0xbb18: 'KM WAIT KEY : attend une touche, renvoie son code dans A et met C à 1',
     0xbb5a: 'TXT OUTPUT : affiche le caractère dont le code est dans A',
     0xbc0e: 'SCR SET MODE : choisit le mode d’écran (A = 0, 1 ou 2) et efface l’écran',
     0xbc14: 'SCR CLEAR : efface le texte et l’écran',
