@@ -55,7 +55,8 @@
 <table class="table-demo"><caption>Table de vérité (un bit de A, un bit de la valeur)</caption><thead><tr><th scope="col">A</th><th scope="col">valeur</th><th scope="col"><code>AND</code></th><th scope="col"><code>OR</code></th><th scope="col"><code>XOR</code></th></tr></thead><tbody>
 <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
 <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr></tbody></table>
-<p><code>AND</code> ne garde que les bits présents dans les deux ; <code>OR</code> les garde si l’un ou l’autre est présent ; <code>XOR</code> (« ou exclusif ») les garde si <strong>un seul</strong> est présent. S’y ajoute <code>CPL</code>, qui inverse tous les bits de A. On les écrit <code>AND &amp;0F</code>, <code>OR B</code>, <code>XOR (HL)</code>, etc. Elles mettent <code>Z</code> à jour et remettent <code>C</code> à 0.</p>
+<p><code>AND</code> ne garde que les bits présents dans les deux ; <code>OR</code> les garde si l’un ou l’autre est présent ; <code>XOR</code> (« ou exclusif ») les garde si <strong>un seul</strong> est présent. On les écrit <code>AND &amp;0F</code>, <code>OR B</code>, <code>XOR (HL)</code>, etc. Ces trois opérations actualisent <code>S</code>, <code>Z</code> et <code>P/V</code>, remettent <code>N</code> et <code>C</code> à 0 ; <code>H</code> vaut 1 pour <code>AND</code>, 0 pour <code>OR</code> et <code>XOR</code>.</p>
+<p><code>CPL</code> est différent : il inverse les huit bits de <code>A</code> sans changer les drapeaux <code>S</code>, <code>Z</code>, <code>P/V</code> et <code>C</code>. Il met <code>H</code> et <code>N</code> à 1. Ne l’assimilez donc pas à <code>AND</code>, <code>OR</code> ou <code>XOR</code>.</p>
 <p>Le plus souvent, la valeur est un <strong>masque</strong> :</p>
 <table class="table-demo"><caption>Les trois usages d’un masque</caption><thead><tr><th scope="col">Pour…</th><th scope="col">On écrit</th><th scope="col">Exemple (bits 7 à 0)</th></tr></thead><tbody>
 <tr><td>garder certains bits (les autres à 0)</td><td><code>AND masque</code></td><td><code>10110110</code> AND <code>00001111</code> = <code>00000110</code></td></tr>
@@ -140,10 +141,11 @@ BOUCLE: RLC C           ; le bit 7 sort dans C (retenue)
         ; B = quartet haut, C = quartet bas.
 
         HALT
-</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Essai 1 : A = &3C", "init": {"A": "&3C"}, "checks": [{"label": "B vaut &03", "reg": "B", "eq": "&03"}, {"label": "C vaut &0C", "reg": "C", "eq": "&0C"}]}, {"name": "Essai 2 : A = &F0", "init": {"A": "&F0"}, "checks": [{"label": "B vaut &0F", "reg": "B", "eq": "&0F"}, {"label": "C vaut 0", "reg": "C", "eq": "0"}]}, {"name": "Essai 3 : A = &A5", "init": {"A": "&A5"}, "checks": [{"label": "B vaut &0A", "reg": "B", "eq": "&0A"}, {"label": "C vaut &05", "reg": "C", "eq": "&05"}]}], "hints": ["Copiez A dans B, masquez avec AND &0F pour obtenir le quartet bas, rangez-le dans C.", "Il reste à décaler B de quatre rangs vers la droite avec quatre SRL B."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+</script><script type="application/json" class="z80pg-exercise">{"cases":[{"name":"Essai 1 : A = &3C","init":{"A":"&3C"},"checks":[{"label":"B vaut &03","reg":"B","eq":"&03"},{"label":"C vaut &0C","reg":"C","eq":"&0C"},{"label":"A est préservé","reg":"A","eq":"&3C"}]},{"name":"Essai 2 : A = &F0","init":{"A":"&F0"},"checks":[{"label":"B vaut &0F","reg":"B","eq":"&0F"},{"label":"C vaut 0","reg":"C","eq":"0"},{"label":"A est préservé","reg":"A","eq":"&F0"}]},{"name":"Essai 3 : A = &A5","init":{"A":"&A5"},"checks":[{"label":"B vaut &0A","reg":"B","eq":"&0A"},{"label":"C vaut &05","reg":"C","eq":"&05"},{"label":"A est préservé","reg":"A","eq":"&A5"}]}],"hints":["Copiez A dans B, masquez avec AND &0F pour obtenir le quartet bas, rangez-le dans C.","Il reste à décaler B de quatre rangs vers la droite avec quatre SRL B."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
         LD B,A
         AND &amp;0F
         LD C,A          ; quartet bas
+        LD A,B          ; restaure l’octet d’origine
         SRL B
         SRL B
         SRL B
