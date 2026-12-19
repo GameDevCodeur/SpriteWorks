@@ -60,8 +60,9 @@
       if (element) element.textContent = value;
     };
     setText('durationComplete', `${complete.length} formations · ${formatDuration(completeMinutes)}`);
+    const chapters = key => partial.reduce((total, card) => total + (Number(card.dataset[key]) || 0), 0);
     setText('durationPartial', partial.length
-      ? `10 chapitres disponibles / 20 prévus · ${formatDuration(partialMinutes)} estimées`
+      ? `${partial.length} formation${partial.length > 1 ? 's' : ''} · ${chapters('chaptersAvailable')} chapitres disponibles / ${chapters('chaptersPlanned')} prévus · ${formatDuration(partialMinutes)} estimées`
       : 'Aucune formation partiellement publiée');
     setText('durationPlanned', `${planned.length} formations · ${formatDuration(plannedMinutes)}`);
     setText('durationTotal', formatDuration(completeMinutes + partialMinutes + plannedMinutes));
