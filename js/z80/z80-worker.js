@@ -74,7 +74,7 @@ importScripts('z80-core.js');
   }
   function stepOnce() {
     if (atEnd()) return false;
-    if (outside()) { finish('outside', 'Le processeur est sorti de votre programme à l’adresse ' + SWZ80.hex(cpu.pc, 4) + '. Il manque sans doute un HALT ou un RET à la fin.'); return false; }
+    if (outside()) { finish('outside', 'Le processeur est sorti de votre programme à l’adresse ' + ('&' + ('0000' + cpu.pc.toString(16).toUpperCase()).slice(-4)) + '. Il manque sans doute un HALT ou un RET à la fin.'); return false; }
     try { cpu.step(); steps++; }
     catch (e) { finish('error', e && e.message ? e.message : String(e)); return false; }
     return !atEnd();

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 6 — Logique, décalages et manipulation de bits · Assembleur Z80 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<link href="../../../css/z80.css" rel="stylesheet"/>
+<script defer src="../../../js/z80/z80-core.js"></script>
+<script defer src="../../../js/z80/z80-asm.js"></script>
+<script defer src="../../../js/z80/z80-playground.js"></script>
+<script defer src="../quiz.js"></script>
+<script defer src="../z80-chapter.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 6 sur 15 · 45 min</span><h1>Logique, décalages et manipulation de bits</h1><p class="section-subtitle">Masques, bits isolés, décalages et rotations : parler bit par bit.</p></div></div>
+<div class="callout info z80-limit-callout"><strong>Limites du simulateur — à connaître</strong><p>Ce bac à sable est un outil pédagogique Z80, pas un émulateur complet d’Amstrad CPC. Il exécute un sous-ensemble d’instructions et une machine mémoire simplifiée. Il ne reproduit ni l’écran graphique, ni le clavier, ni le firmware complet, ni les périphériques de la CPC. Un programme qui fonctionne ici doit donc être adapté et testé séparément dans un émulateur CPC complet ou sur la machine réelle.</p><p>Dans les exercices, les routines <code>CALL &amp;BB5A</code> (afficher le caractère de A), <code>CALL &amp;BC14</code> (effacer la sortie texte) et <code>CALL &amp;BB18</code> (lecture clavier simulée : A reçoit toujours 0) sont des simulations limitées, pas l’exécution du vrai firmware.</p><p><a href="../index.html#compatibilite-simulateur">Consulter le détail des instructions et des compatibilités</a>.</p></div>
+
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain">
+<li>Utiliser <code>AND</code>, <code>OR</code>, <code>XOR</code> et <code>CPL</code> avec un masque pour lire ou modifier certains bits.</li>
+<li>Tester, mettre à 1 ou à 0 un bit précis avec <code>BIT</code>, <code>SET</code> et <code>RES</code>.</li>
+<li>Décaler les bits avec <code>SLA</code>, <code>SRL</code>, <code>RLC</code>, <code>RLA</code> et leurs variantes, et multiplier ou diviser par 2.</li>
+<li>Reconnaître les idiomes <code>XOR A</code> et <code>OR A</code>.</li></ul></div>
+
+<p>Depuis le début, nous traitons un octet comme un <em>nombre</em>. Mais c’est aussi un groupe de huit interrupteurs. Sur CPC, cette vue est partout : un octet de l’écran contient plusieurs pixels, un octet de manette contient une touche par bit… Ce chapitre vous donne les outils pour lire et modifier ces bits un par un.</p>
+
+<h2>1. Les opérations logiques</h2>
+<p>Chacune combine <code>A</code> avec une valeur, <strong>bit par bit</strong>, et range le résultat dans <code>A</code> :</p>
+<table class="table-demo"><caption>Table de vérité (un bit de A, un bit de la valeur)</caption><thead><tr><th scope="col">A</th><th scope="col">valeur</th><th scope="col"><code>AND</code></th><th scope="col"><code>OR</code></th><th scope="col"><code>XOR</code></th></tr></thead><tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr></tbody></table>
+<p><code>AND</code> ne garde que les bits présents dans les deux ; <code>OR</code> les garde si l’un ou l’autre est présent ; <code>XOR</code> (« ou exclusif ») les garde si <strong>un seul</strong> est présent. S’y ajoute <code>CPL</code>, qui inverse tous les bits de A. On les écrit <code>AND &amp;0F</code>, <code>OR B</code>, <code>XOR (HL)</code>, etc. Elles mettent <code>Z</code> à jour et remettent <code>C</code> à 0.</p>
+<p>Le plus souvent, la valeur est un <strong>masque</strong> :</p>
+<table class="table-demo"><caption>Les trois usages d’un masque</caption><thead><tr><th scope="col">Pour…</th><th scope="col">On écrit</th><th scope="col">Exemple (bits 7 à 0)</th></tr></thead><tbody>
+<tr><td>garder certains bits (les autres à 0)</td><td><code>AND masque</code></td><td><code>10110110</code> AND <code>00001111</code> = <code>00000110</code></td></tr>
+<tr><td>mettre certains bits à 1</td><td><code>OR masque</code></td><td><code>10110110</code> OR <code>01000000</code> = <code>11110110</code></td></tr>
+<tr><td>inverser certains bits</td><td><code>XOR masque</code></td><td><code>10110110</code> XOR <code>11110000</code> = <code>01000110</code></td></tr></tbody></table>
+<div class="z80pg" data-id="masques" data-title="Trois masques sur le même octet" data-rows="12"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD A,%10110110
+        LD B,A
+        AND %00001111   ; garde le quartet bas
+        LD C,A          ; C = %00000110
+        LD A,B
+        OR %01000000    ; force le bit 6 à 1
+        LD D,A          ; D = %11110110
+        LD A,B
+        XOR %11110000   ; inverse le quartet haut
+        LD E,A          ; E = %01000110
+        HALT
+</script></div>
+<p>Deux idiomes à connaître, partout dans les programmes en assembleur :</p>
+<ul class="plain"><li><code>XOR A</code> met <code>A</code> à 0 (un nombre « XOR lui-même » donne 0). C’est plus court et plus rapide que <code>LD A,0</code>, et ça positionne <code>Z</code> à 1 ; mais attention, ça modifie les drapeaux, contrairement à <code>LD</code>.</li>
+<li><code>OR A</code> ne change pas A, mais positionne <code>Z</code> selon sa valeur et efface <code>C</code> : c’est le moyen de « tester si A est nul » ou, comme au chapitre 5, d’effacer la retenue.</li></ul>
+
+<h2>2. Un bit à la fois : BIT, SET, RES</h2>
+<p>On numérote les bits de 0 (poids faible) à 7. Trois instructions s’adressent à un bit précis de n’importe quel registre 8 bits, ou de la case <code>(HL)</code> :</p>
+<table class="table-demo"><caption>Instructions sur un bit</caption><thead><tr><th scope="col">Instruction</th><th scope="col">Effet</th></tr></thead><tbody>
+<tr><td><code>BIT 7,A</code></td><td>Teste le bit 7 : <code>Z = 1</code> si le bit vaut <strong>0</strong> (et <code>Z = 0</code> s’il vaut 1). A n’est pas modifié.</td></tr>
+<tr><td><code>SET 3,B</code></td><td>Met le bit 3 de B à 1.</td></tr>
+<tr><td><code>RES 0,(HL)</code></td><td>Met le bit 0 de la case pointée par HL à 0.</td></tr></tbody></table>
+<div class="callout info"><strong>Attention au sens de Z</strong><p>Après <code>BIT</code>, <code>Z</code> signale que le bit est <em>éteint</em>. Pour agir quand le bit est à 1, on saute donc avec <code>JR NZ</code>. C’est un classique source d’erreurs.</p></div>
+<div class="z80pg" data-id="bits" data-title="Tester et modifier un bit" data-rows="8"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD A,%00000100
+        BIT 2,A         ; le bit 2 vaut 1 : Z = 0
+        JR Z,ETEINT
+        SET 7,A         ; bit 2 allumé : on allume aussi le bit 7
+        RES 2,A         ; et on éteint le bit 2
+ETEINT: HALT
+</script></div>
+
+<h2>3. Décaler les bits</h2>
+<p>Décaler un octet d’un cran vers la gauche revient à le <strong>multiplier par 2</strong> (en base 10, ajouter un 0 multiplie par 10 : c’est la même idée), et vers la droite à le <strong>diviser par 2</strong>. Le bit qui sort est recueilli dans le drapeau <code>C</code>.</p>
+<table class="table-demo"><caption>Les principaux décalages (valable pour A, B, C, D, E, H, L et (HL))</caption><thead><tr><th scope="col">Instruction</th><th scope="col">Effet</th></tr></thead><tbody>
+<tr><td><code>SLA r</code></td><td>Décale à gauche, un 0 entre par la droite ; le bit 7 sort dans C. Multiplie par 2.</td></tr>
+<tr><td><code>SRL r</code></td><td>Décale à droite, un 0 entre à gauche ; le bit 0 sort dans C. Divise par 2 (sans signe).</td></tr>
+<tr><td><code>SRA r</code></td><td>Décale à droite en gardant le bit 7 (divise un nombre « signé »).</td></tr>
+<tr><td><code>RLC r</code> · <code>RRC r</code></td><td>Rotation : le bit qui sort rentre de l’autre côté et est aussi copié dans C.</td></tr>
+<tr><td><code>RL r</code> · <code>RR r</code></td><td>Rotation <strong>à travers C</strong> : C entre d’un côté, le bit sortant va dans C.</td></tr>
+<tr><td><code>RLCA</code> · <code>RRCA</code> · <code>RLA</code> · <code>RRA</code></td><td>Versions courtes de RLC/RRC/RL/RR pour A seul.</td></tr></tbody></table>
+<p>Une rotation ne perd aucun bit : c’est idéal pour examiner les bits d’un octet les uns après les autres. Voici un petit programme qui affiche un octet <strong>en binaire</strong>, bit 7 d’abord :</p>
+<div class="z80pg" data-id="afficher-binaire" data-title="Afficher un octet en binaire" data-rows="9"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD C,%10110010  ; l'octet à afficher
+        LD B,8          ; huit bits
+BOUCLE: RLC C           ; le bit 7 sort dans C (retenue)
+        LD A,'0'
+        ADC A,0         ; '0' + retenue = '0' ou '1'
+        CALL &BB5A
+        DJNZ BOUCLE
+        RET
+</script></div>
+<p>Le texte « 10110010 » apparaît. Relisez l’astuce : <code>LD</code> ne modifie pas la retenue, et <code>ADC A,0</code> ajoute à la lettre <code>'0'</code> la valeur du drapeau <code>C</code>.</p>
+<p>Enfin, les décalages permettent d’extraire des champs de bits. Pour séparer les deux quartets d’un octet, on <strong>garde le bas</strong> avec <code>AND &amp;0F</code> et on <strong>décale le haut</strong> de quatre rangs vers la droite :</p>
+<div class="z80pg" data-id="quartets-exemple" data-title="Séparer les deux quartets" data-rows="10"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD A,&3C
+        LD B,A
+        AND &0F         ; quartet bas : &0C
+        LD C,A
+        SRL B
+        SRL B
+        SRL B
+        SRL B           ; quartet haut : &03
+        HALT
+</script></div>
+
+<h2>Exercices</h2>
+<div class="callout exercise"><strong>Exercice 13 · Les deux quartets</strong><p><code>A</code> contient un octet. Mettez son quartet haut (les bits 7 à 4) dans <code>B</code>, et son quartet bas (les bits 3 à 0) dans <code>C</code>, par exemple <code>&amp;3C</code> donne <code>B = 3</code> et <code>C = &amp;C</code>. (Le chapitre montre un exemple très proche : adaptez-le sans copier : ici, A doit rester utilisable et vos registres sont différents.)</p></div>
+<div class="z80pg" data-id="quartets" data-title="Exercice 13 · Séparer les quartets" data-rows="8" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; A contient un octet.
+        ; B = quartet haut, C = quartet bas.
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Essai 1 : A = &3C", "init": {"A": "&3C"}, "checks": [{"label": "B vaut &03", "reg": "B", "eq": "&03"}, {"label": "C vaut &0C", "reg": "C", "eq": "&0C"}]}, {"name": "Essai 2 : A = &F0", "init": {"A": "&F0"}, "checks": [{"label": "B vaut &0F", "reg": "B", "eq": "&0F"}, {"label": "C vaut 0", "reg": "C", "eq": "0"}]}, {"name": "Essai 3 : A = &A5", "init": {"A": "&A5"}, "checks": [{"label": "B vaut &0A", "reg": "B", "eq": "&0A"}, {"label": "C vaut &05", "reg": "C", "eq": "&05"}]}], "hints": ["Copiez A dans B, masquez avec AND &0F pour obtenir le quartet bas, rangez-le dans C.", "Il reste à décaler B de quatre rangs vers la droite avec quatre SRL B."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD B,A
+        AND &amp;0F
+        LD C,A          ; quartet bas
+        SRL B
+        SRL B
+        SRL B
+        SRL B           ; quartet haut
+        HALT</code></pre></div></details>
+<div class="callout exercise"><strong>Exercice 14 · Modifier deux bits</strong><p>Sans toucher aux six autres bits, mettez le <strong>bit 7 de A à 1</strong> et le <strong>bit 0 de A à 0</strong>.</p></div>
+<div class="z80pg" data-id="deux-bits" data-title="Exercice 14 · Bit 7 à 1, bit 0 à 0" data-rows="6" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; Bit 7 de A -> 1, bit 0 de A -> 0.
+        ; Les autres bits ne doivent pas changer.
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Essai 1 : A = %00000000", "init": {"A": "0"}, "checks": [{"label": "A vaut %10000000", "reg": "A", "eq": "%10000000"}]}, {"name": "Essai 2 : A = %11111111", "init": {"A": "&FF"}, "checks": [{"label": "A vaut %11111110", "reg": "A", "eq": "%11111110"}]}, {"name": "Essai 3 : A = %01010101", "init": {"A": "%01010101"}, "checks": [{"label": "A vaut %11010100", "reg": "A", "eq": "%11010100"}]}], "hints": ["SET n,A met le bit n à 1 ; RES n,A le met à 0.", "Vous pouvez aussi utiliser OR &80 et AND &FE."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        SET 7,A
+        RES 0,A
+        HALT</code></pre></div></details>
+<div class="callout exercise"><strong>Exercice 15 · Compter les bits à 1</strong><p><code>A</code> contient un octet. Mettez dans <code>B</code> le <strong>nombre de bits à 1</strong> qu’il contient (de 0 à 8). Indice : décalez A à droite huit fois et regardez le drapeau <code>C</code> à chaque tour.</p></div>
+<div class="z80pg" data-id="compter-bits" data-title="Exercice 15 · Combien de bits à 1 ?" data-rows="11" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; A contient un octet.
+        ; B = nombre de bits à 1 de A.
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Essai 1 : A = 0", "init": {"A": "0"}, "checks": [{"label": "B vaut 0", "reg": "B", "eq": "0"}]}, {"name": "Essai 2 : A = &FF", "init": {"A": "&FF"}, "checks": [{"label": "B vaut 8", "reg": "B", "eq": "8"}]}, {"name": "Essai 3 : A = &A5", "init": {"A": "&A5"}, "checks": [{"label": "B vaut 4", "reg": "B", "eq": "4"}]}, {"name": "Essai 4 : A = &80", "init": {"A": "&80"}, "checks": [{"label": "B vaut 1", "reg": "B", "eq": "1"}]}], "hints": ["B contiendra le résultat : prenez C comme compteur de huit tours, et mettez B à 0 au départ.", "SRL A fait sortir le bit 0 dans C. Si C vaut 1, faites INC B ; sinon sautez cette instruction avec JR NC."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD B,0          ; résultat
+        LD C,8          ; huit bits à examiner
+BOUCLE: SRL A           ; le bit 0 sort dans la retenue
+        JR NC,SUITE
+        INC B           ; il valait 1
+SUITE:  DEC C
+        JR NZ,BOUCLE
+        HALT</code></pre></div></details>
+
+<div class="callout goals"><strong>À retenir</strong><ul class="plain">
+<li>Avec un masque : <code>AND</code> garde, <code>OR</code> met à 1, <code>XOR</code> inverse.</li>
+<li><code>XOR A</code> met A à 0 ; <code>OR A</code> teste A et efface la retenue.</li>
+<li><code>BIT n,r</code> met <code>Z</code> à 1 quand le bit est <strong>à 0</strong> ; <code>SET</code> et <code>RES</code> forcent un bit.</li>
+<li><code>SLA</code> multiplie par 2, <code>SRL</code> divise par 2 ; le bit sortant va dans <code>C</code>.</li>
+<li>Les rotations (<code>RLC</code>, <code>RL</code>…) ne perdent aucun bit : idéales pour examiner un octet bit par bit.</li></ul></div>
+
+<h2>Quiz de compréhension</h2><p>Le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 9 : recommencez pour en voir d’autres.</p>
+<div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Quel est le résultat de <code>%11001100 AND %00001111</code> ?</legend><button class="qz-opt" data-ok="0" type="button">%11001111</button><button class="qz-opt" data-ok="1" type="button">%00001100</button><button class="qz-opt" data-ok="0" type="button">%11000000</button><button class="qz-opt" data-ok="0" type="button">%11111111</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>AND ne garde que les bits présents des deux côtés : %00001100.</p></fieldset><fieldset class="qz-q"><legend>2. Quelle instruction met le bit 0 de A à 1 sans toucher aux autres ?</legend><button class="qz-opt" data-ok="0" type="button">AND 1</button><button class="qz-opt" data-ok="1" type="button">OR 1</button><button class="qz-opt" data-ok="0" type="button">XOR 1</button><button class="qz-opt" data-ok="0" type="button">LD A,1</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>OR avec un masque ne forçant que le bit 0 (valeur 1) le met à 1 et laisse les autres inchangés.</p></fieldset><fieldset class="qz-q"><legend>3. Que fait <code>XOR A</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Rien</button><button class="qz-opt" data-ok="1" type="button">Met A à 0</button><button class="qz-opt" data-ok="0" type="button">Met A à 255</button><button class="qz-opt" data-ok="0" type="button">Inverse A</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Chaque bit est comparé à lui-même : le résultat vaut toujours 0.</p></fieldset><fieldset class="qz-q"><legend>4. Que fait <code>OR A</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Met A à 1</button><button class="qz-opt" data-ok="1" type="button">Ne change pas A mais met à jour Z et efface C</button><button class="qz-opt" data-ok="0" type="button">Double A</button><button class="qz-opt" data-ok="0" type="button">Efface A</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>A OR A reste A : seuls les drapeaux changent (Z selon la valeur, C à 0).</p></fieldset><fieldset class="qz-q"><legend>5. Après <code>BIT 3,A</code>, quand Z vaut-il 1 ?</legend><button class="qz-opt" data-ok="0" type="button">Quand le bit 3 vaut 1</button><button class="qz-opt" data-ok="1" type="button">Quand le bit 3 vaut 0</button><button class="qz-opt" data-ok="0" type="button">Quand A vaut 3</button><button class="qz-opt" data-ok="0" type="button">Toujours</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>BIT met Z à 1 si le bit testé est éteint.</p></fieldset><fieldset class="qz-q"><legend>6. Que fait <code>SLA A</code> sur un nombre non signé qui ne déborde pas ?</legend><button class="qz-opt" data-ok="1" type="button">Le multiplie par 2</button><button class="qz-opt" data-ok="0" type="button">Le divise par 2</button><button class="qz-opt" data-ok="0" type="button">Le met à 0</button><button class="qz-opt" data-ok="0" type="button">Ajoute 1</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le décalage à gauche équivaut à une multiplication par 2.</p></fieldset><fieldset class="qz-q"><legend>7. Où va le bit 0 expulsé par <code>SRL A</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Il est perdu</button><button class="qz-opt" data-ok="1" type="button">Dans le drapeau C</button><button class="qz-opt" data-ok="0" type="button">Dans le drapeau Z</button><button class="qz-opt" data-ok="0" type="button">Dans le bit 7</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le bit sortant est recueilli dans la retenue.</p></fieldset><fieldset class="qz-q"><legend>8. Quelle est la différence entre <code>RLC A</code> et <code>SLA A</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Aucune</button><button class="qz-opt" data-ok="1" type="button">RLC remet le bit sortant à droite, SLA y met 0</button><button class="qz-opt" data-ok="0" type="button">SLA ne modifie pas C</button><button class="qz-opt" data-ok="0" type="button">RLC multiplie par 4</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Une rotation conserve tous les bits ; un décalage introduit un 0.</p></fieldset><fieldset class="qz-q"><legend>9. Quel masque garde uniquement les bits 7 et 6 ?</legend><button class="qz-opt" data-ok="0" type="button"><code>AND &amp;03</code></button><button class="qz-opt" data-ok="1" type="button"><code>AND &amp;C0</code></button><button class="qz-opt" data-ok="0" type="button"><code>OR &amp;C0</code></button><button class="qz-opt" data-ok="0" type="button"><code>AND &amp;3F</code></button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>&C0 = %11000000 : seuls les bits 7 et 6 survivent à un AND.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer avec d’autres questions</button></div>
+<div class="callout info z80-chapter-status" data-z80-status><strong>Pour valider ce chapitre</strong><p data-z80-status-text></p></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="05-arithmetique-16-bits.html">← Chapitre 5</a><a class="btn btn-primary" href="07-pile-sous-programmes.html">Chapitre 7 →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer src="../../../js/course-progress-v23.js"></script>
+<script defer src="../../../js/activity-sync.js"></script>
+<script defer src="../../../js/nav-auth.js"></script>
+</body>
+</html>

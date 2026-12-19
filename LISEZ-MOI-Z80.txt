@@ -1,4 +1,4 @@
-PROTOTYPE — formation « Assembleur Z80 sur Amstrad CPC » (3 chapitres sur 15)
+PROTOTYPE — formation « Assembleur Z80 sur Amstrad CPC » (7 chapitres sur 15 : modules 1 et 2)
 Fichiers nouveaux ou modifiés par rapport au dépôt GameDevCodeur/SpriteWorks. À copier par-dessus le dépôt en gardant les dossiers. Rien à supprimer.
 
 NOUVEAUX
