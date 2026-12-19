@@ -54,9 +54,9 @@
 <table class="table-demo"><caption>Arithmétique 16 bits</caption><thead><tr><th scope="col">Instruction</th><th scope="col">Effet</th><th scope="col">Drapeaux</th></tr></thead><tbody>
 <tr><td><code>LD HL,1000</code></td><td>Charge une valeur de 16 bits.</td><td>aucun</td></tr>
 <tr><td><code>INC HL</code> · <code>DEC BC</code></td><td>Ajoute ou retire 1 à la paire.</td><td><strong>aucun</strong></td></tr>
-<tr><td><code>ADD HL,DE</code></td><td>HL = HL + DE (aussi avec BC, HL et SP).</td><td><code>C</code> seul</td></tr>
-<tr><td><code>ADC HL,DE</code></td><td>HL = HL + DE + C.</td><td><code>Z</code> et <code>C</code></td></tr>
-<tr><td><code>SBC HL,DE</code></td><td>HL = HL − DE − C.</td><td><code>Z</code> et <code>C</code></td></tr></tbody></table>
+<tr><td><code>ADD HL,DE</code></td><td>HL = HL + DE (aussi avec BC, HL et SP).</td><td><code>H</code> et <code>C</code> calculés, <code>N</code> remis à 0 ; <code>S</code>, <code>Z</code> et <code>P/V</code> préservés</td></tr>
+<tr><td><code>ADC HL,DE</code></td><td>HL = HL + DE + C.</td><td><code>S</code>, <code>Z</code>, <code>H</code>, <code>P/V</code>, <code>N</code> et <code>C</code> actualisés</td></tr>
+<tr><td><code>SBC HL,DE</code></td><td>HL = HL − DE − C.</td><td><code>S</code>, <code>Z</code>, <code>H</code>, <code>P/V</code>, <code>N</code> et <code>C</code> actualisés</td></tr></tbody></table>
 <p>Deux surprises. D’abord, il n’existe <strong>pas de <code>SUB HL,DE</code></strong> : pour soustraire sur 16 bits, on dispose seulement de <code>SBC</code>. Ensuite, <code>INC</code> et <code>DEC</code> sur une paire <strong>ne modifient aucun drapeau</strong>, pas même <code>Z</code>.</p>
 <div class="z80pg" data-id="addition-16" data-title="Addition sur 16 bits" data-rows="8"><script type="text/plain" class="z80pg-code">
         ORG &4000
