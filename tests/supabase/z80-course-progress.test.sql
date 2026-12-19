@@ -122,7 +122,7 @@ begin
     raise exception 'Le rôle anon ne doit pas pouvoir appeler sw_set_lesson_completed.';
   end if;
 
-  raise notice 'OK — sept chapitres, progression 14/29/43/57/71/86/100 %, reprise et fusion idempotente.';
+  raise notice 'OK — sept chapitres, progression 14/29/43/57/71/86/100 %% , reprise et fusion idempotente.';
 end;
 $$;
 
