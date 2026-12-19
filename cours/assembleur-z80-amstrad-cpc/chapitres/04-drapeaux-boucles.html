@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 4 — Drapeaux, CP, JP, JR et DJNZ : les boucles · Assembleur Z80 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<link href="../../../css/z80.css" rel="stylesheet"/>
+<script defer src="../../../js/z80/z80-core.js"></script>
+<script defer src="../../../js/z80/z80-asm.js"></script>
+<script defer src="../../../js/z80/z80-playground.js"></script>
+<script defer src="../quiz.js"></script>
+<script defer src="../z80-chapter.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 4 sur 15 · 50 min</span><h1>Drapeaux, CP, JP, JR et DJNZ : les boucles</h1><p class="section-subtitle">Comparer, choisir un chemin et répéter : le cœur de tout programme.</p></div></div>
+<div class="callout info z80-limit-callout"><strong>Limites du simulateur — à connaître</strong><p>Ce bac à sable est un outil pédagogique Z80, pas un émulateur complet d’Amstrad CPC. Il exécute un sous-ensemble d’instructions et une machine mémoire simplifiée. Il ne reproduit ni l’écran graphique, ni le clavier, ni le firmware complet, ni les périphériques de la CPC. Un programme qui fonctionne ici doit donc être adapté et testé séparément dans un émulateur CPC complet ou sur la machine réelle.</p><p>Dans les exercices, les routines <code>CALL &amp;BB5A</code> (afficher le caractère de A), <code>CALL &amp;BC14</code> (effacer la sortie texte) et <code>CALL &amp;BB18</code> (lecture clavier simulée : A reçoit toujours 0) sont des simulations limitées, pas l’exécution du vrai firmware.</p><p><a href="../index.html#compatibilite-simulateur">Consulter le détail des instructions et des compatibilités</a>.</p></div>
+
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain">
+<li>Expliquer à quoi servent les drapeaux <code>Z</code> et <code>C</code> et quelles instructions les modifient.</li>
+<li>Comparer deux valeurs avec <code>CP</code> et choisir entre deux chemins avec <code>JP</code> et <code>JR</code>.</li>
+<li>Écrire une boucle avec <code>DJNZ</code>, ou avec <code>DEC</code> et <code>JR NZ</code>.</li>
+<li>Parcourir un texte ou une table avec une boucle.</li></ul></div>
+
+<p>Jusqu’ici, vos programmes s’exécutaient du haut vers le bas, une instruction après l’autre. Pour répéter une action ou faire un choix, il faut pouvoir <strong>sauter</strong> ailleurs dans le programme. Un saut modifie simplement <code>PC</code>, l’adresse de la prochaine instruction. Et pour qu’un saut soit conditionnel, le processeur regarde les <strong>drapeaux</strong>.</p>
+
+<h2>1. Les drapeaux, rappel et suite</h2>
+<p>Le registre <code>F</code> rassemble des indicateurs d’un bit chacun, mis à jour par certaines instructions. Deux d’entre eux suffisent pour ce chapitre :</p>
+<table class="table-demo"><caption>Les deux drapeaux principaux</caption><thead><tr><th scope="col">Drapeau</th><th scope="col">Vaut 1 quand…</th><th scope="col">Condition associée</th></tr></thead><tbody>
+<tr><td><code>Z</code> (zéro)</td><td>le dernier résultat est 0</td><td><code>Z</code> (vrai) · <code>NZ</code> (faux)</td></tr>
+<tr><td><code>C</code> (retenue)</td><td>le dernier calcul a dépassé 255, ou a « emprunté » en dessous de 0</td><td><code>C</code> (vrai) · <code>NC</code> (faux)</td></tr></tbody></table>
+<p>Le Z80 a d’autres drapeaux (signe, parité/débordement…) ; nous y reviendrons si besoin. Retenez surtout <strong>quelles instructions les modifient</strong> : <code>ADD</code>, <code>SUB</code> et <code>CP</code> mettent à jour <code>Z</code> et <code>C</code> ; <code>INC</code> et <code>DEC</code> mettent à jour <code>Z</code> mais pas <code>C</code> ; <code>LD</code> et les sauts ne touchent à aucun drapeau.</p>
+
+<h2>2. CP : comparer sans rien perdre</h2>
+<p><code>CP</code> (<em>compare</em>) calcule <code>A − valeur</code> comme <code>SUB</code>, mais <strong>jette le résultat</strong> : A reste intact, seuls les drapeaux changent. On l’écrit <code>CP B</code>, <code>CP 10</code> ou <code>CP (HL)</code>.</p>
+<table class="table-demo"><caption>Lire le résultat d’un CP</caption><thead><tr><th scope="col">Si…</th><th scope="col">Z</th><th scope="col">C</th></tr></thead><tbody>
+<tr><td>A est égal à la valeur</td><td>1</td><td>0</td></tr>
+<tr><td>A est plus petit que la valeur</td><td>0</td><td>1</td></tr>
+<tr><td>A est plus grand que la valeur</td><td>0</td><td>0</td></tr></tbody></table>
+<p>Ici « plus petit » s’entend pour des nombres de 0 à 255, sans signe.</p>
+
+<h2>3. Sauter : JP et JR</h2>
+<p><code>JP adresse</code> (<em>jump</em>) saute toujours à l’adresse donnée, en général une étiquette. On peut le rendre conditionnel : <code>JP Z,adresse</code>, <code>JP NZ,…</code>, <code>JP C,…</code>, <code>JP NC,…</code> ne saute que si la condition est vraie ; sinon, on continue à l’instruction suivante.</p>
+<p><code>JR</code> (<em>jump relative</em>) fait la même chose, mais mémorise un <strong>déplacement</strong> (environ 126 octets en arrière ou 129 en avant) plutôt qu’une adresse : l’instruction ne prend que deux octets au lieu de trois. Elle accepte les quatre mêmes conditions (<code>JR Z</code>, <code>JR NZ</code>, <code>JR C</code>, <code>JR NC</code>). Si la cible est trop loin, l’assembleur le signale et il faut utiliser <code>JP</code>.</p>
+<p>Un « si… alors… sinon » s’écrit donc ainsi :</p>
+<div class="z80pg" data-id="si-alors" data-title="Un choix avec CP et JR" data-rows="9"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD A,7
+        CP 10           ; compare A à 10
+        JR C,PETIT      ; saute si A < 10
+        LD B,1          ; (ici A >= 10)
+        HALT
+PETIT:  LD B,2          ; (ici A < 10)
+        HALT
+</script></div>
+<p>Avec <code>A = 7</code>, le saut est pris et <code>B</code> vaut 2. Changez 7 en 12 : le saut n’est plus pris et <code>B</code> vaut 1. Passez en pas à pas pour voir <code>PC</code> sauter par-dessus <code>LD B,1</code>.</p>
+
+<h2>4. Les boucles</h2>
+<p>Un saut vers une adresse <strong>plus haute</strong> dans le programme saute en avant ; vers une adresse plus basse, il <strong>revient en arrière</strong> et répète des instructions : c’est une boucle. Il faut un compteur et un test d’arrêt. La forme générale :</p>
+<div class="code-block"><div class="code-head"><span>boucle avec DEC et JR NZ</span><span class="code-tag">exemple</span></div><pre><code>        LD B,5          ; compteur
+BOUCLE: ...             ; le travail à répéter
+        DEC B           ; un tour de moins
+        JR NZ,BOUCLE    ; tant que B n&#x27;est pas 0, on recommence</code></pre></div>
+<p>Cette combinaison est si fréquente que le Z80 a une instruction dédiée : <strong><code>DJNZ</code></strong> (<em>decrement and jump if not zero</em>). Elle décrémente <code>B</code> et saute si le résultat n’est pas zéro, sans toucher aux drapeaux. <code>DJNZ</code> n’utilise que <code>B</code> ; ses sauts sont toujours relatifs, comme <code>JR</code>.</p>
+<div class="z80pg" data-id="somme-1-10" data-title="Additionner 10 + 9 + … + 1" data-rows="7"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD A,0          ; total
+        LD B,10         ; compteur : il vaut aussi 10, 9, 8...
+BOUCLE: ADD A,B
+        DJNZ BOUCLE     ; B = B - 1, recommence tant que B <> 0
+        HALT
+</script></div>
+<p>On trouve <code>A = 55</code> (10 + 9 + … + 1). Notez le piège : le test se fait <strong>après</strong> le corps de la boucle, qui s’exécute donc <strong>au moins une fois</strong>. Et si <code>B</code> vaut 0 au départ ? <code>DJNZ</code> le décrémente en 255 et la boucle fait… <strong>256 tours</strong>. Vérifiez toujours que votre compteur n’est pas nul avant d’entrer dans la boucle.</p>
+<div class="callout info"><strong>Boucle infinie</strong><p>Si la condition d’arrêt n’est jamais vraie, le programme tourne sans fin. Le simulateur arrête l’exécution après deux millions d’instructions et vous l’indique : relisez alors votre compteur et le sens de votre saut.</p></div>
+
+<h2>5. Parcourir un texte</h2>
+<p>Au chapitre précédent, afficher un message demandait deux lignes par lettre. Avec une boucle, on range le message en mémoire avec <code>DEFB</code>, terminé par un octet <code>0</code> (la <strong>sentinelle</strong>), et on avance dans la table jusqu’à la rencontrer :</p>
+<div class="z80pg" data-id="texte-boucle" data-title="Afficher une chaîne terminée par 0" data-rows="11"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD HL,MESSAGE
+BOUCLE: LD A,(HL)       ; lit la lettre suivante
+        CP 0            ; est-ce la sentinelle ?
+        RET Z           ; oui : retour au BASIC
+        CALL &BB5A      ; non : on l'affiche
+        INC HL
+        JR BOUCLE
+
+MESSAGE: DEFB "BONJOUR", 0
+</script></div>
+<p><code>RET Z</code> est un retour conditionnel : on ne revient au BASIC que si <code>Z</code> vaut 1. Ce modèle (lire, tester la sentinelle, traiter, avancer) servira très souvent. Pour une vraie CPC, retenez que les registres sont censés être préservés par la routine d’affichage ; le simulateur les laisse intacts. Consultez la documentation du firmware avant de compter dessus dans un programme réel.</p>
+
+<h2>Exercices</h2>
+<div class="callout exercise"><strong>Exercice 7 · Multiplier par additions</strong><p><code>B</code> et <code>C</code> contiennent deux nombres (<code>B</code> est au moins 1 ; le résultat tient sur un octet). Mettez dans <code>A</code> le produit <code>B × C</code>, en additionnant <code>C</code> exactement <code>B</code> fois.</p></div>
+<div class="z80pg" data-id="multiplication" data-title="Exercice 7 · A = B × C" data-rows="7" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; B et C contiennent deux nombres (B >= 1).
+        ; Placez B x C dans A.
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Essai 1 : B = 3, C = 4", "init": {"B": "3", "C": "4"}, "checks": [{"label": "A vaut 12", "reg": "A", "eq": "12"}]}, {"name": "Essai 2 : B = 5, C = 10", "init": {"B": "5", "C": "10"}, "checks": [{"label": "A vaut 50", "reg": "A", "eq": "50"}]}, {"name": "Essai 3 : B = 1, C = 200", "init": {"B": "1", "C": "200"}, "checks": [{"label": "A vaut 200", "reg": "A", "eq": "200"}]}], "hints": ["Mettez A à 0, puis répétez ADD A,C. B tombe tout naturellement comme compteur.", "DJNZ décrémente B et reboucle tant que B n’est pas nul."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD A,0
+BOUCLE: ADD A,C
+        DJNZ BOUCLE
+        HALT</code></pre></div></details>
+<div class="callout exercise"><strong>Exercice 8 · Somme d’une table de longueur variable</strong><p><code>B</code> contient le nombre d’octets (de 1 à 8) d’une table rangée à partir de <code>&amp;8000</code>. Mettez leur somme dans <code>A</code> (elle tient sur un octet).</p></div>
+<div class="z80pg" data-id="somme-table" data-title="Exercice 8 · Somme de B octets" data-rows="8" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; B = nombre d'octets, table à partir de &8000.
+        ; Placez leur somme dans A.
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Essai 1 : 3 octets (1, 2, 3)", "init": {"B": "3", "mem": [{"addr": "&8000", "bytes": [1, 2, 3]}]}, "checks": [{"label": "A vaut 6", "reg": "A", "eq": "6"}]}, {"name": "Essai 2 : 5 octets (10, 20, 30, 40, 50)", "init": {"B": "5", "mem": [{"addr": "&8000", "bytes": [10, 20, 30, 40, 50]}]}, "checks": [{"label": "A vaut 150", "reg": "A", "eq": "150"}]}, {"name": "Essai 3 : 1 octet (77)", "init": {"B": "1", "mem": [{"addr": "&8000", "bytes": [77]}]}, "checks": [{"label": "A vaut 77", "reg": "A", "eq": "77"}]}], "hints": ["Mettez l’adresse de la table dans HL et A à 0 avant la boucle.", "Dans la boucle : ADD A,(HL), INC HL, puis DJNZ."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD HL,&amp;8000
+        LD A,0
+BOUCLE: ADD A,(HL)
+        INC HL
+        DJNZ BOUCLE
+        HALT</code></pre></div></details>
+<div class="callout exercise"><strong>Exercice 9 · Le plus grand</strong><p>Cinq octets sont rangés à partir de <code>&amp;8000</code>. Rangez le <strong>plus grand</strong> à l’adresse <code>&amp;8010</code>. Gardez le maximum provisoire dans <code>A</code> et comparez-le à chaque octet suivant avec <code>CP (HL)</code> : après la comparaison, <code>C</code> vaut 1 si A est plus petit que l’octet lu.</p></div>
+<div class="z80pg" data-id="maximum" data-title="Exercice 9 · Maximum de cinq octets" data-rows="9" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; Cinq octets sont rangés à partir de &8000.
+        ; Rangez le plus grand à l'adresse &8010.
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Essai 1 : 3, 9, 2, 7, 5", "init": {"mem": [{"addr": "&8000", "bytes": [3, 9, 2, 7, 5]}]}, "checks": [{"label": "Le maximum est 9", "mem": "&8010", "eq": "9"}]}, {"name": "Essai 2 : 200, 100, 50, 25, 12", "init": {"mem": [{"addr": "&8000", "bytes": [200, 100, 50, 25, 12]}]}, "checks": [{"label": "Le maximum est 200", "mem": "&8010", "eq": "200"}]}, {"name": "Essai 3 : 0, 0, 0, 0, 255", "init": {"mem": [{"addr": "&8000", "bytes": [0, 0, 0, 0, 255]}]}, "checks": [{"label": "Le maximum est 255", "mem": "&8010", "eq": "255"}]}, {"name": "Essai 4 : cinq fois 1", "init": {"mem": [{"addr": "&8000", "bytes": [1, 1, 1, 1, 1]}]}, "checks": [{"label": "Le maximum est 1", "mem": "&8010", "eq": "1"}]}], "hints": ["Commencez avec le premier octet dans A, puis parcourez les quatre autres avec une boucle de 4 tours.", "Dans la boucle : INC HL, CP (HL), puis JR NC pour sauter le chargement quand A est déjà le plus grand ; sinon LD A,(HL)."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD HL,&amp;8000
+        LD A,(HL)       ; maximum provisoire
+        LD B,4          ; quatre octets restent à examiner
+BOUCLE: INC HL
+        CP (HL)         ; C = 1 si A &lt; (HL)
+        JR NC,SUIVANT   ; A est déjà le plus grand
+        LD A,(HL)       ; sinon (HL) devient le maximum
+SUIVANT: DJNZ BOUCLE
+        LD (&amp;8010),A
+        HALT</code></pre></div></details>
+
+<div class="callout goals"><strong>À retenir</strong><ul class="plain">
+<li><code>CP valeur</code> compare sans modifier A : <code>Z</code> = égalité, <code>C</code> = A plus petit.</li>
+<li><code>JP</code> et <code>JR</code> sautent ; avec <code>Z</code>, <code>NZ</code>, <code>C</code> ou <code>NC</code> ils deviennent conditionnels. <code>JR</code> est plus court mais à portée limitée.</li>
+<li><code>DJNZ étiquette</code> = <code>DEC B</code> + <code>JR NZ</code>, sans toucher aux drapeaux.</li>
+<li>Une boucle <code>DJNZ</code> avec <code>B = 0</code> fait 256 tours : vérifiez le compteur avant d’entrer.</li>
+<li>Une chaîne terminée par <code>0</code> se parcourt avec <code>LD A,(HL)</code>, <code>CP 0</code>, <code>RET Z</code>, <code>INC HL</code>.</li></ul></div>
+
+<h2>Quiz de compréhension</h2><p>Le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 9 : recommencez pour en voir d’autres.</p>
+<div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Que fait <code>CP 10</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Copie 10 dans A</button><button class="qz-opt" data-ok="1" type="button">Calcule A − 10, ne garde que les drapeaux</button><button class="qz-opt" data-ok="0" type="button">Soustrait 10 de A et garde le résultat</button><button class="qz-opt" data-ok="0" type="button">Compare A à 10 et saute</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>CP agit comme SUB mais jette le résultat : A reste intact, seuls les drapeaux changent.</p></fieldset><fieldset class="qz-q"><legend>2. Après <code>LD A,5</code> puis <code>CP 5</code>, quel drapeau vaut 1 ?</legend><button class="qz-opt" data-ok="1" type="button">Z</button><button class="qz-opt" data-ok="0" type="button">C</button><button class="qz-opt" data-ok="0" type="button">Aucun</button><button class="qz-opt" data-ok="0" type="button">Les deux</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>A est égal à 5 : la différence est nulle, donc Z = 1 (et C = 0).</p></fieldset><fieldset class="qz-q"><legend>3. Après <code>LD A,3</code> puis <code>CP 8</code>, que valent Z et C ?</legend><button class="qz-opt" data-ok="0" type="button">Z = 1, C = 0</button><button class="qz-opt" data-ok="1" type="button">Z = 0, C = 1</button><button class="qz-opt" data-ok="0" type="button">Z = 0, C = 0</button><button class="qz-opt" data-ok="0" type="button">Z = 1, C = 1</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>3 est plus petit que 8 : la soustraction « emprunte », donc C = 1, et Z = 0.</p></fieldset><fieldset class="qz-q"><legend>4. Quelle instruction saute seulement si le dernier résultat n’est pas nul ?</legend><button class="qz-opt" data-ok="0" type="button">JR Z,etiq</button><button class="qz-opt" data-ok="1" type="button">JR NZ,etiq</button><button class="qz-opt" data-ok="0" type="button">JR C,etiq</button><button class="qz-opt" data-ok="0" type="button">JR etiq</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>NZ signifie « Z vaut 0 », c’est-à-dire résultat non nul.</p></fieldset><fieldset class="qz-q"><legend>5. Que fait <code>DJNZ BOUCLE</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Décrémente A et saute si A ≠ 0</button><button class="qz-opt" data-ok="1" type="button">Décrémente B et saute si B ≠ 0</button><button class="qz-opt" data-ok="0" type="button">Incrémente B et saute si B = 0</button><button class="qz-opt" data-ok="0" type="button">Saute toujours</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>DJNZ décrémente B puis saute à l’étiquette tant que B n’est pas nul.</p></fieldset><fieldset class="qz-q"><legend>6. Combien de tours fait une boucle <code>DJNZ</code> quand B vaut 0 au départ ?</legend><button class="qz-opt" data-ok="0" type="button">0</button><button class="qz-opt" data-ok="0" type="button">1</button><button class="qz-opt" data-ok="0" type="button">255</button><button class="qz-opt" data-ok="1" type="button">256</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>B passe de 0 à 255 au premier DEC, qui n’est pas nul : la boucle continue et fait 256 tours.</p></fieldset><fieldset class="qz-q"><legend>7. Quelle instruction ne modifie jamais les drapeaux ?</legend><button class="qz-opt" data-ok="0" type="button">ADD A,B</button><button class="qz-opt" data-ok="0" type="button">DEC B</button><button class="qz-opt" data-ok="1" type="button">LD A,B</button><button class="qz-opt" data-ok="0" type="button">CP B</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>LD copie une valeur sans toucher à F.</p></fieldset><fieldset class="qz-q"><legend>8. Pourquoi une chaîne de caractères se termine-t-elle souvent par un octet 0 ?</legend><button class="qz-opt" data-ok="0" type="button">Le Z80 l’exige</button><button class="qz-opt" data-ok="1" type="button">Pour que la boucle sache où s’arrêter</button><button class="qz-opt" data-ok="0" type="button">Pour afficher un espace</button><button class="qz-opt" data-ok="0" type="button">Pour mettre C à 1</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Cet octet « sentinelle » ne correspond à aucune lettre : la boucle s’arrête quand elle le rencontre.</p></fieldset><fieldset class="qz-q"><legend>9. Quel est l’avantage de <code>JR</code> sur <code>JP</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Il va plus loin</button><button class="qz-opt" data-ok="1" type="button">Il occupe un octet de moins</button><button class="qz-opt" data-ok="0" type="button">Il modifie les drapeaux</button><button class="qz-opt" data-ok="0" type="button">Il peut sauter n’importe où</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>JR prend 2 octets contre 3 pour JP, mais sa portée est limitée à environ ±127 octets.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer avec d’autres questions</button></div>
+<div class="callout info z80-chapter-status" data-z80-status><strong>Pour valider ce chapitre</strong><p data-z80-status-text></p></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="03-memoire-hl-texte.html">← Chapitre 3</a><a class="btn btn-primary" href="05-arithmetique-16-bits.html">Chapitre 5 →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer src="../../../js/course-progress-v23.js"></script>
+<script defer src="../../../js/activity-sync.js"></script>
+<script defer src="../../../js/nav-auth.js"></script>
+</body>
+</html>

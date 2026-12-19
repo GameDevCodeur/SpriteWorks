@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 5 — Arithmétique sur 16 bits · Assembleur Z80 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<link href="../../../css/z80.css" rel="stylesheet"/>
+<script defer src="../../../js/z80/z80-core.js"></script>
+<script defer src="../../../js/z80/z80-asm.js"></script>
+<script defer src="../../../js/z80/z80-playground.js"></script>
+<script defer src="../quiz.js"></script>
+<script defer src="../z80-chapter.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 2 · Chapitre 5 sur 15 · 40 min</span><h1>Arithmétique sur 16 bits</h1><p class="section-subtitle">Additionner, soustraire et comparer des nombres jusqu’à 65 535.</p></div></div>
+<div class="callout info z80-limit-callout"><strong>Limites du simulateur — à connaître</strong><p>Ce bac à sable est un outil pédagogique Z80, pas un émulateur complet d’Amstrad CPC. Il exécute un sous-ensemble d’instructions et une machine mémoire simplifiée. Il ne reproduit ni l’écran graphique, ni le clavier, ni le firmware complet, ni les périphériques de la CPC. Un programme qui fonctionne ici doit donc être adapté et testé séparément dans un émulateur CPC complet ou sur la machine réelle.</p><p>Dans les exercices, les routines <code>CALL &amp;BB5A</code> (afficher le caractère de A), <code>CALL &amp;BC14</code> (effacer la sortie texte) et <code>CALL &amp;BB18</code> (lecture clavier simulée : A reçoit toujours 0) sont des simulations limitées, pas l’exécution du vrai firmware.</p><p><a href="../index.html#compatibilite-simulateur">Consulter le détail des instructions et des compatibilités</a>.</p></div>
+
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain">
+<li>Additionner et soustraire sur 16 bits avec <code>ADD HL</code>, <code>ADC HL</code> et <code>SBC HL</code>.</li>
+<li>Expliquer le rôle de la retenue et pourquoi on écrit <code>OR A</code> avant <code>SBC HL,DE</code>.</li>
+<li>Tester si une paire de registres est nulle, et comparer deux nombres de 16 bits.</li>
+<li>Multiplier par des puissances de 2 avec <code>ADD HL,HL</code>.</li></ul></div>
+
+<p>Un registre de 8 bits ne dépasse pas 255, ce qui est vite limitant : une adresse, une coordonnée d’écran ou un score demandent souvent 16 bits. Le Z80 sait travailler sur les <strong>paires</strong> <code>BC</code>, <code>DE</code> et <code>HL</code> (valeurs de 0 à 65535), mais avec moins d’instructions que sur 8 bits : c’est ce chapitre qui fait le tour.</p>
+
+<h2>1. Les instructions 16 bits</h2>
+<table class="table-demo"><caption>Arithmétique 16 bits</caption><thead><tr><th scope="col">Instruction</th><th scope="col">Effet</th><th scope="col">Drapeaux</th></tr></thead><tbody>
+<tr><td><code>LD HL,1000</code></td><td>Charge une valeur de 16 bits.</td><td>aucun</td></tr>
+<tr><td><code>INC HL</code> · <code>DEC BC</code></td><td>Ajoute ou retire 1 à la paire.</td><td><strong>aucun</strong></td></tr>
+<tr><td><code>ADD HL,DE</code></td><td>HL = HL + DE (aussi avec BC, HL et SP).</td><td><code>C</code> seul</td></tr>
+<tr><td><code>ADC HL,DE</code></td><td>HL = HL + DE + C.</td><td><code>Z</code> et <code>C</code></td></tr>
+<tr><td><code>SBC HL,DE</code></td><td>HL = HL − DE − C.</td><td><code>Z</code> et <code>C</code></td></tr></tbody></table>
+<p>Deux surprises. D’abord, il n’existe <strong>pas de <code>SUB HL,DE</code></strong> : pour soustraire sur 16 bits, on dispose seulement de <code>SBC</code>. Ensuite, <code>INC</code> et <code>DEC</code> sur une paire <strong>ne modifient aucun drapeau</strong>, pas même <code>Z</code>.</p>
+<div class="z80pg" data-id="addition-16" data-title="Addition sur 16 bits" data-rows="8"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD HL,1000
+        LD DE,2500
+        ADD HL,DE       ; HL = 3500
+        LD DE,&F000
+        ADD HL,DE       ; dépasse 65535 : HL se « replie » et C passe à 1
+        HALT
+</script></div>
+<p>Après la première addition, <code>HL = 3500</code> (<code>&amp;0DAC</code>). La seconde dépasse 65 535 : <code>HL</code> garde les 16 bits de poids faible et le drapeau <code>C</code> signale la retenue perdue.</p>
+
+<h2>2. La retenue, au service des grands nombres</h2>
+<p>Pourquoi existe-t-il <code>ADC</code> (<em>add with carry</em>) ? Pour enchaîner des additions : on additionne les octets de poids faible, la retenue éventuelle est conservée dans <code>C</code>, puis on l’ajoute à l’addition des octets de poids fort. C’est ce que fait <code>ADD HL,DE</code> pour vous en une instruction. Le même principe permet d’additionner des nombres de 24 ou 32 bits. Voici une somme de huit octets qui peut dépasser 255, avec le total dans <code>DE</code>, retenue gérée à la main :</p>
+<div class="z80pg" data-id="somme-16" data-title="Une somme qui dépasse 255" data-rows="15"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD HL,TABLE
+        LD DE,0         ; total sur 16 bits (D = poids fort, E = poids faible)
+        LD B,8
+BOUCLE: LD A,E
+        ADD A,(HL)      ; ajoute l'octet à la partie basse
+        LD E,A
+        JR NC,SUITE     ; pas de retenue : rien d'autre à faire
+        INC D           ; retenue : un de plus dans la partie haute
+SUITE:  INC HL
+        DJNZ BOUCLE
+        HALT
+
+TABLE:  DEFB 200,200,200,200,200,200,200,200
+</script></div>
+<p>Le total est 1600 (<code>&amp;0640</code>) : <code>D = &amp;06</code>, <code>E = &amp;40</code>. Sur un seul octet, la somme aurait été fausse : 1600 mod 256 = 64.</p>
+
+<h2>3. Soustraire et comparer sur 16 bits</h2>
+<p><code>SBC HL,DE</code> soustrait aussi la retenue : si <code>C</code> vaut 1 au départ, le résultat sera inférieur d’une unité à ce que vous attendez. Il faut donc <strong>effacer la retenue avant</strong>. L’astuce habituelle est <code>OR A</code> : cette instruction laisse <code>A</code> inchangé et met <code>C</code> à 0 (nous verrons pourquoi au chapitre 6).</p>
+<div class="code-block"><div class="code-head"><span>soustraction 16 bits</span><span class="code-tag">exemple</span></div><pre><code>        OR A            ; C = 0
+        SBC HL,DE       ; HL = HL - DE</code></pre></div>
+<p>Après cette soustraction : <code>Z = 1</code> si les deux nombres étaient égaux, et <code>C = 1</code> si <code>HL</code> était <strong>plus petit</strong> que <code>DE</code>. C’est la comparaison de 16 bits : mais <code>HL</code> a été modifié. Si vous en avez encore besoin, remettez-le en place avec <code>ADD HL,DE</code> (après avoir testé les drapeaux, car <code>ADD</code> les modifie).</p>
+
+<h2>4. Tester si une paire est nulle</h2>
+<p>Puisque <code>DEC BC</code> ne change pas <code>Z</code>, on ne peut pas écrire <code>DEC BC / JR NZ,…</code>. L’idiome consiste à tester les deux moitiés : <code>B OR C</code> est nul seulement si <code>B</code> et <code>C</code> le sont tous les deux.</p>
+<div class="z80pg" data-id="compteur-16" data-title="Un compteur sur 16 bits" data-rows="7"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD BC,1000      ; 1000 tours
+BOUCLE: DEC BC          ; ne modifie pas les drapeaux
+        LD A,B
+        OR C            ; Z = 1 si B et C sont nuls
+        JR NZ,BOUCLE
+        HALT
+</script></div>
+<p>Après exécution, regardez le nombre de cycles indiqué par le simulateur : 1000 tours, environ 24 000 cycles, soit quelques millisecondes sur une CPC. Les boucles à compteur 16 bits servent à temporiser ou à parcourir de grandes zones, comme l’écran.</p>
+
+<h2>5. Multiplier par 2 : ADD HL,HL</h2>
+<p>Additionner un nombre à lui-même revient à le doubler : <code>ADD HL,HL</code> est une multiplication par 2 sur 16 bits, et deux répétitions donnent × 4, trois donnent × 8. On multiplie par un autre nombre en additionnant plusieurs de ces valeurs. Exemple : × 5 = × 4 + × 1.</p>
+<div class="z80pg" data-id="fois-cinq" data-title="Multiplier par 5" data-rows="8"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD HL,300       ; le nombre
+        LD D,H
+        LD E,L          ; DE garde une copie de HL (x1)
+        ADD HL,HL       ; x2
+        ADD HL,HL       ; x4
+        ADD HL,DE       ; x4 + x1 = x5
+        HALT
+</script></div>
+<p>On trouve <code>HL = 1500</code>. Attention : il n’y a pas de <code>LD DE,HL</code>, d’où les deux lignes qui copient <code>H</code> puis <code>L</code>.</p>
+
+<h2>Exercices</h2>
+<div class="callout exercise"><strong>Exercice 10 · Multiplier par 10</strong><p><code>HL</code> contient un nombre (au plus 6500). Multipliez-le par 10, sans boucle : 10 = 8 + 2. Le résultat doit se trouver dans <code>HL</code>.</p></div>
+<div class="z80pg" data-id="fois-dix" data-title="Exercice 10 · HL = HL × 10" data-rows="7" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; HL contient un nombre. Multipliez-le par 10.
+        ; Rappel : 10 x = 8 x + 2 x.
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Essai 1 : HL = 7", "init": {"HL": "7"}, "checks": [{"label": "HL vaut 70", "reg": "HL", "eq": "70"}]}, {"name": "Essai 2 : HL = 123", "init": {"HL": "123"}, "checks": [{"label": "HL vaut 1230", "reg": "HL", "eq": "1230"}]}, {"name": "Essai 3 : HL = 6500", "init": {"HL": "6500"}, "checks": [{"label": "HL vaut 65000", "reg": "HL", "eq": "65000"}]}], "hints": ["Doublez HL une fois (× 2), gardez ce résultat dans BC, puis doublez encore deux fois (× 8).", "Il ne reste qu’à faire ADD HL,BC."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        ADD HL,HL       ; x2
+        LD B,H
+        LD C,L          ; BC = x2
+        ADD HL,HL       ; x4
+        ADD HL,HL       ; x8
+        ADD HL,BC       ; x8 + x2 = x10
+        HALT</code></pre></div></details>
+<div class="callout exercise"><strong>Exercice 11 · Additionner deux mots en mémoire</strong><p>Deux nombres de 16 bits sont rangés aux adresses <code>&amp;8000</code> et <code>&amp;8002</code> (poids faible d’abord, comme toujours). Rangez leur somme, sur 16 bits, à l’adresse <code>&amp;8004</code>. Utilisez <code>LD HL,(adresse)</code> et <code>LD (adresse),HL</code>.</p></div>
+<div class="z80pg" data-id="somme-mots" data-title="Exercice 11 · Somme de deux mots" data-rows="7" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; Mots à &8000 et &8002. Rangez leur somme à &8004.
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Essai 1 : 1000 + 2500", "init": {"mem": [{"addr": "&8000", "bytes": ["&E8", "&03", "&C4", "&09"]}]}, "checks": [{"label": "Le mot à &8004 vaut 3500", "mem": "&8004", "word": "3500"}]}, {"name": "Essai 2 : &00FF + 1", "init": {"mem": [{"addr": "&8000", "bytes": ["&FF", "&00", "&01", "&00"]}]}, "checks": [{"label": "Le mot à &8004 vaut &0100", "mem": "&8004", "word": "&0100"}]}, {"name": "Essai 3 : &FFFF + 2", "init": {"mem": [{"addr": "&8000", "bytes": ["&FF", "&FF", "&02", "&00"]}]}, "checks": [{"label": "Le mot à &8004 vaut 1 (le résultat se replie)", "mem": "&8004", "word": "1"}]}], "hints": ["Chargez le premier mot dans HL et le second dans DE.", "LD HL,(&8000) puis LD DE,(&8002), ADD HL,DE, et enfin LD (&8004),HL."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD HL,(&amp;8000)
+        LD DE,(&amp;8002)
+        ADD HL,DE
+        LD (&amp;8004),HL
+        HALT</code></pre></div></details>
+<div class="callout exercise"><strong>Exercice 12 · Plus grand ou égal ?</strong><p><code>HL</code> et <code>DE</code> contiennent deux nombres de 16 bits (de 0 à 65535). Mettez <code>A</code> à 1 si <code>HL</code> est plus grand ou égal à <code>DE</code>, et à 0 sinon. Soyez attentif aux valeurs très grandes.</p></div>
+<div class="z80pg" data-id="compare-16" data-title="Exercice 12 · HL ≥ DE ?" data-rows="9" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; A = 1 si HL >= DE, sinon A = 0.
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Essai 1 : 1000 et 500", "init": {"HL": "1000", "DE": "500"}, "checks": [{"label": "A vaut 1", "reg": "A", "eq": "1"}]}, {"name": "Essai 2 : 500 et 1000", "init": {"HL": "500", "DE": "1000"}, "checks": [{"label": "A vaut 0", "reg": "A", "eq": "0"}]}, {"name": "Essai 3 : 300 et 300", "init": {"HL": "300", "DE": "300"}, "checks": [{"label": "A vaut 1 (égalité)", "reg": "A", "eq": "1"}]}, {"name": "Essai 4 : 0 et &8000", "init": {"HL": "0", "DE": "&8000"}, "checks": [{"label": "A vaut 0", "reg": "A", "eq": "0"}]}, {"name": "Essai 5 : &FFFF et 0", "init": {"HL": "&FFFF", "DE": "0"}, "checks": [{"label": "A vaut 1", "reg": "A", "eq": "1"}]}], "hints": ["Effacez la retenue avec OR A, puis faites SBC HL,DE.", "Après SBC HL,DE : C vaut 1 si HL < DE. Il reste à charger 0 ou 1 dans A selon C, avec JR C."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        OR A            ; efface la retenue
+        SBC HL,DE       ; C = 1 si HL &lt; DE
+        JR C,PETIT
+        LD A,1
+        HALT
+PETIT:  LD A,0
+        HALT</code></pre></div></details>
+
+<div class="callout goals"><strong>À retenir</strong><ul class="plain">
+<li><code>ADD HL,rr</code> additionne sur 16 bits ; seule la retenue <code>C</code> est modifiée.</li>
+<li>Il n’y a pas de <code>SUB HL</code> : on utilise <code>OR A</code> puis <code>SBC HL,rr</code>.</li>
+<li>Après la soustraction, <code>Z</code> = égalité et <code>C</code> = HL plus petit que rr (nombres sans signe).</li>
+<li><code>INC</code> et <code>DEC</code> sur une paire ne touchent à aucun drapeau : testez avec <code>LD A,B</code> puis <code>OR C</code>.</li>
+<li><code>ADD HL,HL</code> double HL ; plusieurs doublements et additions permettent de multiplier.</li></ul></div>
+
+<h2>Quiz de compréhension</h2><p>Le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 9 : recommencez pour en voir d’autres.</p>
+<div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Quelle est la plus grande valeur d’une paire comme HL ?</legend><button class="qz-opt" data-ok="0" type="button">255</button><button class="qz-opt" data-ok="0" type="button">4095</button><button class="qz-opt" data-ok="1" type="button">65 535</button><button class="qz-opt" data-ok="0" type="button">65 536</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>16 bits donnent 2<sup>16</sup> = 65 536 valeurs, de 0 à 65 535.</p></fieldset><fieldset class="qz-q"><legend>2. Quelle instruction n’existe pas sur le Z80 ?</legend><button class="qz-opt" data-ok="0" type="button">ADD HL,DE</button><button class="qz-opt" data-ok="0" type="button">SBC HL,DE</button><button class="qz-opt" data-ok="1" type="button">SUB HL,DE</button><button class="qz-opt" data-ok="0" type="button">ADC HL,BC</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>On ne dispose que de SBC pour soustraire sur 16 bits : il n’y a pas de SUB HL,DE.</p></fieldset><fieldset class="qz-q"><legend>3. Quels drapeaux modifie <code>INC HL</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Z et C</button><button class="qz-opt" data-ok="0" type="button">Z seulement</button><button class="qz-opt" data-ok="0" type="button">C seulement</button><button class="qz-opt" data-ok="1" type="button">Aucun</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>INC et DEC sur une paire de registres ne modifient aucun drapeau.</p></fieldset><fieldset class="qz-q"><legend>4. Pourquoi écrit-on <code>OR A</code> avant <code>SBC HL,DE</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Pour doubler A</button><button class="qz-opt" data-ok="1" type="button">Pour remettre la retenue C à 0</button><button class="qz-opt" data-ok="0" type="button">Pour mettre Z à 1</button><button class="qz-opt" data-ok="0" type="button">Pour sauvegarder HL</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>SBC retranche aussi la retenue : OR A la met à 0 sans modifier A.</p></fieldset><fieldset class="qz-q"><legend>5. Après <code>OR A</code> et <code>SBC HL,DE</code>, que signifie <code>C = 1</code> ?</legend><button class="qz-opt" data-ok="0" type="button">HL est égal à DE</button><button class="qz-opt" data-ok="1" type="button">HL est plus petit que DE</button><button class="qz-opt" data-ok="0" type="button">HL est plus grand que DE</button><button class="qz-opt" data-ok="0" type="button">HL est nul</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>La soustraction a « emprunté » : HL était inférieur à DE.</p></fieldset><fieldset class="qz-q"><legend>6. Comment tester si <code>BC</code> est nul ?</legend><button class="qz-opt" data-ok="0" type="button">DEC BC puis JR Z</button><button class="qz-opt" data-ok="1" type="button">LD A,B puis OR C puis JR Z</button><button class="qz-opt" data-ok="0" type="button">CP BC</button><button class="qz-opt" data-ok="0" type="button">JR BC</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>B OR C est nul seulement quand B et C sont tous deux nuls ; DEC BC ne règle pas Z.</p></fieldset><fieldset class="qz-q"><legend>7. Que produit <code>ADD HL,HL</code> ?</legend><button class="qz-opt" data-ok="0" type="button">HL est mis à zéro</button><button class="qz-opt" data-ok="1" type="button">HL est multiplié par 2</button><button class="qz-opt" data-ok="0" type="button">HL est élevé au carré</button><button class="qz-opt" data-ok="0" type="button">HL augmente de 1</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Additionner un nombre à lui-même le double.</p></fieldset><fieldset class="qz-q"><legend>8. Après <code>LD HL,&amp;FFFF</code> puis <code>LD DE,1</code> et <code>ADD HL,DE</code>, que valent HL et C ?</legend><button class="qz-opt" data-ok="0" type="button">HL = &amp;10000, C = 0</button><button class="qz-opt" data-ok="1" type="button">HL = 0, C = 1</button><button class="qz-opt" data-ok="0" type="button">HL = &amp;FFFF, C = 1</button><button class="qz-opt" data-ok="0" type="button">HL = 1, C = 0</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>65 536 ne tient pas sur 16 bits : HL se replie à 0 et la retenue C passe à 1.</p></fieldset><fieldset class="qz-q"><legend>9. Comment copier HL dans DE ?</legend><button class="qz-opt" data-ok="0" type="button">LD DE,HL</button><button class="qz-opt" data-ok="1" type="button">LD D,H puis LD E,L</button><button class="qz-opt" data-ok="0" type="button">MOV DE,HL</button><button class="qz-opt" data-ok="0" type="button">LD (DE),HL</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Il n’y a pas de LD DE,HL : on copie les moitiés haute et basse séparément.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer avec d’autres questions</button></div>
+<div class="callout info z80-chapter-status" data-z80-status><strong>Pour valider ce chapitre</strong><p data-z80-status-text></p></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="04-drapeaux-boucles.html">← Chapitre 4</a><a class="btn btn-primary" href="06-logique-bits.html">Chapitre 6 →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer src="../../../js/course-progress-v23.js"></script>
+<script defer src="../../../js/activity-sync.js"></script>
+<script defer src="../../../js/nav-auth.js"></script>
+</body>
+</html>
