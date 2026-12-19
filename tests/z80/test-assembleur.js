@@ -16,11 +16,15 @@ const known = {
   'OUT (&FE),A': 'd3 fe', 'IN A,(&FE)': 'db fe', 'LD A,"A"': '3e 41', "LD A,'a'": '3e 61', 'LD A,0FFh': '3e ff', 'LD A,%1010': '3e 0a', 'LD A,0x1F': '3e 1f',
   'LD A,#1F': '3e 1f', 'LD A,2+3*4': '3e 0e', 'LD A,(2+3)*4': '3e 14', 'LD A,&F0 AND &3C': '3e 30', 'LD A,1 SHL 3': '3e 08', 'LD HL,$+3': '21 03 40',
   'DJNZ $': '10 fe', 'JR $': '18 fe', 'JR NZ,$+2': '20 00', 'DEFB 1,2,"AB",0': '01 02 41 42 00', 'DEFW &1234,5': '34 12 05 00', 'DEFS 3,7': '07 07 07',
+  'LD IX,&8000': 'dd 21 00 80', 'LD IY,&1234': 'fd 21 34 12', 'LD A,(IX+5)': 'dd 7e 05', 'LD (IY-2),B': 'fd 70 fe', 'LD (IX+0),9': 'dd 36 00 09',
+  'LD (IX),A': 'dd 77 00', 'ADD A,(IX+3)': 'dd 86 03', 'CP (IY+1)': 'fd be 01', 'INC (IX+4)': 'dd 34 04', 'DEC IX': 'dd 2b', 'ADD IX,DE': 'dd 19', 'ADD IX,IX': 'dd 29',
+  'PUSH IX': 'dd e5', 'POP IY': 'fd e1', 'JP (IX)': 'dd e9', 'LD SP,IY': 'fd f9', 'EX (SP),IX': 'dd e3', 'LD (&8000),IX': 'dd 22 00 80', 'LD IX,(&8000)': 'dd 2a 00 80',
+  'BIT 3,(IX+2)': 'dd cb 02 5e', 'SET 7,(IY-1)': 'fd cb ff fe', 'SRL (IX+1)': 'dd cb 01 3e', 'LD A,(IX-128)': 'dd 7e 80', 'LD H,(IX+1)': 'dd 66 01',
   'ld a,b': '78', '  Ld  hl , &4000  ': '21 00 40'
 };
 for (const k in known) { const g = bytes(k); ok(g === known[k], `${k} → ${g} (attendu ${known[k]})`); }
 // erreurs attendues
-const errs = { 'LD B,(&1234)': /seul A/, 'LD A,IX': /IX/, 'LD A,300': /octet/, 'FOO A': /inconnue/, 'LD HL,B': /16 bits|registre/, 'LD (HL),(HL)': /HALT/, 'JR &5000': /trop long/, 'JP NX,&10': /Condition/, 'LD A,undefinedlabel': /inconnu/ };
+const errs = { 'LD B,(&1234)': /seul A/, 'LD A,IX': /IX/, 'LD A,(IX+200)': /hors limites/, 'LD A,IXH': /non documentées/, 'LD A,(IX*2)': /décalage/, 'LD (IX+1),(IY+1)': /registre/, 'LD A,300': /octet/, 'FOO A': /inconnue/, 'LD HL,B': /16 bits|registre/, 'LD (HL),(HL)': /HALT/, 'JR &5000': /trop long/, 'JP NX,&10': /Condition/, 'LD A,undefinedlabel': /inconnu/ };
 for (const k in errs) { const g = bytes(k); ok(typeof g === 'string' && g.startsWith('ERR') && errs[k].test(g), `erreur ${k} → ${g}`); }
 // étiquettes, EQU, références en avant, doublon
 let r = asm('SCREEN EQU &C000\n        ORG &4000\ndebut: LD HL,SCREEN\nboucle\n  DEC B\n  JR NZ,boucle\n  JP fin\nfin: RET\n');
@@ -43,6 +47,11 @@ function check(buf) {
 for (let op = 0; op < 256; op++) { if (op === 0xdd || op === 0xfd || op === 0xed || op === 0xcb) continue; for (const t of [[0x34, 0x12], [0x00, 0x00], [0xfe, 0xff], [0x7f, 0x00]]) check([op, t[0], t[1], 0x00]); }
 for (let op = 0; op < 256; op++) check([0xcb, op, 0, 0]);
 for (let op = 0; op < 256; op++) { if ([0x4a,0x5a,0x6a,0x7a,0x42,0x52,0x62,0x72,0x43,0x53,0x73,0x4b,0x5b,0x7b,0x44,0xa0,0xa8,0xb0,0xb8].includes(op)) check([0xed, op, 0x34, 0x12]); }
+for (const reg of [0xdd, 0xfd]) {
+  for (const o of [0x21, 0x22, 0x2a, 0x23, 0x2b, 0x09, 0x19, 0x29, 0x39, 0x34, 0x35, 0x36, 0xe1, 0xe3, 0xe5, 0xe9, 0xf9]) check([reg, o, 0x34, 0x12]);
+  for (let o = 0x40; o < 0xc0; o++) check([reg, o, 0xfe, 0x12]);
+  for (let o = 0; o < 256; o++) if ((o & 7) === 6) check([reg, 0xcb, 0x05, o]);
+}
 console.log('aller-retour:', n, 'cas,', bad, 'écarts');
 ok(bad === 0, 'aller-retour');
 console.log(fails ? fails + ' échec(s)' : 'Tous les tests de l’assembleur passent');
