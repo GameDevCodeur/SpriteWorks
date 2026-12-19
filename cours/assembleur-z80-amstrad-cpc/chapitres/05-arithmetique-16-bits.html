@@ -106,7 +106,7 @@ BOUCLE: DEC BC          ; ne modifie pas les drapeaux
         JR NZ,BOUCLE
         HALT
 </script></div>
-<p>Après exécution, regardez le nombre de cycles indiqué par le simulateur : 1000 tours, environ 24 000 cycles, soit quelques millisecondes sur une CPC. Les boucles à compteur 16 bits servent à temporiser ou à parcourir de grandes zones, comme l’écran.</p>
+<p>Après exécution, regardez le nombre de cycles indiqué par le simulateur : 1000 tours, 26 005 états T dans le simulateur (sans contention mémoire). Le total comprend les 10 états T du chargement initial de BC, les 999 sauts pris et le dernier saut non pris. Les boucles à compteur 16 bits servent à temporiser ou à parcourir de grandes zones, comme l’écran.</p>
 
 <h2>5. Multiplier par 2 : ADD HL,HL</h2>
 <p>Additionner un nombre à lui-même revient à le doubler : <code>ADD HL,HL</code> est une multiplication par 2 sur 16 bits, et deux répétitions donnent × 4, trois donnent × 8. On multiplie par un autre nombre en additionnant plusieurs de ces valeurs. Exemple : × 5 = × 4 + × 1.</p>
