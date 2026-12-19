@@ -63,11 +63,11 @@
         LD HL,1000
         LD DE,2500
         ADD HL,DE       ; HL = 3500
-        LD DE,&F000
+        LD DE,&FD00
         ADD HL,DE       ; dépasse 65535 : HL se « replie » et C passe à 1
         HALT
 </script></div>
-<p>Après la première addition, <code>HL = 3500</code> (<code>&amp;0DAC</code>). La seconde dépasse 65 535 : <code>HL</code> garde les 16 bits de poids faible et le drapeau <code>C</code> signale la retenue perdue.</p>
+<p>Après la première addition, <code>HL = 3500</code> (<code>&amp;0DAC</code>). La seconde dépasse 65 535 : <code>HL</code> garde les 16 bits de poids faible et le drapeau <code>C</code> signale la retenue perdue : 3500 + 64 768 = 68 268, moins 65 536, donne <code>HL = 2732</code> (<code>&amp;0AAC</code>) et <code>C = 1</code>.</p>
 
 <h2>2. La retenue, au service des grands nombres</h2>
 <p>Pourquoi existe-t-il <code>ADC</code> (<em>add with carry</em>) ? Pour enchaîner des additions : on additionne les octets de poids faible, la retenue éventuelle est conservée dans <code>C</code>, puis on l’ajoute à l’addition des octets de poids fort. C’est ce que fait <code>ADD HL,DE</code> pour vous en une instruction. Le même principe permet d’additionner des nombres de 24 ou 32 bits. Voici une somme de huit octets qui peut dépasser 255, avec le total dans <code>DE</code>, retenue gérée à la main :</p>
