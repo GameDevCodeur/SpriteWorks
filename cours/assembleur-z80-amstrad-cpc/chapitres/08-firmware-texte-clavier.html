@@ -89,9 +89,9 @@ MESSAGE: DEFB "Ligne 1", 13, 10, "Ligne 2", 0
 <p>Un simulateur n’a pas de clavier à lui : dans la page, un champ <strong>« Touches simulées »</strong> contient la file de touches que le programme va recevoir. Chaque appel à <code>KM WAIT CHAR</code> retire la première. Écrivez <code>\r</code> pour la touche Entrée. Si la file est vide, le simulateur arrête le programme avec un message plutôt que d’attendre indéfiniment.</p>
 <p><code>KM WAIT KEY</code> (<code>&amp;BB18</code>) attend également une touche, mais ne développe pas les touches d’expansion. Comme <code>KM WAIT CHAR</code>, cette routine retourne avec <code>C</code> à 1 et le code reçu dans <code>A</code>. Dans SpriteWorks, elle consomme la même file de touches simulées ; si cette file est vide, le programme s’arrête avec un message explicite au lieu de bloquer la page.</p>
 <div class="z80pg" data-id="wait-key" data-title="KM WAIT KEY : attendre une touche" data-rows="6" data-keys="CPC"><script type="text/plain" class="z80pg-code">
-        ORG &amp;4000
-        CALL &amp;BB18      ; attend une touche, sans expansion
-        CALL &amp;BB5A      ; affiche le caractère reçu
+        ORG &4000
+        CALL &BB18      ; attend une touche, sans expansion
+        CALL &BB5A      ; affiche le caractère reçu
         RET
 </script></div>
 <div class="z80pg" data-id="echo" data-title="Écho de trois touches" data-rows="7" data-keys="CPC"><script type="text/plain" class="z80pg-code">
