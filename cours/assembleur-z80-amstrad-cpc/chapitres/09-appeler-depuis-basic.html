@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 9 — Appeler du code depuis le BASIC · Assembleur Z80 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<link href="../../../css/z80.css" rel="stylesheet"/>
+<script defer src="../../../js/z80/z80-core.js"></script>
+<script defer src="../../../js/z80/z80-asm.js"></script>
+<script defer src="../../../js/z80/z80-playground.js"></script>
+<script defer src="../quiz.js"></script>
+<script defer src="../z80-chapter.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 9 sur 15 · 40 min</span><h1>Appeler du code depuis le BASIC</h1><p class="section-subtitle">Charger une routine, la lancer avec CALL et échanger des données avec le BASIC.</p></div></div>
+<div class="callout info z80-limit-callout"><strong>Limites du simulateur — à connaître</strong><p>Ce bac à sable est un outil pédagogique Z80, pas un émulateur complet d’Amstrad CPC. Il exécute un sous-ensemble d’instructions et une machine mémoire simplifiée. Il reproduit seulement quelques routines du firmware, un écran en mémoire vidéo (modes 0, 1 et 2, palette) et un clavier simulé par une file de touches ; il ne reproduit ni le firmware complet, ni les interruptions, ni le son, ni les périphériques de la CPC. Un programme qui fonctionne ici doit donc être adapté et testé séparément dans un émulateur CPC complet ou sur la machine réelle.</p><p>Dans les exercices, les routines du firmware que vous appelez avec <code>CALL</code> (<code>&amp;BB5A</code> pour afficher le caractère de A, <code>&amp;BB06</code> et <code>&amp;BB09</code> pour lire une touche, <code>&amp;BC0E</code>, <code>&amp;BC14</code>, <code>&amp;BC32</code> et <code>&amp;BC38</code> pour l’écran) sont des simulations limitées, pas l’exécution du vrai firmware.</p><p><a href="../index.html#compatibilite-simulateur">Consulter le détail des instructions et des compatibilités</a>.</p></div>
+
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain">
+<li>Expliquer comment le BASIC lance un programme en langage machine (<code>CALL</code>) et comment on revient (<code>RET</code>).</li>
+<li>Choisir où placer son programme et le protéger avec <code>MEMORY</code>.</li>
+<li>Charger un programme avec un chargeur BASIC (<code>DATA</code> et <code>POKE</code>) ou depuis un fichier.</li>
+<li>Échanger des données avec le BASIC à travers des cases mémoire (<code>POKE</code> et <code>PEEK</code>).</li></ul></div>
+
+<p>Jusqu’ici, vos programmes tournaient seuls dans le simulateur. Sur une vraie CPC, ils vivent <strong>à côté du BASIC</strong> : c’est lui qui les charge et les lance. Écrire de petites routines en langage machine appelées depuis un programme BASIC est la façon la plus courante d’utiliser l’assembleur sur CPC : on garde la facilité du BASIC pour le plan général et on confie à l’assembleur les parties qui doivent aller vite.</p>
+
+<h2>1. CALL et RET : un aller-retour</h2>
+<p>Depuis le BASIC, l’instruction <code>CALL &amp;4000</code> exécute le code placé à l’adresse <code>&amp;4000</code>. C’est un vrai <code>CALL</code> au sens du chapitre 7 : l’adresse de retour est empilée, et lorsque votre programme exécute <code>RET</code>, le BASIC reprend la main à la ligne suivante. Le simulateur reproduit cela : au départ, la pile contient une adresse spéciale « retour au BASIC ».</p>
+<div class="callout info"><strong>RET, pas HALT</strong><p>Dans ce simulateur, <code>HALT</code> arrête le programme, ce qui est commode pour les exercices. Sur une vraie CPC, les interruptions du firmware restent actives : <code>HALT</code> attend la prochaine interruption (une fraction de milliseconde) puis le processeur <strong>continue</strong> à exécuter ce qui suit. Un programme lancé depuis le BASIC doit donc toujours se terminer par <code>RET</code>.</p></div>
+
+<h2>2. Où placer son programme ?</h2>
+<table class="table-demo"><caption>La mémoire de la CPC, vue simplifiée</caption><thead><tr><th scope="col">Zone</th><th scope="col">Contenu</th></tr></thead><tbody>
+<tr><td><code>&amp;0000</code> à <code>&amp;00FF</code></td><td>Vecteurs du système : n’y touchez pas.</td></tr>
+<tr><td><code>&amp;0170</code> jusqu’à <code>HIMEM</code></td><td>Le programme BASIC et ses variables.</td></tr>
+<tr><td>au-dessus de <code>HIMEM</code> jusqu’à <code>&amp;A6xx</code></td><td>Mémoire libre pour vos routines (après un <code>MEMORY</code>).</td></tr>
+<tr><td>vers <code>&amp;A700</code> à <code>&amp;BFFF</code></td><td>Variables et pile du firmware, saut de vecteurs.</td></tr>
+<tr><td><code>&amp;C000</code> à <code>&amp;FFFF</code></td><td>La mémoire vidéo (chapitre 10).</td></tr></tbody></table>
+<p>Le BASIC range ses programmes en bas de la mémoire et lui-même remonte jusqu’à une limite appelée <code>HIMEM</code> (tapez <code>PRINT HIMEM</code> pour voir la valeur sur votre machine). Pour réserver de la place à une routine, on <strong>abaisse HIMEM</strong> avec <code>MEMORY</code> : <code>MEMORY &amp;3FFF</code> protège tout ce qui est au-dessus de <code>&amp;3FFF</code>. Voilà pourquoi les programmes de ce cours commencent par <code>ORG &amp;4000</code>.</p>
+
+<h2>3. Charger le programme</h2>
+<p>Première méthode : un <strong>chargeur BASIC</strong>. Le code machine est écrit sous forme de nombres hexadécimaux dans des lignes <code>DATA</code> ; une boucle les lit et les place en mémoire avec <code>POKE</code>, puis <code>CALL</code> lance le programme. L’exemple ci-dessous contient un panneau « Chargeur BASIC » qui <strong>génère ce listing à partir de votre code</strong> chaque fois que vous assemblez : recopiez-le dans un émulateur ou sur une vraie machine.</p>
+<div class="z80pg" data-id="doubler-basic" data-title="Une routine appelée depuis le BASIC" data-rows="10" data-mem="&amp;8000" data-open-mem data-basic><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD A,(&8000)    ; lit le paramètre posé par POKE
+        ADD A,A         ; le double
+        LD (&8001),A    ; dépose le résultat pour PEEK
+        RET             ; retour au BASIC
+
+        ORG &8000
+        DEFB 21         ; (valeur de départ, à la place du POKE)
+</script></div>
+<p>Cliquez sur « Assembler et exécuter » : l’octet de <code>&amp;8001</code> contient 42. Dépliez « Chargeur BASIC » : vous y voyez les lignes <code>MEMORY</code>, la boucle <code>FOR … POKE</code>, <code>CALL &amp;4000</code> et les lignes <code>DATA</code>. Sur la CPC, vous pourriez alors écrire : <code>POKE &amp;8000,21 : CALL &amp;4000 : PRINT PEEK(&amp;8001)</code> pour obtenir 42.</p>
+<p>Seconde méthode : sauvegarder les octets dans un fichier binaire, puis le recharger. Avec un assembleur disponible sur CPC, ou avec un outil sur votre ordinateur, on produit le fichier ; en BASIC :</p>
+<div class="code-block"><div class="code-head"><span>charger et sauvegarder un binaire</span><span class="code-tag">exemple</span></div><pre><code>LOAD &quot;ROUTINE.BIN&quot;,&amp;4000
+CALL &amp;4000
+
+SAVE &quot;ROUTINE.BIN&quot;,B,&amp;4000,16,&amp;4000</code></pre></div>
+<p>La commande <code>SAVE</code> de la deuxième forme prend, dans l’ordre : le nom, <code>B</code> (fichier binaire), l’adresse de début, la longueur en octets, puis l’adresse d’exécution. Le simulateur du cours ne manipule pas de fichiers.</p>
+
+<h2>4. Échanger des données avec le BASIC</h2>
+<p>Les variables BASIC et les registres du Z80 sont deux mondes séparés : votre routine ne voit pas <code>A=5</code>, et le BASIC ne voit pas le registre <code>B</code>. Il reste un lieu commun, la <strong>mémoire</strong> : on convient d’une adresse d’échange (ici <code>&amp;8000</code>) où le BASIC dépose ses données avec <code>POKE</code> et où la routine dépose ses résultats, que le BASIC relit avec <code>PEEK</code>.</p>
+<p>Le BASIC sait aussi passer des paramètres directement : <code>CALL &amp;4000,12,34</code> place leurs valeurs dans une table que votre routine retrouve grâce au registre <code>IX</code>. Le simulateur ne gère pas encore <code>IX</code> ni <code>IY</code> ; ce cours reste donc sur la méthode <code>POKE</code>/<code>PEEK</code>, qui fonctionne partout. Pour les paramètres de <code>CALL</code>, reportez-vous à la documentation de votre BASIC.</p>
+
+<h2>5. Les bonnes manières</h2>
+<ul class="plain">
+<li><strong>Terminez par <code>RET</code></strong>, après avoir remis la pile dans l’état où vous l’avez trouvée.</li>
+<li><strong>Ne touchez pas aux registres alternatifs</strong> (<code>EXX</code>, <code>EX AF,AF'</code>) dans un programme qui appelle le firmware ou laisse les interruptions actives : le firmware s’en sert.</li>
+<li><strong>Documentez l’interface</strong> en tête de programme : adresse d’appel, cases d’échange, registres modifiés.</li>
+<li>Ne placez rien dans la zone du firmware ni dans la mémoire vidéo, sauf si c’est le but.</li></ul>
+
+<h2>Exercices</h2>
+<div class="callout exercise"><strong>Exercice 22 · Multiplier par 3</strong><p>Le BASIC dépose un nombre en <code>&amp;8000</code> (de 0 à 85). Votre routine doit déposer son <strong>triple</strong> en <code>&amp;8001</code> puis revenir au BASIC avec <code>RET</code>.</p></div>
+<div class="z80pg" data-id="fois-trois" data-title="Exercice 22 · Le triple" data-rows="7" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; Lisez l'octet de &8000 et rangez son triple en &8001.
+        ; Terminez par RET (retour au BASIC).
+
+        RET
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Essai 1 : 7", "init": {"mem": [{"addr": "&8000", "bytes": [7]}]}, "checks": [{"label": "&8001 vaut 21", "mem": "&8001", "eq": "21"}, {"label": "Le programme se termine par RET", "source": "\\bRET\\b", "hint": "Il faut un RET pour revenir au BASIC."}]}, {"name": "Essai 2 : 85", "init": {"mem": [{"addr": "&8000", "bytes": [85]}]}, "checks": [{"label": "&8001 vaut 255", "mem": "&8001", "eq": "255"}]}, {"name": "Essai 3 : 0", "init": {"mem": [{"addr": "&8000", "bytes": [0]}]}, "checks": [{"label": "&8001 vaut 0", "mem": "&8001", "eq": "0"}]}], "hints": ["Chargez l’octet dans A, copiez-le dans B, puis faites ADD A,A et ADD A,B.", "Rangez le résultat avec LD (&8001),A."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD A,(&amp;8000)
+        LD B,A
+        ADD A,A         ; x2
+        ADD A,B         ; x3
+        LD (&amp;8001),A
+        RET</code></pre></div></details>
+<div class="callout exercise"><strong>Exercice 23 · Remplir une zone</strong><p>L’octet de <code>&amp;8000</code> est une valeur de remplissage. Écrivez cette valeur dans les <strong>16 octets</strong> de <code>&amp;8010</code> à <code>&amp;801F</code>, sans toucher au reste, avec le programme le plus court possible (au plus 20 octets de code) : une boucle d’écritures successives serait trop longue, mais une instruction de copie en bloc fait l’affaire.</p></div>
+<div class="z80pg" data-id="remplir" data-title="Exercice 23 · Remplir 16 octets" data-rows="8" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; &8000 contient la valeur de remplissage.
+        ; Remplissez &8010 à &801F avec cette valeur (20 octets de code au plus).
+
+        RET
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Valeur &AA", "init": {"mem": [{"addr": "&8000", "bytes": ["&AA"]}]}, "checks": [{"label": "16 octets à &AA à partir de &8010", "mem": "&8010", "bytes": ["&AA", "&AA", "&AA", "&AA", "&AA", "&AA", "&AA", "&AA", "&AA", "&AA", "&AA", "&AA", "&AA", "&AA", "&AA", "&AA"]}, {"label": "L’octet suivant (&8020) n’est pas modifié", "mem": "&8020", "eq": "0"}, {"label": "Le programme fait 20 octets au plus", "maxBytes": 20}]}, {"name": "Valeur 7", "init": {"mem": [{"addr": "&8000", "bytes": [7]}]}, "checks": [{"label": "16 octets à 7 à partir de &8010", "mem": "&8010", "bytes": [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]}, {"label": "L’octet précédent (&800F) n’est pas modifié", "mem": "&800F", "eq": "0"}]}], "hints": ["Écrivez la valeur dans le premier octet (&8010), puis recopiez-la sur les 15 suivants avec LDIR en décalant la source d’un octet par rapport à la destination.", "HL = &8010, DE = &8011, BC = 15 : LDIR recopie chaque octet sur le suivant."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD A,(&amp;8000)
+        LD HL,&amp;8010
+        LD (HL),A       ; premier octet
+        LD DE,&amp;8011
+        LD BC,15
+        LDIR            ; propage l&#x27;octet sur les 15 suivants
+        RET</code></pre></div></details>
+
+<div class="callout goals"><strong>À retenir</strong><ul class="plain">
+<li>Le BASIC lance votre code avec <code>CALL adresse</code> ; <code>RET</code> lui rend la main. Terminez toujours par <code>RET</code>, pas par <code>HALT</code>.</li>
+<li><code>MEMORY adresse</code> abaisse <code>HIMEM</code> pour protéger la zone où se trouve votre routine.</li>
+<li>Un chargeur BASIC lit des <code>DATA</code> hexadécimales et les range avec <code>POKE</code>.</li>
+<li>Les registres ne sont pas partagés avec le BASIC : on échange des données par des cases mémoire (<code>POKE</code>/<code>PEEK</code>).</li>
+<li>Ne touchez pas aux registres alternatifs quand le firmware ou les interruptions sont actifs.</li></ul></div>
+
+<h2>Quiz de compréhension</h2><p>Le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 9 : recommencez pour en voir d’autres.</p>
+<div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Que se passe-t-il quand votre routine exécute <code>RET</code> après un <code>CALL &amp;4000</code> du BASIC ?</legend><button class="qz-opt" data-ok="0" type="button">La CPC redémarre</button><button class="qz-opt" data-ok="1" type="button">Le BASIC reprend à la ligne suivante</button><button class="qz-opt" data-ok="0" type="button">Le programme recommence</button><button class="qz-opt" data-ok="0" type="button">La mémoire est effacée</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>CALL a empilé l’adresse de retour ; RET la dépile et rend la main au BASIC.</p></fieldset><fieldset class="qz-q"><legend>2. Pourquoi ne faut-il pas terminer une routine appelée depuis le BASIC par <code>HALT</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Parce que HALT n’existe pas sur le Z80</button><button class="qz-opt" data-ok="1" type="button">Parce que les interruptions le réveillent et que l’exécution continue après</button><button class="qz-opt" data-ok="0" type="button">Parce que HALT efface l’écran</button><button class="qz-opt" data-ok="0" type="button">Parce que HALT est trop lent</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Avec les interruptions du firmware, HALT n’attend que la prochaine interruption puis le processeur continue : mieux vaut RET.</p></fieldset><fieldset class="qz-q"><legend>3. À quoi sert <code>MEMORY &amp;3FFF</code> ?</legend><button class="qz-opt" data-ok="0" type="button">À effacer la mémoire</button><button class="qz-opt" data-ok="1" type="button">À abaisser HIMEM pour protéger la zone au-dessus</button><button class="qz-opt" data-ok="0" type="button">À copier la ROM en RAM</button><button class="qz-opt" data-ok="0" type="button">À augmenter la mémoire vidéo</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le BASIC n’utilisera plus les adresses au-dessus de HIMEM : votre routine y est à l’abri.</p></fieldset><fieldset class="qz-q"><legend>4. Comment un chargeur BASIC place-t-il le code machine en mémoire ?</legend><button class="qz-opt" data-ok="0" type="button">Avec PRINT</button><button class="qz-opt" data-ok="1" type="button">Avec POKE, à partir de lignes DATA</button><button class="qz-opt" data-ok="0" type="button">Avec INPUT</button><button class="qz-opt" data-ok="0" type="button">Avec CLS</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Une boucle lit les valeurs des DATA et les écrit octet par octet avec POKE.</p></fieldset><fieldset class="qz-q"><legend>5. Pourquoi les lignes <code>DATA</code> sont-elles en hexadécimal ?</legend><button class="qz-opt" data-ok="0" type="button">Le BASIC l’impose</button><button class="qz-opt" data-ok="1" type="button">C’est plus court et plus lisible pour des octets</button><button class="qz-opt" data-ok="0" type="button">C’est plus rapide</button><button class="qz-opt" data-ok="0" type="button">Pour économiser la mémoire vidéo</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Deux chiffres hexadécimaux représentent exactement un octet.</p></fieldset><fieldset class="qz-q"><legend>6. Comment le BASIC peut-il lire un résultat calculé par votre routine ?</legend><button class="qz-opt" data-ok="0" type="button">En lisant le registre A</button><button class="qz-opt" data-ok="1" type="button">Avec PEEK sur une case mémoire où la routine l’a rangé</button><button class="qz-opt" data-ok="0" type="button">Avec READ</button><button class="qz-opt" data-ok="0" type="button">Il ne peut pas</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Les registres ne sont pas partagés : on convient d’une case mémoire d’échange que PEEK relit.</p></fieldset><fieldset class="qz-q"><legend>7. Que signifie le <code>B</code> dans <code>SAVE "ROUTINE.BIN",B,&amp;4000,16,&amp;4000</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Basic</button><button class="qz-opt" data-ok="1" type="button">Binaire</button><button class="qz-opt" data-ok="0" type="button">Buffer</button><button class="qz-opt" data-ok="0" type="button">Bit</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>B demande un fichier binaire, par opposition à un programme BASIC.</p></fieldset><fieldset class="qz-q"><legend>8. Quels registres un programme appelant le firmware doit-il laisser tranquilles ?</legend><button class="qz-opt" data-ok="0" type="button">A et B</button><button class="qz-opt" data-ok="1" type="button">Les registres alternatifs</button><button class="qz-opt" data-ok="0" type="button">HL</button><button class="qz-opt" data-ok="0" type="button">SP</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le firmware utilise les registres alternatifs (notamment dans ses interruptions).</p></fieldset><fieldset class="qz-q"><legend>9. Pourquoi ne vérifie-t-on pas ici le passage de paramètres par <code>CALL adresse,p1,p2</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Parce que c’est impossible</button><button class="qz-opt" data-ok="1" type="button">Parce qu’il passe par IX, que le simulateur ne gère pas encore</button><button class="qz-opt" data-ok="0" type="button">Parce que le BASIC refuse</button><button class="qz-opt" data-ok="0" type="button">Parce qu’il est trop lent</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>BASIC place les paramètres dans une table pointée par IX ; le simulateur du cours n’implémente pas encore IX et IY.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer avec d’autres questions</button></div>
+<div class="callout info z80-chapter-status" data-z80-status><strong>Pour valider ce chapitre</strong><p data-z80-status-text></p></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="08-firmware-texte-clavier.html">← Chapitre 8</a><a class="btn btn-primary" href="10-ecran-modes-palette.html">Chapitre 10 →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer src="../../../js/course-progress-v23.js"></script>
+<script defer src="../../../js/activity-sync.js"></script>
+<script defer src="../../../js/nav-auth.js"></script>
+</body>
+</html>

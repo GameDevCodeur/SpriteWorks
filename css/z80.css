@@ -78,3 +78,15 @@ details.solution summary { cursor: pointer; color: var(--sw-text-muted); font-si
 .table-demo th, .table-demo td { border: 1px solid var(--sw-line-strong); padding: .35rem .6rem; text-align: left; }
 .table-demo thead th { background: var(--sw-surface-2); }
 @media (max-width: 640px) { .table-demo { display: block; overflow-x: auto; } }
+
+/* Écran simulé, touches simulées, chargeur BASIC (module 3) */
+.z80-screenwrap { margin-top: .8rem; }
+.z80-screenbox { padding: 10px; border: 1px solid var(--sw-line-strong); border-radius: var(--sw-radius-s); background: #000080; }
+.z80-screen { display: block; width: 100%; max-width: 480px; margin: 0 auto; aspect-ratio: 4 / 3; image-rendering: pixelated; background: #000; }
+.z80-screeninfo { margin: .35rem 0 0; font-size: .78rem; color: var(--sw-text-dim); font-family: var(--sw-font-mono); }
+.z80-keyswrap { padding: .55rem .95rem; border-top: 1px solid var(--sw-line); font-size: .88rem; color: var(--sw-text-muted); }
+.z80-keys { margin-left: .4rem; width: min(22rem, 100%); font: .88rem var(--sw-font-mono); padding: .25rem .45rem; background: var(--sw-code-bg); color: var(--sw-text); border: 1px solid var(--sw-line-strong); border-radius: var(--sw-radius-s); }
+.z80-keys:focus-visible { outline: 2px solid var(--sw-green); outline-offset: 2px; }
+.z80-basic { border-top: 1px solid var(--sw-line); }
+.z80-basic summary { cursor: pointer; padding: .55rem .95rem; color: var(--sw-text-muted); font-size: .9rem; }
+.z80-basic pre { margin: 0; padding: .6rem .95rem .9rem; overflow: auto; font: .8rem/1.5 var(--sw-font-mono); color: var(--sw-text-muted); background: var(--sw-code-bg); }
