@@ -15,6 +15,12 @@
   var CHAPTER = ((location.pathname.match(/\/chapitres\/([^\/]+?)(?:\.html)?$/) || [])[1]) || null;
   var uid = 0;
 
+  // Routines du firmware simulées par le worker : à ces adresses la mémoire est vide, il n'y a pas d'instruction à désassembler.
+  var FIRMWARE = {
+    0xbb5a: 'TXT OUTPUT : affiche le caractère dont le code est dans A',
+    0xbc14: 'SCR CLEAR : efface la sortie texte',
+    0xbb18: 'KM WAIT KEY : attend une touche (simulé : A reçoit toujours 0)'
+  };
   function h2(v) { return Z.hex(v & 255, 2); }
   function h4(v) { return Z.hex(v & 0xffff, 4); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -218,6 +224,8 @@
   P.paintNext = function (s) {
     if (!s || !s.loaded || !s.memArr) { this.nextEl.textContent = ''; return; }
     if (s.finished) { this.nextEl.textContent = 'Programme terminé.'; return; }
+    var fw = FIRMWARE[s.regs.PC & 0xffff];
+    if (fw) { this.nextEl.innerHTML = 'Prochaine instruction : <code>' + h4(s.regs.PC) + '</code> <code class="z80-ins">routine du firmware</code> ' + esc(fw) + ' (exécutée en un seul pas, puis retour à l’appelant).'; return; }
     var d = Z.disasm(s.memArr, s.regs.PC);
     this.nextEl.innerHTML = 'Prochaine instruction : <code>' + h4(s.regs.PC) + '</code> <code class="z80-ins">' + esc(d.text) + '</code>';
   };
