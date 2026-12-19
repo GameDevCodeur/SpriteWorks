@@ -58,6 +58,7 @@
 <tr><td><code>&amp;BB5A</code></td><td>TXT OUTPUT</td><td>Affiche le caractère (ou exécute le code de contrôle) de <code>A</code>.</td></tr>
 <tr><td><code>&amp;BB06</code></td><td>KM WAIT CHAR</td><td>Attend une touche ; la renvoie dans <code>A</code>.</td></tr>
 <tr><td><code>&amp;BB09</code></td><td>KM READ CHAR</td><td>Lit une touche <strong>sans attendre</strong> ; <code>C</code> vaut 1 si <code>A</code> contient une touche.</td></tr>
+<tr><td><code>&amp;BB18</code></td><td>KM WAIT KEY</td><td>Attend une touche sans développer les touches d’expansion ; renvoie le code dans <code>A</code>, avec <code>C</code> à 1.</td></tr>
 <tr><td><code>&amp;BC14</code></td><td>SCR CLEAR</td><td>Efface le texte et l’écran.</td></tr>
 <tr><td><code>&amp;BC0E</code> · <code>&amp;BC32</code> · <code>&amp;BC38</code></td><td>SCR SET MODE / INK / BORDER</td><td>Mode d’écran, couleurs (chapitre 10).</td></tr></tbody></table>
 <div class="callout info"><strong>Limite du simulateur</strong><p>Le firmware complet compte plusieurs centaines de routines ; le simulateur n’en reproduit que celles du tableau. Appeler une autre adresse du saut de vecteurs ne fait rien d’utile : le simulateur signale alors que le processeur est sorti de votre programme. Sur une vraie CPC, tout le firmware est disponible.</p></div>
