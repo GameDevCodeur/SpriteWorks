@@ -151,6 +151,7 @@ CARRE1: ADD A,C
         POP BC
         RET</code></pre></div></details>
 <div class="callout exercise"><strong>Exercice 18 · Le sous-programme AFFICHE</strong><p>Écrivez le sous-programme <code>AFFICHE</code> : il reçoit dans <code>HL</code> l’adresse d’une chaîne terminée par 0, et l’affiche avec <code>CALL &amp;BB5A</code>. Le programme principal l’appelle deux fois avec deux messages différents : le texte final doit être « Salut CPC ».</p></div>
+<p>Dans ce simulateur, les deux écritures d’étiquette sont acceptées : <code>AFFICHE:</code> ou <code>AFFICHE</code> en début de ligne. Les deux-points sont donc facultatifs ; l’étiquette doit simplement commencer en première colonne.</p>
 <div class="z80pg" data-id="affiche" data-title="Exercice 18 · AFFICHE" data-rows="17" data-required><script type="text/plain" class="z80pg-code">
         ORG &4000
         LD HL,MSG1
@@ -165,7 +166,7 @@ AFFICHE:
 
 MSG1:   DEFB "Salut ", 0
 MSG2:   DEFB "CPC", 0
-</script><script type="application/json" class="z80pg-exercise">{"cases": [{"checks": [{"label": "Le texte affiché est « Salut CPC »", "out": "Salut CPC"}, {"label": "AFFICHE est un sous-programme (il se termine par RET)", "source": "AFFICHE:[\\s\\S]*\\bRET\\b[\\s\\S]*MSG1", "hint": "La routine AFFICHE doit comporter au moins un RET."}]}], "hints": ["Reprenez la boucle du chapitre 4 : LD A,(HL), CP 0, RET Z, CALL &BB5A, INC HL, JR.", "Le RET Z de la boucle sert déjà de sortie du sous-programme : il revient à l’appelant."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"checks": [{"label": "Le texte affiché est « Salut CPC »", "out": "Salut CPC"}, {"label": "AFFICHE est un sous-programme (il se termine par RET)", "source": "AFFICHE\\s*:?\\s*[\\s\\S]*\\bRET\\b[\\s\\S]*MSG1", "hint": "La routine AFFICHE doit comporter au moins un RET."}]}], "hints": ["Reprenez la boucle du chapitre 4 : LD A,(HL), CP 0, RET Z, CALL &BB5A, INC HL, JR.", "Le RET Z de la boucle sert déjà de sortie du sous-programme : il revient à l’appelant."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
         LD HL,MSG1
         CALL AFFICHE
         LD HL,MSG2
