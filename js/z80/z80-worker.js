@@ -35,7 +35,10 @@ importScripts('z80-core.js');
     0xbb09: function (c) {                                        // KM READ CHAR : lit une touche sans attendre (retenue = 1 si une touche est disponible)
       if (keys.length) { c.r[7] = keys.shift(); setCarry(c, true); } else setCarry(c, false);
     },
-    0xbb18: function (c) { c.r[7] = keys.length ? keys.shift() : 0; },   // KM WAIT KEY : renvoie la touche suivante, ou 0 si la file est vide
+    0xbb18: function (c) {                                        // KM WAIT KEY : attend une touche (file de touches simulées)
+      if (!keys.length) throw new Error('Le programme attend une touche (KM WAIT KEY) mais la file de touches simulées est vide. Ajoutez des touches dans le champ « Touches simulées ».');
+      c.r[7] = keys.shift(); setCarry(c, true);
+    },
     0xbb5a: function (c) { put(c.r[7]); },                       // TXT OUTPUT : affiche le caractère de A
     0xbc0e: function (c) { screen.mode = c.r[7] & 3; if (screen.mode > 2) screen.mode = 2; clearVideo(); },   // SCR SET MODE : A = 0, 1 ou 2 ; efface l'écran
     0xbc14: function () { out = ''; clearVideo(); },              // SCR CLEAR : efface le texte et l'écran

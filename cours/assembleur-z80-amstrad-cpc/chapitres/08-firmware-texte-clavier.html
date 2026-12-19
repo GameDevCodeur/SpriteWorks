@@ -58,6 +58,7 @@
 <tr><td><code>&amp;BB5A</code></td><td>TXT OUTPUT</td><td>Affiche le caractère (ou exécute le code de contrôle) de <code>A</code>.</td></tr>
 <tr><td><code>&amp;BB06</code></td><td>KM WAIT CHAR</td><td>Attend une touche ; la renvoie dans <code>A</code>.</td></tr>
 <tr><td><code>&amp;BB09</code></td><td>KM READ CHAR</td><td>Lit une touche <strong>sans attendre</strong> ; <code>C</code> vaut 1 si <code>A</code> contient une touche.</td></tr>
+<tr><td><code>&amp;BB18</code></td><td>KM WAIT KEY</td><td>Attend une touche sans développer les touches d’expansion ; renvoie le code dans <code>A</code>, avec <code>C</code> à 1.</td></tr>
 <tr><td><code>&amp;BC14</code></td><td>SCR CLEAR</td><td>Efface le texte et l’écran.</td></tr>
 <tr><td><code>&amp;BC0E</code> · <code>&amp;BC32</code> · <code>&amp;BC38</code></td><td>SCR SET MODE / INK / BORDER</td><td>Mode d’écran, couleurs (chapitre 10).</td></tr></tbody></table>
 <div class="callout info"><strong>Limite du simulateur</strong><p>Le firmware complet compte plusieurs centaines de routines ; le simulateur n’en reproduit que celles du tableau. Appeler une autre adresse du saut de vecteurs ne fait rien d’utile : le simulateur signale alors que le processeur est sorti de votre programme. Sur une vraie CPC, tout le firmware est disponible.</p></div>
@@ -86,6 +87,13 @@ MESSAGE: DEFB "Ligne 1", 13, 10, "Ligne 2", 0
 <h2>3. Lire le clavier</h2>
 <p><code>KM WAIT CHAR</code> (<code>&amp;BB06</code>) <strong>attend</strong> qu’une touche soit tapée, puis renvoie son code dans <code>A</code> (avec <code>C</code> à 1) : les lettres donnent leur code ASCII, la touche Entrée donne 13, l’espace 32. Sur une vraie machine, le programme reste bloqué sur cet appel tant que personne ne tape.</p>
 <p>Un simulateur n’a pas de clavier à lui : dans la page, un champ <strong>« Touches simulées »</strong> contient la file de touches que le programme va recevoir. Chaque appel à <code>KM WAIT CHAR</code> retire la première. Écrivez <code>\r</code> pour la touche Entrée. Si la file est vide, le simulateur arrête le programme avec un message plutôt que d’attendre indéfiniment.</p>
+<p><code>KM WAIT KEY</code> (<code>&amp;BB18</code>) attend également une touche, mais ne développe pas les touches d’expansion. Comme <code>KM WAIT CHAR</code>, cette routine retourne avec <code>C</code> à 1 et le code reçu dans <code>A</code>. Dans SpriteWorks, elle consomme la même file de touches simulées ; si cette file est vide, le programme s’arrête avec un message explicite au lieu de bloquer la page.</p>
+<div class="z80pg" data-id="wait-key" data-title="KM WAIT KEY : attendre une touche" data-rows="6" data-keys="CPC"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        CALL &BB18      ; attend une touche, sans expansion
+        CALL &BB5A      ; affiche le caractère reçu
+        RET
+</script></div>
 <div class="z80pg" data-id="echo" data-title="Écho de trois touches" data-rows="7" data-keys="CPC"><script type="text/plain" class="z80pg-code">
         ORG &4000
         LD B,3          ; trois touches à lire
