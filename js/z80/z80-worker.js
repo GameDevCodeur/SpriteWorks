@@ -44,7 +44,7 @@ importScripts('z80-core.js');
   };
 
   function resetMachine(msg) {
-    mem.fill(0); cpu.reset(); cpu.r.fill(0); cpu.f = 0; cpu.f2 = 0; cpu.hooks = {};
+    mem.fill(0); cpu.reset(); cpu.r.fill(0); cpu.r2.fill(0); cpu.f = 0; cpu.f2 = 0; cpu.ix = 0; cpu.iy = 0; cpu.hooks = {};
     Object.keys(HOOKS).forEach(function (k) { cpu.hooks[k] = HOOKS[k]; });
     screen.mode = 1; screen.inks = DEFAULT_INKS.slice(); screen.border = 1; keys = [];
     out = ''; steps = 0; finished = null; running = false; stopRequested = false;
@@ -61,7 +61,7 @@ importScripts('z80-core.js');
     var names = { A: 7, B: 0, C: 1, D: 2, E: 3, H: 4, L: 5 };
     Object.keys(init.regs || {}).forEach(function (k) {
       var v = init.regs[k];
-      if (k in names) cpu.r[names[k]] = v & 255; else if (k === 'BC') cpu.bc = v; else if (k === 'DE') cpu.de = v; else if (k === 'HL') cpu.hl = v; else if (k === 'SP') cpu.sp = v & 0xffff; else if (k === 'AF') cpu.af = v;
+      if (k in names) cpu.r[names[k]] = v & 255; else if (k === 'BC') cpu.bc = v; else if (k === 'DE') cpu.de = v; else if (k === 'HL') cpu.hl = v; else if (k === 'IX') cpu.ix = v & 0xffff; else if (k === 'IY') cpu.iy = v & 0xffff; else if (k === 'SP') cpu.sp = v & 0xffff; else if (k === 'AF') cpu.af = v;
     });
     loaded = true;
   }
@@ -71,7 +71,7 @@ importScripts('z80-core.js');
     var f = cpu.f;
     var s = {
       type: 'state', loaded: loaded,
-      regs: { A: cpu.r[7], F: f, B: cpu.r[0], C: cpu.r[1], D: cpu.r[2], E: cpu.r[3], H: cpu.r[4], L: cpu.r[5], SP: cpu.sp, PC: cpu.pc },
+      regs: { A: cpu.r[7], F: f, B: cpu.r[0], C: cpu.r[1], D: cpu.r[2], E: cpu.r[3], H: cpu.r[4], L: cpu.r[5], IX: cpu.ix, IY: cpu.iy, SP: cpu.sp, PC: cpu.pc },
       flags: { S: f >> 7 & 1, Z: f >> 6 & 1, H: f >> 4 & 1, PV: f >> 2 & 1, N: f >> 1 & 1, C: f & 1 },
       out: out, steps: steps, t: cpu.t, halted: cpu.halted, finished: finished, running: running,
       screen: { mode: screen.mode, inks: screen.inks.slice(), border: screen.border }, keysLeft: keys.length,

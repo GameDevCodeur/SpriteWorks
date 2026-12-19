@@ -237,9 +237,10 @@
     var R = s ? s.regs : null;
     REGROWS.forEach(function (row) { html += '<tr>' + cell(row[0], R ? R[row[0]] : null, prev, 8) + cell(row[1], R ? R[row[1]] : null, prev, 8) + '</tr>'; });
     var pair = function (hi, lo) { return R ? (R[hi] << 8) | R[lo] : null; };
-    var pprev = prev ? { BC: (prev.B << 8) | prev.C, DE: (prev.D << 8) | prev.E, HL: (prev.H << 8) | prev.L, SP: prev.SP, PC: prev.PC } : null;
+    var pprev = prev ? { BC: (prev.B << 8) | prev.C, DE: (prev.D << 8) | prev.E, HL: (prev.H << 8) | prev.L, IX: prev.IX, IY: prev.IY, SP: prev.SP, PC: prev.PC } : null;
     html += '<tr>' + cell('BC', pair('B', 'C'), pprev, 16) + cell('DE', pair('D', 'E'), pprev, 16) + '</tr>';
     html += '<tr>' + cell('HL', pair('H', 'L'), pprev, 16) + cell('SP', R ? R.SP : null, pprev, 16) + '</tr>';
+    html += '<tr>' + cell('IX', R ? R.IX : null, pprev, 16) + cell('IY', R ? R.IY : null, pprev, 16) + '</tr>';
     html += '<tr>' + cell('PC', R ? R.PC : null, pprev, 16) + '<th scope="row"></th><td></td></tr>';
     this.regsEl.innerHTML = html;
   };
@@ -303,7 +304,7 @@
     try {
       if (c.reg !== undefined) {
         got = regValue(s, c.reg); want = Z.evalConst(String(c.eq), syms);
-        ok = got === (want & (REG16[c.reg.toUpperCase()] || c.reg.toUpperCase() === 'SP' ? 0xffff : 0xff));
+        ok = got === (want & (REG16[c.reg.toUpperCase()] || /^(SP|IX|IY)$/.test(c.reg.toUpperCase()) ? 0xffff : 0xff));
         return { ok: ok, detail: ok ? '' : c.reg + ' vaut ' + (c.reg.length > 1 ? h4(got) : h2(got)) + ' (' + got + '), on attendait ' + want + '.' };
       }
       if (c.pixel !== undefined) {

@@ -1,6 +1,7 @@
 /* SpriteWorks — cœur d'émulation Z80 (prototype de la formation « Assembleur Z80 sur Amstrad CPC »).
    Écrit pour SpriteWorks. Instructions documentées sans préfixe, préfixe CB complet, et un sous-ensemble ED
-   (LDI/LDIR/LDD/LDDR, NEG, ADC/SBC HL, LD (nn),rr / LD rr,(nn)). Les préfixes DD/FD (IX, IY) ne sont pas gérés.
+   (LDI/LDIR/LDD/LDDR, NEG, ADC/SBC HL, LD (nn),rr / LD rr,(nn)) et les registres IX et IY (préfixes DD et FD, formes documentées :
+   LD IX,nn · (IX+d) · ADD IX,rr · PUSH/POP · JP (IX) · DDCB). Les moitiés IXH/IXL/IYH/IYL (non documentées) ne sont pas gérées.
    Décompte des cycles (états T) sans contention mémoire. Aucune dépendance. Compatible navigateur, Worker et Node. */
 (function (root) {
   'use strict';
@@ -24,6 +25,7 @@
     this.r.fill(0); this.r2.fill(0);
     this.f = 0xff; this.f2 = 0xff; this.sp = 0xffff; this.pc = 0;
     this.r[7] = 0xff;
+    this.ix = 0xffff; this.iy = 0xffff;
     this.halted = false; this.t = 0; this.iff = 0;
   };
   var P = Z80.prototype;
@@ -187,12 +189,52 @@
             if (!q) { v = p === 3 ? this.af : this.getRP(p); this.push(v); this.t += 11; }
             else if (p === 0) { d = this.fetch16(); this.push(this.pc); this.pc = d; this.t += 17; }
             else if (p === 2) { this.ed(); }
-            else { throw UnsupportedError('Les registres IX et IY (préfixes DD et FD) seront vus plus tard dans la formation.'); }
+            else { this.index(p === 1 ? 'ix' : 'iy'); }
             break;
           case 6: this.alu(y, this.fetch()); this.t += 7; break;
           default: this.push(this.pc); this.pc = y * 8; this.t += 11;
         }
     }
+  };
+  // Préfixes DD (IX) et FD (IY) : formes documentées uniquement.
+  P.index = function (reg) {
+    var op = this.fetch(), x = op >> 6, y = (op >> 3) & 7, z = op & 7, p = y >> 1, q = y & 1, r = this.r, v, a, d, t;
+    var self = this, ixv = this[reg];
+    function addr() { return (self[reg] + sx(self.fetch())) & 0xffff; }
+    if (op === 0x21) { this[reg] = this.fetch16(); this.t += 14; return; }
+    if (op === 0x22) { this.wr16(this.fetch16(), ixv); this.t += 20; return; }
+    if (op === 0x2a) { this[reg] = this.rd16(this.fetch16()); this.t += 20; return; }
+    if (op === 0x23) { this[reg] = (ixv + 1) & 0xffff; this.t += 10; return; }
+    if (op === 0x2b) { this[reg] = (ixv - 1) & 0xffff; this.t += 10; return; }
+    if (x === 0 && z === 1 && q) { // ADD IX,rr
+      var b = p === 2 ? ixv : this.getRP(p), s = ixv + b;
+      this.f = (this.f & (FS | FZ | FP)) | ((s >> 8) & (FY | FX)) | (((ixv & 0xfff) + (b & 0xfff)) > 0xfff ? FH : 0) | (s > 0xffff ? FC : 0);
+      this[reg] = s & 0xffff; this.t += 15; return;
+    }
+    if (op === 0x34 || op === 0x35) { a = addr(); this.mem[a] = op === 0x34 ? this.inc8(this.mem[a]) : this.dec8(this.mem[a]); this.t += 23; return; }
+    if (op === 0x36) { a = addr(); this.mem[a] = this.fetch(); this.t += 19; return; }
+    if (x === 1 && z === 6 && y !== 6) { a = addr(); r[y] = this.mem[a]; this.t += 19; return; }
+    if (x === 1 && y === 6 && z !== 6) { a = addr(); this.mem[a] = r[z]; this.t += 19; return; }
+    if (x === 2 && z === 6) { a = addr(); this.alu(y, this.mem[a]); this.t += 19; return; }
+    if (op === 0xe1) { this[reg] = this.pop(); this.t += 14; return; }
+    if (op === 0xe5) { this.push(ixv); this.t += 15; return; }
+    if (op === 0xe3) { v = this.rd16(this.sp); this.wr16(this.sp, ixv); this[reg] = v; this.t += 23; return; }
+    if (op === 0xe9) { this.pc = ixv; this.t += 8; return; }
+    if (op === 0xf9) { this.sp = ixv; this.t += 10; return; }
+    if (op === 0xcb) {
+      a = addr(); t = this.fetch(); var cx = t >> 6, cy = (t >> 3) & 7, cz = t & 7;
+      if (cz !== 6) throw UnsupportedError('Cette forme de DDCB/FDCB (résultat recopié dans un registre) n’est pas documentée et n’est pas gérée.');
+      v = this.mem[a];
+      if (cx === 0) { this.mem[a] = this.rot(cy, v); this.t += 23; }
+      else if (cx === 1) {
+        t = v & (1 << cy);
+        this.f = (this.f & FC) | FH | (t ? 0 : (FZ | FP)) | (t & FS) | ((a >> 8) & (FY | FX)); this.t += 20;
+      }
+      else if (cx === 2) { this.mem[a] = v & ~(1 << cy) & 255; this.t += 23; }
+      else { this.mem[a] = v | (1 << cy); this.t += 23; }
+      return;
+    }
+    throw UnsupportedError('Cette instruction avec préfixe DD/FD (IX/IY) n’est pas gérée : seules les formes documentées le sont, sans IXH/IXL/IYH/IYL.');
   };
   P.cb = function () {
     var op = this.fetch(), x = op >> 6, y = (op >> 3) & 7, z = op & 7, v = this.getR(z), r;

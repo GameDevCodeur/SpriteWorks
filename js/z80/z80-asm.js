@@ -1,7 +1,8 @@
 /* SpriteWorks — assembleur et désassembleur Z80 (prototype de la formation « Assembleur Z80 sur Amstrad CPC »).
    Syntaxe proche de WinAPE / Maxam / RASM : ORG, EQU, DEFB/DB, DEFW/DW, DEFS/DS ; nombres &4000, #4000, 0x4000,
    4000h, %1010, 'A' ; opérateurs + - * / MOD AND OR XOR SHL SHR ; étiquettes insensibles à la casse.
-   Non géré dans ce prototype : IX, IY, registres I et R, IN/OUT par (C), instructions ED rares. Messages d'erreur en français. */
+   IX et IY : formes documentées (LD IX,nn · (IX+d) · ADD IX,rr · PUSH/POP · JP (IX) · BIT/SET/RES/rotations sur (IX+d)).
+   Non géré dans ce prototype : IXH/IXL/IYH/IYL, registres I et R, IN/OUT par (C), instructions ED rares. Messages d'erreur en français. */
 (function (root) {
   'use strict';
   var R8 = { B: 0, C: 1, D: 2, E: 3, H: 4, L: 5, A: 7 };
@@ -118,8 +119,15 @@
     if (Object.prototype.hasOwnProperty.call(RP, u)) { o.k = 'rp'; o.v = RP[u]; return o; }
     if (u === 'AF') { o.k = 'af'; return o; }
     if (u === "AF'") { o.k = 'af2'; return o; }
-    if (u === 'IX' || u === 'IY' || u === 'IXH' || u === 'IXL' || u === 'IYH' || u === 'IYL' || /^\((IX|IY)\s*([+-].*)?\)$/.test(u))
-      throw new AsmError('Les registres IX et IY seront vus plus tard dans la formation : ce simulateur ne les gère pas encore.');
+    if (u === 'IXH' || u === 'IXL' || u === 'IYH' || u === 'IYL')
+      throw new AsmError('Les moitiés de IX et IY (' + u + ') sont des instructions non documentées : ce simulateur ne les gère pas.');
+    if (u === 'IX' || u === 'IY') { o.k = 'ix'; o.pre = u === 'IX' ? 0xdd : 0xfd; return o; }
+    var mi = /^\((IX|IY)\s*(.*)\)$/.exec(u);
+    if (mi && wrapped(s)) {
+      var rest = s.replace(/^\(\s*I[XY]\s*/i, '').replace(/\)$/, '').trim();
+      if (rest !== '' && rest[0] !== '+' && rest[0] !== '-') throw new AsmError('Après IX ou IY, écrivez +décalage ou −décalage, par exemple (' + mi[1] + '+5).');
+      o.k = 'idx'; o.pre = mi[1] === 'IX' ? 0xdd : 0xfd; o.expr = rest === '' ? '0' : '0' + rest; o.bare = rest === ''; return o;
+    }
     if (u === 'I' || u === 'R') throw new AsmError('Les registres I et R ne sont pas gérés par ce simulateur.');
     var inner = wrapped(s) ? s.slice(1, -1).trim().toUpperCase() : null;
     if (inner !== null) {
@@ -159,6 +167,12 @@
       if (ops.length !== n) throw new AsmError(mn + ' attend ' + n + ' opérande' + (n > 1 ? 's' : '') + (ops.length ? ' (vous en avez écrit ' + ops.length + ')' : ' (aucun écrit)') + '.');
     }
     function val(o) { return ev(o.expr); }
+    function disp(o) {
+      var d = val(o);
+      if (ctx.pass === 2 && (d < -128 || d > 127)) throw new AsmError('Le décalage ' + d + ' est hors limites : (IX+d) accepte d de −128 à +127.');
+      return d & 255;
+    }
+    function ixName(o) { return o.pre === 0xdd ? 'IX' : 'IY'; }
 
     function encode(mn, rawOps) {
       var ops = rawOps.map(function (r) { return operand(r, ctx); }), a = ops[0], b = ops[1], y, p, n;
@@ -166,6 +180,15 @@
       switch (mn) {
         case 'LD':
           need(ops, 2, 'LD');
+          if (a.k === 'ix' && b.k === 'imm') { n = word(val(b)); return [a.pre, 0x21, n & 255, n >> 8]; }
+          if (a.k === 'ix' && b.k === 'mem') { n = word(val(b)); return [a.pre, 0x2a, n & 255, n >> 8]; }
+          if (a.k === 'mem' && b.k === 'ix') { n = word(val(a)); return [b.pre, 0x22, n & 255, n >> 8]; }
+          if (a.k === 'rp' && a.v === 3 && b.k === 'ix') return [b.pre, 0xf9];
+          if (a.k === 'r' && !a.ind && b.k === 'idx') return [b.pre, 0x46 | a.v << 3, disp(b)];
+          if (a.k === 'idx' && b.k === 'r' && !b.ind) return [a.pre, 0x70 | b.v, disp(a)];
+          if (a.k === 'idx' && b.k === 'imm') { var dd = disp(a); return [a.pre, 0x36, dd, byte(val(b), 'LD (' + ixName(a) + '+d),n')]; }
+          if (a.k === 'idx' && b.k === 'idx') throw new AsmError('On ne peut pas copier de (' + ixName(a) + '+d) vers (' + ixName(b) + '+d) en une seule instruction : passez par un registre.');
+          if ((a.k === 'idx' && b.k === 'r') || (a.k === 'r' && b.k === 'idx')) throw new AsmError('LD ne peut pas mélanger (HL) et (IX+d) dans la même instruction.');
           if (a.k === 'r' && b.k === 'r') {
             if (a.v === 6 && b.v === 6) throw new AsmError('LD (HL),(HL) n’existe pas : ce code machine est l’instruction HALT.');
             return [0x40 | a.v << 3 | b.v];
@@ -190,6 +213,11 @@
           throw new AsmError('Cette forme de LD n’existe pas sur le Z80 : LD ' + a.raw + ',' + b.raw + '.');
         case 'ADD': case 'ADC': case 'SUB': case 'SBC': case 'AND': case 'XOR': case 'OR': case 'CP':
           y = ALU[mn];
+          if (ops.length === 2 && a.k === 'ix' && mn === 'ADD') {
+            if (b.k === 'rp' && b.v !== 2) return [a.pre, 0x09 | b.v << 4];
+            if (b.k === 'ix' && b.pre === a.pre) return [a.pre, 0x29];
+            throw new AsmError('ADD ' + ixName(a) + ', doit être suivi de BC, DE, SP ou ' + ixName(a) + ' lui-même.');
+          }
           if (ops.length === 2 && a.k === 'rp' && a.v === 2 && (mn === 'ADD' || mn === 'ADC' || mn === 'SBC')) {
             if (b.k !== 'rp') throw new AsmError(mn + ' HL, doit être suivi de BC, DE, HL ou SP.');
             if (mn === 'ADD') return [0x09 | b.v << 4];
@@ -198,16 +226,19 @@
           if (ops.length === 2) { if (!(a.k === 'r' && a.v === 7)) throw new AsmError(mn + ' travaille toujours sur A (ou sur HL pour ADD, ADC, SBC) : écrivez ' + mn + ' A,… .'); b = ops[1]; }
           else if (ops.length === 1) b = ops[0];
           else throw new AsmError(mn + ' attend un ou deux opérandes.');
+          if (b.k === 'idx') return [b.pre, 0x80 | y << 3 | 6, disp(b)];
           if (b.k === 'r') return [0x80 | y << 3 | b.v];
           if (b.k === 'imm') return [0xc6 | y << 3, byte(val(b), mn + ' A,n')];
           throw new AsmError('Opérande incorrect pour ' + mn + ' : ' + b.raw + '.');
         case 'INC': case 'DEC':
           need(ops, 1, mn);
+          if (a.k === 'ix') return [a.pre, mn === 'INC' ? 0x23 : 0x2b];
+          if (a.k === 'idx') return [a.pre, mn === 'INC' ? 0x34 : 0x35, disp(a)];
           if (a.k === 'r') return [(mn === 'INC' ? 0x04 : 0x05) | a.v << 3];
           if (a.k === 'rp') return [(mn === 'INC' ? 0x03 : 0x0b) | a.v << 4];
           throw new AsmError(mn + ' s’applique à un registre (A, B… HL, SP) ou à (HL).');
         case 'JP':
-          if (ops.length === 1) { if (a.k === 'r' && a.ind) return [0xe9]; if (a.k === 'imm') { n = word(val(a)); return [0xc3, n & 255, n >> 8]; } throw new AsmError('JP attend une adresse ou (HL).'); }
+          if (ops.length === 1) { if (a.k === 'r' && a.ind) return [0xe9]; if (a.k === 'idx' && a.bare) return [a.pre, 0xe9]; if (a.k === 'imm') { n = word(val(a)); return [0xc3, n & 255, n >> 8]; } throw new AsmError('JP attend une adresse, (HL), (IX) ou (IY).'); }
           need(ops, 2, 'JP');
           if (!Object.prototype.hasOwnProperty.call(CC, a.raw)) throw new AsmError('Condition inconnue : « ' + a.raw + ' ». Conditions possibles : NZ, Z, NC, C, PO, PE, P, M.');
           if (b.k !== 'imm') throw new AsmError('JP cc, doit être suivi d’une adresse.');
@@ -231,6 +262,7 @@
         case 'RST': need(ops, 1, 'RST'); n = val(a); if (n < 0 || n > 56 || n % 8) throw new AsmError('RST accepte 0, 8, 16, 24, 32, 40, 48 ou 56.'); return [0xc7 | n];
         case 'PUSH': case 'POP':
           need(ops, 1, mn);
+          if (a.k === 'ix') return [a.pre, mn === 'PUSH' ? 0xe5 : 0xe1];
           if (a.k === 'af') p = 3; else if (a.k === 'rp' && a.v < 3) p = a.v; else throw new AsmError(mn + ' s’applique à BC, DE, HL ou AF.');
           return [(mn === 'PUSH' ? 0xc5 : 0xc1) | p << 4];
         case 'EX':
@@ -238,7 +270,8 @@
           if (a.k === 'rp' && a.v === 1 && b.k === 'rp' && b.v === 2) return [0xeb];
           if (a.k === 'af' && b.k === 'af2') return [0x08];
           if (a.k === 'sp_ind' && b.k === 'rp' && b.v === 2) return [0xe3];
-          throw new AsmError('Formes de EX possibles : EX DE,HL · EX AF,AF\' · EX (SP),HL.');
+          if (a.k === 'sp_ind' && b.k === 'ix') return [b.pre, 0xe3];
+          throw new AsmError('Formes de EX possibles : EX DE,HL · EX AF,AF\' · EX (SP),HL · EX (SP),IX.');
         case 'IN':
           need(ops, 2, 'IN'); if (a.k === 'r' && a.v === 7 && b.k === 'mem') return [0xdb, byte(val(b))];
           throw new AsmError('Seule la forme IN A,(n) est gérée par ce simulateur.');
@@ -249,11 +282,14 @@
           need(ops, 2, mn);
           if (a.k !== 'imm') throw new AsmError(mn + ' attend un numéro de bit (0 à 7) puis un registre.');
           n = val(a); if (n < 0 || n > 7) throw new AsmError('Le numéro de bit doit être compris entre 0 et 7.');
+          if (b.k === 'idx') { var db = disp(b); return [b.pre, 0xcb, db, (mn === 'BIT' ? 0x40 : mn === 'RES' ? 0x80 : 0xc0) | n << 3 | 6]; }
           if (b.k !== 'r') throw new AsmError(mn + ' travaille sur un registre 8 bits ou (HL).');
           return [0xcb, (mn === 'BIT' ? 0x40 : mn === 'RES' ? 0x80 : 0xc0) | n << 3 | b.v];
         default:
           if (Object.prototype.hasOwnProperty.call(ROT, mn)) {
-            need(ops, 1, mn); if (a.k !== 'r') throw new AsmError(mn + ' travaille sur un registre 8 bits ou (HL).');
+            need(ops, 1, mn);
+            if (a.k === 'idx') { var dr = disp(a); return [a.pre, 0xcb, dr, ROT[mn] << 3 | 6]; }
+            if (a.k !== 'r') throw new AsmError(mn + ' travaille sur un registre 8 bits ou (HL).');
             return [0xcb, ROT[mn] << 3 | a.v];
           }
           if (mn === 'IM' || mn === 'RETI' || mn === 'RETN') throw new AsmError(mn + ' (interruptions) n’est pas géré par ce simulateur.');
@@ -347,6 +383,30 @@
     function w16(i) { return b8(i) | b8(i + 1) << 8; }
     var op = b8(0), x = op >> 6, y = (op >> 3) & 7, z = op & 7, p = y >> 1, q = y & 1, t, l;
     function res(text, len) { return { text: text, len: len }; }
+    if (op === 0xdd || op === 0xfd) {
+      var X = op === 0xdd ? 'IX' : 'IY', o2 = b8(1), x2 = o2 >> 6, y2 = (o2 >> 3) & 7, z2 = o2 & 7, p2 = y2 >> 1;
+      var dsp = function (i) { var d = b8(i); if (d > 127) d -= 256; return '(' + X + (d < 0 ? '-' + (-d) : '+' + d) + ')'; };
+      if (o2 === 0x21) return res('LD ' + X + ',' + hex(w16(2), 4), 4);
+      if (o2 === 0x22) return res('LD (' + hex(w16(2), 4) + '),' + X, 4);
+      if (o2 === 0x2a) return res('LD ' + X + ',(' + hex(w16(2), 4) + ')', 4);
+      if (o2 === 0x23) return res('INC ' + X, 2);
+      if (o2 === 0x2b) return res('DEC ' + X, 2);
+      if (x2 === 0 && z2 === 1 && (y2 & 1)) return res('ADD ' + X + ',' + (p2 === 2 ? X : NRP[p2]), 2);
+      if (o2 === 0x34) return res('INC ' + dsp(2), 3);
+      if (o2 === 0x35) return res('DEC ' + dsp(2), 3);
+      if (o2 === 0x36) return res('LD ' + dsp(2) + ',' + hex(b8(3), 2), 4);
+      if (x2 === 1 && z2 === 6 && y2 !== 6) return res('LD ' + N8[y2] + ',' + dsp(2), 3);
+      if (x2 === 1 && y2 === 6 && z2 !== 6) return res('LD ' + dsp(2) + ',' + N8[z2], 3);
+      if (x2 === 2 && z2 === 6) return res(NALU[y2] + dsp(2), 3);
+      if (o2 === 0xe1) return res('POP ' + X, 2);
+      if (o2 === 0xe5) return res('PUSH ' + X, 2);
+      if (o2 === 0xe3) return res('EX (SP),' + X, 2);
+      if (o2 === 0xe9) return res('JP (' + X + ')', 2);
+      if (o2 === 0xf9) return res('LD SP,' + X, 2);
+      if (o2 === 0xcb) { t = b8(3); var kx = t >> 6, ky = (t >> 3) & 7;
+        if ((t & 7) === 6) return res(kx === 0 ? NROT[ky] + ' ' + dsp(2) : (['', 'BIT ', 'RES ', 'SET '][kx] + ky + ',' + dsp(2)), 4); }
+      return res('DEFB ' + hex(op, 2), 1);
+    }
     function relt(i) { var d = b8(i); if (d > 127) d -= 256; return hex((a + i + 1 + d) & 0xffff, 4); }
     if (x === 0) {
       if (z === 0) { if (y === 0) return res('NOP', 1); if (y === 1) return res("EX AF,AF'", 1); if (y === 2) return res('DJNZ ' + relt(1), 2); if (y === 3) return res('JR ' + relt(1), 2); return res('JR ' + NCC[y - 4] + ',' + relt(1), 2); }

@@ -85,7 +85,7 @@ SAVE &quot;ROUTINE.BIN&quot;,B,&amp;4000,16,&amp;4000</code></pre></div>
 
 <h2>4. Échanger des données avec le BASIC</h2>
 <p>Les variables BASIC et les registres du Z80 sont deux mondes séparés : votre routine ne voit pas <code>A=5</code>, et le BASIC ne voit pas le registre <code>B</code>. Il reste un lieu commun, la <strong>mémoire</strong> : on convient d’une adresse d’échange (ici <code>&amp;8000</code>) où le BASIC dépose ses données avec <code>POKE</code> et où la routine dépose ses résultats, que le BASIC relit avec <code>PEEK</code>.</p>
-<p>Le BASIC sait aussi passer des paramètres directement : <code>CALL &amp;4000,12,34</code> place leurs valeurs dans une table que votre routine retrouve grâce au registre <code>IX</code>. Le simulateur ne gère pas encore <code>IX</code> ni <code>IY</code> ; ce cours reste donc sur la méthode <code>POKE</code>/<code>PEEK</code>, qui fonctionne partout. Pour les paramètres de <code>CALL</code>, reportez-vous à la documentation de votre BASIC.</p>
+<p>Le BASIC sait aussi passer des paramètres directement : <code>CALL &amp;4000,12,34</code> place leurs valeurs dans une table que votre routine retrouve grâce au registre <code>IX</code>. Le simulateur gère <code>IX</code> et <code>IY</code> (nous les étudierons dans un prochain chapitre), mais il ne simule pas la table de paramètres construite par le BASIC : ce cours reste donc sur la méthode <code>POKE</code>/<code>PEEK</code>, qui fonctionne partout. Pour les paramètres de <code>CALL</code> sur une vraie machine, reportez-vous à la documentation de votre BASIC.</p>
 
 <h2>5. Les bonnes manières</h2>
 <ul class="plain">
