@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 10 — L’écran : modes, palette et mémoire vidéo · Assembleur Z80 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<link href="../../../css/z80.css" rel="stylesheet"/>
+<script defer src="../../../js/z80/z80-core.js"></script>
+<script defer src="../../../js/z80/z80-asm.js"></script>
+<script defer src="../../../js/z80/z80-playground.js"></script>
+<script defer src="../quiz.js"></script>
+<script defer src="../z80-chapter.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 10 sur 15 · 55 min</span><h1>L’écran : modes, palette et mémoire vidéo</h1><p class="section-subtitle">Modes, stylos et encres, entrelacement des lignes, pixels dans un octet.</p></div></div>
+<div class="callout info z80-limit-callout"><strong>Limites du simulateur — à connaître</strong><p>Ce bac à sable est un outil pédagogique Z80, pas un émulateur complet d’Amstrad CPC. Il exécute un sous-ensemble d’instructions et une machine mémoire simplifiée. Il reproduit seulement quelques routines du firmware, un écran en mémoire vidéo (modes 0, 1 et 2, palette) et un clavier simulé par une file de touches ; il ne reproduit ni le firmware complet, ni les interruptions, ni le son, ni les périphériques de la CPC. Un programme qui fonctionne ici doit donc être adapté et testé séparément dans un émulateur CPC complet ou sur la machine réelle.</p><p>Dans les exercices, les routines du firmware que vous appelez avec <code>CALL</code> (<code>&amp;BB5A</code> pour afficher le caractère de A, <code>&amp;BB06</code> et <code>&amp;BB09</code> pour lire une touche, <code>&amp;BC0E</code>, <code>&amp;BC14</code>, <code>&amp;BC32</code> et <code>&amp;BC38</code> pour l’écran) sont des simulations limitées, pas l’exécution du vrai firmware.</p><p><a href="../index.html#compatibilite-simulateur">Consulter le détail des instructions et des compatibilités</a>.</p></div>
+
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain">
+<li>Décrire les trois modes d’écran de la CPC (résolution, nombre de couleurs) et choisir le mode avec le firmware.</li>
+<li>Distinguer les <strong>stylos</strong> (numéros de couleur du dessin) et les <strong>encres</strong> (les 27 couleurs de la machine), et changer la palette.</li>
+<li>Calculer l’adresse d’un octet à l’écran à partir de ses coordonnées et expliquer l’entrelacement des lignes.</li>
+<li>Décoder un octet de la mémoire vidéo et écrire des pixels directement.</li></ul></div>
+
+<p>Sur CPC, il n’y a pas de commande « allumer un pixel » à appeler : l’écran <em>est</em> une zone de mémoire. Écrire un octet en mémoire vidéo change immédiatement ce qu’on voit. Ce chapitre vous apprend à lire et écrire cette mémoire — c’est la base de tous les jeux, et vous pouvez désormais <strong>voir</strong> le résultat dans la page : les exemples de ce chapitre affichent un écran simulé.</p>
+
+<h2>1. Trois modes d’écran</h2>
+<table class="table-demo"><caption>Les modes de la CPC</caption><thead><tr><th scope="col">Mode</th><th scope="col">Pixels</th><th scope="col">Couleurs en même temps</th><th scope="col">Colonnes de texte</th></tr></thead><tbody>
+<tr><td><strong>0</strong></td><td>160 × 200</td><td>16</td><td>20</td></tr>
+<tr><td><strong>1</strong></td><td>320 × 200</td><td>4</td><td>40</td></tr>
+<tr><td><strong>2</strong></td><td>640 × 200</td><td>2</td><td>80</td></tr></tbody></table>
+<p>Plus il y a de pixels, moins on a de couleurs : dans tous les cas, l’écran occupe la même mémoire (16 Ko). Le mode se choisit avec <code>SCR SET MODE</code> (<code>&amp;BC0E</code>), qui prend le numéro dans <code>A</code> et <strong>efface l’écran</strong>. Après un reset ou au démarrage du simulateur, on est en mode 1.</p>
+
+<h2>2. Stylos et encres</h2>
+<p>La CPC peut produire <strong>27 couleurs</strong>, numérotées de 0 à 26 : ce sont les <strong>encres</strong> (<em>inks</em>). Un dessin n’utilise que 2, 4 ou 16 d’entre elles à la fois, repérées par des numéros de <strong>stylos</strong> (<em>pens</em>) : stylo 0 est le fond, stylo 1 la couleur habituelle du texte, etc. La <strong>palette</strong> associe à chaque stylo une encre. Les pixels de l’écran mémorisent un numéro de stylo, pas une couleur : changer la palette change donc instantanément toutes les couleurs à l’écran, sans rien redessiner.</p>
+<table class="table-demo"><caption>Quelques encres</caption><thead><tr><th scope="col">Encre</th><th scope="col">Couleur</th><th scope="col">Encre</th><th scope="col">Couleur</th></tr></thead><tbody>
+<tr><td>0</td><td>noir</td><td>13</td><td>blanc</td></tr><tr><td>1</td><td>bleu</td><td>18</td><td>vert vif</td></tr>
+<tr><td>2</td><td>bleu vif</td><td>20</td><td>cyan vif</td></tr><tr><td>6</td><td>rouge vif</td><td>24</td><td>jaune vif</td></tr>
+<tr><td colspan="2"></td><td>26</td><td>blanc brillant</td></tr></tbody></table>
+<p>Au démarrage, en mode 1, les stylos 0 à 3 reçoivent les encres 1 (bleu), 24 (jaune vif), 20 (cyan vif) et 6 (rouge vif) ; la bordure est bleue. Deux routines du firmware changent la palette : <code>SCR SET INK</code> (<code>&amp;BC32</code>) avec <code>A</code> = stylo et <code>B</code> = encre (et <code>C</code> = seconde encre, pour faire clignoter ; mettez la même valeur), et <code>SCR SET BORDER</code> (<code>&amp;BC38</code>) avec <code>B</code> et <code>C</code> pour la bordure. Ces routines modifient d’autres registres : ne comptez pas sur <code>BC</code>, <code>DE</code> ou <code>HL</code> après l’appel, même si le simulateur les laisse intacts.</p>
+<div class="z80pg" data-id="palette" data-title="Changer la palette" data-rows="16" data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD A,1          ; stylo 1...
+        LD B,6          ; ...encre 6 : rouge vif
+        LD C,6
+        CALL &BC32      ; SCR SET INK
+        LD B,0          ; bordure noire
+        LD C,0
+        CALL &BC38      ; SCR SET BORDER
+        LD HL,&C000     ; remplit tout l'écran avec le stylo 1
+        LD DE,&C001
+        LD BC,&3FFF
+        LD (HL),&F0     ; &F0 : les 4 pixels de l'octet au stylo 1
+        LDIR
+        RET
+</script></div>
+<p>L’écran devient rouge uniformément : les pixels n’ont pas bougé de stylo, c’est l’<em>encre</em> du stylo 1 qui a changé. Remplacez le 6 par 24, 20 ou 13 pour voir d’autres couleurs. Pourquoi <code>&amp;F0</code> pour un pixel au stylo 1 ? C’est l’objet de la section 4.</p>
+
+<h2>3. La mémoire vidéo</h2>
+<p>L’écran occupe les 16 Ko de <code>&amp;C000</code> à <code>&amp;FFFF</code>. Chaque ligne de 200 compte <strong>80 octets</strong> dans tous les modes (80 octets, c’est 320 pixels en mode 1, 160 en mode 0 ou 640 en mode 2). Mais les lignes ne se suivent pas en mémoire : elles sont <strong>entrelacées</strong> par groupes de huit. L’adresse de l’octet qui contient le pixel <code>(x, y)</code> est :</p>
+<div class="code-block"><div class="code-head"><span>formule de l’adresse</span><span class="code-tag">exemple</span></div><pre><code>adresse = &amp;C000 + (y mod 8) × &amp;800 + (y div 8) × 80 + (x div pixels_par_octet)</code></pre></div>
+<p>Avec 2 pixels par octet en mode 0, 4 en mode 1 et 8 en mode 2. Les lignes 0, 8, 16… sont donc les unes derrière les autres au début de la mémoire vidéo, et la ligne 1 se trouve <code>&amp;800</code> octets plus loin :</p>
+<table class="table-demo"><caption>Où commence chaque ligne d’écran (mode quelconque)</caption><thead><tr><th scope="col">Ligne y</th><th scope="col">Adresse du premier octet</th></tr></thead><tbody>
+<tr><td>0</td><td><code>&amp;C000</code></td></tr><tr><td>1</td><td><code>&amp;C800</code></td></tr><tr><td>2</td><td><code>&amp;D000</code></td></tr><tr><td>7</td><td><code>&amp;F800</code></td></tr><tr><td>8</td><td><code>&amp;C050</code></td></tr><tr><td>9</td><td><code>&amp;C850</code></td></tr></tbody></table>
+<p>Chaque bloc de <code>&amp;800</code> octets contient 25 lignes (25 × 80 = 2000 octets) et <strong>48 octets inutilisés</strong> à la fin. Cet agencement vient du circuit vidéo, qui lit la mémoire par lignes de caractères de 8 pixels de haut. Pour le voir, remplissons un seul bloc :</p>
+<div class="z80pg" data-id="entrelacement" data-title="Un bloc de mémoire vidéo = une ligne sur huit" data-rows="8" data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD HL,&C000
+        LD DE,&C001
+        LD BC,&07FF     ; &800 octets au total
+        LD (HL),&FF     ; &FF : tous les pixels au stylo 3
+        LDIR
+        RET
+</script></div>
+<p>Seules les lignes 0, 8, 16, 24… (une sur huit) sont tracées : ce sont exactement celles qui se trouvent dans <code>&amp;C000</code>-<code>&amp;C7FF</code>. Changez l’adresse de départ en <code>&amp;C800</code> pour tracer les lignes 1, 9, 17…</p>
+
+<h2>4. Dans un octet : les pixels</h2>
+<p>En mode 2, c’est simple : 1 bit par pixel, le bit 7 est le pixel le plus à gauche. En mode 1, 4 pixels se partagent l’octet, et le numéro de stylo (0 à 3) de chaque pixel est <strong>éclaté en deux moitiés</strong> : son bit de poids faible est dans le quartet haut de l’octet, son bit de poids fort dans le quartet bas. Pour le pixel numéro <code>p</code> (0 à gauche, 3 à droite) :</p>
+<div class="code-block"><div class="code-head"><span>mode 1</span><span class="code-tag">exemple</span></div><pre><code>stylo du pixel p = bit (7 - p) + 2 × bit (3 - p)        (mode 1)</code></pre></div>
+<table class="table-demo"><caption>Un octet du mode 1 : <code>%11000011</code> (<code>&amp;C3</code>)</caption><thead><tr><th scope="col">Pixel</th><th scope="col">Bit de poids faible</th><th scope="col">Bit de poids fort</th><th scope="col">Stylo</th></tr></thead><tbody>
+<tr><td>0</td><td>bit 7 = 1</td><td>bit 3 = 0</td><td>1</td></tr><tr><td>1</td><td>bit 6 = 1</td><td>bit 2 = 0</td><td>1</td></tr>
+<tr><td>2</td><td>bit 5 = 0</td><td>bit 1 = 1</td><td>2</td></tr><tr><td>3</td><td>bit 4 = 0</td><td>bit 0 = 1</td><td>2</td></tr></tbody></table>
+<p>L’octet <code>&amp;C3</code> dessine donc quatre pixels de stylos 1, 1, 2, 2. De même <code>&amp;F0</code> = quatre pixels de stylo 1, <code>&amp;0F</code> = quatre de stylo 2, <code>&amp;FF</code> = quatre de stylo 3. En mode 0, deux pixels se partagent l’octet et les bits des stylos sont encore plus mélangés ; un octet ne code qu’<em>un petit morceau</em> de pixel : on dessine plutôt avec des tables toutes prêtes, ce que nous ferons avec les sprites.</p>
+<div class="z80pg" data-id="octet-mode1" data-title="Quatre pixels dans un octet" data-rows="9" data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD A,&C3        ; pixels : stylo 1, 1, 2, 2
+        LD HL,&C000
+        LD DE,&C001
+        LD BC,&3FFF     ; toute la mémoire vidéo
+        LD (HL),A
+        LDIR
+        RET
+</script></div>
+<p>L’écran se couvre de bandes verticales qui répètent le motif jaune, jaune, cyan, cyan (les encres des stylos 1 et 2). Remplacez <code>&amp;C3</code> par d’autres valeurs pour observer l’effet de chaque bit : <code>&amp;F0</code> donne uniquement du jaune, <code>&amp;0F</code> uniquement du cyan, <code>&amp;FF</code> du rouge.</p>
+
+<h2>Exercices</h2>
+<div class="callout exercise"><strong>Exercice 24 · Quatre pixels dans un octet</strong><p>L’écran est en mode 1. Écrivez à l’adresse <code>&amp;C000</code> <strong>un seul octet</strong> tel que les quatre premiers pixels de la ligne 0 aient les stylos <strong>1, 2, 3, 0</strong> (dans cet ordre, de gauche à droite).</p></div>
+<div class="z80pg" data-id="quatre-pixels" data-title="Exercice 24 · Stylos 1, 2, 3, 0" data-rows="7" data-required data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; Mode 1. Écrivez à &C000 un octet qui donne,
+        ; de gauche à droite, les stylos 1, 2, 3, 0.
+
+        RET
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"checks": [{"label": "Pixel (0, 0) : stylo 1", "pixel": [0, 0], "pen": "1"}, {"label": "Pixel (1, 0) : stylo 2", "pixel": [1, 0], "pen": "2"}, {"label": "Pixel (2, 0) : stylo 3", "pixel": [2, 0], "pen": "3"}, {"label": "Pixel (3, 0) : stylo 0", "pixel": [3, 0], "pen": "0"}, {"label": "Le pixel suivant (4, 0) reste au stylo 0", "pixel": [4, 0], "pen": "0"}]}], "hints": ["Pour chaque pixel p : le bit (7 − p) donne le bit de poids faible du stylo, le bit (3 − p) son bit de poids fort.", "Pixel 0 (stylo 1) : bit 7. Pixel 1 (stylo 2) : bit 2. Pixel 2 (stylo 3) : bits 5 et 1. Pixel 3 (stylo 0) : aucun bit."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD A,%10100110  ; pixel 0 : bit 7 / pixel 1 : bit 2 / pixel 2 : bits 5 et 1
+        LD (&amp;C000),A
+        RET</code></pre></div></details>
+<div class="callout exercise"><strong>Exercice 25 · Une ligne à y = 8</strong><p>L’écran est en mode 1. Tracez une ligne horizontale de <strong>stylo 3</strong> sur toute la largeur (80 octets) à la ligne d’écran <code>y = 8</code>. Les lignes voisines (7 et 9) doivent rester vides. Rappelez-vous la formule de la section 3 pour trouver l’adresse de départ.</p></div>
+<div class="z80pg" data-id="ligne-8" data-title="Exercice 25 · Ligne y = 8" data-rows="8" data-required data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; Mode 1. Tracez une ligne de stylo 3 sur toute la largeur,
+        ; à la ligne d'écran y = 8.
+
+        RET
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"checks": [{"label": "Pixel (0, 8) : stylo 3", "pixel": [0, 8], "pen": "3"}, {"label": "Pixel (160, 8) : stylo 3", "pixel": [160, 8], "pen": "3"}, {"label": "Pixel (319, 8) : stylo 3", "pixel": [319, 8], "pen": "3"}, {"label": "La ligne 7 reste vide", "pixel": [100, 7], "pen": "0"}, {"label": "La ligne 9 reste vide", "pixel": [100, 9], "pen": "0"}, {"label": "La ligne 0 reste vide", "pixel": [100, 0], "pen": "0"}]}], "hints": ["y = 8 : (y mod 8) = 0 et (y div 8) = 1, donc l’adresse de départ est &C000 + 80 = &C050.", "Écrivez &FF à &C050 puis propagez-le sur les 79 octets suivants avec LDIR (HL = &C050, DE = &C051, BC = 79)."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD HL,&amp;C050     ; y = 8 : &amp;C000 + (8 div 8) x 80
+        LD DE,&amp;C051
+        LD BC,79
+        LD (HL),&amp;FF     ; stylo 3 sur les 4 pixels
+        LDIR
+        RET</code></pre></div></details>
+<div class="callout exercise"><strong>Exercice 26 · L’adresse d’une ligne</strong><p><code>B</code> contient un numéro de ligne de 0 à 7. Mettez dans <code>HL</code> l’adresse du <strong>premier octet</strong> de cette ligne : <code>&amp;C000 + B × &amp;800</code>. Pas de boucle : <code>&amp;800</code> = 8 × 256, ce qui ne touche que l’octet de poids fort.</p></div>
+<div class="z80pg" data-id="adresse-ligne" data-title="Exercice 26 · Adresse de la ligne B" data-rows="7" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; B = ligne (0 à 7). HL = &C000 + B x &800.
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Ligne 0", "init": {"B": "0"}, "checks": [{"label": "HL vaut &C000", "reg": "HL", "eq": "&C000"}]}, {"name": "Ligne 1", "init": {"B": "1"}, "checks": [{"label": "HL vaut &C800", "reg": "HL", "eq": "&C800"}]}, {"name": "Ligne 5", "init": {"B": "5"}, "checks": [{"label": "HL vaut &E800", "reg": "HL", "eq": "&E800"}]}, {"name": "Ligne 7", "init": {"B": "7"}, "checks": [{"label": "HL vaut &F800", "reg": "HL", "eq": "&F800"}]}], "hints": ["&800 = 8 × 256 : multiplier B par &800 revient à multiplier B par 8 et à placer le résultat dans l’octet de poids fort.", "Faites trois ADD A,A sur A = B (× 8), ajoutez &C0, rangez dans H, et mettez 0 dans L."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD A,B
+        ADD A,A         ; x2
+        ADD A,A         ; x4
+        ADD A,A         ; x8
+        ADD A,&amp;C0       ; + &amp;C0 (poids fort de &amp;C000)
+        LD H,A
+        LD L,0
+        HALT</code></pre></div></details>
+<div class="callout exercise"><strong>Exercice 27 · Mode 0 et palette</strong><p>Passez l’écran en <strong>mode 0</strong>, donnez au <strong>stylo 0</strong> l’encre <strong>26</strong> (blanc brillant), et mettez la bordure en <strong>noir</strong> (encre 0). Rappel : <code>SCR SET MODE</code> prend le mode dans <code>A</code> ; <code>SCR SET INK</code> prend le stylo dans <code>A</code> et l’encre dans <code>B</code> et <code>C</code> ; <code>SCR SET BORDER</code> prend l’encre dans <code>B</code> et <code>C</code>.</p></div>
+<div class="z80pg" data-id="palette-mode0" data-title="Exercice 27 · Mode 0 et palette" data-rows="8" data-required data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; Mode 0 ; stylo 0 -> encre 26 ; bordure -> encre 0.
+
+        RET
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"checks": [{"label": "L’écran est en mode 0", "mode": 0}, {"label": "Le stylo 0 a l’encre 26", "ink": 0, "eq": "26"}, {"label": "La bordure a l’encre 0", "border": "0"}]}], "hints": ["SCR SET MODE : LD A,0 puis CALL &BC0E.", "SCR SET INK : A = 0 (stylo), B = C = 26 (encre), CALL &BC32. SCR SET BORDER : B = C = 0, CALL &BC38."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD A,0
+        CALL &amp;BC0E      ; mode 0
+        LD A,0
+        LD B,26
+        LD C,26
+        CALL &amp;BC32      ; stylo 0 -&gt; encre 26
+        LD B,0
+        LD C,0
+        CALL &amp;BC38      ; bordure noire
+        RET</code></pre></div></details>
+
+<div class="callout goals"><strong>À retenir</strong><ul class="plain">
+<li>Trois modes : 0 (160 × 200, 16 couleurs), 1 (320 × 200, 4 couleurs), 2 (640 × 200, 2 couleurs). <code>SCR SET MODE</code> (<code>&amp;BC0E</code>) efface l’écran.</li>
+<li>Les pixels contiennent des numéros de <strong>stylos</strong> ; la <strong>palette</strong> associe à chaque stylo l’une des 27 <strong>encres</strong> (<code>&amp;BC32</code> pour les stylos, <code>&amp;BC38</code> pour la bordure).</li>
+<li>La mémoire vidéo va de <code>&amp;C000</code> à <code>&amp;FFFF</code> ; une ligne fait 80 octets, et les lignes sont entrelacées par groupes de 8.</li>
+<li>Adresse du pixel <code>(x, y)</code> : <code>&amp;C000 + (y mod 8) × &amp;800 + (y div 8) × 80 + x div (pixels par octet)</code>.</li>
+<li>En mode 1, le stylo du pixel <code>p</code> est <code>bit (7 − p) + 2 × bit (3 − p)</code> de l’octet.</li></ul></div>
+
+<h2>Quiz de compréhension</h2><p>Le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 9 : recommencez pour en voir d’autres.</p>
+<div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Quelle est la résolution du mode 1 ?</legend><button class="qz-opt" data-ok="0" type="button">160 × 200</button><button class="qz-opt" data-ok="1" type="button">320 × 200</button><button class="qz-opt" data-ok="0" type="button">640 × 200</button><button class="qz-opt" data-ok="0" type="button">320 × 400</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le mode 1 offre 320 × 200 pixels avec 4 couleurs.</p></fieldset><fieldset class="qz-q"><legend>2. Quel mode permet d’afficher 16 couleurs à la fois ?</legend><button class="qz-opt" data-ok="1" type="button">Mode 0</button><button class="qz-opt" data-ok="0" type="button">Mode 1</button><button class="qz-opt" data-ok="0" type="button">Mode 2</button><button class="qz-opt" data-ok="0" type="button">Tous les modes</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le mode 0 (160 × 200) a 16 couleurs ; les modes 1 et 2 en ont 4 et 2.</p></fieldset><fieldset class="qz-q"><legend>3. Combien de couleurs la CPC peut-elle produire au total ?</legend><button class="qz-opt" data-ok="0" type="button">2</button><button class="qz-opt" data-ok="0" type="button">16</button><button class="qz-opt" data-ok="1" type="button">27</button><button class="qz-opt" data-ok="0" type="button">256</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>La palette matérielle compte 27 couleurs (les 27 encres) ; on en choisit 2, 4 ou 16 à la fois selon le mode.</p></fieldset><fieldset class="qz-q"><legend>4. Que stocke un pixel dans la mémoire vidéo ?</legend><button class="qz-opt" data-ok="0" type="button">Une couleur RGB</button><button class="qz-opt" data-ok="1" type="button">Un numéro de stylo</button><button class="qz-opt" data-ok="0" type="button">Un numéro d’encre</button><button class="qz-opt" data-ok="0" type="button">Une adresse</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le pixel mémorise un stylo ; la palette dit quelle encre correspond à ce stylo.</p></fieldset><fieldset class="qz-q"><legend>5. Que se passe-t-il à l’écran si on change l’encre d’un stylo avec <code>SCR SET INK</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Rien tant qu’on ne redessine pas</button><button class="qz-opt" data-ok="1" type="button">Tous les pixels de ce stylo changent de couleur aussitôt</button><button class="qz-opt" data-ok="0" type="button">L’écran est effacé</button><button class="qz-opt" data-ok="0" type="button">Le mode change</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Les pixels contiennent le numéro du stylo : changer l’encre du stylo recolore tout sans toucher à la mémoire vidéo.</p></fieldset><fieldset class="qz-q"><legend>6. Où se trouve la mémoire vidéo par défaut ?</legend><button class="qz-opt" data-ok="0" type="button">&amp;0000 à &amp;3FFF</button><button class="qz-opt" data-ok="0" type="button">&amp;4000 à &amp;7FFF</button><button class="qz-opt" data-ok="0" type="button">&amp;8000 à &amp;BFFF</button><button class="qz-opt" data-ok="1" type="button">&amp;C000 à &amp;FFFF</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>L’écran occupe les 16 Ko de &C000 à &FFFF.</p></fieldset><fieldset class="qz-q"><legend>7. À quelle adresse commence la ligne d’écran numéro 1 ?</legend><button class="qz-opt" data-ok="0" type="button">&amp;C050</button><button class="qz-opt" data-ok="0" type="button">&amp;C001</button><button class="qz-opt" data-ok="1" type="button">&amp;C800</button><button class="qz-opt" data-ok="0" type="button">&amp;D000</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Les lignes sont entrelacées : la ligne 1 est &800 octets après la ligne 0 (&C000 + &800 = &C800).</p></fieldset><fieldset class="qz-q"><legend>8. Combien d’octets contient une ligne d’écran ?</legend><button class="qz-opt" data-ok="0" type="button">20</button><button class="qz-opt" data-ok="0" type="button">40</button><button class="qz-opt" data-ok="1" type="button">80</button><button class="qz-opt" data-ok="0" type="button">160</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Toute ligne occupe 80 octets, quel que soit le mode : seul le nombre de pixels par octet change.</p></fieldset><fieldset class="qz-q"><legend>9. En mode 1, que dessine l’octet <code>&amp;FF</code> ?</legend><button class="qz-opt" data-ok="0" type="button">4 pixels de stylo 0</button><button class="qz-opt" data-ok="0" type="button">4 pixels de stylo 1</button><button class="qz-opt" data-ok="0" type="button">4 pixels de stylo 2</button><button class="qz-opt" data-ok="1" type="button">4 pixels de stylo 3</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Tous les bits à 1 donnent pour chaque pixel les deux bits de stylo à 1, c’est-à-dire le stylo 3.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer avec d’autres questions</button></div>
+<div class="callout info z80-chapter-status" data-z80-status><strong>Pour valider ce chapitre</strong><p data-z80-status-text></p></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="09-appeler-depuis-basic.html">← Chapitre 9</a><a class="btn btn-primary" href="../index.html">Sommaire du cours →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer src="../../../js/course-progress-v23.js"></script>
+<script defer src="../../../js/activity-sync.js"></script>
+<script defer src="../../../js/nav-auth.js"></script>
+</body>
+</html>

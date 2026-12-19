@@ -19,16 +19,34 @@ importScripts('z80-core.js');
     out += String.fromCharCode(ch);
     if (out.length > 20000) out = out.slice(-20000);
   }
+  // ---- Écran, palette et clavier simulés ----
+  // Palette par défaut du firmware (numéros d'encre 0 à 26) pour les 16 stylos.
+  var DEFAULT_INKS = [1, 24, 20, 6, 26, 0, 2, 8, 10, 12, 14, 16, 18, 22, 24, 16];
+  var screen = { mode: 1, inks: DEFAULT_INKS.slice(), border: 1 };
+  var keys = [];
+  function clearVideo() { mem.fill(0, 0xc000, 0x10000); }
+  function setCarry(c, on) { c.f = on ? (c.f | 1) : (c.f & 0xfe); }
   // Routines firmware simulées (adresses du saut de vecteurs de la CPC)
   var HOOKS = {
+    0xbb06: function (c) {                                        // KM WAIT CHAR : attend une touche (file de touches simulées)
+      if (!keys.length) throw new Error('Le programme attend une touche (KM WAIT CHAR) mais la file de touches simulées est vide. Ajoutez des touches dans le champ « Touches simulées ».');
+      c.r[7] = keys.shift(); setCarry(c, true);
+    },
+    0xbb09: function (c) {                                        // KM READ CHAR : lit une touche sans attendre (retenue = 1 si une touche est disponible)
+      if (keys.length) { c.r[7] = keys.shift(); setCarry(c, true); } else setCarry(c, false);
+    },
+    0xbb18: function (c) { c.r[7] = keys.length ? keys.shift() : 0; },   // KM WAIT KEY : renvoie la touche suivante, ou 0 si la file est vide
     0xbb5a: function (c) { put(c.r[7]); },                       // TXT OUTPUT : affiche le caractère de A
-    0xbc14: function () { out = ''; },                            // SCR CLEAR : efface l'écran texte
-    0xbb18: function (c) { c.r[7] = 0; }                          // KM WAIT KEY : pas de clavier dans ce simulateur (A = 0)
+    0xbc0e: function (c) { screen.mode = c.r[7] & 3; if (screen.mode > 2) screen.mode = 2; clearVideo(); },   // SCR SET MODE : A = 0, 1 ou 2 ; efface l'écran
+    0xbc14: function () { out = ''; clearVideo(); },              // SCR CLEAR : efface le texte et l'écran
+    0xbc32: function (c) { screen.inks[c.r[7] & 15] = c.r[0] % 27; },   // SCR SET INK : A = stylo, B = encre
+    0xbc38: function (c) { screen.border = c.r[0] % 27; }         // SCR SET BORDER : B = encre de la bordure
   };
 
   function resetMachine(msg) {
     mem.fill(0); cpu.reset(); cpu.r.fill(0); cpu.f = 0; cpu.f2 = 0; cpu.hooks = {};
     Object.keys(HOOKS).forEach(function (k) { cpu.hooks[k] = HOOKS[k]; });
+    screen.mode = 1; screen.inks = DEFAULT_INKS.slice(); screen.border = 1; keys = [];
     out = ''; steps = 0; finished = null; running = false; stopRequested = false;
     segs = msg.segments || [];
     lo = 0x10000; hi = 0;
@@ -39,6 +57,7 @@ importScripts('z80-core.js');
     cpu.pc = msg.entry & 0xffff; cpu.sp = STACK_TOP; cpu.wr16(STACK_TOP, RETURN_ADDR);
     var init = msg.init || {};
     (init.mem || []).forEach(function (m) { for (var i = 0; i < m.bytes.length; i++) mem[(m.addr + i) & 0xffff] = m.bytes[i]; });
+    if (init.keys) for (var ki = 0; ki < init.keys.length; ki++) keys.push(init.keys.charCodeAt(ki) & 255);
     var names = { A: 7, B: 0, C: 1, D: 2, E: 3, H: 4, L: 5 };
     Object.keys(init.regs || {}).forEach(function (k) {
       var v = init.regs[k];
@@ -55,6 +74,7 @@ importScripts('z80-core.js');
       regs: { A: cpu.r[7], F: f, B: cpu.r[0], C: cpu.r[1], D: cpu.r[2], E: cpu.r[3], H: cpu.r[4], L: cpu.r[5], SP: cpu.sp, PC: cpu.pc },
       flags: { S: f >> 7 & 1, Z: f >> 6 & 1, H: f >> 4 & 1, PV: f >> 2 & 1, N: f >> 1 & 1, C: f & 1 },
       out: out, steps: steps, t: cpu.t, halted: cpu.halted, finished: finished, running: running,
+      screen: { mode: screen.mode, inks: screen.inks.slice(), border: screen.border }, keysLeft: keys.length,
       mem: mem.slice(0).buffer, id: lastId
     };
     for (var k in extra) s[k] = extra[k];

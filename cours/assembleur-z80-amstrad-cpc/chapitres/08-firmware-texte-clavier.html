@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 8 — Le firmware : texte et clavier · Assembleur Z80 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<link href="../../../css/z80.css" rel="stylesheet"/>
+<script defer src="../../../js/z80/z80-core.js"></script>
+<script defer src="../../../js/z80/z80-asm.js"></script>
+<script defer src="../../../js/z80/z80-playground.js"></script>
+<script defer src="../quiz.js"></script>
+<script defer src="../z80-chapter.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 3 · Chapitre 8 sur 15 · 50 min</span><h1>Le firmware : texte et clavier</h1><p class="section-subtitle">Appeler le système de la CPC : afficher, lire les touches, saisir une ligne.</p></div></div>
+<div class="callout info z80-limit-callout"><strong>Limites du simulateur — à connaître</strong><p>Ce bac à sable est un outil pédagogique Z80, pas un émulateur complet d’Amstrad CPC. Il exécute un sous-ensemble d’instructions et une machine mémoire simplifiée. Il reproduit seulement quelques routines du firmware, un écran en mémoire vidéo (modes 0, 1 et 2, palette) et un clavier simulé par une file de touches ; il ne reproduit ni le firmware complet, ni les interruptions, ni le son, ni les périphériques de la CPC. Un programme qui fonctionne ici doit donc être adapté et testé séparément dans un émulateur CPC complet ou sur la machine réelle.</p><p>Dans les exercices, les routines du firmware que vous appelez avec <code>CALL</code> (<code>&amp;BB5A</code> pour afficher le caractère de A, <code>&amp;BB06</code> et <code>&amp;BB09</code> pour lire une touche, <code>&amp;BC0E</code>, <code>&amp;BC14</code>, <code>&amp;BC32</code> et <code>&amp;BC38</code> pour l’écran) sont des simulations limitées, pas l’exécution du vrai firmware.</p><p><a href="../index.html#compatibilite-simulateur">Consulter le détail des instructions et des compatibilités</a>.</p></div>
+
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain">
+<li>Expliquer ce qu’est le firmware et pourquoi on l’appelle par son « saut de vecteurs ».</li>
+<li>Afficher du texte avec <code>TXT OUTPUT</code>, y compris les codes de contrôle (retour chariot, saut de ligne, effacement).</li>
+<li>Lire le clavier avec <code>KM WAIT CHAR</code> (en attendant) et <code>KM READ CHAR</code> (sans attendre).</li>
+<li>Écrire une boucle de saisie qui s’arrête sur la touche Entrée.</li></ul></div>
+
+<p>Depuis le chapitre 3, vous affichez du texte avec <code>CALL &amp;BB5A</code> sans vous demander ce qui se cache derrière. Ce chapitre ouvre cette boîte : vous allez comprendre ce qu’est cette adresse, découvrir les routines voisines, et enfin faire dialoguer votre programme avec le <strong>clavier</strong>.</p>
+
+<h2>1. Le firmware et son saut de vecteurs</h2>
+<p>Dans la mémoire morte (ROM) de la CPC se trouve le <strong>firmware</strong> : le système qui sait afficher des caractères, lire les touches, dessiner, jouer des sons, accéder à la disquette ou à la cassette. Votre programme n’a pas à réécrire tout cela, il peut <em>appeler</em> ces routines.</p>
+<p>Seul problème : l’adresse exacte de chaque routine dans la ROM change d’une machine à l’autre (CPC 464, 664, 6128). Amstrad a donc placé en RAM, de <code>&amp;BB00</code> à <code>&amp;BDFF</code> environ, un <strong>saut de vecteurs</strong> (<em>jumpblock</em>) : une table de petites instructions de saut, à adresses fixes, qui renvoient vers la vraie routine. <code>&amp;BB5A</code> est l’une de ces entrées : un <code>CALL &amp;BB5A</code> marche sur toutes les CPC.</p>
+<p>Chaque routine a son <strong>contrat</strong>, décrit dans le manuel du firmware : quels registres elle attend en entrée, ce qu’elle renvoie, et quels registres ou drapeaux elle modifie. Respectez-le à la lettre. Le manuel indique par exemple que <code>TXT OUTPUT</code> préserve tous les registres, tandis que les routines du clavier ci-dessous renvoient leur résultat dans <code>A</code> et la retenue <code>C</code>, et préservent les autres registres.</p>
+<table class="table-demo"><caption>Les routines simulées dans ce cours</caption><thead><tr><th scope="col">Adresse</th><th scope="col">Nom</th><th scope="col">Rôle</th></tr></thead><tbody>
+<tr><td><code>&amp;BB5A</code></td><td>TXT OUTPUT</td><td>Affiche le caractère (ou exécute le code de contrôle) de <code>A</code>.</td></tr>
+<tr><td><code>&amp;BB06</code></td><td>KM WAIT CHAR</td><td>Attend une touche ; la renvoie dans <code>A</code>.</td></tr>
+<tr><td><code>&amp;BB09</code></td><td>KM READ CHAR</td><td>Lit une touche <strong>sans attendre</strong> ; <code>C</code> vaut 1 si <code>A</code> contient une touche.</td></tr>
+<tr><td><code>&amp;BC14</code></td><td>SCR CLEAR</td><td>Efface le texte et l’écran.</td></tr>
+<tr><td><code>&amp;BC0E</code> · <code>&amp;BC32</code> · <code>&amp;BC38</code></td><td>SCR SET MODE / INK / BORDER</td><td>Mode d’écran, couleurs (chapitre 10).</td></tr></tbody></table>
+<div class="callout info"><strong>Limite du simulateur</strong><p>Le firmware complet compte plusieurs centaines de routines ; le simulateur n’en reproduit que celles du tableau. Appeler une autre adresse du saut de vecteurs ne fait rien d’utile : le simulateur signale alors que le processeur est sorti de votre programme. Sur une vraie CPC, tout le firmware est disponible.</p></div>
+
+<h2>2. Afficher du texte : les codes de contrôle</h2>
+<p><code>TXT OUTPUT</code> n’affiche pas seulement des lettres : les codes de 0 à 31 sont des <strong>codes de contrôle</strong> qu’elle exécute au lieu de les écrire. Retenez-en trois, les seuls que le simulateur reproduit :</p>
+<table class="table-demo"><caption>Codes de contrôle usuels</caption><thead><tr><th scope="col">Code</th><th scope="col">Effet</th></tr></thead><tbody>
+<tr><td><code>13</code></td><td>Retour chariot : le curseur revient au début de la ligne.</td></tr>
+<tr><td><code>10</code></td><td>Saut de ligne : le curseur descend d’une ligne.</td></tr>
+<tr><td><code>12</code></td><td>Efface l’écran de texte.</td></tr></tbody></table>
+<p>Il faut donc deux codes pour revenir à la ligne : <code>13</code> puis <code>10</code>. On les glisse tels quels dans un message, entre deux guillemets :</p>
+<div class="z80pg" data-id="codes-controle" data-title="Un message sur deux lignes" data-rows="11"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD HL,MESSAGE
+BOUCLE: LD A,(HL)
+        CP 0
+        RET Z
+        CALL &BB5A
+        INC HL
+        JR BOUCLE
+
+MESSAGE: DEFB "Ligne 1", 13, 10, "Ligne 2", 0
+</script></div>
+<p>La zone « Sortie texte » montre deux lignes. Essayez de retirer le <code>13</code>, ou de le remplacer par <code>12</code> au milieu du message : l’effacement fait disparaître la première ligne.</p>
+
+<h2>3. Lire le clavier</h2>
+<p><code>KM WAIT CHAR</code> (<code>&amp;BB06</code>) <strong>attend</strong> qu’une touche soit tapée, puis renvoie son code dans <code>A</code> (avec <code>C</code> à 1) : les lettres donnent leur code ASCII, la touche Entrée donne 13, l’espace 32. Sur une vraie machine, le programme reste bloqué sur cet appel tant que personne ne tape.</p>
+<p>Un simulateur n’a pas de clavier à lui : dans la page, un champ <strong>« Touches simulées »</strong> contient la file de touches que le programme va recevoir. Chaque appel à <code>KM WAIT CHAR</code> retire la première. Écrivez <code>\r</code> pour la touche Entrée. Si la file est vide, le simulateur arrête le programme avec un message plutôt que d’attendre indéfiniment.</p>
+<div class="z80pg" data-id="echo" data-title="Écho de trois touches" data-rows="7" data-keys="CPC"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD B,3          ; trois touches à lire
+BOUCLE: CALL &BB06      ; attend une touche : A = son code
+        CALL &BB5A      ; on l'affiche
+        DJNZ BOUCLE
+        RET
+</script></div>
+<p>Modifiez les touches simulées (par exemple <code>xyz</code>), relancez : le programme les affiche. Il préserve <code>B</code> parce que le contrat de <code>KM WAIT CHAR</code> préserve tous les registres sauf <code>A</code> et les drapeaux.</p>
+
+<h2>4. Lire sans attendre : KM READ CHAR</h2>
+<p>Un jeu ne peut pas s’arrêter pour attendre une touche : il doit continuer à animer l’écran. <code>KM READ CHAR</code> (<code>&amp;BB09</code>) rend la main tout de suite. Si une touche était disponible, <code>C</code> vaut 1 et <code>A</code> contient la touche. Sinon <code>C</code> vaut 0 et <code>A</code> n’a pas de sens. Le test se fait donc avec <code>JR C</code> ou <code>JR NC</code>, c’est-à-dire avec le drapeau de retenue vu au chapitre 4 :</p>
+<div class="z80pg" data-id="vider" data-title="Afficher toutes les touches en attente" data-rows="6" data-keys="bon"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+BOUCLE: CALL &BB09      ; une touche est-elle disponible ?
+        RET NC          ; non : fini
+        CALL &BB5A      ; oui : A contient la touche, on l'affiche
+        JR BOUCLE
+</script></div>
+
+<h2>5. Saisir une ligne</h2>
+<p>En combinant ce qui précède, on obtient la saisie d’une ligne : on lit des touches, on les range dans une zone mémoire (un <strong>tampon</strong>) jusqu’à Entrée, puis on termine la chaîne par un <code>0</code> pour pouvoir la réafficher avec la boucle habituelle.</p>
+<div class="z80pg" data-id="saisie" data-title="Saisir et réafficher une ligne" data-rows="20" data-keys="salut\r"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD HL,TAMPON
+SAISIE: CALL &BB06      ; attend une touche
+        CP 13           ; Entrée ?
+        JR Z,FINI
+        LD (HL),A       ; on range la lettre dans le tampon
+        INC HL
+        JR SAISIE
+FINI:   LD (HL),0       ; sentinelle de fin de chaîne
+        LD HL,TAMPON
+AFFICHE: LD A,(HL)
+        CP 0
+        RET Z
+        CALL &BB5A
+        INC HL
+        JR AFFICHE
+
+TAMPON: DEFS 40         ; 40 octets réservés
+</script></div>
+<div class="callout info"><strong>Attention au débordement</strong><p>Ce programme ne vérifie pas la longueur : au-delà de 40 touches, il écrirait après le tampon et abîmerait ce qui s’y trouve. Les programmes sérieux comptent les caractères saisis et refusent les suivants (c’est l’un des exercices types de la programmation défensive).</p></div>
+
+<h2>Exercices</h2>
+<div class="callout exercise"><strong>Exercice 19 · Oui ou non ?</strong><p>Lisez <strong>une</strong> touche. Mettez <code>A</code> à 1 si c’est « o » ou « O », et à 0 pour toute autre touche. Indice : les minuscules et les majuscules ne diffèrent que d’un bit (le bit 5) : un <code>AND</code> avec le bon masque ramène la lettre en majuscule.</p></div>
+<div class="z80pg" data-id="oui-non" data-title="Exercice 19 · Oui ou non ?" data-rows="9" data-required data-keys="o"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; Lisez une touche (KM WAIT CHAR).
+        ; A = 1 si la touche est o ou O, sinon A = 0.
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Touche « o »", "init": {"keys": "o"}, "checks": [{"label": "A vaut 1", "reg": "A", "eq": "1"}]}, {"name": "Touche « O »", "init": {"keys": "O"}, "checks": [{"label": "A vaut 1", "reg": "A", "eq": "1"}]}, {"name": "Touche « n »", "init": {"keys": "n"}, "checks": [{"label": "A vaut 0", "reg": "A", "eq": "0"}]}, {"name": "Touche « 0 » (le chiffre)", "init": {"keys": "0"}, "checks": [{"label": "A vaut 0", "reg": "A", "eq": "0"}]}], "hints": ["CALL &BB06 renvoie la touche dans A. Ramenez-la en majuscule avec AND %11011111, puis comparez avec CP \"O\".", "Selon le résultat (JR Z), chargez 1 ou 0 dans A avant HALT."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        CALL &amp;BB06
+        AND %11011111   ; met le bit 5 à 0 : minuscule -&gt; majuscule
+        CP &#x27;O&#x27;
+        JR Z,OUI
+        LD A,0
+        HALT
+OUI:    LD A,1
+        HALT</code></pre></div></details>
+<div class="callout exercise"><strong>Exercice 20 · Compter les touches</strong><p>Lisez des touches jusqu’à la touche Entrée (code 13). Rangez à l’adresse <code>&amp;8000</code> le <strong>nombre de touches tapées</strong>, sans compter Entrée.</p></div>
+<div class="z80pg" data-id="compter-touches" data-title="Exercice 20 · Compter les touches" data-rows="9" data-required data-keys="abc\r"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; Lisez des touches jusqu'à Entrée (13).
+        ; Rangez à &8000 le nombre de touches tapées (Entrée exclue).
+
+        RET
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Trois touches : abc puis Entrée", "init": {"keys": "abc\r"}, "checks": [{"label": "Le compteur vaut 3", "mem": "&8000", "eq": "3"}]}, {"name": "Entrée seule", "init": {"keys": "\r"}, "checks": [{"label": "Le compteur vaut 0", "mem": "&8000", "eq": "0"}]}, {"name": "Une touche", "init": {"keys": "z\r"}, "checks": [{"label": "Le compteur vaut 1", "mem": "&8000", "eq": "1"}]}], "hints": ["Gardez le compteur dans B, mis à 0 au départ. Dans la boucle : CALL &BB06, CP 13, JR Z vers la fin, INC B.", "À la fin, copiez B dans A puis rangez A en mémoire avec LD (&8000),A."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD B,0          ; compteur
+BOUCLE: CALL &amp;BB06
+        CP 13
+        JR Z,FIN
+        INC B
+        JR BOUCLE
+FIN:    LD A,B
+        LD (&amp;8000),A
+        RET</code></pre></div></details>
+<div class="callout exercise"><strong>Exercice 21 · Tout en majuscules</strong><p>Lisez des touches jusqu’à Entrée et <strong>affichez chacune en majuscule</strong> (seules les lettres de « a » à « z » changent ; chiffres, signes et lettres déjà majuscules restent tels quels). Rappel : un <code>AND %11011111</code> passe une minuscule en majuscule, mais il abîmerait d’autres caractères : testez donc d’abord l’intervalle avec <code>CP</code>.</p></div>
+<div class="z80pg" data-id="majuscules" data-title="Exercice 21 · Majuscules" data-rows="11" data-required data-keys="bonjour\r"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; Lisez des touches jusqu'à Entrée (13).
+        ; Affichez chacune en majuscule.
+
+        RET
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "bonjour", "init": {"keys": "bonjour\r"}, "checks": [{"label": "Le texte affiché est BONJOUR", "out": "BONJOUR"}]}, {"name": "Mélange : Ab1z!", "init": {"keys": "Ab1z!\r"}, "checks": [{"label": "Le texte affiché est AB1Z!", "out": "AB1Z!"}]}, {"name": "Entrée seule", "init": {"keys": "\r"}, "checks": [{"label": "Rien n’est affiché", "out": ""}]}], "hints": ["Dans la boucle : CALL &BB06, CP 13, RET Z. Ensuite il ne faut convertir que si la touche est entre « a » et « z ».", "CP \"a\" puis JR C pour sauter la conversion (plus petit que a) ; CP \"{\" puis JR NC pour la sauter aussi (plus grand que z : « { » est le caractère juste après « z »)."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+BOUCLE: CALL &amp;BB06
+        CP 13
+        RET Z
+        CP &#x27;a&#x27;
+        JR C,AFFICHER   ; plus petit que « a » : inchangé
+        CP &#x27;{&#x27;
+        JR NC,AFFICHER  ; après « z » : inchangé
+        AND %11011111   ; minuscule -&gt; majuscule
+AFFICHER:
+        CALL &amp;BB5A
+        JR BOUCLE</code></pre></div></details>
+
+<div class="callout goals"><strong>À retenir</strong><ul class="plain">
+<li>Le firmware se consulte par son saut de vecteurs (<code>&amp;BB00</code>-<code>&amp;BDFF</code>) : des adresses fixes, à appeler avec <code>CALL</code>.</li>
+<li>Chaque routine a un contrat (entrées, sorties, registres modifiés) : lisez-le dans le manuel du firmware.</li>
+<li><code>TXT OUTPUT</code> exécute les codes de contrôle : 13 (retour chariot), 10 (saut de ligne), 12 (effacer).</li>
+<li><code>KM WAIT CHAR</code> attend une touche ; <code>KM READ CHAR</code> n’attend pas et signale la présence d’une touche par <code>C</code> = 1.</li>
+<li>Une saisie de ligne lit jusqu’à Entrée (13), range les touches dans un tampon, et termine par <code>0</code>.</li></ul></div>
+
+<h2>Quiz de compréhension</h2><p>Le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 9 : recommencez pour en voir d’autres.</p>
+<div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Pourquoi appelle-t-on le firmware par des adresses comme <code>&amp;BB5A</code> plutôt que directement dans la ROM ?</legend><button class="qz-opt" data-ok="0" type="button">Parce que la ROM est protégée</button><button class="qz-opt" data-ok="1" type="button">Parce que ces adresses restent les mêmes d’une CPC à l’autre</button><button class="qz-opt" data-ok="0" type="button">Parce que c’est plus rapide</button><button class="qz-opt" data-ok="0" type="button">Parce que le Z80 l’exige</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le saut de vecteurs a des adresses fixes : le programme fonctionne sur 464, 664 et 6128 même si les routines de la ROM ne sont pas aux mêmes endroits.</p></fieldset><fieldset class="qz-q"><legend>2. Que contient <code>A</code> pour afficher la lettre « K » avec <code>TXT OUTPUT</code> ?</legend><button class="qz-opt" data-ok="1" type="button">Le code ASCII de « K »</button><button class="qz-opt" data-ok="0" type="button">L’adresse de « K »</button><button class="qz-opt" data-ok="0" type="button">Le numéro 11</button><button class="qz-opt" data-ok="0" type="button">Le code de la touche K</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>TXT OUTPUT prend le code du caractère dans A (75 pour « K »).</p></fieldset><fieldset class="qz-q"><legend>3. Quels codes faut-il envoyer à <code>TXT OUTPUT</code> pour revenir à la ligne ?</legend><button class="qz-opt" data-ok="0" type="button">10 seul</button><button class="qz-opt" data-ok="1" type="button">13 puis 10</button><button class="qz-opt" data-ok="0" type="button">12</button><button class="qz-opt" data-ok="0" type="button">0</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>13 ramène au début de la ligne, 10 descend d’une ligne : il faut les deux.</p></fieldset><fieldset class="qz-q"><legend>4. Que fait <code>CALL &amp;BB06</code> si aucune touche n’est enfoncée ?</legend><button class="qz-opt" data-ok="0" type="button">Renvoie 0 tout de suite</button><button class="qz-opt" data-ok="1" type="button">Attend qu’une touche soit tapée</button><button class="qz-opt" data-ok="0" type="button">Plante le programme</button><button class="qz-opt" data-ok="0" type="button">Affiche un message</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>KM WAIT CHAR est bloquante : elle n’a pas de valeur à rendre avant qu’une touche arrive.</p></fieldset><fieldset class="qz-q"><legend>5. Comment savoir qu’un <code>KM READ CHAR</code> a trouvé une touche ?</legend><button class="qz-opt" data-ok="0" type="button">A vaut 0</button><button class="qz-opt" data-ok="1" type="button">Le drapeau C vaut 1</button><button class="qz-opt" data-ok="0" type="button">Le drapeau Z vaut 1</button><button class="qz-opt" data-ok="0" type="button">B vaut 1</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>KM READ CHAR renvoie C = 1 quand A contient une touche, et C = 0 sinon.</p></fieldset><fieldset class="qz-q"><legend>6. Quelle instruction saute si <code>KM READ CHAR</code> n’a trouvé aucune touche ?</legend><button class="qz-opt" data-ok="0" type="button">JR C,etiq</button><button class="qz-opt" data-ok="1" type="button">JR NC,etiq</button><button class="qz-opt" data-ok="0" type="button">JR Z,etiq</button><button class="qz-opt" data-ok="0" type="button">JR NZ,etiq</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Pas de touche signifie C = 0, c’est-à-dire « no carry » : JR NC.</p></fieldset><fieldset class="qz-q"><legend>7. Quel code renvoie la touche Entrée ?</legend><button class="qz-opt" data-ok="0" type="button">0</button><button class="qz-opt" data-ok="0" type="button">10</button><button class="qz-opt" data-ok="1" type="button">13</button><button class="qz-opt" data-ok="0" type="button">32</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Entrée donne le code 13 (retour chariot).</p></fieldset><fieldset class="qz-q"><legend>8. Pourquoi termine-t-on le tampon de saisie par un octet <code>0</code> ?</legend><button class="qz-opt" data-ok="1" type="button">Pour que la boucle d’affichage sache où s’arrêter</button><button class="qz-opt" data-ok="0" type="button">Pour effacer l’écran</button><button class="qz-opt" data-ok="0" type="button">Pour libérer la mémoire</button><button class="qz-opt" data-ok="0" type="button">Pour valider la touche Entrée</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Les routines de texte du cours s’arrêtent sur la sentinelle 0 : sans elle, elles continueraient dans la mémoire qui suit le tampon.</p></fieldset><fieldset class="qz-q"><legend>9. Quel risque présente une saisie qui range chaque touche dans un tampon sans compter ?</legend><button class="qz-opt" data-ok="0" type="button">Aucun</button><button class="qz-opt" data-ok="1" type="button">Un débordement : elle écrit au-delà du tampon</button><button class="qz-opt" data-ok="0" type="button">Elle ignore Entrée</button><button class="qz-opt" data-ok="0" type="button">Elle bloque le clavier</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Sans limite de longueur, une saisie trop longue écrase la mémoire qui suit le tampon.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer avec d’autres questions</button></div>
+<div class="callout info z80-chapter-status" data-z80-status><strong>Pour valider ce chapitre</strong><p data-z80-status-text></p></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="07-pile-sous-programmes.html">← Chapitre 7</a><a class="btn btn-primary" href="09-appeler-depuis-basic.html">Chapitre 9 →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer src="../../../js/course-progress-v23.js"></script>
+<script defer src="../../../js/activity-sync.js"></script>
+<script defer src="../../../js/nav-auth.js"></script>
+</body>
+</html>

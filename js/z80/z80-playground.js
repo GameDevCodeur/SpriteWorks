@@ -17,10 +17,27 @@
 
   // Routines du firmware simulées par le worker : à ces adresses la mémoire est vide, il n'y a pas d'instruction à désassembler.
   var FIRMWARE = {
+    0xbb06: 'KM WAIT CHAR : attend une touche et la renvoie dans A',
+    0xbb09: 'KM READ CHAR : lit une touche sans attendre (retenue C = 1 si une touche est disponible)',
+    0xbb18: 'KM WAIT KEY : renvoie la touche suivante dans A (0 s’il n’y en a pas dans le simulateur)',
     0xbb5a: 'TXT OUTPUT : affiche le caractère dont le code est dans A',
-    0xbc14: 'SCR CLEAR : efface la sortie texte',
-    0xbb18: 'KM WAIT KEY : attend une touche (simulé : A reçoit toujours 0)'
+    0xbc0e: 'SCR SET MODE : choisit le mode d’écran (A = 0, 1 ou 2) et efface l’écran',
+    0xbc14: 'SCR CLEAR : efface le texte et l’écran',
+    0xbc32: 'SCR SET INK : affecte l’encre B au stylo A',
+    0xbc38: 'SCR SET BORDER : choisit l’encre B pour la bordure'
   };
+  // Les 27 couleurs du Gate Array, dans l'ordre des numéros d'encre du firmware (R, G, B de 0 à 2).
+  var INKRGB = ['000','002','006','200','202','206','600','602','606','020','022','026','220','222','226','620','622','626','060','062','066','260','262','266','660','662','666'];
+  var LEVEL = { 0: 0, 2: 128, 6: 255 };   // chiffre du tableau -> intensité du canal (0, 128 ou 255)
+  function inkCss(i) { var c = INKRGB[((i % 27) + 27) % 27]; return [LEVEL[c[0]], LEVEL[c[1]], LEVEL[c[2]]]; }
+  // Lit le stylo du pixel (x, y) dans la mémoire vidéo (&C000-&FFFF), selon le mode.
+  function penAt(mem, mode, x, y) {
+    var ppb = mode === 0 ? 2 : mode === 1 ? 4 : 8, b = mem[0xc000 + (y & 7) * 0x800 + (y >> 3) * 80 + Math.floor(x / ppb)], p = x % ppb;
+    if (mode === 2) return (b >> (7 - p)) & 1;
+    if (mode === 1) return ((b >> (7 - p)) & 1) | (((b >> (3 - p)) & 1) << 1);
+    return p === 0 ? (((b >> 7) & 1) | (((b >> 3) & 1) << 1) | (((b >> 5) & 1) << 2) | (((b >> 1) & 1) << 3))
+                   : (((b >> 6) & 1) | (((b >> 2) & 1) << 1) | (((b >> 4) & 1) << 2) | ((b & 1) << 3));
+  }
   function h2(v) { return Z.hex(v & 255, 2); }
   function h4(v) { return Z.hex(v & 0xffff, 4); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -71,15 +88,18 @@
         '<table class="z80-regs"><caption class="sr-only">Registres du processeur (hexadécimal, puis décimal)</caption><tbody></tbody></table>' +
         '<div class="z80-flags" aria-label="Drapeaux"></div>' +
         '<div class="z80-next" aria-live="off"></div>' +
+        (r.hasAttribute('data-screen') ? '<div class="z80-screenwrap"><span class="z80-outlabel" id="z80-scrl-' + n + '">Écran (mémoire vidéo &amp;C000-&amp;FFFF)</span><div class="z80-screenbox"><canvas class="z80-screen" width="320" height="200" role="img" aria-labelledby="z80-scrl-' + n + '"></canvas></div><p class="z80-screeninfo"></p></div>' : '') +
         '<div class="z80-outwrap"><span class="z80-outlabel" id="z80-outl-' + n + '">Sortie texte (CALL &amp;BB5A)</span><pre class="z80-out" aria-labelledby="z80-outl-' + n + '"></pre></div>' +
       '</div></div>' +
       (ex ? '<div class="z80-results" aria-live="polite"></div>' : '') +
+      (r.hasAttribute('data-keys') ? '<div class="z80-keyswrap"><label for="z80-keys-' + n + '">Touches simulées (file d’attente du clavier ; <code>\\r</code> = Entrée)</label> <input id="z80-keys-' + n + '" class="z80-keys" type="text" autocomplete="off" spellcheck="false" value="' + esc(r.getAttribute('data-keys')) + '"></div>' : '') +
+      (r.hasAttribute('data-basic') ? '<details class="z80-basic"><summary>Chargeur BASIC : le même programme, à taper dans l’Amstrad</summary><pre></pre></details>' : '') +
       '<details class="z80-listing"><summary>Listing : adresses et codes machine</summary><pre></pre></details>' +
       '<details class="z80-mem"' + (r.hasAttribute('data-open-mem') ? ' open' : '') + '><summary>Mémoire</summary><div class="z80-memctl"><label for="z80-addr-' + n + '">Adresse de départ</label> <input id="z80-addr-' + n + '" type="text" value="' + esc(r.getAttribute('data-mem') || '&4000') + '" size="8" spellcheck="false" autocomplete="off"></div><pre class="z80-memdump"></pre></details>';
     var q = function (s) { return r.querySelector(s); };
     this.ta = q('.z80-code'); this.statusEl = q('.z80-status'); this.errEl = q('.z80-errors'); this.regsEl = q('.z80-regs tbody');
     this.flagsEl = q('.z80-flags'); this.nextEl = q('.z80-next'); this.outEl = q('.z80-out'); this.resEl = q('.z80-results');
-    this.listEl = q('.z80-listing pre'); this.memEl = q('.z80-memdump'); this.addrEl = q('.z80-mem input');
+    this.listEl = q('.z80-listing pre'); this.screenEl = q('.z80-screen'); this.screenInfo = q('.z80-screeninfo'); this.keysEl = q('.z80-keys'); this.basicEl = q('.z80-basic pre'); this.memEl = q('.z80-memdump'); this.addrEl = q('.z80-mem input');
     this.btn = { run: q('.z80-run'), step: q('.z80-step'), stop: q('.z80-stop'), reset: q('.z80-reset'), check: q('.z80-check'), restore: q('.z80-restore') };
     var self = this;
     this.btn.run.addEventListener('click', function () { self.run(); });
@@ -140,7 +160,7 @@
       return null;
     }
     if (!res.size) { this.say('Votre programme est vide : écrivez au moins une instruction.', true); return null; }
-    this.paintListing(res);
+    this.paintListing(res); this.paintBasic(res);
     return res;
   };
   P.gotoLine = function (n) {
@@ -157,7 +177,17 @@
     });
     this.listEl.textContent = out.join('\n');
   };
+  P.paintBasic = function (res) {
+    if (!this.basicEl) return;
+    var segs = res.segments || [], ln = 10, L = [], D = [], lo = Math.min.apply(null, segs.map(function (g) { return g.org; }));
+    if (lo > 0) L.push(ln + ' MEMORY ' + Z.hex(lo - 1, 4)), ln += 10;
+    segs.forEach(function (g) { L.push(ln + ' FOR I=0 TO ' + (g.bytes.length - 1) + ':READ A$:POKE ' + Z.hex(g.org, 4) + '+I,VAL("&"+A$):NEXT'); ln += 10; });
+    L.push(ln + ' CALL ' + Z.hex(res.entry, 4)); ln += 10;
+    segs.forEach(function (g) { for (var i = 0; i < g.bytes.length; i += 12) { D.push(ln + ' DATA ' + g.bytes.slice(i, i + 12).map(function (b) { return b.toString(16).toUpperCase().padStart(2, '0'); }).join(',')); ln += 10; } });
+    this.basicEl.textContent = L.concat(D).join('\n');
+  };
   P.program = function (res, init) {
+    if (this.keysEl) { init = init || {}; if (init.keys === undefined) init.keys = this.keysEl.value.replace(/\\r/g, '\r').replace(/\\n/g, '\n'); }
     return { type: 'load', segments: res.segments, entry: res.entry, init: init || null };
   };
 
@@ -229,6 +259,17 @@
     var d = Z.disasm(s.memArr, s.regs.PC);
     this.nextEl.innerHTML = 'Prochaine instruction : <code>' + h4(s.regs.PC) + '</code> <code class="z80-ins">' + esc(d.text) + '</code>';
   };
+  P.paintScreen = function (s) {
+    if (!this.screenEl || !s || !s.memArr || !s.screen) return;
+    var mode = s.screen.mode, w = mode === 0 ? 160 : mode === 1 ? 320 : 640, cv = this.screenEl;
+    if (cv.width !== w) cv.width = w;
+    var ctx = cv.getContext('2d'), img = ctx.createImageData(w, 200), d = img.data, pal = [], i, x, y, c;
+    for (i = 0; i < 16; i++) pal.push(inkCss(s.screen.inks[i]));
+    for (y = 0; y < 200; y++) for (x = 0; x < w; x++) { c = pal[penAt(s.memArr, mode, x, y)]; i = (y * w + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; }
+    ctx.putImageData(img, 0, 0);
+    var b = inkCss(s.screen.border); cv.parentNode.style.background = 'rgb(' + b.join(',') + ')';
+    this.screenInfo.textContent = 'Mode ' + mode + ' (' + w + ' × 200, ' + (mode === 0 ? 16 : mode === 1 ? 4 : 2) + ' couleurs) · encres des stylos 0 à ' + ((mode === 0 ? 16 : mode === 1 ? 4 : 2) - 1) + ' : ' + s.screen.inks.slice(0, mode === 0 ? 16 : mode === 1 ? 4 : 2).join(', ') + ' · bordure : ' + s.screen.border;
+  };
   P.paintMem = function () {
     var s = this.state; if (!s || !s.memArr) { this.memEl.textContent = ''; return; }
     var a;
@@ -244,6 +285,7 @@
   P.paint = function (s) {
     this.paintRegs(s); this.paintFlags(s); this.paintNext(s);
     this.outEl.textContent = s.out || '';
+    this.paintScreen(s);
     this.paintMem();
     this.prev = Object.assign({}, s.regs); this.prevFlags = Object.assign({}, s.flags);
   };
@@ -264,6 +306,13 @@
         ok = got === (want & (REG16[c.reg.toUpperCase()] || c.reg.toUpperCase() === 'SP' ? 0xffff : 0xff));
         return { ok: ok, detail: ok ? '' : c.reg + ' vaut ' + (c.reg.length > 1 ? h4(got) : h2(got)) + ' (' + got + '), on attendait ' + want + '.' };
       }
+      if (c.pixel !== undefined) {
+        var mo = s.screen ? s.screen.mode : 1; got = penAt(mem, mo, c.pixel[0], c.pixel[1]); want = Z.evalConst(String(c.pen), syms); ok = got === want;
+        return { ok: ok, detail: ok ? '' : 'Le pixel (' + c.pixel[0] + ', ' + c.pixel[1] + ') est au stylo ' + got + ' (mode ' + mo + '), on attendait ' + want + '.' };
+      }
+      if (c.mode !== undefined) { got = s.screen ? s.screen.mode : 1; want = Number(c.mode); ok = got === want; return { ok: ok, detail: ok ? '' : 'L’écran est en mode ' + got + ', on attendait le mode ' + want + '.' }; }
+      if (c.ink !== undefined) { got = s.screen.inks[c.ink]; want = Z.evalConst(String(c.eq), syms); ok = got === want; return { ok: ok, detail: ok ? '' : 'Le stylo ' + c.ink + ' a l’encre ' + got + ', on attendait ' + want + '.' }; }
+      if (c.border !== undefined) { got = s.screen.border; want = Z.evalConst(String(c.border), syms); ok = got === want; return { ok: ok, detail: ok ? '' : 'La bordure a l’encre ' + got + ', on attendait ' + want + '.' }; }
       if (c.flag !== undefined) { got = s.flags[c.flag.toUpperCase()]; ok = got === Number(c.eq); return { ok: ok, detail: ok ? '' : 'Le drapeau ' + c.flag + ' vaut ' + got + ', on attendait ' + c.eq + '.' }; }
       if (c.mem !== undefined) {
         var addr = Z.evalConst(String(c.mem), syms) & 0xffff;
@@ -292,7 +341,7 @@
     cases.forEach(function (cs, idx) {
       chain = chain.then(function () {
         var init = { regs: {}, mem: [] };
-        Object.keys(cs.init || {}).forEach(function (k) { if (k === 'mem') (cs.init.mem || []).forEach(function (m) { init.mem.push({ addr: Z.evalConst(String(m.addr), res.symbols) & 0xffff, bytes: m.bytes.map(function (x) { return Z.evalConst(String(x), res.symbols) & 255; }) }); }); else init.regs[k.toUpperCase()] = Z.evalConst(String(cs.init[k]), res.symbols) & 0xffff; });
+        Object.keys(cs.init || {}).forEach(function (k) { if (k === 'keys') init.keys = String(cs.init.keys); else if (k === 'mem') (cs.init.mem || []).forEach(function (m) { init.mem.push({ addr: Z.evalConst(String(m.addr), res.symbols) & 0xffff, bytes: m.bytes.map(function (x) { return Z.evalConst(String(x), res.symbols) & 255; }) }); }); else init.regs[k.toUpperCase()] = Z.evalConst(String(cs.init[k]), res.symbols) & 0xffff; });
         return self.request(self.program(res, init)).then(function () { return self.request({ type: 'run' }); }).then(function (m) {
           lastState = m;
           var items = [];
