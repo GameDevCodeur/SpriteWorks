@@ -280,7 +280,7 @@ grant execute on function public.sw_submit_css_exam(uuid,integer[],jsonb,text) t
 create or replace function public.sw_grade_css_exam(
   p_attempt uuid,p_analysis_score smallint,p_practice_rubric jsonb,p_notes text default null
 )
-returns json language plpgsql security definer set search_path=public,pg_temp as $
+returns json language plpgsql security definer set search_path=public,pg_temp as $$
 declare
   v_attempt public.exam_attempts%rowtype;
   v_total integer;
@@ -302,7 +302,7 @@ begin
   if exists(
     select 1 from jsonb_array_elements(p_practice_rubric) as item(value)
     where jsonb_typeof(item.value) is distinct from 'number'
-       or (item.value #>> '{}') !~ '^[0-4]
+       or (item.value #>> '{}') !~ '^[0-4]$'
   ) then
     raise exception 'GRADE_INVALID' using hint='Chaque critère CSS doit être noté de 0 à 4.';
   end if;
@@ -325,7 +325,7 @@ begin
     'analysis_score',p_analysis_score,'practice_score',v_practice,
     'practice_rubric',p_practice_rubric,'total_points',v_total,
     'score_percent',v_total*2,'passed',v_passed);
-end; $;
+end; $$;
 revoke all on function public.sw_grade_css_exam(uuid,smallint,jsonb,text) from public,anon;
 grant execute on function public.sw_grade_css_exam(uuid,smallint,jsonb,text) to authenticated;
 
