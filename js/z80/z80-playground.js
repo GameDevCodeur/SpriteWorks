@@ -93,13 +93,14 @@
       '</div></div>' +
       (ex ? '<div class="z80-results" aria-live="polite"></div>' : '') +
       (r.hasAttribute('data-keys') ? '<div class="z80-keyswrap"><label for="z80-keys-' + n + '">Touches simulées (file d’attente du clavier ; <code>\\r</code> = Entrée)</label> <input id="z80-keys-' + n + '" class="z80-keys" type="text" autocomplete="off" spellcheck="false" value="' + esc(r.getAttribute('data-keys')) + '"></div>' : '') +
+      (r.hasAttribute('data-joy') ? '<div class="z80-keyswrap"><label for="z80-joy-' + n + '">Manette simulée (joystick 0, image par image : <code>H</code> haut, <code>B</code> bas, <code>G</code> gauche, <code>D</code> droite, <code>1</code> tir 1, <code>2</code> tir 2, <code>.</code> rien ; <code>Dx10</code> = 10 images ; <code>D+Hx3</code> = deux directions)</label> <input id="z80-joy-' + n + '" class="z80-joy" type="text" autocomplete="off" spellcheck="false" value="' + esc(r.getAttribute('data-joy')) + '"></div>' : '') +
       (r.hasAttribute('data-basic') ? '<details class="z80-basic"><summary>Chargeur BASIC : le même programme, à taper dans l’Amstrad</summary><pre></pre></details>' : '') +
       '<details class="z80-listing"><summary>Listing : adresses et codes machine</summary><pre></pre></details>' +
       '<details class="z80-mem"' + (r.hasAttribute('data-open-mem') ? ' open' : '') + '><summary>Mémoire</summary><div class="z80-memctl"><label for="z80-addr-' + n + '">Adresse de départ</label> <input id="z80-addr-' + n + '" type="text" value="' + esc(r.getAttribute('data-mem') || '&4000') + '" size="8" spellcheck="false" autocomplete="off"></div><pre class="z80-memdump"></pre></details>';
     var q = function (s) { return r.querySelector(s); };
     this.ta = q('.z80-code'); this.statusEl = q('.z80-status'); this.errEl = q('.z80-errors'); this.regsEl = q('.z80-regs tbody');
     this.flagsEl = q('.z80-flags'); this.nextEl = q('.z80-next'); this.outEl = q('.z80-out'); this.resEl = q('.z80-results');
-    this.listEl = q('.z80-listing pre'); this.screenEl = q('.z80-screen'); this.screenInfo = q('.z80-screeninfo'); this.animEl = q('.z80-anim'); this.keysEl = q('.z80-keys'); this.basicEl = q('.z80-basic pre'); this.memEl = q('.z80-memdump'); this.addrEl = q('.z80-mem input');
+    this.listEl = q('.z80-listing pre'); this.screenEl = q('.z80-screen'); this.screenInfo = q('.z80-screeninfo'); this.animEl = q('.z80-anim'); this.keysEl = q('.z80-keys'); this.joyEl = q('.z80-joy'); this.basicEl = q('.z80-basic pre'); this.memEl = q('.z80-memdump'); this.addrEl = q('.z80-mem input');
     this.btn = { run: q('.z80-run'), step: q('.z80-step'), stop: q('.z80-stop'), reset: q('.z80-reset'), check: q('.z80-check'), restore: q('.z80-restore') };
     var self = this;
     this.btn.run.addEventListener('click', function () { self.run(); });
@@ -188,6 +189,7 @@
   };
   P.program = function (res, init) {
     if (this.keysEl) { init = init || {}; if (init.keys === undefined) init.keys = this.keysEl.value.replace(/\\r/g, '\r').replace(/\\n/g, '\n'); }
+    if (this.joyEl) { init = init || {}; if (init.joy === undefined) init.joy = this.joyEl.value; }
     return { type: 'load', segments: res.segments, entry: res.entry, init: init || null };
   };
 
@@ -391,7 +393,7 @@
     cases.forEach(function (cs, idx) {
       chain = chain.then(function () {
         var init = { regs: {}, mem: [] };
-        Object.keys(cs.init || {}).forEach(function (k) { if (k === 'keys') init.keys = String(cs.init.keys); else if (k === 'mem') (cs.init.mem || []).forEach(function (m) { init.mem.push({ addr: Z.evalConst(String(m.addr), res.symbols) & 0xffff, bytes: m.bytes.map(function (x) { return Z.evalConst(String(x), res.symbols) & 255; }) }); }); else init.regs[k.toUpperCase()] = Z.evalConst(String(cs.init[k]), res.symbols) & 0xffff; });
+        Object.keys(cs.init || {}).forEach(function (k) { if (k === 'keys') init.keys = String(cs.init.keys); else if (k === 'joy') init.joy = String(cs.init.joy); else if (k === 'mem') (cs.init.mem || []).forEach(function (m) { init.mem.push({ addr: Z.evalConst(String(m.addr), res.symbols) & 0xffff, bytes: m.bytes.map(function (x) { return Z.evalConst(String(x), res.symbols) & 255; }) }); }); else init.regs[k.toUpperCase()] = Z.evalConst(String(cs.init[k]), res.symbols) & 0xffff; });
         return self.request(self.program(res, init)).then(function () { return self.request({ type: 'run' }); }).then(function (m) {
           lastState = m;
           var items = [];

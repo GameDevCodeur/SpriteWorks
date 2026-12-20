@@ -24,6 +24,7 @@ importScripts('z80-core.js');
   var DEFAULT_INKS = [1, 24, 20, 6, 26, 0, 2, 8, 10, 12, 14, 16, 18, 22, 24, 16];
   var screen = { mode: 1, inks: DEFAULT_INKS.slice(), border: 1 };
   var keys = [];
+  var joy = [];   // état de la manette 0, image par image (script « manette simulée »)
   var frames = [], flybacks = 0, lastFlyT = 0, MAX_FRAMES = 250;   // images enregistrées à chaque MC WAIT FLYBACK
   function clearVideo() { mem.fill(0, 0xc000, 0x10000); }
   function setCarry(c, on) { c.f = on ? (c.f | 1) : (c.f & 0xfe); }
@@ -41,6 +42,10 @@ importScripts('z80-core.js');
       c.r[7] = keys.shift(); setCarry(c, true);
     },
     0xbb5a: function (c) { put(c.r[7]); },                       // TXT OUTPUT : affiche le caractère de A
+    0xbb24: function (c) {                                        // KM GET JOYSTICK : H = manette 0, L = manette 1 (toujours 0 ici), A = manette 0
+      var st = joy[Math.max(flybacks - 1, 0)] || 0;
+      c.r[4] = st; c.r[5] = 0; c.r[7] = st;
+    },
     0xbd19: function (c) {                                        // MC WAIT FLYBACK : attend le retour de balayage ; ici, enregistre une image de l'écran
       flybacks++;
       if (frames.length < MAX_FRAMES) frames.push({ buf: mem.slice(0xc000, 0x10000).buffer, mode: screen.mode, inks: screen.inks.slice(), border: screen.border, dt: cpu.t - lastFlyT });
@@ -55,7 +60,7 @@ importScripts('z80-core.js');
   function resetMachine(msg) {
     mem.fill(0); cpu.reset(); cpu.r.fill(0); cpu.r2.fill(0); cpu.f = 0; cpu.f2 = 0; cpu.ix = 0; cpu.iy = 0; cpu.hooks = {};
     Object.keys(HOOKS).forEach(function (k) { cpu.hooks[k] = HOOKS[k]; });
-    screen.mode = 1; screen.inks = DEFAULT_INKS.slice(); screen.border = 1; keys = []; frames = []; flybacks = 0; lastFlyT = 0;
+    screen.mode = 1; screen.inks = DEFAULT_INKS.slice(); screen.border = 1; keys = []; joy = []; frames = []; flybacks = 0; lastFlyT = 0;
     out = ''; steps = 0; finished = null; running = false; stopRequested = false;
     segs = msg.segments || [];
     lo = 0x10000; hi = 0;
@@ -66,6 +71,14 @@ importScripts('z80-core.js');
     cpu.pc = msg.entry & 0xffff; cpu.sp = STACK_TOP; cpu.wr16(STACK_TOP, RETURN_ADDR);
     var init = msg.init || {};
     (init.mem || []).forEach(function (m) { for (var i = 0; i < m.bytes.length; i++) mem[(m.addr + i) & 0xffff] = m.bytes[i]; });
+    if (init.joy) {   // « Dx10 .x3 H+Gx2 1x1 » : directions H B G D, tirs 1 et 2, « . » = rien ; xN = N images
+      var BITS = { H: 1, B: 2, G: 4, D: 8, '2': 16, '1': 32 };
+      String(init.joy).split(/\s+/).forEach(function (t) {
+        var m = /^([HBGD12.+]*)(?:x(\d+))?$/i.exec(t); if (!m) return;
+        var st = 0; m[1].toUpperCase().split('').forEach(function (ch) { st |= BITS[ch] || 0; });
+        for (var n = m[2] ? Math.min(parseInt(m[2], 10), 5000) : 1; n > 0 && joy.length < 5000; n--) joy.push(st);
+      });
+    }
     if (init.keys) for (var ki = 0; ki < init.keys.length; ki++) keys.push(init.keys.charCodeAt(ki) & 255);
     var names = { A: 7, B: 0, C: 1, D: 2, E: 3, H: 4, L: 5 };
     Object.keys(init.regs || {}).forEach(function (k) {

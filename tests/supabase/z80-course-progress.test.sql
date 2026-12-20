@@ -30,7 +30,8 @@ declare
     'chapitres/10-ecran-modes-palette',
     'chapitres/11-sprite-mode-1',
     'chapitres/12-masque-ix',
-    'chapitres/13-animation-synchronisation'
+    'chapitres/13-animation-synchronisation',
+    'chapitres/14-clavier-joystick'
   ];
   v_total integer := array_length(v_lessons, 1);
 begin

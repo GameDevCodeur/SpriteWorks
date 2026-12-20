@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 14 — Clavier et joystick · Assembleur Z80 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<link href="../../../css/z80.css" rel="stylesheet"/>
+<script defer src="../../../js/z80/z80-core.js"></script>
+<script defer src="../../../js/z80/z80-asm.js"></script>
+<script defer src="../../../js/z80/z80-playground.js"></script>
+<script defer src="../quiz.js"></script>
+<script defer src="../z80-chapter.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 14 sur 15 · 50 min</span><h1>Clavier et joystick</h1><p class="section-subtitle">Lire la manette à chaque image, piloter un sprite, détecter un nouvel appui.</p></div></div>
+<div class="callout info z80-limit-callout"><strong>Limites du simulateur — à connaître</strong><p>Ce bac à sable est un outil pédagogique Z80, pas un émulateur complet d’Amstrad CPC. Il exécute un sous-ensemble d’instructions et une machine mémoire simplifiée. Il reproduit seulement quelques routines du firmware, un écran en mémoire vidéo (modes 0, 1 et 2, palette) et un clavier simulé par une file de touches ; il ne reproduit ni le firmware complet, ni les interruptions, ni le son, ni les périphériques de la CPC. Un programme qui fonctionne ici doit donc être adapté et testé séparément dans un émulateur CPC complet ou sur la machine réelle.</p><p>Dans les exercices, les routines du firmware que vous appelez avec <code>CALL</code> (<code>&amp;BB5A</code> pour afficher le caractère de A, <code>&amp;BB06</code> et <code>&amp;BB09</code> pour lire une touche, <code>&amp;BC0E</code>, <code>&amp;BC14</code>, <code>&amp;BC32</code> et <code>&amp;BC38</code> pour l’écran, <code>&amp;BD19</code> pour attendre le retour de balayage, <code>&amp;BB24</code> pour lire la manette) sont des simulations limitées, pas l’exécution du vrai firmware.</p><p><a href="../index.html#compatibilite-simulateur">Consulter le détail des instructions et des compatibilités</a>.</p></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain">
+<li>Distinguer la lecture d’un <em>événement</em> (une touche tapée) de celle d’un <em>état</em> (une touche maintenue).</li>
+<li>Lire la manette avec <code>KM GET JOYSTICK</code> et tester chaque bit.</li>
+<li>Déplacer un sprite sous le contrôle du joueur, en l’empêchant de sortir de l’écran.</li>
+<li>Détecter l’instant où un bouton vient d’être pressé.</li></ul></div>
+
+<p>Une animation sans joueur n’est qu’un dessin animé. Pour en faire un jeu, il faut lire ce que fait le joueur, à chaque image, puis agir en conséquence. Au chapitre 8, vous avez lu des touches avec le firmware. Pour un jeu, c’est utile pour taper son nom, pas pour piloter un vaisseau.</p>
+
+<h2>1. Événement ou état ?</h2>
+<p><code>KM READ CHAR</code> (<code>&amp;BB09</code>) vous donne les <strong>caractères tapés</strong> : chaque frappe produit un caractère, que le firmware gère avec une file d’attente, un délai avant répétition et une cadence de répétition. C’est l’outil des menus et de la saisie de texte, mais il est mal adapté à l’action : au moment où le joueur appuie, un premier caractère arrive, puis un silence, puis une répétition saccadée.</p>
+<p>Dans un jeu, on veut connaître <strong>l’état</strong> : « la direction droite est-elle maintenue <em>en ce moment</em> ? ». On l’interroge une fois par image et on réagit. Le firmware propose deux routines pour cela : <code>KM TEST KEY</code> (<code>&amp;BB1E</code>), qui dit si une touche donnée est enfoncée, et <code>KM GET JOYSTICK</code> (<code>&amp;BB24</code>), qui donne d’un coup l’état d’une manette entière. Ce chapitre utilise la seconde, que le simulateur reproduit.</p>
+
+<h2>2. Lire la manette</h2>
+<p><code>CALL &amp;BB24</code> ne demande rien en entrée. Au retour, <code>H</code> contient l’état de la manette 0 (et <code>A</code> aussi), <code>L</code> celui de la manette 1. Seuls les drapeaux et ces registres sont modifiés ; <strong>attention</strong>, <code>HL</code> est donc écrasé : si vous y rangiez un pointeur, rechargez-le. Chaque bit à 1 indique un contact fermé :</p>
+<table class="table-demo"><caption>État d’une manette</caption><thead><tr><th scope="col">Bit</th><th scope="col">Valeur</th><th scope="col">Contact</th></tr></thead><tbody>
+<tr><td>0</td><td>1</td><td>Haut</td></tr><tr><td>1</td><td>2</td><td>Bas</td></tr><tr><td>2</td><td>4</td><td>Gauche</td></tr><tr><td>3</td><td>8</td><td>Droite</td></tr><tr><td>4</td><td>16</td><td>Tir 2</td></tr><tr><td>5</td><td>32</td><td>Tir 1</td></tr><tr><td>6</td><td>64</td><td>Bouton libre (souvent inutilisé)</td></tr><tr><td>7</td><td>128</td><td>Toujours 0</td></tr></tbody></table>
+<p>Pour savoir si un contact est fermé, on teste un bit : <code>BIT 3,H</code> positionne <code>Z</code> à 1 quand la direction droite est <strong>relâchée</strong>, et à 0 quand elle est <strong>enfoncée</strong>. C’est l’inverse de ce que l’on croit au premier abord : retenez que <code>Z</code> signifie « le bit vaut 0 ». Plusieurs contacts peuvent être fermés en même temps (diagonales, déplacement avec tir).</p>
+<p>Sur une vraie machine, le joueur peut aussi utiliser le clavier. Une seconde manette peut en effet être simulée avec les touches <kbd>F</kbd>, <kbd>G</kbd>, <kbd>T</kbd>, <kbd>R</kbd>, <kbd>5</kbd> et <kbd>6</kbd>, qui partagent leurs contacts avec elle, et les jeux proposent souvent les flèches avec la barre d’espace, ou <kbd>Q</kbd>, <kbd>A</kbd>, <kbd>O</kbd>, <kbd>P</kbd> avec la barre d’espace. Dans ce cas, on interroge chaque touche avec <code>KM TEST KEY</code> en lui donnant le numéro de la touche (<code>A</code>) ; au retour, <code>Z</code> est à 0 si la touche est enfoncée. Le simulateur ne simule pas cette routine ; la logique est exactement celle de la manette.</p>
+<p>Dans le simulateur, la manette est pilotée par un petit script, image par image : le champ « Manette simulée » sous le programme. <code>Dx3</code> veut dire « droite pendant 3 images », <code>.x2</code> « rien pendant 2 images », <code>D+Hx2</code> « droite et haut ensemble pendant 2 images », <code>1x1</code> « tir 1 pendant une image ». Le script avance d’un pas à chaque attente du retour de balayage (<code>&amp;BD19</code>) : une lecture avant toute attente, ou juste après la première, voit le premier pas ; après la deuxième attente, le deuxième pas, et ainsi de suite. Une fois le script épuisé, la manette reste au repos.</p>
+<div class="z80pg" data-id="manette" data-title="Lire la manette et afficher ce qu’elle fait" data-rows="28" data-joy="Dx3 .x2 Gx3 Hx2 1x2 .x2"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD B,14                 ; 14 images
+BOUCLE: CALL &BD19              ; une lecture par image
+        CALL &BB24              ; H = état de la manette
+        LD A,'.'
+        BIT 0,H
+        JR Z,PASHAUT
+        LD A,'H'
+PASHAUT:
+        BIT 1,H
+        JR Z,PASBAS
+        LD A,'B'
+PASBAS: BIT 2,H
+        JR Z,PASGAUCHE
+        LD A,'G'
+PASGAUCHE:
+        BIT 3,H
+        JR Z,PASDROITE
+        LD A,'D'
+PASDROITE:
+        BIT 5,H
+        JR Z,PASTIR
+        LD A,'T'
+PASTIR: CALL &BB5A              ; affiche le caractère de A
+        DJNZ BOUCLE
+        RET
+</script></div>
+<p>Chaque image produit une lettre : <code>D</code>, <code>G</code>, <code>H</code>, <code>T</code> ou un point. Modifiez le script et relancez : essayez <code>D+Hx3</code>. Quelle lettre apparaît ? Le dernier test écrase les précédents, donc le tir l’emporte. L’ordre des tests fixe la priorité entre les contacts.</p>
+<div class="callout exercise"><strong>Exercice 37 · Direction horizontale</strong><p>Lisez la manette avec <code>CALL &amp;BB24</code>, puis mettez dans <code>C</code> la valeur <strong>1</strong> si la manette est vers la droite, <strong>255</strong> (soit −1) si elle est vers la gauche, et <strong>0</strong> dans les autres cas (y compris si gauche et droite sont enfoncées en même temps).</p></div>
+<div class="z80pg" data-id="direction" data-title="Exercice 37 · Direction horizontale" data-rows="9" data-required data-joy=".x1"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        CALL &BB24
+        ; C = +1 (droite), -1 (gauche) ou 0
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Droite", "init": {"joy": "Dx2"}, "checks": [{"label": "C vaut 1", "reg": "C", "eq": "1"}]}, {"name": "Gauche", "init": {"joy": "Gx2"}, "checks": [{"label": "C vaut 255", "reg": "C", "eq": "255"}]}, {"name": "Haut seul", "init": {"joy": "Hx2"}, "checks": [{"label": "C vaut 0", "reg": "C", "eq": "0"}]}, {"name": "Droite et haut", "init": {"joy": "D+Hx2"}, "checks": [{"label": "C vaut 1", "reg": "C", "eq": "1"}]}, {"name": "Gauche et droite ensemble", "init": {"joy": "G+Dx2"}, "checks": [{"label": "C vaut 0", "reg": "C", "eq": "0"}]}, {"name": "Rien", "init": {"joy": ".x2"}, "checks": [{"label": "C vaut 0", "reg": "C", "eq": "0"}]}], "hints": ["Mettez C à 0, puis INC C si le bit 3 de H est à 1 et DEC C si le bit 2 de H est à 1.", "BIT 3,H met Z à 1 quand le bit vaut 0 : sautez avec JR Z quand la direction n’est pas enfoncée."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        CALL &amp;BB24
+        LD C,0
+        BIT 3,H
+        JR Z,PASDROITE
+        INC C
+PASDROITE:
+        BIT 2,H
+        JR Z,PASGAUCHE
+        DEC C
+PASGAUCHE:
+        HALT</code></pre></div></details>
+
+<h2>3. Piloter un sprite</h2>
+<p>Reprenons la fusée du chapitre 13. À chaque image, le programme attend le retour de balayage, lit la manette, calcule la nouvelle colonne, efface l’ancienne position et dessine la nouvelle (avec <code>XOR</code>, comme au chapitre précédent). On range la colonne dans <code>C</code> et on utilise une petite routine, <code>BASCULE</code>, qui dessine <em>ou</em> efface la fusée à la colonne donnée dans <code>A</code> (ligne d’écran 80) : deux appels successifs au même endroit s’annulent.</p>
+<div class="code-block"><div class="code-head"><span></span><span class="code-tag">exemple</span></div><pre><code>BASCULE:                ; A = colonne : dessine ou efface la fusée (XOR), ligne d&#x27;écran 80
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD E,A
+        LD D,0
+        LD HL,&amp;C000+10*80
+        ADD HL,DE
+        EX DE,HL        ; DE = adresse d&#x27;écran
+        LD HL,FUSEE
+        CALL DESSINEX
+        POP HL
+        POP DE
+        POP BC
+        RET</code></pre></div>
+<p>Voici le programme complet. Pour ne pas quitter l’écran, la colonne reste entre 0 et 78 (la fusée est large de 2 octets) ; un appui sur le tir termine le programme. Notez le <code>LD B,C</code> : on garde l’ancienne colonne dans <code>B</code> pour pouvoir l’effacer, puis on compare avec la nouvelle pour ne redessiner que si la fusée a bougé.</p>
+<div class="z80pg" data-id="pilote" data-title="Piloter la fusée" data-rows="46" data-screen data-joy="Dx25 .x8 Gx40 .x5 Dx6 1x1"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD C,10                 ; C = colonne
+        LD A,C
+        CALL BASCULE            ; première image
+BOUCLE: CALL &BD19              ; attendre l'écran
+        CALL &BB24              ; H = manette (HL est écrasé)
+        BIT 5,H
+        RET NZ                  ; tir 1 : on s'arrête
+        LD B,C                  ; B = ancienne colonne
+        BIT 3,H                 ; droite ?
+        JR Z,PASD
+        LD A,C
+        CP 78
+        JR NC,PASD              ; déjà tout à droite
+        INC C
+PASD:   BIT 2,H                 ; gauche ?
+        JR Z,PASG
+        LD A,C
+        OR A
+        JR Z,PASG               ; déjà tout à gauche
+        DEC C
+PASG:   LD A,B
+        CP C
+        JR Z,BOUCLE             ; pas de changement : rien à redessiner
+        CALL BASCULE            ; efface l'ancienne position (A = B)
+        LD A,C
+        CALL BASCULE            ; dessine la nouvelle
+        JR BOUCLE
+
+BASCULE:                ; A = colonne : dessine ou efface la fusée (XOR), ligne d'écran 80
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD E,A
+        LD D,0
+        LD HL,&C000+10*80
+        ADD HL,DE
+        EX DE,HL        ; DE = adresse d'écran
+        LD HL,FUSEE
+        CALL DESSINEX
+        POP HL
+        POP DE
+        POP BC
+        RET
+
+DESSINEX:               ; HL = sprite, DE = écran : dessine en XOR (efface si déjà dessiné)
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD B,8
+LIGNEX: LD A,(DE)
+        XOR (HL)
+        LD (DE),A
+        INC HL
+        INC DE
+        LD A,(DE)
+        XOR (HL)
+        LD (DE),A
+        INC HL
+        DEC DE
+        CALL NEXTLINE
+        DJNZ LIGNEX
+        POP HL
+        POP DE
+        POP BC
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &C050 (retour en haut du bloc suivant)
+        ADD A,&50
+        LD E,A
+        LD A,D
+        ADC A,&C0
+        LD D,A
+        RET
+
+FUSEE:  DEFB &11,&88      ; ...##...
+        DEFB &33,&CC      ; ..####..
+        DEFB &77,&EE      ; .######.
+        DEFB &FF,&FF      ; ########
+        DEFB &33,&CC      ; ..####..
+        DEFB &33,&CC      ; ..####..
+        DEFB &66,&66      ; .##..##.
+        DEFB &44,&22      ; .#....#.
+</script></div>
+<p>Regardez l’animation : la fusée va vers la droite, s’arrête, repart vers la gauche en butant sur le bord de l’écran, puis termine au tir. Modifiez le script de la manette (essayez <code>Gx60</code>) : le sprite s’arrête à la colonne 0 au lieu de disparaître de l’écran.</p>
+<div class="callout exercise"><strong>Exercice 38 · Une fusée pilotable</strong><p>Écrivez le programme principal, en vous inspirant de l’exemple : la fusée part de la colonne 10 ; à chaque image, elle avance d’une colonne vers la droite ou la gauche selon la manette, sans jamais sortir des colonnes 0 à 78 ; le tir 1 termine le programme. Les routines <code>BASCULE</code>, <code>DESSINEX</code> et <code>NEXTLINE</code> sont fournies. Essayez d’écrire le code sans copier l’exemple.</p></div>
+<div class="z80pg" data-id="pilote-exercice" data-title="Exercice 38 · Une fusée pilotable" data-rows="22" data-required data-screen data-joy="Gx50 Dx5 1x1"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; Colonne de départ : 10. Colonnes permises : 0 à 78.
+        ; BASCULE : A = colonne, dessine ou efface la fusée.
+        ; Manette : CALL &BB24 (H), tir 1 = bit 5.
+
+        RET
+
+BASCULE:                ; A = colonne : dessine ou efface la fusée (XOR), ligne d'écran 80
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD E,A
+        LD D,0
+        LD HL,&C000+10*80
+        ADD HL,DE
+        EX DE,HL        ; DE = adresse d'écran
+        LD HL,FUSEE
+        CALL DESSINEX
+        POP HL
+        POP DE
+        POP BC
+        RET
+
+DESSINEX:               ; HL = sprite, DE = écran : dessine en XOR (efface si déjà dessiné)
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD B,8
+LIGNEX: LD A,(DE)
+        XOR (HL)
+        LD (DE),A
+        INC HL
+        INC DE
+        LD A,(DE)
+        XOR (HL)
+        LD (DE),A
+        INC HL
+        DEC DE
+        CALL NEXTLINE
+        DJNZ LIGNEX
+        POP HL
+        POP DE
+        POP BC
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &C050 (retour en haut du bloc suivant)
+        ADD A,&50
+        LD E,A
+        LD A,D
+        ADC A,&C0
+        LD D,A
+        RET
+
+FUSEE:  DEFB &11,&88      ; ...##...
+        DEFB &33,&CC      ; ..####..
+        DEFB &77,&EE      ; .######.
+        DEFB &FF,&FF      ; ########
+        DEFB &33,&CC      ; ..####..
+        DEFB &33,&CC      ; ..####..
+        DEFB &66,&66      ; .##..##.
+        DEFB &44,&22      ; .#....#.
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Butée à gauche puis retour", "init": {"joy": "Gx50 Dx5 1x1"}, "checks": [{"label": "La fusée est à la colonne 5 : pointe (23, 80)", "pixel": [23, 80], "pen": "3"}, {"label": "Plus de trace à la colonne 0 : (3, 80)", "pixel": [3, 80], "pen": "0"}, {"label": "Plus de trace à la colonne 10 : (43, 80)", "pixel": [43, 80], "pen": "0"}, {"label": "Au moins 56 images", "frames": true, "min": 56}]}, {"name": "Butée à droite", "init": {"joy": "Dx100 1x1"}, "checks": [{"label": "La fusée est à la colonne 78 : pointe (315, 80)", "pixel": [315, 80], "pen": "3"}, {"label": "Rien à la colonne 77 : (311, 80)", "pixel": [311, 80], "pen": "0"}, {"label": "Plus de trace à la colonne 10 : (43, 80)", "pixel": [43, 80], "pen": "0"}]}, {"name": "Immobile puis tir", "init": {"joy": ".x4 1x1"}, "checks": [{"label": "La fusée est restée colonne 10 : (43, 80)", "pixel": [43, 80], "pen": "3"}, {"label": "Rien à la colonne 11 : (47, 80)", "pixel": [47, 80], "pen": "0"}]}], "hints": ["Gardez la colonne dans C et l’ancienne colonne dans B. Si C a changé, appelez BASCULE avec A = B (efface), puis avec A = C (dessine).", "Avant INC C, comparez C à 78 (CP 78 : retenue si C < 78). Avant DEC C, testez C avec OR A."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD C,10
+        LD A,C
+        CALL BASCULE
+BOUCLE: CALL &amp;BD19
+        CALL &amp;BB24
+        BIT 5,H
+        RET NZ
+        LD B,C
+        BIT 3,H
+        JR Z,PASD
+        LD A,C
+        CP 78
+        JR NC,PASD
+        INC C
+PASD:   BIT 2,H
+        JR Z,PASG
+        LD A,C
+        OR A
+        JR Z,PASG
+        DEC C
+PASG:   LD A,B
+        CP C
+        JR Z,BOUCLE
+        CALL BASCULE
+        LD A,C
+        CALL BASCULE
+        JR BOUCLE
+
+BASCULE:                ; A = colonne : dessine ou efface la fusée (XOR), ligne d&#x27;écran 80
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD E,A
+        LD D,0
+        LD HL,&amp;C000+10*80
+        ADD HL,DE
+        EX DE,HL        ; DE = adresse d&#x27;écran
+        LD HL,FUSEE
+        CALL DESSINEX
+        POP HL
+        POP DE
+        POP BC
+        RET
+
+DESSINEX:               ; HL = sprite, DE = écran : dessine en XOR (efface si déjà dessiné)
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD B,8
+LIGNEX: LD A,(DE)
+        XOR (HL)
+        LD (DE),A
+        INC HL
+        INC DE
+        LD A,(DE)
+        XOR (HL)
+        LD (DE),A
+        INC HL
+        DEC DE
+        CALL NEXTLINE
+        DJNZ LIGNEX
+        POP HL
+        POP DE
+        POP BC
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &amp;800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &amp;C050 (retour en haut du bloc suivant)
+        ADD A,&amp;50
+        LD E,A
+        LD A,D
+        ADC A,&amp;C0
+        LD D,A
+        RET
+
+FUSEE:  DEFB &amp;11,&amp;88      ; ...##...
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;77,&amp;EE      ; .######.
+        DEFB &amp;FF,&amp;FF      ; ########
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;66,&amp;66      ; .##..##.
+        DEFB &amp;44,&amp;22      ; .#....#.</code></pre></div></details>
+
+<h2>4. Détecter l’appui, pas le maintien</h2>
+<p>Pour avancer, on lit l’état image après image : tant que la direction est maintenue, la fusée avance. Mais pour un <strong>tir</strong>, on veut parfois un seul coup par appui, même si le bouton reste enfoncé. Il faut donc détecter l’instant où le bouton <em>vient</em> d’être pressé : enfoncé maintenant, <strong>et pas</strong> à l’image précédente.</p>
+<p>Gardez en mémoire l’état précédent de la manette, et comparez-le au nouvel état avec la logique du chapitre 6. Les bits « pressés maintenant et pas avant » valent <code>nouveau AND (NOT ancien)</code> : <code>NOT ancien</code> est le complément à 1, soit <code>CPL</code>.</p>
+<div class="callout exercise"><strong>Exercice 39 · Les nouveaux appuis</strong><p><code>A</code> contient l’ancien état de la manette, <code>B</code> le nouvel état. Calculez dans <code>A</code> les contacts <strong>qui viennent d’être fermés</strong> (fermés dans <code>B</code> et ouverts dans <code>A</code>).</p></div>
+<div class="z80pg" data-id="nouveaux-appuis" data-title="Exercice 39 · Les nouveaux appuis" data-rows="8" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; A = ancien état, B = nouvel état.
+        ; A = contacts qui viennent de se fermer.
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Tir qui commence", "init": {"A": "&00", "B": "&20"}, "checks": [{"label": "A vaut &20", "reg": "A", "eq": "&20"}]}, {"name": "Tir maintenu", "init": {"A": "&20", "B": "&20"}, "checks": [{"label": "A vaut 0", "reg": "A", "eq": "0"}]}, {"name": "Tir relâché", "init": {"A": "&28", "B": "&08"}, "checks": [{"label": "A vaut 0", "reg": "A", "eq": "0"}]}, {"name": "Tir ajouté à une direction", "init": {"A": "&08", "B": "&28"}, "checks": [{"label": "A vaut &20", "reg": "A", "eq": "&20"}]}, {"name": "Changement de direction", "init": {"A": "&04", "B": "&08"}, "checks": [{"label": "A vaut &08", "reg": "A", "eq": "&08"}]}], "hints": ["Complétez l’ancien état avec CPL, puis combinez avec le nouvel état.", "CPL, puis AND B."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        CPL
+        AND B
+        HALT</code></pre></div></details>
+
+<div class="callout goals"><strong>À retenir</strong><ul class="plain">
+<li>Pour piloter une action, on lit l’état des touches ou de la manette à chaque image ; <code>KM READ CHAR</code> sert plutôt à la saisie de texte.</li>
+<li><code>KM GET JOYSTICK</code> (<code>&amp;BB24</code>) donne l’état de la manette 0 dans <code>H</code> et <code>A</code>, celui de la manette 1 dans <code>L</code> : bit 0 haut, 1 bas, 2 gauche, 3 droite, 4 tir 2, 5 tir 1. Seuls les drapeaux, <code>A</code>, <code>H</code> et <code>L</code> sont modifiés.</li>
+<li><code>BIT n,H</code> met <code>Z</code> à 1 si le contact est <strong>ouvert</strong> (bit à 0).</li>
+<li>L’ordre des tests fixe la priorité quand plusieurs contacts sont fermés ; on peut aussi les cumuler (<code>INC</code> et <code>DEC</code> qui s’annulent).</li>
+<li>Toujours borner la position du sprite : comparer avant d’avancer.</li>
+<li>Un nouvel appui est <code>nouveau AND (NOT ancien)</code>, soit <code>CPL</code> puis <code>AND</code>.</li></ul></div>
+
+<h2>Quiz de compréhension</h2><p>Le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 9 : recommencez pour en voir d’autres.</p>
+<div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Quelle routine donne l’état de la manette ?</legend><button class="qz-opt" data-ok="0" type="button">KM READ CHAR (&amp;BB09)</button><button class="qz-opt" data-ok="1" type="button">KM GET JOYSTICK (&amp;BB24)</button><button class="qz-opt" data-ok="0" type="button">MC WAIT FLYBACK (&amp;BD19)</button><button class="qz-opt" data-ok="0" type="button">TXT OUTPUT (&amp;BB5A)</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>&BB24 renvoie l’état de la manette 0 dans H et A, celui de la manette 1 dans L.</p></fieldset><fieldset class="qz-q"><legend>2. Quel bit de l’état de la manette indique la direction droite ?</legend><button class="qz-opt" data-ok="0" type="button">Bit 0</button><button class="qz-opt" data-ok="0" type="button">Bit 1</button><button class="qz-opt" data-ok="0" type="button">Bit 2</button><button class="qz-opt" data-ok="1" type="button">Bit 3</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Haut = bit 0, bas = bit 1, gauche = bit 2, droite = bit 3.</p></fieldset><fieldset class="qz-q"><legend>3. Que vaut le drapeau Z après <code>BIT 3,H</code> si la direction droite est enfoncée ?</legend><button class="qz-opt" data-ok="0" type="button">Z = 1</button><button class="qz-opt" data-ok="1" type="button">Z = 0</button><button class="qz-opt" data-ok="0" type="button">Z est inchangé</button><button class="qz-opt" data-ok="0" type="button">Z dépend de A</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>BIT met Z à 1 quand le bit testé vaut 0. Un contact fermé vaut 1 : Z vaut donc 0.</p></fieldset><fieldset class="qz-q"><legend>4. Quel registre est écrasé par <code>CALL &amp;BB24</code> en plus de A et des drapeaux ?</legend><button class="qz-opt" data-ok="0" type="button">BC</button><button class="qz-opt" data-ok="0" type="button">DE</button><button class="qz-opt" data-ok="1" type="button">HL</button><button class="qz-opt" data-ok="0" type="button">IX</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>H reçoit l’état de la manette 0 et L celui de la manette 1 : HL est modifié.</p></fieldset><fieldset class="qz-q"><legend>5. Pourquoi un programme d’action n’utilise-t-il pas <code>KM READ CHAR</code> pour avancer ?</legend><button class="qz-opt" data-ok="0" type="button">Cette routine n’existe pas</button><button class="qz-opt" data-ok="1" type="button">Elle donne des frappes avec une file et un délai de répétition, pas l’état des touches</button><button class="qz-opt" data-ok="0" type="button">Elle est trop rapide</button><button class="qz-opt" data-ok="0" type="button">Elle efface l’écran</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>KM READ CHAR renvoie des caractères tapés ; l’état « maintenu » demande de lire la manette ou de tester les touches.</p></fieldset><fieldset class="qz-q"><legend>6. Dans l’exemple, à quoi sert la comparaison <code>CP 78</code> avant <code>INC C</code> ?</legend><button class="qz-opt" data-ok="0" type="button">À accélérer le sprite</button><button class="qz-opt" data-ok="1" type="button">À empêcher le sprite de dépasser le bord droit</button><button class="qz-opt" data-ok="0" type="button">À lire la manette</button><button class="qz-opt" data-ok="0" type="button">À effacer l’écran</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Elle laisse la colonne inchangée quand le sprite est déjà tout à droite.</p></fieldset><fieldset class="qz-q"><legend>7. Comment obtenir les contacts qui viennent de se fermer ?</legend><button class="qz-opt" data-ok="0" type="button">nouveau OR ancien</button><button class="qz-opt" data-ok="1" type="button">nouveau AND (NOT ancien)</button><button class="qz-opt" data-ok="0" type="button">nouveau XOR nouveau</button><button class="qz-opt" data-ok="0" type="button">ancien AND nouveau</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Les bits à 1 dans le nouvel état et à 0 dans l’ancien sont ceux des nouveaux appuis.</p></fieldset><fieldset class="qz-q"><legend>8. Quelle instruction calcule le complément à 1 de A ?</legend><button class="qz-opt" data-ok="0" type="button">NEG</button><button class="qz-opt" data-ok="1" type="button">CPL</button><button class="qz-opt" data-ok="0" type="button">SCF</button><button class="qz-opt" data-ok="0" type="button">DAA</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>CPL inverse tous les bits de A ; NEG calcule le complément à 2.</p></fieldset><fieldset class="qz-q"><legend>9. Dans le script de la manette, que signifie <code>D+Hx3</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Droite puis haut</button><button class="qz-opt" data-ok="1" type="button">Droite et haut ensemble pendant 3 images</button><button class="qz-opt" data-ok="0" type="button">Droite 3 fois</button><button class="qz-opt" data-ok="0" type="button">Tir pendant 3 images</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le signe + combine plusieurs contacts, et xN donne le nombre d’images.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer avec d’autres questions</button></div>
+<div class="callout info z80-chapter-status" data-z80-status><strong>Pour valider ce chapitre</strong><p data-z80-status-text></p></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="13-animation-synchronisation.html">← Chapitre 13</a><a class="btn btn-primary" href="../index.html">Sommaire du cours →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer src="../../../js/course-progress-v23.js"></script>
+<script defer src="../../../js/activity-sync.js"></script>
+<script defer src="../../../js/nav-auth.js"></script>
+</body>
+</html>
