@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 13 — Animation et synchronisation · Assembleur Z80 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<link href="../../../css/z80.css" rel="stylesheet"/>
+<script defer src="../../../js/z80/z80-core.js"></script>
+<script defer src="../../../js/z80/z80-asm.js"></script>
+<script defer src="../../../js/z80/z80-playground.js"></script>
+<script defer src="../quiz.js"></script>
+<script defer src="../z80-chapter.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 13 sur 15 · 55 min</span><h1>Animation et synchronisation</h1><p class="section-subtitle">Se caler sur l’écran, effacer et redessiner, régler la vitesse d’un sprite.</p></div></div>
+<div class="callout info z80-limit-callout"><strong>Limites du simulateur — à connaître</strong><p>Ce bac à sable est un outil pédagogique Z80, pas un émulateur complet d’Amstrad CPC. Il exécute un sous-ensemble d’instructions et une machine mémoire simplifiée. Il reproduit seulement quelques routines du firmware, un écran en mémoire vidéo (modes 0, 1 et 2, palette) et un clavier simulé par une file de touches ; il ne reproduit ni le firmware complet, ni les interruptions, ni le son, ni les périphériques de la CPC. Un programme qui fonctionne ici doit donc être adapté et testé séparément dans un émulateur CPC complet ou sur la machine réelle.</p><p>Dans les exercices, les routines du firmware que vous appelez avec <code>CALL</code> (<code>&amp;BB5A</code> pour afficher le caractère de A, <code>&amp;BB06</code> et <code>&amp;BB09</code> pour lire une touche, <code>&amp;BC0E</code>, <code>&amp;BC14</code>, <code>&amp;BC32</code> et <code>&amp;BC38</code> pour l’écran, <code>&amp;BD19</code> pour attendre le retour de balayage) sont des simulations limitées, pas l’exécution du vrai firmware.</p><p><a href="../index.html#compatibilite-simulateur">Consulter le détail des instructions et des compatibilités</a>.</p></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain">
+<li>Expliquer le principe d’une animation : dessiner, attendre, effacer, redessiner.</li>
+<li>Se synchroniser avec l’écran grâce au retour de balayage (<code>MC WAIT FLYBACK</code>).</li>
+<li>Effacer et redessiner un sprite avec <code>XOR</code>.</li>
+<li>Régler la vitesse d’un déplacement et évaluer le temps de calcul d’une image.</li></ul></div>
+
+<p>Un film n’est qu’une suite d’images fixes, montrées assez vite pour que l’œil y voie du mouvement. Une animation sur la CPC fonctionne pareillement : le programme modifie l’écran, puis recommence. Mais « assez vite » ne suffit pas : il faut que les modifications soient <strong>régulières</strong>, et pour cela on se cale sur le rythme de l’écran lui-même.</p>
+
+<h2>1. Le balayage de l’écran</h2>
+<p>L’écran de la CPC est redessiné <strong>50 fois par seconde</strong> : un faisceau parcourt l’image de haut en bas, ligne après ligne, puis remonte en haut. Ce retour s’appelle le <strong>retour de balayage</strong> (en anglais <em>frame flyback</em>). Il se produit toutes les 20 millisecondes, soit environ <strong>80 000 cycles</strong> du processeur à 4 MHz : c’est le <strong>budget de calcul d’une image</strong>. Si votre programme modifie l’écran n’importe quand, il peut changer un sprite alors que le faisceau est en train de le dessiner, d’où des déchirures et du scintillement.</p>
+<p>Le firmware offre une routine pour attendre ce moment : <code>MC WAIT FLYBACK</code>, à l’adresse <code>&amp;BD19</code>. Elle ne demande rien en entrée et préserve tous les registres et les drapeaux. Un programme qui l’appelle une fois par tour de boucle avance donc <strong>au rythme de 50 tours par seconde</strong>.</p>
+<div class="callout info"><strong>À savoir sur une vraie CPC</strong><p>Si le retour de balayage est <em>déjà en cours</em> quand on appelle <code>MC WAIT FLYBACK</code>, la routine revient aussitôt. Une boucle qui l’appelle deux fois d’affilée peut donc ne pas attendre deux images pleines. Pour une animation fluide, la règle est simple : un seul appel par tour de boucle, et un tour de boucle qui tient dans le budget d’une image.</p></div>
+<p>Dans le simulateur, chaque appel à <code>&amp;BD19</code> <strong>enregistre une image</strong> de l’écran. À la fin du programme, la zone d’écran se met à <strong>rejouer l’animation</strong> à 50 images par seconde ; vous pouvez la rejouer avec le bouton, ou parcourir les images avec le curseur. Sous l’écran, une ligne indique le nombre de cycles consommés pour calculer chaque image, à comparer aux 80 000 du budget. Essayez avec le programme le plus simple possible : on change la couleur de la bordure à chaque image.</p>
+<div class="z80pg" data-id="bordure" data-title="La bordure change à chaque image" data-rows="13" data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD D,0          ; D = encre de la bordure (0 à 26)
+BOUCLE: CALL &BD19      ; on attend le retour de balayage
+        PUSH DE
+        LD B,D
+        LD C,D
+        CALL &BC38      ; SCR SET BORDER : B et C = encre
+        POP DE          ; le firmware peut modifier DE : on le sauvegarde
+        INC D
+        LD A,D
+        CP 27
+        JR NZ,BOUCLE
+        RET
+</script></div>
+<p>La bordure parcourt les 27 encres en un peu plus d’une demi-seconde (27 images à 50 par seconde). Remarquez le <code>PUSH DE</code> / <code>POP DE</code> : le firmware réel a le droit de modifier plusieurs registres au retour de <code>SCR SET BORDER</code> ; le simulateur les préserve, mais votre programme doit rester correct sur la vraie machine.</p>
+<div class="callout exercise"><strong>Exercice 34 · Attendre B images</strong><p>Écrivez la routine <code>ATTENDRE</code> : <code>B</code> contient le nombre d’images à attendre, et la routine appelle <code>&amp;BD19</code> exactement ce nombre de fois. <code>B</code> vaut au moins 1.</p></div>
+<div class="z80pg" data-id="attendre-images" data-title="Exercice 34 · Attendre B images" data-rows="9" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        CALL ATTENDRE
+        HALT
+
+ATTENDRE:
+        ; attendre B images
+        RET
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "1 image", "init": {"B": "1"}, "checks": [{"label": "Une seule attente", "frames": true, "eq": 1}]}, {"name": "5 images", "init": {"B": "5"}, "checks": [{"label": "Cinq attentes", "frames": true, "eq": 5}, {"label": "B vaut 0 à la fin", "reg": "B", "eq": "0"}]}, {"name": "25 images (une demi-seconde)", "init": {"B": "25"}, "checks": [{"label": "25 attentes", "frames": true, "eq": 25}]}], "hints": ["Une boucle DJNZ : CALL &BD19 à l’intérieur, DJNZ pour recommencer tant que B n’est pas nul.", "Le firmware préserve B : vous pouvez l’utiliser comme compteur."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        CALL ATTENDRE
+        HALT
+
+ATTENDRE:
+        CALL &amp;BD19
+        DJNZ ATTENDRE
+        RET</code></pre></div></details>
+
+<h2>2. Dessiner et effacer avec XOR</h2>
+<p>Pour déplacer un sprite, il faut l’effacer à son ancienne place puis le dessiner à la nouvelle. Avec un décor, on restaurerait le fond (voir le masque du chapitre 12). Plus simple pour commencer : <code>XOR</code>. Rappelez-vous que <code>XOR</code> inverse les bits où l’autre opérande vaut 1, et que <strong>deux XOR successifs avec la même valeur rendent la valeur d’origine</strong>. Dessiner un sprite avec <code>XOR</code> sur l’écran, puis le dessiner de nouveau au même endroit, <strong>l’efface exactement</strong>, quel que soit le décor.</p>
+<p>La routine ressemble à celle du chapitre 11, mais remplace <code>LD (DE),A</code> seul par « lire l’écran, <code>XOR</code> avec le sprite, réécrire ». Elle préserve les registres qu’elle utilise grâce à <code>PUSH</code> et <code>POP</code>, pour que le programme principal reste simple :</p>
+<div class="code-block"><div class="code-head"><span></span><span class="code-tag">exemple</span></div><pre><code>DESSINEX:               ; HL = sprite, DE = écran : dessine en XOR (efface si déjà dessiné)
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD B,8
+LIGNEX: LD A,(DE)
+        XOR (HL)
+        LD (DE),A
+        INC HL
+        INC DE
+        LD A,(DE)
+        XOR (HL)
+        LD (DE),A
+        INC HL
+        DEC DE
+        CALL NEXTLINE
+        DJNZ LIGNEX
+        POP HL
+        POP DE
+        POP BC
+        RET</code></pre></div>
+<div class="callout info"><strong>Le prix du XOR</strong><p>Sur un fond non uni, les couleurs du sprite se mélangent à celles du décor. Pour des sprites propres sur un décor, on combine masque et restauration du fond ; mais le principe de l’animation reste exactement celui de ce chapitre.</p></div>
+
+<h2>3. Déplacer le sprite</h2>
+<p>La boucle d’animation tient en quatre gestes : <strong>attendre</strong> le retour de balayage, <strong>effacer</strong> l’ancienne image, <strong>changer la position</strong>, <strong>dessiner</strong> la nouvelle. Ici, la position est l’adresse d’écran dans <code>DE</code> ; aller une colonne à droite revient à <code>INC DE</code> (4 pixels).</p>
+<div class="z80pg" data-id="deplacement" data-title="La fusée traverse l’écran" data-rows="44" data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD DE,&C000+10*80       ; colonne 0, ligne d'écran 80
+        LD HL,FUSEE
+        CALL DESSINEX           ; première image
+        LD C,30                 ; 30 déplacements
+BOUCLE: CALL &BD19              ; attendre l'écran
+        CALL DESSINEX           ; efface (même position, XOR)
+        INC DE                  ; une colonne à droite
+        CALL DESSINEX           ; dessine à la nouvelle position
+        DEC C
+        JR NZ,BOUCLE
+        RET
+
+DESSINEX:               ; HL = sprite, DE = écran : dessine en XOR (efface si déjà dessiné)
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD B,8
+LIGNEX: LD A,(DE)
+        XOR (HL)
+        LD (DE),A
+        INC HL
+        INC DE
+        LD A,(DE)
+        XOR (HL)
+        LD (DE),A
+        INC HL
+        DEC DE
+        CALL NEXTLINE
+        DJNZ LIGNEX
+        POP HL
+        POP DE
+        POP BC
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &C050 (retour en haut du bloc suivant)
+        ADD A,&50
+        LD E,A
+        LD A,D
+        ADC A,&C0
+        LD D,A
+        RET
+
+FUSEE:  DEFB &11,&88      ; ...##...
+        DEFB &33,&CC      ; ..####..
+        DEFB &77,&EE      ; .######.
+        DEFB &FF,&FF      ; ########
+        DEFB &33,&CC      ; ..####..
+        DEFB &33,&CC      ; ..####..
+        DEFB &66,&66      ; .##..##.
+        DEFB &44,&22      ; .#....#.
+</script></div>
+<p>La fusée traverse l’écran en 30 images, soit 0,6 seconde : une colonne par image fait <strong>200 pixels par seconde</strong>, c’est rapide. Regardez, sous l’écran, le temps de calcul d’une image : bien en dessous de 80 000 cycles, il reste beaucoup de place pour d’autres sprites, la lecture du clavier ou la logique du jeu.</p>
+<div class="callout exercise"><strong>Exercice 35 · Une fusée qui avance</strong><p>La routine <code>DESSINEX</code>, <code>NEXTLINE</code> et les données sont fournies. Écrivez le programme principal : la fusée part de la colonne 0 (ligne d’écran 80, c’est-à-dire <code>&amp;C000+10*80</code>) et avance d’<strong>une colonne par image</strong> jusqu’à la colonne 30, puis le programme se termine. À la fin, la fusée n’est plus qu’à la colonne 30 : il ne doit rester aucune trace aux colonnes précédentes.</p></div>
+<div class="z80pg" data-id="avance" data-title="Exercice 35 · Une fusée qui avance" data-rows="16" data-required data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; Fusée : colonne 0 -> colonne 30, une colonne par image.
+        ; DE = adresse d'écran, HL = sprite, DESSINEX dessine ou efface (XOR).
+
+        RET
+
+DESSINEX:               ; HL = sprite, DE = écran : dessine en XOR (efface si déjà dessiné)
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD B,8
+LIGNEX: LD A,(DE)
+        XOR (HL)
+        LD (DE),A
+        INC HL
+        INC DE
+        LD A,(DE)
+        XOR (HL)
+        LD (DE),A
+        INC HL
+        DEC DE
+        CALL NEXTLINE
+        DJNZ LIGNEX
+        POP HL
+        POP DE
+        POP BC
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &C050 (retour en haut du bloc suivant)
+        ADD A,&50
+        LD E,A
+        LD A,D
+        ADC A,&C0
+        LD D,A
+        RET
+
+FUSEE:  DEFB &11,&88      ; ...##...
+        DEFB &33,&CC      ; ..####..
+        DEFB &77,&EE      ; .######.
+        DEFB &FF,&FF      ; ########
+        DEFB &33,&CC      ; ..####..
+        DEFB &33,&CC      ; ..####..
+        DEFB &66,&66      ; .##..##.
+        DEFB &44,&22      ; .#....#.
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"checks": [{"label": "La fusée est à la colonne 30 : pointe (123, 80)", "pixel": [123, 80], "pen": "3"}, {"label": "Colonne 30 : ligne pleine (120, 83)", "pixel": [120, 83], "pen": "3"}, {"label": "Plus de trace à la colonne 0 : (3, 80)", "pixel": [3, 80], "pen": "0"}, {"label": "Plus de trace à la colonne 15 : (63, 80)", "pixel": [63, 80], "pen": "0"}, {"label": "Plus de trace à la colonne 29 : (119, 83)", "pixel": [119, 83], "pen": "0"}, {"label": "Au moins 30 images attendues", "frames": true, "min": 30}]}], "hints": ["Dessinez d’abord la fusée à la colonne 0, puis répétez 30 fois : attendre, effacer (DESSINEX), INC DE, dessiner (DESSINEX).", "Utilisez C comme compteur : DESSINEX préserve BC, DE et HL."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD DE,&amp;C000+10*80
+        LD HL,FUSEE
+        CALL DESSINEX
+        LD C,30
+BOUCLE: CALL &amp;BD19
+        CALL DESSINEX
+        INC DE
+        CALL DESSINEX
+        DEC C
+        JR NZ,BOUCLE
+        RET
+
+DESSINEX:               ; HL = sprite, DE = écran : dessine en XOR (efface si déjà dessiné)
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD B,8
+LIGNEX: LD A,(DE)
+        XOR (HL)
+        LD (DE),A
+        INC HL
+        INC DE
+        LD A,(DE)
+        XOR (HL)
+        LD (DE),A
+        INC HL
+        DEC DE
+        CALL NEXTLINE
+        DJNZ LIGNEX
+        POP HL
+        POP DE
+        POP BC
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &amp;800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &amp;C050 (retour en haut du bloc suivant)
+        ADD A,&amp;50
+        LD E,A
+        LD A,D
+        ADC A,&amp;C0
+        LD D,A
+        RET
+
+FUSEE:  DEFB &amp;11,&amp;88      ; ...##...
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;77,&amp;EE      ; .######.
+        DEFB &amp;FF,&amp;FF      ; ########
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;66,&amp;66      ; .##..##.
+        DEFB &amp;44,&amp;22      ; .#....#.</code></pre></div></details>
+
+<h2>4. Régler la vitesse</h2>
+<p>Une colonne par image est souvent trop rapide. Pour ralentir, on ne déplace le sprite qu’<strong>une image sur N</strong> : après avoir dessiné, on attend plusieurs images avec la routine <code>ATTENDRE</code> de l’exercice 34. Avec <code>LD B,5</code> avant l’appel, la fusée avance de 4 pixels toutes les 5 images, soit 40 pixels par seconde. Pour des vitesses plus fines que 4 pixels, il faut déplacer le sprite de moins d’un octet : on prépare alors <strong>quatre copies du sprite décalées</strong> d’un pixel, et on choisit la copie selon la position (technique des sprites « pré-décalés »).</p>
+
+<h2>5. Animer le sprite lui-même</h2>
+<p>Le mouvement n’est pas la seule animation : un personnage qui marche change d’aspect à chaque pas. On range donc plusieurs <strong>images</strong> (<em>frames</em>) du sprite en mémoire, et on les affiche tour à tour, à un rythme choisi. Voici une fusée dont les jambes alternent :</p>
+<div class="z80pg" data-id="flamme" data-title="Deux images alternées" data-rows="52" data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD DE,&C000+10*80+20
+        LD C,4                  ; 4 allers-retours
+BOUCLE: LD HL,FUSEE_A
+        CALL DESSINE
+        LD B,6
+        CALL ATTENDRE
+        LD HL,FUSEE_B
+        CALL DESSINE
+        LD B,6
+        CALL ATTENDRE
+        DEC C
+        JR NZ,BOUCLE
+        RET
+
+DESSINE:                ; HL = sprite, DE = écran : copie simple (préserve BC, DE, HL)
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD B,8
+LIGNE:  LD A,(HL)
+        LD (DE),A
+        INC HL
+        INC DE
+        LD A,(HL)
+        LD (DE),A
+        INC HL
+        DEC DE
+        CALL NEXTLINE
+        DJNZ LIGNE
+        POP HL
+        POP DE
+        POP BC
+        RET
+
+ATTENDRE:               ; B = nombre d'images à attendre
+        CALL &BD19
+        DJNZ ATTENDRE
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &C050 (retour en haut du bloc suivant)
+        ADD A,&50
+        LD E,A
+        LD A,D
+        ADC A,&C0
+        LD D,A
+        RET
+
+FUSEE_A:DEFB &11,&88      ; ...##...
+        DEFB &33,&CC      ; ..####..
+        DEFB &77,&EE      ; .######.
+        DEFB &FF,&FF      ; ########
+        DEFB &33,&CC      ; ..####..
+        DEFB &33,&CC      ; ..####..
+        DEFB &66,&66      ; .##..##.
+        DEFB &44,&22      ; .#....#.
+FUSEE_B:DEFB &11,&88      ; ...##...
+        DEFB &33,&CC      ; ..####..
+        DEFB &77,&EE      ; .######.
+        DEFB &FF,&FF      ; ########
+        DEFB &33,&CC      ; ..####..
+        DEFB &33,&CC      ; ..####..
+        DEFB &22,&44      ; ..#..#..
+        DEFB &11,&88      ; ...##...
+</script></div>
+<p>Chaque image du sprite reste affichée pendant 6 images d’écran, soit 0,12 seconde. Le sprite est dessiné par copie (le chapitre 11) : les deux images ont la même silhouette, la seconde recouvre donc entièrement la première.</p>
+<div class="callout exercise"><strong>Exercice 36 · Boucle d’animation</strong><p>Écrivez le programme principal : il affiche en alternance <code>FUSEE_A</code> puis <code>FUSEE_B</code> en colonne 20, ligne d’écran 40 (<code>&amp;C000+5*80+20</code>), chacune pendant <strong>6 images</strong>, et recommence <strong>4 fois</strong> : 48 images au total. Il se termine sur <code>FUSEE_B</code>. Les routines <code>DESSINE</code> et <code>ATTENDRE</code> sont fournies.</p></div>
+<div class="z80pg" data-id="deux-images" data-title="Exercice 36 · Boucle d’animation" data-rows="16" data-required data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; Alterner FUSEE_A et FUSEE_B (6 images chacune), 4 fois.
+        ; DESSINE : HL = sprite, DE = écran.  ATTENDRE : B = nombre d'images.
+
+        RET
+
+DESSINE:                ; HL = sprite, DE = écran : copie simple (préserve BC, DE, HL)
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD B,8
+LIGNE:  LD A,(HL)
+        LD (DE),A
+        INC HL
+        INC DE
+        LD A,(HL)
+        LD (DE),A
+        INC HL
+        DEC DE
+        CALL NEXTLINE
+        DJNZ LIGNE
+        POP HL
+        POP DE
+        POP BC
+        RET
+
+ATTENDRE:               ; B = nombre d'images à attendre
+        CALL &BD19
+        DJNZ ATTENDRE
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &C050 (retour en haut du bloc suivant)
+        ADD A,&50
+        LD E,A
+        LD A,D
+        ADC A,&C0
+        LD D,A
+        RET
+
+FUSEE_A:DEFB &11,&88      ; ...##...
+        DEFB &33,&CC      ; ..####..
+        DEFB &77,&EE      ; .######.
+        DEFB &FF,&FF      ; ########
+        DEFB &33,&CC      ; ..####..
+        DEFB &33,&CC      ; ..####..
+        DEFB &66,&66      ; .##..##.
+        DEFB &44,&22      ; .#....#.
+FUSEE_B:DEFB &11,&88      ; ...##...
+        DEFB &33,&CC      ; ..####..
+        DEFB &77,&EE      ; .######.
+        DEFB &FF,&FF      ; ########
+        DEFB &33,&CC      ; ..####..
+        DEFB &33,&CC      ; ..####..
+        DEFB &22,&44      ; ..#..#..
+        DEFB &11,&88      ; ...##...
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"checks": [{"label": "48 images attendues en tout", "frames": true, "eq": 48}, {"label": "Fin sur FUSEE_B : pied droit (82, 46)", "pixel": [82, 46], "pen": "3"}, {"label": "Plus de trace de FUSEE_A (81, 46)", "pixel": [81, 46], "pen": "0"}, {"label": "FUSEE_B : (83, 47) est allumé", "pixel": [83, 47], "pen": "3"}, {"label": "FUSEE_A effacée : (81, 47)", "pixel": [81, 47], "pen": "0"}]}], "hints": ["Une boucle de 4 tours avec C : HL = FUSEE_A, CALL DESSINE, B = 6, CALL ATTENDRE, puis la même chose avec FUSEE_B.", "DESSINE et ATTENDRE préservent DE et C ; vérifiez que votre compteur n’est pas modifié par les routines."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD DE,&amp;C000+5*80+20
+        LD C,4
+BOUCLE: LD HL,FUSEE_A
+        CALL DESSINE
+        LD B,6
+        CALL ATTENDRE
+        LD HL,FUSEE_B
+        CALL DESSINE
+        LD B,6
+        CALL ATTENDRE
+        DEC C
+        JR NZ,BOUCLE
+        RET
+
+DESSINE:                ; HL = sprite, DE = écran : copie simple (préserve BC, DE, HL)
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD B,8
+LIGNE:  LD A,(HL)
+        LD (DE),A
+        INC HL
+        INC DE
+        LD A,(HL)
+        LD (DE),A
+        INC HL
+        DEC DE
+        CALL NEXTLINE
+        DJNZ LIGNE
+        POP HL
+        POP DE
+        POP BC
+        RET
+
+ATTENDRE:               ; B = nombre d&#x27;images à attendre
+        CALL &amp;BD19
+        DJNZ ATTENDRE
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &amp;800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &amp;C050 (retour en haut du bloc suivant)
+        ADD A,&amp;50
+        LD E,A
+        LD A,D
+        ADC A,&amp;C0
+        LD D,A
+        RET
+
+FUSEE_A:DEFB &amp;11,&amp;88      ; ...##...
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;77,&amp;EE      ; .######.
+        DEFB &amp;FF,&amp;FF      ; ########
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;66,&amp;66      ; .##..##.
+        DEFB &amp;44,&amp;22      ; .#....#.
+FUSEE_B:DEFB &amp;11,&amp;88      ; ...##...
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;77,&amp;EE      ; .######.
+        DEFB &amp;FF,&amp;FF      ; ########
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;22,&amp;44      ; ..#..#..
+        DEFB &amp;11,&amp;88      ; ...##...</code></pre></div></details>
+
+<div class="callout goals"><strong>À retenir</strong><ul class="plain">
+<li>L’écran est redessiné 50 fois par seconde ; une image dure 20 ms, soit environ 80 000 cycles à 4 MHz.</li>
+<li><code>MC WAIT FLYBACK</code> (<code>&amp;BD19</code>) attend le retour de balayage et préserve tous les registres. Un appel par tour de boucle cadence l’animation.</li>
+<li>Une animation : attendre, effacer l’ancienne image, changer la position (ou l’image du sprite), dessiner.</li>
+<li>Avec <code>XOR</code>, dessiner deux fois au même endroit efface le sprite, quel que soit le fond.</li>
+<li>Une colonne par image fait 200 pixels par seconde ; pour ralentir, on attend plusieurs images entre deux déplacements.</li>
+<li>Le calcul d’une image doit tenir dans le budget de 80 000 cycles, sinon des images sont manquées.</li></ul></div>
+
+<h2>Quiz de compréhension</h2><p>Le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 9 : recommencez pour en voir d’autres.</p>
+<div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Combien d’images l’écran de la CPC affiche-t-il par seconde ?</legend><button class="qz-opt" data-ok="0" type="button">25</button><button class="qz-opt" data-ok="1" type="button">50</button><button class="qz-opt" data-ok="0" type="button">60</button><button class="qz-opt" data-ok="0" type="button">100</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le balayage se répète 50 fois par seconde : une image dure 20 ms.</p></fieldset><fieldset class="qz-q"><legend>2. Que fait <code>MC WAIT FLYBACK</code> (<code>&amp;BD19</code>) ?</legend><button class="qz-opt" data-ok="0" type="button">Efface l’écran</button><button class="qz-opt" data-ok="1" type="button">Attend le retour de balayage de l’écran</button><button class="qz-opt" data-ok="0" type="button">Change le mode d’écran</button><button class="qz-opt" data-ok="0" type="button">Lit une touche</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>La routine attend le moment où le faisceau remonte en haut de l’image.</p></fieldset><fieldset class="qz-q"><legend>3. Que devient le contenu des registres après <code>CALL &amp;BD19</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Tous sont modifiés</button><button class="qz-opt" data-ok="1" type="button">Tous sont préservés</button><button class="qz-opt" data-ok="0" type="button">Seul A est modifié</button><button class="qz-opt" data-ok="0" type="button">Seul B est modifié</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>D’après le manuel du firmware, tous les registres et les drapeaux sont préservés.</p></fieldset><fieldset class="qz-q"><legend>4. Combien de cycles environ compte une image à 4 MHz ?</legend><button class="qz-opt" data-ok="0" type="button">8 000</button><button class="qz-opt" data-ok="1" type="button">80 000</button><button class="qz-opt" data-ok="0" type="button">800 000</button><button class="qz-opt" data-ok="0" type="button">4 000 000</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>4 000 000 cycles par seconde divisés par 50 images donnent 80 000 cycles par image.</p></fieldset><fieldset class="qz-q"><legend>5. Que produit un sprite dessiné deux fois de suite au même endroit avec <code>XOR</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Un sprite deux fois plus lumineux</button><button class="qz-opt" data-ok="1" type="button">Le sprite disparaît et le fond d’origine revient</button><button class="qz-opt" data-ok="0" type="button">Une erreur</button><button class="qz-opt" data-ok="0" type="button">Le sprite se déplace</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>A XOR B XOR B donne A : le second XOR annule le premier.</p></fieldset><fieldset class="qz-q"><legend>6. Dans une boucle d’animation, quel est l’ordre habituel ?</legend><button class="qz-opt" data-ok="0" type="button">Dessiner, dessiner, attendre</button><button class="qz-opt" data-ok="1" type="button">Attendre, effacer, déplacer, dessiner</button><button class="qz-opt" data-ok="0" type="button">Effacer, effacer, attendre</button><button class="qz-opt" data-ok="0" type="button">Déplacer, attendre, attendre</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>On se cale sur l’écran, on retire l’ancienne image, on met la position à jour, puis on dessine.</p></fieldset><fieldset class="qz-q"><legend>7. Quelle est la vitesse d’un sprite qui avance d’une colonne (4 pixels) par image ?</legend><button class="qz-opt" data-ok="0" type="button">50 pixels par seconde</button><button class="qz-opt" data-ok="0" type="button">100 pixels par seconde</button><button class="qz-opt" data-ok="1" type="button">200 pixels par seconde</button><button class="qz-opt" data-ok="0" type="button">400 pixels par seconde</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>4 pixels × 50 images par seconde = 200 pixels par seconde.</p></fieldset><fieldset class="qz-q"><legend>8. Comment ralentir un sprite sans changer sa taille de pas ?</legend><button class="qz-opt" data-ok="0" type="button">Utiliser un autre registre</button><button class="qz-opt" data-ok="1" type="button">Attendre plusieurs images entre deux déplacements</button><button class="qz-opt" data-ok="0" type="button">Supprimer le XOR</button><button class="qz-opt" data-ok="0" type="button">Passer en mode 2</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Un déplacement toutes les N images divise la vitesse par N.</p></fieldset><fieldset class="qz-q"><legend>9. Que se passe-t-il si le calcul d’une image dépasse 80 000 cycles ?</legend><button class="qz-opt" data-ok="0" type="button">Rien du tout</button><button class="qz-opt" data-ok="1" type="button">Une image d’écran est manquée et l’animation saccade</button><button class="qz-opt" data-ok="0" type="button">Le programme s’arrête</button><button class="qz-opt" data-ok="0" type="button">L’écran s’éteint</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>On rate le retour de balayage suivant : la fréquence d’animation chute et le mouvement devient irrégulier.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer avec d’autres questions</button></div>
+<div class="callout info z80-chapter-status" data-z80-status><strong>Pour valider ce chapitre</strong><p data-z80-status-text></p></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="12-masque-ix.html">← Chapitre 12</a><a class="btn btn-primary" href="../index.html">Sommaire du cours →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer src="../../../js/course-progress-v23.js"></script>
+<script defer src="../../../js/activity-sync.js"></script>
+<script defer src="../../../js/nav-auth.js"></script>
+</body>
+</html>

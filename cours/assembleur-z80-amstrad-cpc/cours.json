@@ -3,8 +3,8 @@
   "level": "beginner",
   "description": "Apprenez le langage machine du processeur Z80 sur Amstrad CPC : binaire et hexadécimal, registres, mémoire, boucles, écran, puis un premier sprite. Simulateur intégré, sans installation.",
   "meta": [
-    "12 chapitres disponibles sur 15",
-    "environ 9 h 20",
+    "13 chapitres disponibles sur 15",
+    "environ 10 h 15",
     "Z80 / Amstrad CPC"
   ],
   "syllabus": [
