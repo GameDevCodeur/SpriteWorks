@@ -1,4 +1,4 @@
-PROTOTYPE — formation « Assembleur Z80 sur Amstrad CPC » (10 chapitres sur 15 : modules 1 à 3)
+PROTOTYPE — formation « Assembleur Z80 sur Amstrad CPC » (12 chapitres sur 15 : modules 1 à 3 et début du module 4)
 Fichiers nouveaux ou modifiés par rapport au dépôt GameDevCodeur/SpriteWorks. À copier par-dessus le dépôt en gardant les dossiers. Rien à supprimer.
 
 NOUVEAUX
@@ -7,7 +7,7 @@ NOUVEAUX
  - js/z80/z80-worker.js        machine CPC simplifiée, exécutée dans un Web Worker (limite de 2 000 000 d'instructions)
  - js/z80/z80-playground.js    éditeur, registres, drapeaux, mémoire, listing, exercices vérifiés
  - css/z80.css
- - cours/assembleur-z80-amstrad-cpc/   index.html, cours.json, quiz.js (copie du quiz commun), z80-chapter.js, chapitres/01 à 10
+ - cours/assembleur-z80-amstrad-cpc/   index.html, cours.json, quiz.js (copie du quiz commun), z80-chapter.js, chapitres/01 à 12
  - tests/z80/                  tests de l'assembleur et du cœur (voir tests/z80/LISEZ-MOI.txt)
 MODIFIÉS
  - catalogue.html              une carte « Assembleur Z80 sur Amstrad CPC »
@@ -24,7 +24,7 @@ LIMITES DU PROTOTYPE ET COMPATIBILITÉ
  - Exécution : limite de 2 000 000 d’instructions par exécution. Le programme tourne dans un Web Worker ; servir le site en HTTP/HTTPS, pas depuis file://.
  - Texte : le simulateur accepte le saut de ligne LF (10) ; les routines texte CPC utilisent généralement CR/LF (13 puis 10). Les programmes qui manipulent les fins de ligne doivent adapter leur sortie.
  - Assembleurs externes : la syntaxe vise une compatibilité de style avec les assembleurs CPC courants, mais il faut assembler et vérifier le source avec l’outil cible (RASM, WinAPE, etc.). Le succès dans le simulateur ne garantit pas l’exécution sur une vraie CPC ou un émulateur complet.
-SUPABASE : les chapitres sont déclarés dans supabase/migrations/20261218083000_register_z80_course_progress.sql (1 à 7) et 20261219090000_register_z80_module_3_lessons.sql (8 à 10) ; chaque nouveau chapitre demande une migration du même type.
+SUPABASE : les chapitres sont déclarés dans supabase/migrations/20261218083000_register_z80_course_progress.sql (1 à 7) et 20261219090000_register_z80_module_3_lessons.sql (8 à 10) et 20261220090000_register_z80_module_4a_lessons.sql (11 et 12) ; chaque nouveau chapitre demande une migration du même type.
 À VÉRIFIER CÔTÉ SUPABASE
  - Sans ligne dans la table « courses » (id = « assembleur-z80-amstrad-cpc »), la progression reste locale au navigateur : les appels
    sw_touch_course et sw_set_lesson_completed échouent sans casser la page. Vérifier aussi comment les chapitres sont déclarés côté serveur
