@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 15 — Projet final : un mini-jeu et le débogage · Assembleur Z80 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<link href="../../../css/z80.css" rel="stylesheet"/>
+<script defer src="../../../js/z80/z80-core.js"></script>
+<script defer src="../../../js/z80/z80-asm.js"></script>
+<script defer src="../../../js/z80/z80-playground.js"></script>
+<script defer src="../quiz.js"></script>
+<script defer src="../z80-chapter.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 15 sur 15 · 70 min</span><h1>Projet final : un mini-jeu et le débogage</h1><p class="section-subtitle">Assembler toutes les briques en un jeu complet, puis apprendre à chasser les bugs.</p></div></div>
+<div class="callout info z80-limit-callout"><strong>Limites du simulateur — à connaître</strong><p>Ce bac à sable est un outil pédagogique Z80, pas un émulateur complet d’Amstrad CPC. Il exécute un sous-ensemble d’instructions et une machine mémoire simplifiée. Il reproduit seulement quelques routines du firmware, un écran en mémoire vidéo (modes 0, 1 et 2, palette) et un clavier simulé par une file de touches ; il ne reproduit ni le firmware complet, ni les interruptions, ni le son, ni les périphériques de la CPC. Un programme qui fonctionne ici doit donc être adapté et testé séparément dans un émulateur CPC complet ou sur la machine réelle.</p><p>Dans les exercices, les routines du firmware que vous appelez avec <code>CALL</code> (<code>&amp;BB5A</code> pour afficher le caractère de A, <code>&amp;BB06</code> et <code>&amp;BB09</code> pour lire une touche, <code>&amp;BC0E</code>, <code>&amp;BC14</code>, <code>&amp;BC32</code> et <code>&amp;BC38</code> pour l’écran, <code>&amp;BD19</code> pour attendre le retour de balayage, <code>&amp;BB24</code> pour lire la manette) sont des simulations limitées, pas l’exécution du vrai firmware.</p><p><a href="../index.html#compatibilite-simulateur">Consulter le détail des instructions et des compatibilités</a>.</p></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain">
+<li>Assembler les briques du cours (écran, sprites, animation, manette) en un jeu complet.</li>
+<li>Construire une table d’adresses de lignes pour dessiner à n’importe quelle position.</li>
+<li>Détecter une collision entre deux sprites.</li>
+<li>Appliquer une méthode pour trouver et corriger des erreurs dans un programme en assembleur.</li></ul></div>
+
+<p>Vous savez maintenant écrire dans la mémoire vidéo, dessiner un sprite avec ou sans masque, l’animer au rythme de l’écran et lire la manette. Il ne manque que le liant : un jeu qui tourne. Ce dernier chapitre le construit pièce par pièce, puis vous donne les outils pour retrouver vos erreurs, ce qui prendra une bonne part de votre temps de programmeur.</p>
+
+<h2>1. Le projet : « Esquive »</h2>
+<p>Notre jeu est volontairement minimal. Une fusée se déplace à gauche et à droite au bas de l’écran. Des astres tombent du haut, l’un après l’autre, à des colonnes prédéfinies. Si un astre touche la fusée, c’est perdu. Si les cinq astres sont passés, c’est gagné. À la fin, le programme affiche le score. Une image se déroule toujours de la même façon :</p>
+<ol class="plain"><li>Attendre le retour de balayage (<code>&amp;BD19</code>).</li><li>Lire la manette (<code>&amp;BB24</code>).</li><li>Déplacer le joueur (en effaçant et redessinant son sprite).</li><li>Faire descendre l’astre (idem), compter un point quand il est passé.</li><li>Tester la collision ; si elle a lieu, afficher « PERDU ».</li></ol>
+<p>Il manque trois briques, que nous allons écrire. D’abord, le chapitre 13 dessinait à une ligne fixe. Ici, l’astre tombe : il faut savoir dessiner un sprite à <strong>n’importe quelle ligne</strong>.</p>
+
+<h2>2. Une table des adresses de lignes</h2>
+<p>Calculer l’adresse d’une ligne à partir de son numéro demande des multiplications (<code>(y mod 8) × &amp;800 + (y div 8) × 80</code>). Pour aller vite, les jeux d’époque les font <strong>une seule fois</strong>, au démarrage, et rangent les 200 résultats dans une table de 200 mots de 16 bits. On trouve ensuite l’adresse de la ligne <code>y</code> en lisant l’entrée numéro <code>y</code> : deux lectures de mémoire au lieu d’un calcul.</p>
+<p>Pour remplir la table, il n’y a rien à calculer : on part de <code>&amp;C000</code> (ligne 0) et on appelle 200 fois la routine <code>NEXTLINE</code> du chapitre 11, en rangeant chaque adresse au passage. Le Z80 range les mots de 16 bits avec l’octet de poids faible en premier : on écrit donc <code>E</code> puis <code>D</code>.</p>
+<div class="code-block"><div class="code-head"><span></span><span class="code-tag">exemple</span></div><pre><code>TABLE:                  ; remplit TABLIGNES : l&#x27;adresse de chacune des 200 lignes
+        LD DE,&amp;C000
+        LD HL,TABLIGNES
+        LD B,200
+TL:     LD (HL),E
+        INC HL
+        LD (HL),D
+        INC HL
+        CALL NEXTLINE
+        DJNZ TL
+        RET</code></pre></div>
+<div class="callout exercise"><strong>Exercice 40 · La table des lignes</strong><p>Écrivez la routine <code>TABLE</code> : elle remplit <code>TABLIGNES</code> avec les adresses de la ligne 0 à la ligne 199 (deux octets par ligne, poids faible d’abord). <code>NEXTLINE</code> est fournie et préserve <code>B</code>, <code>H</code> et <code>L</code>.</p></div>
+<div class="z80pg" data-id="table-lignes" data-title="Exercice 40 · La table des lignes" data-rows="18" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+TABLIGNES EQU &8000
+        CALL TABLE
+        RET
+
+TABLE:
+        ; remplir TABLIGNES : 200 adresses de 2 octets
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &C050 (retour en haut du bloc suivant)
+        ADD A,&50
+        LD E,A
+        LD A,D
+        ADC A,&C0
+        LD D,A
+        RET
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"checks": [{"label": "Ligne 0 : &C000", "mem": "TABLIGNES", "word": "&C000"}, {"label": "Ligne 1 : &C800", "mem": "TABLIGNES+2", "word": "&C800"}, {"label": "Ligne 8 : &C050", "mem": "TABLIGNES+16", "word": "&C050"}, {"label": "Ligne 100 : &E3C0", "mem": "TABLIGNES+200", "word": "&E3C0"}, {"label": "Ligne 199 : &FF80", "mem": "TABLIGNES+398", "word": "&FF80"}]}], "hints": ["Trois registres : DE = adresse de la ligne courante, HL = où écrire dans la table, B = compteur de 200.", "Dans la boucle : LD (HL),E ; INC HL ; LD (HL),D ; INC HL ; CALL NEXTLINE ; DJNZ."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+TABLIGNES EQU &amp;8000
+        CALL TABLE
+        RET
+
+TABLE:
+        LD DE,&amp;C000
+        LD HL,TABLIGNES
+        LD B,200
+TL:     LD (HL),E
+        INC HL
+        LD (HL),D
+        INC HL
+        CALL NEXTLINE
+        DJNZ TL
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &amp;800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &amp;C050 (retour en haut du bloc suivant)
+        ADD A,&amp;50
+        LD E,A
+        LD A,D
+        ADC A,&amp;C0
+        LD D,A
+        RET</code></pre></div></details>
+
+<h2>3. Dessiner à une colonne et une ligne</h2>
+<p>Avec la table, une routine <code>DRAW8</code> dessine (ou efface, c’est du <code>XOR</code>) un sprite 8 × 8 à la colonne donnée dans <code>A</code> et à la ligne donnée dans <code>B</code> : elle lit l’adresse de la ligne dans la table, ajoute la colonne, puis appelle <code>DESSINEX</code> du chapitre 13. Elle sauvegarde tous les registres qu’elle utilise : l’appelant ne perd rien.</p>
+<div class="code-block"><div class="code-head"><span></span><span class="code-tag">exemple</span></div><pre><code>DRAW8:                  ; HL = sprite 8x8, A = colonne, B = ligne : dessine ou efface (XOR)
+        PUSH AF
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        PUSH HL
+        LD E,A
+        LD D,0          ; DE = colonne
+        LD L,B
+        LD H,0
+        ADD HL,HL       ; HL = 2 x ligne
+        LD BC,TABLIGNES
+        ADD HL,BC       ; HL = adresse de l&#x27;entrée dans la table
+        LD C,(HL)
+        INC HL
+        LD B,(HL)       ; BC = adresse de la ligne
+        LD H,B
+        LD L,C
+        ADD HL,DE       ; HL = adresse d&#x27;écran
+        EX DE,HL        ; DE = écran
+        POP HL          ; HL = sprite
+        CALL DESSINEX
+        POP HL
+        POP DE
+        POP BC
+        POP AF
+        RET</code></pre></div>
+
+<h2>4. Les collisions</h2>
+<p>La collision la plus simple est celle de deux rectangles. Notre fusée occupe les lignes 160 à 167 ; l’astre, dont la ligne <code>EY</code> est celle de son bord supérieur, occupe <code>EY</code> à <code>EY + 7</code>. Les deux se chevauchent verticalement si <code>152 ≤ EY ≤ 168</code>. Horizontalement, chaque sprite fait 2 octets de large : ils se chevauchent si la différence de leurs colonnes est <strong>inférieure à 2</strong> en valeur absolue. Il faut donc calculer <code>|joueur − ennemi|</code> : on soustrait, et si le résultat est négatif (retenue), on prend l’opposé avec <code>NEG</code>.</p>
+<div class="callout exercise"><strong>Exercice 41 · Collision</strong><p><code>B</code> contient la colonne du joueur, <code>C</code> la colonne de l’ennemi et <code>D</code> la ligne de l’ennemi (le joueur est à la ligne 160). Mettez dans <code>A</code> la valeur <strong>1</strong> s’il y a collision (<code>152 ≤ D ≤ 168</code> et colonnes à moins de 2 d’écart), sinon <strong>0</strong>.</p></div>
+<div class="z80pg" data-id="collision" data-title="Exercice 41 · Collision" data-rows="11" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; B = colonne du joueur, C = colonne de l'ennemi, D = ligne de l'ennemi.
+        ; A = 1 si collision, 0 sinon.
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Pile dessus", "init": {"B": "40", "C": "40", "D": "160"}, "checks": [{"label": "A vaut 1", "reg": "A", "eq": "1"}]}, {"name": "Une colonne à gauche", "init": {"B": "40", "C": "39", "D": "156"}, "checks": [{"label": "A vaut 1", "reg": "A", "eq": "1"}]}, {"name": "Une colonne à droite", "init": {"B": "40", "C": "41", "D": "168"}, "checks": [{"label": "A vaut 1", "reg": "A", "eq": "1"}]}, {"name": "Deux colonnes d’écart", "init": {"B": "40", "C": "42", "D": "160"}, "checks": [{"label": "A vaut 0", "reg": "A", "eq": "0"}]}, {"name": "Trop haut", "init": {"B": "40", "C": "40", "D": "151"}, "checks": [{"label": "A vaut 0", "reg": "A", "eq": "0"}]}, {"name": "Déjà passé", "init": {"B": "40", "C": "40", "D": "169"}, "checks": [{"label": "A vaut 0", "reg": "A", "eq": "0"}]}, {"name": "Colonne 0 contre colonne 1", "init": {"B": "0", "C": "1", "D": "160"}, "checks": [{"label": "A vaut 1", "reg": "A", "eq": "1"}]}], "hints": ["Testez d’abord la ligne avec CP 152 (retenue si D < 152) et CP 169 (pas de retenue si D ≥ 169).", "Pour la différence : LD A,B ; SUB C ; si la retenue est active, NEG. Puis CP 2 : retenue si la valeur est 0 ou 1."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD A,D
+        CP 152
+        JR C,NON
+        CP 169
+        JR NC,NON
+        LD A,B
+        SUB C
+        JR NC,POS
+        NEG
+POS:    CP 2
+        JR NC,NON
+        LD A,1
+        HALT
+NON:    XOR A
+        HALT</code></pre></div></details>
+
+<h2>5. Le jeu complet</h2>
+<p>Voici l’ensemble. Il tient en une centaine de lignes, et vous y reconnaîtrez toutes les briques : la table des lignes, <code>DRAW8</code>, la boucle d’animation, la lecture de la manette avec butées, la collision. Les variables (<code>PX</code>, <code>EX</code>, <code>EY</code>, <code>SCORE</code>, <code>NUM</code>) sont en mémoire à la suite du code : une variable est un octet que l’on lit avec <code>LD A,(adresse)</code> et que l’on écrit avec <code>LD (adresse),A</code>.</p>
+<p>La manette simulée est réglée pour <strong>esquiver tous les astres</strong> : la fusée attend, puis se décale à droite de 8 colonnes. Lancez le programme : vous voyez le déroulement de la partie. Puis remplacez le script par <code>.x1</code> (la fusée ne bouge pas) : le deuxième astre tombe sur elle et la partie est perdue.</p>
+<div class="z80pg" data-id="jeu" data-title="Esquive : le jeu complet" data-rows="60" data-screen data-basic data-joy=".x50 Dx8"><script type="text/plain" class="z80pg-code">
+        ORG &4000
+TABLIGNES EQU &8000     ; 200 adresses de 2 octets
+LIGNEJ  EQU 160         ; ligne du joueur
+NBENN   EQU 5           ; nombre d'ennemis à esquiver
+
+        CALL TABLE
+        LD A,38
+        LD (PX),A       ; colonne du joueur
+        XOR A
+        LD (SCORE),A
+        LD (NUM),A
+        LD (EY),A
+        LD A,(ENNEMIS)
+        LD (EX),A       ; colonne du premier ennemi
+        LD HL,FUSEE
+        LD A,(PX)
+        LD B,LIGNEJ
+        CALL DRAW8      ; première image du joueur
+
+BOUCLE: CALL &BD19      ; 1. se caler sur l'écran
+        CALL &BB24      ; 2. lire la manette (HL est écrasé)
+        BIT 5,H
+        JP NZ,FIN       ; tir : on quitte
+        LD A,(PX)       ; 3. déplacer le joueur
+        LD D,A          ; D = ancienne colonne
+        LD E,A          ; E = nouvelle colonne
+        BIT 3,H
+        JR Z,PASD
+        CP 78
+        JR NC,PASD
+        INC E
+PASD:   BIT 2,H
+        JR Z,PASG
+        OR A
+        JR Z,PASG
+        DEC E
+PASG:   LD A,D
+        CP E
+        JR Z,ENNEMI
+        LD HL,FUSEE
+        LD B,LIGNEJ
+        CALL DRAW8      ; efface (A = ancienne colonne)
+        LD A,E
+        LD (PX),A
+        LD HL,FUSEE
+        LD B,LIGNEJ
+        CALL DRAW8      ; dessine à la nouvelle colonne
+
+ENNEMI: LD A,(EY)       ; 4. faire tomber l'ennemi
+        LD B,A
+        LD A,(EX)
+        LD HL,ASTRE
+        CALL DRAW8      ; efface
+        LD A,(EY)
+        ADD A,4
+        LD (EY),A
+        CP 184
+        JR C,SUITE      ; il est toujours à l'écran
+        LD A,(SCORE)    ; il est passé : un point de plus
+        INC A
+        LD (SCORE),A
+        LD A,(NUM)
+        INC A
+        LD (NUM),A
+        CP NBENN
+        JR Z,GAGNE
+        LD E,A
+        LD D,0
+        LD HL,ENNEMIS
+        ADD HL,DE
+        LD A,(HL)
+        LD (EX),A       ; colonne du prochain ennemi
+        XOR A
+        LD (EY),A       ; il repart du haut
+SUITE:  LD A,(EY)
+        LD B,A
+        LD A,(EX)
+        LD HL,ASTRE
+        CALL DRAW8      ; dessine
+        LD A,(PX)       ; 5. collision ?
+        LD B,A
+        LD A,(EX)
+        LD C,A
+        LD A,(EY)
+        LD D,A
+        CALL TOUCHE
+        OR A
+        JP Z,BOUCLE     ; pas de collision : image suivante (JP : trop loin pour JR)
+
+PERDU:  LD HL,MPERDU
+        JR AFFICHE
+GAGNE:  LD HL,MGAGNE
+AFFICHE:
+        CALL PRINT
+        LD A,(SCORE)
+        ADD A,'0'
+        CALL &BB5A
+FIN:    RET
+
+PRINT:  LD A,(HL)       ; affiche la chaîne qui se termine par 0
+        OR A
+        RET Z
+        CALL &BB5A
+        INC HL
+        JR PRINT
+
+TOUCHE:                 ; B = colonne du joueur, C = colonne de l'ennemi, D = ligne de l'ennemi
+        LD A,D          ; A = 1 si collision, 0 sinon
+        CP 152
+        JR C,NON        ; l'ennemi est encore trop haut
+        CP 169
+        JR NC,NON       ; l'ennemi est déjà passé
+        LD A,B
+        SUB C
+        JR NC,POS
+        NEG             ; |différence de colonnes|
+POS:    CP 2
+        JR NC,NON
+        LD A,1
+        RET
+NON:    XOR A
+        RET
+
+TABLE:                  ; remplit TABLIGNES : l'adresse de chacune des 200 lignes
+        LD DE,&C000
+        LD HL,TABLIGNES
+        LD B,200
+TL:     LD (HL),E
+        INC HL
+        LD (HL),D
+        INC HL
+        CALL NEXTLINE
+        DJNZ TL
+        RET
+
+DRAW8:                  ; HL = sprite 8x8, A = colonne, B = ligne : dessine ou efface (XOR)
+        PUSH AF
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        PUSH HL
+        LD E,A
+        LD D,0          ; DE = colonne
+        LD L,B
+        LD H,0
+        ADD HL,HL       ; HL = 2 x ligne
+        LD BC,TABLIGNES
+        ADD HL,BC       ; HL = adresse de l'entrée dans la table
+        LD C,(HL)
+        INC HL
+        LD B,(HL)       ; BC = adresse de la ligne
+        LD H,B
+        LD L,C
+        ADD HL,DE       ; HL = adresse d'écran
+        EX DE,HL        ; DE = écran
+        POP HL          ; HL = sprite
+        CALL DESSINEX
+        POP HL
+        POP DE
+        POP BC
+        POP AF
+        RET
+
+DESSINEX:               ; HL = sprite, DE = écran : dessine en XOR (efface si déjà dessiné)
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        LD B,8
+LIGNEX: LD A,(DE)
+        XOR (HL)
+        LD (DE),A
+        INC HL
+        INC DE
+        LD A,(DE)
+        XOR (HL)
+        LD (DE),A
+        INC HL
+        DEC DE
+        CALL NEXTLINE
+        DJNZ LIGNEX
+        POP HL
+        POP DE
+        POP BC
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &C050 (retour en haut du bloc suivant)
+        ADD A,&50
+        LD E,A
+        LD A,D
+        ADC A,&C0
+        LD D,A
+        RET
+
+PX:     DEFB 0
+EX:     DEFB 0
+EY:     DEFB 0
+SCORE:  DEFB 0
+NUM:    DEFB 0
+ENNEMIS: DEFB 10,38,70,20,60
+MPERDU: DEFM "PERDU - SCORE : "
+        DEFB 0
+MGAGNE: DEFM "GAGNE - SCORE : "
+        DEFB 0
+
+FUSEE:  DEFB &11,&88      ; ...##...
+        DEFB &33,&CC      ; ..####..
+        DEFB &77,&EE      ; .######.
+        DEFB &FF,&FF      ; ########
+        DEFB &33,&CC      ; ..####..
+        DEFB &33,&CC      ; ..####..
+        DEFB &66,&66      ; .##..##.
+        DEFB &44,&22      ; .#....#.
+ASTRE:  DEFB &33,&CC      ; ..####..
+        DEFB &77,&EE      ; .######.
+        DEFB &FF,&FF      ; ########
+        DEFB &FF,&FF      ; ########
+        DEFB &FF,&FF      ; ########
+        DEFB &FF,&FF      ; ########
+        DEFB &77,&EE      ; .######.
+        DEFB &33,&CC      ; ..####..
+</script></div>
+<p>À la fin, le texte « GAGNE - SCORE : 5 » (ou « PERDU - SCORE : 1 ») apparaît dans la sortie texte. L’écran, de son côté, se rejoue image par image. Sur une vraie machine, le texte et le graphique se mêleraient à l’écran ; le simulateur les sépare pour rester lisible. Pour essayer le jeu sur une CPC ou un émulateur, ouvrez le panneau « Chargeur BASIC » sous le programme.</p>
+
+<h2>6. Déboguer : une méthode</h2>
+<p>Un programme en assembleur qui ne marche pas ne vous dira jamais pourquoi : il fait <em>exactement</em> ce que vous lui avez demandé, jamais ce que vous vouliez. Il n’y a pas de message d’erreur, seulement un écran figé ou des pixels au mauvais endroit. Voici une méthode qui marche dans presque tous les cas :</p>
+<ol class="plain"><li><strong>Reproduire.</strong> Trouvez un cas simple et stable qui échoue (ici, un script de manette, une valeur de départ).</li>
+<li><strong>Réduire.</strong> Isolez la plus petite partie de code qui échoue : une routine, appelée avec des registres connus.</li>
+<li><strong>Observer.</strong> Exécutez <strong>pas à pas</strong> et comparez, à chaque instruction, les registres, les drapeaux et la mémoire à ce que vous aviez prévu.</li>
+<li><strong>Formuler une hypothèse</strong> précise : « à cet endroit, B devrait valoir 8 et vaut 7 ».</li>
+<li><strong>Corriger un seul défaut à la fois</strong>, puis recommencer au point 1.</li></ol>
+<p>Les erreurs les plus courantes sont presque toujours les mêmes :</p>
+<table class="table-demo"><caption>Pièges classiques</caption><thead><tr><th scope="col">Symptôme</th><th scope="col">Cause fréquente</th></tr></thead><tbody>
+<tr><td>Le programme part dans le décor après un <code>RET</code></td><td>Pile déséquilibrée : un <code>PUSH</code> sans <code>POP</code> (ou l’inverse) dans la routine.</td></tr>
+<tr><td>Une boucle s’exécute 256 fois</td><td><code>DJNZ</code> avec <code>B</code> égal à 0 au départ.</td></tr>
+<tr><td>Le résultat est faux d’une unité</td><td>Erreur de borne : <code>CP</code> teste « inférieur » et non « inférieur ou égal ».</td></tr>
+<tr><td>Un test se comporte de façon inattendue</td><td>Un drapeau modifié entre le calcul et le saut (<code>LD</code> ne change pas les drapeaux, <code>INC</code> et <code>ADD</code> si, <code>INC</code> sur 16 bits non).</td></tr>
+<tr><td>Un registre contient autre chose que prévu</td><td>Une routine appelée l’a modifié (<code>CALL &amp;BB24</code> écrase <code>HL</code>) : sauvegardez avec <code>PUSH</code> / <code>POP</code>.</td></tr>
+<tr><td>Un sprite apparaît décalé</td><td>Un <code>INC DE</code> en trop, ou une colonne oubliée dans le calcul d’adresse.</td></tr></tbody></table>
+<p>Dans le simulateur, le bouton « Pas à pas » exécute une instruction à la fois et met en évidence les registres modifiés ; la ligne « Prochaine instruction » dit ce que le processeur va faire ; le panneau « Mémoire » montre les octets autour de l’adresse de votre choix ; la ligne sous l’écran donne le temps de calcul de chaque image. Les émulateurs de CPC offrent en général aussi des points d’arrêt et un désassembleur : l’idée est la même, avec plus de confort.</p>
+<div class="callout exercise"><strong>Exercice 42 · Trouver les trois bugs</strong><p>Ce programme doit mettre dans <code>HL</code> la somme des 8 octets de <code>DONNEES</code>, sur 16 bits (le total peut dépasser 255). Il contient <strong>trois erreurs</strong>. Lancez-le en pas à pas, observez <code>B</code>, <code>DE</code> et <code>HL</code>, puis corrigez-les une par une.</p></div>
+<div class="z80pg" data-id="trois-bugs" data-title="Exercice 42 · Trouver les trois bugs" data-rows="14" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD HL,0         ; HL = somme
+        LD DE,DONNEES   ; DE = pointeur
+        LD B,7          ; B = nombre d'octets
+BOUCLE: LD A,(DE)
+        ADD A,L         ; ajoute l'octet à la somme
+        LD L,A
+        DEC DE          ; octet suivant
+        DJNZ BOUCLE
+        RET
+
+DONNEES: DEFB 200,100,50,25,10,5,2,1
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Données du départ : 393", "checks": [{"label": "HL vaut 393", "reg": "HL", "eq": "393"}]}, {"name": "Huit fois 255 : 2040", "init": {"mem": [{"addr": "DONNEES", "bytes": [255, 255, 255, 255, 255, 255, 255, 255]}]}, "checks": [{"label": "HL vaut 2040", "reg": "HL", "eq": "2040"}]}, {"name": "1 à 8 : 36", "init": {"mem": [{"addr": "DONNEES", "bytes": [1, 2, 3, 4, 5, 6, 7, 8]}]}, "checks": [{"label": "HL vaut 36", "reg": "HL", "eq": "36"}]}, {"name": "Tout à zéro, sauf le dernier : 9", "init": {"mem": [{"addr": "DONNEES", "bytes": [0, 0, 0, 0, 0, 0, 0, 9]}]}, "checks": [{"label": "HL vaut 9", "reg": "HL", "eq": "9"}]}], "hints": ["Premier bug : combien d’octets y a-t-il à additionner ? Comparez avec la valeur de B.", "Deuxième bug : DE doit avancer dans la table, pas reculer. Troisième bug : ADD A,L produit une retenue quand la somme dépasse 255 ; que devient-elle ? Pensez à INC H."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD HL,0
+        LD DE,DONNEES
+        LD B,8
+BOUCLE: LD A,(DE)
+        ADD A,L
+        LD L,A
+        JR NC,SUITE
+        INC H
+SUITE:  INC DE
+        DJNZ BOUCLE
+        RET
+
+DONNEES: DEFB 200,100,50,25,10,5,2,1</code></pre></div></details>
+
+<h2>7. Pour aller plus loin</h2>
+<p>Vous avez toutes les briques d’un petit jeu. Voici des pistes pour continuer, de la plus simple à la plus ambitieuse :</p>
+<ul class="plain"><li><strong>Plus de jeu :</strong> afficher le score en cours de partie, accélérer la chute d’un astre à chaque niveau, faire tomber plusieurs astres à la fois, lire aussi les touches du clavier avec <code>KM TEST KEY</code>.</li>
+<li><strong>Du hasard :</strong> remplacer la table des colonnes par un générateur pseudo-aléatoire sur 8 bits, quelques décalages et <code>XOR</code> sur une graine en mémoire.</li>
+<li><strong>Du décor :</strong> dessiner avec un masque (chapitre 12) et rafraîchir le fond au lieu d’utiliser le <code>XOR</code>.</li>
+<li><strong>Du son et de la fluidité :</strong> le son passe par le circuit AY-3-8912 et les interruptions ; ce sont des sujets pour une suite de ce cours, que le simulateur ne couvre pas encore.</li>
+<li><strong>La vraie machine :</strong> recopiez votre programme avec le chargeur BASIC, ou assemblez-le avec un outil de votre choix sur un émulateur de CPC.</li></ul>
+
+<div class="callout goals"><strong>À retenir</strong><ul class="plain">
+<li>Un jeu est une boucle : attendre l’écran, lire les commandes, mettre à jour l’état, redessiner, tester les fins de partie.</li>
+<li>Une table de 200 adresses évite de recalculer l’adresse d’une ligne ; on la remplit avec <code>NEXTLINE</code>.</li>
+<li>Une collision rectangulaire se teste par intervalles sur chaque axe ; <code>NEG</code> donne la valeur absolue d’une différence négative.</li>
+<li>Pour déboguer : reproduire, réduire, observer pas à pas, formuler une hypothèse, corriger un défaut à la fois.</li>
+<li>Pièges fréquents : pile déséquilibrée, <code>DJNZ</code> avec <code>B</code> nul, bornes décalées d’un, drapeaux modifiés avant le test, registres écrasés par un <code>CALL</code>.</li></ul></div>
+
+<h2>Quiz de compréhension</h2><p>Le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 9 : recommencez pour en voir d’autres.</p>
+<div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Pourquoi construit-on une table des adresses de lignes ?</legend><button class="qz-opt" data-ok="0" type="button">Pour économiser de la mémoire vidéo</button><button class="qz-opt" data-ok="1" type="button">Pour éviter de recalculer l’adresse d’une ligne à chaque dessin</button><button class="qz-opt" data-ok="0" type="button">Pour changer de mode d’écran</button><button class="qz-opt" data-ok="0" type="button">Pour lire la manette</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>La table donne l’adresse de la ligne y en deux lectures de mémoire, au lieu d’un calcul avec multiplications.</p></fieldset><fieldset class="qz-q"><legend>2. Dans la table, quel octet d’une adresse est rangé en premier ?</legend><button class="qz-opt" data-ok="0" type="button">L’octet de poids fort</button><button class="qz-opt" data-ok="1" type="button">L’octet de poids faible</button><button class="qz-opt" data-ok="0" type="button">Cela dépend du mode</button><button class="qz-opt" data-ok="0" type="button">La table ne contient pas d’adresses</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le Z80 range les mots de 16 bits avec l’octet de poids faible à l’adresse la plus basse.</p></fieldset><fieldset class="qz-q"><legend>3. Combien d’octets occupe la table de 200 adresses ?</legend><button class="qz-opt" data-ok="0" type="button">200</button><button class="qz-opt" data-ok="0" type="button">256</button><button class="qz-opt" data-ok="1" type="button">400</button><button class="qz-opt" data-ok="0" type="button">800</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>200 lignes × 2 octets par adresse = 400 octets.</p></fieldset><fieldset class="qz-q"><legend>4. Deux sprites de 2 octets de large sont à des colonnes qui diffèrent de 2. Se chevauchent-ils horizontalement ?</legend><button class="qz-opt" data-ok="0" type="button">Oui</button><button class="qz-opt" data-ok="1" type="button">Non</button><button class="qz-opt" data-ok="0" type="button">Seulement en mode 0</button><button class="qz-opt" data-ok="0" type="button">Seulement s’ils sont sur la même ligne</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le premier occupe les colonnes c et c+1, le second c+2 et c+3 : ils se touchent sans se recouvrir.</p></fieldset><fieldset class="qz-q"><legend>5. Quelle instruction donne la valeur absolue d’une différence devenue négative ?</legend><button class="qz-opt" data-ok="0" type="button">CPL</button><button class="qz-opt" data-ok="1" type="button">NEG</button><button class="qz-opt" data-ok="0" type="button">RLA</button><button class="qz-opt" data-ok="0" type="button">SCF</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>NEG calcule 0 − A, soit l’opposé de A.</p></fieldset><fieldset class="qz-q"><legend>6. Que se passe-t-il si <code>DJNZ</code> est exécuté avec B égal à 0 ?</legend><button class="qz-opt" data-ok="0" type="button">Rien du tout</button><button class="qz-opt" data-ok="1" type="button">La boucle s’exécute 256 fois</button><button class="qz-opt" data-ok="0" type="button">Le programme s’arrête</button><button class="qz-opt" data-ok="0" type="button">B passe à 1</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>DJNZ décrémente B (0 devient 255) puis boucle tant que B n’est pas nul : 256 tours.</p></fieldset><fieldset class="qz-q"><legend>7. Un programme part dans le décor après un RET. Quelle est la cause la plus probable ?</legend><button class="qz-opt" data-ok="0" type="button">Le mode d’écran est faux</button><button class="qz-opt" data-ok="1" type="button">La pile est déséquilibrée dans la routine</button><button class="qz-opt" data-ok="0" type="button">Le retour de balayage est manqué</button><button class="qz-opt" data-ok="0" type="button">Une manette est branchée</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>RET dépile l’adresse de retour : s’il reste un PUSH sans POP, ce n’est pas la bonne adresse qui est dépilée.</p></fieldset><fieldset class="qz-q"><legend>8. Quelle est la première étape de la méthode de débogage proposée ?</legend><button class="qz-opt" data-ok="0" type="button">Réécrire tout le programme</button><button class="qz-opt" data-ok="1" type="button">Reproduire l’erreur avec un cas simple et stable</button><button class="qz-opt" data-ok="0" type="button">Désassembler la mémoire</button><button class="qz-opt" data-ok="0" type="button">Supprimer les routines</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Sans cas reproductible, on ne peut ni isoler ni vérifier une correction.</p></fieldset><fieldset class="qz-q"><legend>9. Pourquoi corriger un seul défaut à la fois ?</legend><button class="qz-opt" data-ok="0" type="button">Pour gagner de la place</button><button class="qz-opt" data-ok="1" type="button">Pour savoir quelle correction a produit quel effet</button><button class="qz-opt" data-ok="0" type="button">Parce que l’assembleur l’exige</button><button class="qz-opt" data-ok="0" type="button">Parce que le pas à pas est limité</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Plusieurs corrections simultanées masquent laquelle a réglé le problème, ou en a créé un autre.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer avec d’autres questions</button></div>
+<div class="callout info z80-chapter-status" data-z80-status><strong>Pour valider ce chapitre</strong><p data-z80-status-text></p></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="14-clavier-joystick.html">← Chapitre 14</a><a class="btn btn-primary" href="../index.html">Sommaire du cours →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer src="../../../js/course-progress-v23.js"></script>
+<script defer src="../../../js/activity-sync.js"></script>
+<script defer src="../../../js/nav-auth.js"></script>
+</body>
+</html>
