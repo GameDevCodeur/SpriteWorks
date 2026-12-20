@@ -17,6 +17,10 @@ Elle doit être exécutée sur un environnement de préproduction avec des compt
 - Un indice hors des options de la question est rejeté.
 - L'examen CSS rejette les réponses QCM manquantes, hors plage, ou les réponses d'analyse vides / supérieures à 10 000 caractères.
 - Le CSS supérieur à 50 000 caractères est rejeté.
+- Un brouillon dont `answers` ou `analysis_answers` est un objet, une chaîne, un nombre ou `null` JSON est rejeté proprement (`DRAFT_INVALID`), sans erreur native `jsonb_array_length`.
+- Une soumission CSS dont `analysis_answers` n'est pas un tableau est rejetée proprement (`ANALYSIS_INVALID`), sans erreur native PostgreSQL.
+- Une correction dont `practice_rubric` n'est pas un tableau, ou ne contient pas exactement cinq notes numériques de 0 à 4, est rejetée proprement (`GRADE_INVALID`).
+- Les tableaux valides de 20 réponses, cinq réponses d'analyse et cinq notes de correction restent acceptés.
 - Une copie remise après le délai conserve le résultat expiré à zéro, sans contourner les validations de forme.
 
 ## Contrôles de droits
