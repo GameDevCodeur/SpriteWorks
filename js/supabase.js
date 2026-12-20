@@ -1,9 +1,10 @@
-/* SpriteWorks — client Supabase public. La clé publishable est destinée au navigateur.
-   La sécurité des données repose sur les politiques RLS définies dans Supabase. */
+/* SpriteWorks — client Supabase public de PRÉPRODUCTION.
+   Cette branche ne doit jamais pointer vers le projet de production.
+   La clé publishable est destinée au navigateur ; la sécurité repose sur RLS. */
 (function () {
   const CONFIG = {
-    url: 'https://famsnjyemoyxilqfwxsf.supabase.co',
-    anonKey: 'sb_publishable_6nzJ0v78q9EP1cl-m7Jvgg_wGWKtOsp'
+    url: 'https://dzdyhjsxtqlddvkqfrar.supabase.co',
+    anonKey: 'sb_publishable_dnH8gOjBexvUjGo2Ah553g_bXuIm8Lx'
   };
   let clientPromise;
   window.SpriteWorksDB = {
