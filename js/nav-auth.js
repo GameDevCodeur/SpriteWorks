@@ -5,7 +5,7 @@
   var script = document.currentScript;
   var iconHref = script && script.src
     ? new URL('../favicon.ico', script.src).href
-    : new URL('/favicon.ico', window.location.href).href;
+    : new URL('favicon.ico', document.baseURI).href;
   var icon = document.querySelector('link[rel~="icon"]');
   if (!icon) {
     icon = document.createElement('link');
@@ -112,11 +112,9 @@
 
   render(isLoggedIn());
 
-  /* Mise à jour immédiate après connexion / déconnexion sur la même page */
   document.addEventListener('spriteworks:auth', function (e) {
     render(!!(e.detail && e.detail.user));
   });
-  /* … et dans les autres onglets ouverts */
   window.addEventListener('storage', function (e) {
     if (!e.key || /^sb-.+-auth-token$/.test(e.key)) render(isLoggedIn());
   });
