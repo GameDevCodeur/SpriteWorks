@@ -88,7 +88,7 @@
         '<table class="z80-regs"><caption class="sr-only">Registres du processeur (hexadécimal, puis décimal)</caption><tbody></tbody></table>' +
         '<div class="z80-flags" aria-label="Drapeaux"></div>' +
         '<div class="z80-next" aria-live="off"></div>' +
-        (r.hasAttribute('data-screen') ? '<div class="z80-screenwrap"><span class="z80-outlabel" id="z80-scrl-' + n + '">Écran (mémoire vidéo &amp;C000-&amp;FFFF)</span><div class="z80-screenbox"><canvas class="z80-screen" width="320" height="200" role="img" aria-labelledby="z80-scrl-' + n + '"></canvas></div><p class="z80-screeninfo"></p></div>' : '') +
+        (r.hasAttribute('data-screen') ? '<div class="z80-screenwrap"><span class="z80-outlabel" id="z80-scrl-' + n + '">Écran (mémoire vidéo &amp;C000-&amp;FFFF)</span><div class="z80-screenbox"><canvas class="z80-screen" width="320" height="200" role="img" aria-labelledby="z80-scrl-' + n + '"></canvas></div><p class="z80-screeninfo"></p><div class="z80-anim" hidden><button type="button" class="btn btn-outline btn-sm z80-anim-play">▶ Rejouer</button><input type="range" class="z80-anim-range" min="0" max="0" value="0" aria-label="Image de l’animation"><span class="z80-anim-info" aria-live="off"></span></div></div>' : '') +
         '<div class="z80-outwrap"><span class="z80-outlabel" id="z80-outl-' + n + '">Sortie texte (CALL &amp;BB5A)</span><pre class="z80-out" aria-labelledby="z80-outl-' + n + '"></pre></div>' +
       '</div></div>' +
       (ex ? '<div class="z80-results" aria-live="polite"></div>' : '') +
@@ -99,7 +99,7 @@
     var q = function (s) { return r.querySelector(s); };
     this.ta = q('.z80-code'); this.statusEl = q('.z80-status'); this.errEl = q('.z80-errors'); this.regsEl = q('.z80-regs tbody');
     this.flagsEl = q('.z80-flags'); this.nextEl = q('.z80-next'); this.outEl = q('.z80-out'); this.resEl = q('.z80-results');
-    this.listEl = q('.z80-listing pre'); this.screenEl = q('.z80-screen'); this.screenInfo = q('.z80-screeninfo'); this.keysEl = q('.z80-keys'); this.basicEl = q('.z80-basic pre'); this.memEl = q('.z80-memdump'); this.addrEl = q('.z80-mem input');
+    this.listEl = q('.z80-listing pre'); this.screenEl = q('.z80-screen'); this.screenInfo = q('.z80-screeninfo'); this.animEl = q('.z80-anim'); this.keysEl = q('.z80-keys'); this.basicEl = q('.z80-basic pre'); this.memEl = q('.z80-memdump'); this.addrEl = q('.z80-mem input');
     this.btn = { run: q('.z80-run'), step: q('.z80-step'), stop: q('.z80-stop'), reset: q('.z80-reset'), check: q('.z80-check'), restore: q('.z80-restore') };
     var self = this;
     this.btn.run.addEventListener('click', function () { self.run(); });
@@ -271,6 +271,47 @@
     var b = inkCss(s.screen.border); cv.parentNode.style.background = 'rgb(' + b.join(',') + ')';
     this.screenInfo.textContent = 'Mode ' + mode + ' (' + w + ' × 200, ' + (mode === 0 ? 16 : mode === 1 ? 4 : 2) + ' couleurs) · encres des stylos 0 à ' + ((mode === 0 ? 16 : mode === 1 ? 4 : 2) - 1) + ' : ' + s.screen.inks.slice(0, mode === 0 ? 16 : mode === 1 ? 4 : 2).join(', ') + ' · bordure : ' + s.screen.border;
   };
+  // ---------- Lecture de l'animation (une image par MC WAIT FLYBACK) ----------
+  var FRAME_CYCLES = 80000;   // 20 ms (50 images par seconde) à environ 4 MHz
+  P.paintAnim = function (s) {
+    if (!this.animEl) return;
+    var self = this;
+    if (!s.frames || !s.frames.length) { this.stopAnim(); this.animEl.hidden = true; this.curFrames = null; return; }
+    if (s.frames === this.curFrames) return;
+    this.stopAnim(); this.curFrames = s.frames; this.finalState = s;
+    var range = this.animEl.querySelector('.z80-anim-range'), play = this.animEl.querySelector('.z80-anim-play');
+    this.animEl.hidden = false; range.max = String(s.frames.length - 1); range.value = '0';
+    if (!this.animBound) {
+      this.animBound = true;
+      play.addEventListener('click', function () { if (self.animTimer) self.stopAnim(); else self.playAnim(0); });
+      range.addEventListener('input', function () { self.stopAnim(); self.showFrame(Number(range.value)); });
+    }
+    this.playAnim(0);
+  };
+  P.showFrame = function (i) {
+    var f = this.curFrames && this.curFrames[i]; if (!f) return;
+    if (!this.frameMem) this.frameMem = new Uint8Array(65536);
+    this.frameMem.set(new Uint8Array(f.buf), 0xc000);
+    this.paintScreen({ memArr: this.frameMem, screen: { mode: f.mode, inks: f.inks, border: f.border } });
+    var cnt = this.curFrames.length, total = this.finalState ? this.finalState.frameCount : cnt;
+    var over = f.dt > FRAME_CYCLES;
+    this.animEl.querySelector('.z80-anim-range').value = String(i);
+    this.animEl.querySelector('.z80-anim-info').textContent = 'Image ' + (i + 1) + ' / ' + total + (total > cnt ? ' (lecture limitée aux ' + cnt + ' premières)' : '') + ' · calcul de cette image : ' + f.dt.toLocaleString('fr-FR') + ' cycles sur ' + FRAME_CYCLES.toLocaleString('fr-FR') + (over ? ' (trop long : une image serait manquée)' : '');
+  };
+  P.playAnim = function (from) {
+    var self = this, i = from, play = this.animEl.querySelector('.z80-anim-play');
+    this.stopAnim(); play.textContent = '❚❚ Pause';
+    this.showFrame(i);
+    this.animTimer = setInterval(function () {
+      i++;
+      if (i >= self.curFrames.length) { self.stopAnim(); self.paintScreen(self.finalState); return; }
+      self.showFrame(i);
+    }, 20);
+  };
+  P.stopAnim = function () {
+    if (this.animTimer) { clearInterval(this.animTimer); this.animTimer = null; }
+    if (this.animEl) { var p = this.animEl.querySelector('.z80-anim-play'); if (p) p.textContent = '▶ Rejouer'; }
+  };
   P.paintMem = function () {
     var s = this.state; if (!s || !s.memArr) { this.memEl.textContent = ''; return; }
     var a;
@@ -287,6 +328,7 @@
     this.paintRegs(s); this.paintFlags(s); this.paintNext(s);
     this.outEl.textContent = s.out || '';
     this.paintScreen(s);
+    this.paintAnim(s);
     this.paintMem();
     this.prev = Object.assign({}, s.regs); this.prevFlags = Object.assign({}, s.flags);
   };
@@ -315,6 +357,13 @@
       if (c.ink !== undefined) { got = s.screen.inks[c.ink]; want = Z.evalConst(String(c.eq), syms); ok = got === want; return { ok: ok, detail: ok ? '' : 'Le stylo ' + c.ink + ' a l’encre ' + got + ', on attendait ' + want + '.' }; }
       if (c.border !== undefined) { got = s.screen.border; want = Z.evalConst(String(c.border), syms); ok = got === want; return { ok: ok, detail: ok ? '' : 'La bordure a l’encre ' + got + ', on attendait ' + want + '.' }; }
       if (c.flag !== undefined) { got = s.flags[c.flag.toUpperCase()]; ok = got === Number(c.eq); return { ok: ok, detail: ok ? '' : 'Le drapeau ' + c.flag + ' vaut ' + got + ', on attendait ' + c.eq + '.' }; }
+      if (c.frames !== undefined) {
+        got = s.frameCount || 0; var okf = true, parts = [];
+        if (c.eq !== undefined) { okf = okf && got === Number(c.eq); parts.push('exactement ' + c.eq); }
+        if (c.min !== undefined) { okf = okf && got >= Number(c.min); parts.push('au moins ' + c.min); }
+        if (c.max !== undefined) { okf = okf && got <= Number(c.max); parts.push('au plus ' + c.max); }
+        return { ok: okf, detail: okf ? '' : 'Le programme a attendu ' + got + ' fois le retour de balayage (CALL &BD19) ; il en faut ' + parts.join(' et ') + '.' };
+      }
       if (c.mem !== undefined) {
         var addr = Z.evalConst(String(c.mem), syms) & 0xffff;
         if (c.bytes) { var wantB = c.bytes.map(function (x) { return Z.evalConst(String(x), syms) & 255; }), gotB = []; for (var i = 0; i < wantB.length; i++) gotB.push(mem[(addr + i) & 0xffff]);

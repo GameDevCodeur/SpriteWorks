@@ -90,3 +90,8 @@ details.solution summary { cursor: pointer; color: var(--sw-text-muted); font-si
 .z80-basic { border-top: 1px solid var(--sw-line); }
 .z80-basic summary { cursor: pointer; padding: .55rem .95rem; color: var(--sw-text-muted); font-size: .9rem; }
 .z80-basic pre { margin: 0; padding: .6rem .95rem .9rem; overflow: auto; font: .8rem/1.5 var(--sw-font-mono); color: var(--sw-text-muted); background: var(--sw-code-bg); }
+
+.z80-anim { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .5rem; }
+.z80-anim[hidden] { display: none; }
+.z80-anim-range { flex: 1 1 8rem; min-width: 6rem; }
+.z80-anim-info { flex: 1 1 100%; font-size: .78rem; color: var(--sw-text-dim); font-family: var(--sw-font-mono); }

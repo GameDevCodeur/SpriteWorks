@@ -24,6 +24,7 @@ importScripts('z80-core.js');
   var DEFAULT_INKS = [1, 24, 20, 6, 26, 0, 2, 8, 10, 12, 14, 16, 18, 22, 24, 16];
   var screen = { mode: 1, inks: DEFAULT_INKS.slice(), border: 1 };
   var keys = [];
+  var frames = [], flybacks = 0, lastFlyT = 0, MAX_FRAMES = 250;   // images enregistrées à chaque MC WAIT FLYBACK
   function clearVideo() { mem.fill(0, 0xc000, 0x10000); }
   function setCarry(c, on) { c.f = on ? (c.f | 1) : (c.f & 0xfe); }
   // Routines firmware simulées (adresses du saut de vecteurs de la CPC)
@@ -40,6 +41,11 @@ importScripts('z80-core.js');
       c.r[7] = keys.shift(); setCarry(c, true);
     },
     0xbb5a: function (c) { put(c.r[7]); },                       // TXT OUTPUT : affiche le caractère de A
+    0xbd19: function (c) {                                        // MC WAIT FLYBACK : attend le retour de balayage ; ici, enregistre une image de l'écran
+      flybacks++;
+      if (frames.length < MAX_FRAMES) frames.push({ buf: mem.slice(0xc000, 0x10000).buffer, mode: screen.mode, inks: screen.inks.slice(), border: screen.border, dt: cpu.t - lastFlyT });
+      lastFlyT = cpu.t;
+    },
     0xbc0e: function (c) { screen.mode = c.r[7] & 3; if (screen.mode > 2) screen.mode = 2; clearVideo(); },   // SCR SET MODE : A = 0, 1 ou 2 ; efface l'écran
     0xbc14: function () { out = ''; clearVideo(); },              // SCR CLEAR : efface le texte et l'écran
     0xbc32: function (c) { screen.inks[c.r[7] & 15] = c.r[0] % 27; },   // SCR SET INK : A = stylo, B = encre
@@ -49,7 +55,7 @@ importScripts('z80-core.js');
   function resetMachine(msg) {
     mem.fill(0); cpu.reset(); cpu.r.fill(0); cpu.r2.fill(0); cpu.f = 0; cpu.f2 = 0; cpu.ix = 0; cpu.iy = 0; cpu.hooks = {};
     Object.keys(HOOKS).forEach(function (k) { cpu.hooks[k] = HOOKS[k]; });
-    screen.mode = 1; screen.inks = DEFAULT_INKS.slice(); screen.border = 1; keys = [];
+    screen.mode = 1; screen.inks = DEFAULT_INKS.slice(); screen.border = 1; keys = []; frames = []; flybacks = 0; lastFlyT = 0;
     out = ''; steps = 0; finished = null; running = false; stopRequested = false;
     segs = msg.segments || [];
     lo = 0x10000; hi = 0;
@@ -69,7 +75,11 @@ importScripts('z80-core.js');
     loaded = true;
   }
   var lastId = null;
-  function send(s) { self.postMessage(s, [s.mem]); }
+  function send(s) {
+    var tr = [s.mem];
+    if (s.frames) s.frames.forEach(function (f) { tr.push(f.buf); });
+    self.postMessage(s, tr);
+  }
   function snapshot(extra) {
     var f = cpu.f;
     var s = {
@@ -78,8 +88,9 @@ importScripts('z80-core.js');
       flags: { S: f >> 7 & 1, Z: f >> 6 & 1, H: f >> 4 & 1, PV: f >> 2 & 1, N: f >> 1 & 1, C: f & 1 },
       out: out, steps: steps, t: cpu.t, halted: cpu.halted, finished: finished, running: running,
       screen: { mode: screen.mode, inks: screen.inks.slice(), border: screen.border }, keysLeft: keys.length,
-      mem: mem.slice(0).buffer, id: lastId
+      mem: mem.slice(0).buffer, id: lastId, frameCount: flybacks
     };
+    if (finished && frames.length) s.frames = frames.map(function (f) { return { buf: f.buf.slice(0), mode: f.mode, inks: f.inks, border: f.border, dt: f.dt }; });
     for (var k in extra) s[k] = extra[k];
     return s;
   }
