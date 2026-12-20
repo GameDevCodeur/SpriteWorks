@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 12 — Masque, décor et descripteur de sprite (IX) · Assembleur Z80 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<link href="../../../css/z80.css" rel="stylesheet"/>
+<script defer src="../../../js/z80/z80-core.js"></script>
+<script defer src="../../../js/z80/z80-asm.js"></script>
+<script defer src="../../../js/z80/z80-playground.js"></script>
+<script defer src="../quiz.js"></script>
+<script defer src="../z80-chapter.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 12 sur 15 · 55 min</span><h1>Masque, décor et descripteur de sprite (IX)</h1><p class="section-subtitle">Dessiner sans effacer le décor : masque AND/OR, en-tête lu avec IX.</p></div></div>
+<div class="callout info z80-limit-callout"><strong>Limites du simulateur — à connaître</strong><p>Ce bac à sable est un outil pédagogique Z80, pas un émulateur complet d’Amstrad CPC. Il exécute un sous-ensemble d’instructions et une machine mémoire simplifiée. Il reproduit seulement quelques routines du firmware, un écran en mémoire vidéo (modes 0, 1 et 2, palette) et un clavier simulé par une file de touches ; il ne reproduit ni le firmware complet, ni les interruptions, ni le son, ni les périphériques de la CPC. Un programme qui fonctionne ici doit donc être adapté et testé séparément dans un émulateur CPC complet ou sur la machine réelle.</p><p>Dans les exercices, les routines du firmware que vous appelez avec <code>CALL</code> (<code>&amp;BB5A</code> pour afficher le caractère de A, <code>&amp;BB06</code> et <code>&amp;BB09</code> pour lire une touche, <code>&amp;BC0E</code>, <code>&amp;BC14</code>, <code>&amp;BC32</code> et <code>&amp;BC38</code> pour l’écran) sont des simulations limitées, pas l’exécution du vrai firmware.</p><p><a href="../index.html#compatibilite-simulateur">Consulter le détail des instructions et des compatibilités</a>.</p></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain">
+<li>Expliquer pourquoi la copie simple d’un sprite efface le décor.</li>
+<li>Construire un masque et dessiner avec <code>AND</code> puis <code>OR</code>.</li>
+<li>Décrire un sprite par un en-tête (largeur, hauteur) et le lire avec <code>IX</code> et <code>(IX+d)</code>.</li>
+<li>Écrire une routine qui dessine un sprite de n’importe quelle taille.</li></ul></div>
+
+<p>Votre fusée du chapitre précédent se dessine proprement sur un fond noir. Mais dans un jeu, le fond est un décor : étoiles, murs, paysage. Voyons ce qui arrive si on y pose un sprite.</p>
+
+<h2>1. Le problème du rectangle</h2>
+<p>La routine du chapitre 11 <strong>remplace</strong> les octets de l’écran par ceux du sprite. Les pixels « vides » du sprite, de stylo 0, écrasent donc le décor et laissent un rectangle noir. Essayez : le décor est ici un fond de stylo 1 (octets <code>&amp;F0</code>), et on dessine un anneau par recopie simple.</p>
+<div class="z80pg" data-id="ecrase" data-title="Copie simple sur un décor" data-rows="40" data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD HL,&C000     ; décor : tout l'écran en stylo 1
+        LD DE,&C001
+        LD BC,&3FFF
+        LD (HL),&F0
+        LDIR
+        LD DE,&C000+5*80+20
+        CALL DESSINE
+        RET
+
+DESSINE:                ; copie simple : HL = octets du sprite, DE = écran
+        LD HL,ANNEAU+2
+        LD B,8
+LIGNE:  LD A,(HL)
+        LD (DE),A
+        INC HL
+        INC DE
+        LD A,(HL)
+        LD (DE),A
+        INC HL
+        DEC DE
+        CALL NEXTLINE
+        DJNZ LIGNE
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &C050 (retour en haut du bloc suivant)
+        ADD A,&50
+        LD E,A
+        LD A,D
+        ADC A,&C0
+        LD D,A
+        RET
+
+ANNEAU: DEFB 2,8
+        DEFB &33,&CC      ; ..####..
+        DEFB &44,&22      ; .#....#.
+        DEFB &88,&11      ; #......#
+        DEFB &88,&11      ; #......#
+        DEFB &88,&11      ; #......#
+        DEFB &88,&11      ; #......#
+        DEFB &44,&22      ; .#....#.
+        DEFB &33,&CC      ; ..####..
+</script></div>
+<p>Au milieu du décor apparaît un petit <strong>carré noir</strong>, au lieu d’un anneau posé sur le fond. Il nous faut dire à l’ordinateur : « ici, ne touche pas au décor ».</p>
+
+<h2>2. Le masque : AND puis OR</h2>
+<p>La solution classique tient en deux opérations, vues au chapitre 6 :</p>
+<ol class="plain"><li><code>AND masque</code> : les bits du masque à <strong>0</strong> mettent à zéro les bits correspondants du décor (on « perce un trou » à la forme du sprite) ; les bits à <strong>1</strong> laissent le décor intact.</li>
+<li><code>OR sprite</code> : on dépose les pixels du sprite dans le trou.</li></ol>
+<p>Le masque est donc la <strong>silhouette inversée</strong> : <code>1</code> là où le décor doit rester visible, <code>0</code> là où le sprite est opaque. En mode 1, les deux bits d’un pixel doivent être traités ensemble : pour un pixel transparent, on met ses deux bits à 1 (le quartet du masque vaut 1111 pour les 4 pixels transparents d’une demi-ligne). Pour des pixels opaques de la silhouette en quartet <code>S</code>, l’octet de masque est le <strong>complément</strong> de <code>S</code> écrit deux fois.</p>
+<p>Prenons une demi-ligne de l’anneau : la silhouette est <code>.###</code> (le pixel de gauche est transparent). Le quartet de silhouette vaut <code>0111</code> = 7, donc le masque est <code>NOT &amp;77</code> = <code>&amp;88</code>. Le sprite, lui, vaut <code>.#..</code>, soit <code>&amp;44</code> :</p>
+<table class="table-demo"><caption>Un octet de décor (stylo 1 partout, &amp;F0)</caption><thead><tr><th scope="col">Étape</th><th scope="col">Octet</th><th scope="col">Pixels</th></tr></thead><tbody>
+<tr><td>Décor</td><td><code>&amp;F0</code></td><td>1 1 1 1</td></tr>
+<tr><td><code>AND &amp;88</code></td><td><code>&amp;80</code></td><td>1 0 0 0</td></tr>
+<tr><td><code>OR &amp;44</code></td><td><code>&amp;C4</code></td><td>1 3 0 0</td></tr></tbody></table>
+<p>Le pixel de gauche garde le décor (stylo 1), le deuxième devient stylo 3, les deux autres, opaques, deviennent stylo 0. Un octet de masque suffit, mais il en faut <strong>un par octet de sprite</strong> : on range donc les données par paires <code>masque, sprite</code>.</p>
+<div class="callout exercise"><strong>Exercice 31 · Appliquer un masque</strong><p><code>A</code> contient un octet du décor, <code>B</code> le masque et <code>C</code> l’octet du sprite. Calculez dans <code>A</code> le nouvel octet : (décor AND masque) OR sprite.</p></div>
+<div class="z80pg" data-id="masque-octet" data-title="Exercice 31 · Un octet avec masque" data-rows="7" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; A = décor, B = masque, C = sprite.
+        ; A = (A AND B) OR C
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "Exemple du cours", "init": {"A": "&F0", "B": "&88", "C": "&44"}, "checks": [{"label": "A vaut &C4", "reg": "A", "eq": "&C4"}]}, {"name": "Tout transparent", "init": {"A": "&5A", "B": "&FF", "C": "&00"}, "checks": [{"label": "A vaut &5A", "reg": "A", "eq": "&5A"}]}, {"name": "Tout opaque", "init": {"A": "&5A", "B": "&00", "C": "&FF"}, "checks": [{"label": "A vaut &FF", "reg": "A", "eq": "&FF"}]}, {"name": "Mélange", "init": {"A": "&3C", "B": "&0F", "C": "&A0"}, "checks": [{"label": "A vaut &AC", "reg": "A", "eq": "&AC"}]}], "hints": ["Deux instructions suffisent : un AND puis un OR.", "AND B garde dans A les bits où le masque vaut 1 ; OR C ajoute ensuite le sprite."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        AND B
+        OR C
+        HALT</code></pre></div></details>
+
+<h2>3. Décrire un sprite : l’en-tête et IX</h2>
+<p>Jusqu’ici, notre routine ne savait dessiner qu’un sprite de 8 lignes de 2 octets. Pour dessiner des sprites de toutes tailles, on les fait précéder d’un <strong>descripteur</strong> : un petit en-tête qui donne la largeur (en octets) et la hauteur (en lignes), suivi des données.</p>
+<div class="code-block"><div class="code-head"><span></span><span class="code-tag">exemple</span></div><pre><code>ANNEAU:  DEFB 2,8             ; largeur = 2 octets, hauteur = 8 lignes
+        DEFB &amp;CC,&amp;33,&amp;33,&amp;CC   ; ..####..
+        DEFB &amp;88,&amp;44,&amp;11,&amp;22   ; .#....#.
+        DEFB &amp;00,&amp;88,&amp;00,&amp;11   ; #......#
+        DEFB &amp;00,&amp;88,&amp;00,&amp;11   ; #......#
+        DEFB &amp;00,&amp;88,&amp;00,&amp;11   ; #......#
+        DEFB &amp;00,&amp;88,&amp;00,&amp;11   ; #......#
+        DEFB &amp;88,&amp;44,&amp;11,&amp;22   ; .#....#.
+        DEFB &amp;CC,&amp;33,&amp;33,&amp;CC   ; ..####..</code></pre></div>
+<p>Chaque ligne contient quatre octets : masque, sprite, masque, sprite. Pour lire cet en-tête, le Z80 offre deux registres 16 bits, <strong><code>IX</code></strong> et <strong><code>IY</code></strong>, que l’on utilise comme des « HL à décalage ». Après <code>LD IX,ANNEAU</code>, l’instruction <code>LD A,(IX+0)</code> lit l’octet situé à l’adresse <code>IX + 0</code> (la largeur), et <code>LD B,(IX+1)</code> l’octet suivant (la hauteur). Le décalage <code>d</code> va de −128 à +127 ; <code>IX</code> lui-même ne change pas.</p>
+<table class="table-demo"><caption>Quelques instructions avec IX</caption><thead><tr><th scope="col">Instruction</th><th scope="col">Effet</th></tr></thead><tbody>
+<tr><td><code>LD IX,adresse</code></td><td>Charge IX avec une adresse de 16 bits.</td></tr>
+<tr><td><code>LD A,(IX+d)</code></td><td>Lit l’octet à l’adresse IX + d.</td></tr>
+<tr><td><code>LD (IX+d),A</code></td><td>Écrit A à l’adresse IX + d.</td></tr>
+<tr><td><code>LD (IX+d),n</code></td><td>Écrit la valeur n à l’adresse IX + d.</td></tr>
+<tr><td><code>ADD A,(IX+d)</code></td><td>Ajoute l’octet à IX + d à A (comme pour toutes les opérations arithmétiques et logiques).</td></tr>
+<tr><td><code>PUSH IX</code> · <code>POP IX</code></td><td>Sauvegarde et restaure IX sur la pile.</td></tr></tbody></table>
+<p>C’est pratique pour lire les champs d’une structure : on garde <code>IX</code> pointé sur le début du descripteur pendant tout le travail, et chaque champ est à un décalage fixe. Les instructions avec <code>IX</code> sont plus longues (3 ou 4 octets) et plus lentes que celles avec <code>HL</code> : on les réserve aux champs d’un en-tête, pas à la boucle la plus interne.</p>
+<div class="callout exercise"><strong>Exercice 32 · La taille des données</strong><p><code>IX</code> pointe sur un descripteur : <code>(IX+0)</code> est la largeur en octets, <code>(IX+1)</code> la hauteur en lignes. Chaque octet de sprite est accompagné d’un octet de masque. Mettez dans <code>HL</code> le nombre total d’octets de données : <strong>largeur × hauteur × 2</strong>. La hauteur n’est jamais nulle.</p></div>
+<div class="z80pg" data-id="taille-donnees" data-title="Exercice 32 · La taille des données" data-rows="11" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; IX = descripteur : (IX+0) = largeur, (IX+1) = hauteur.
+        ; HL = largeur x hauteur x 2.
+
+        HALT
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "2 × 8 : 32", "init": {"IX": "&8000", "mem": [{"addr": "&8000", "bytes": [2, 8]}]}, "checks": [{"label": "HL vaut 32", "reg": "HL", "eq": "32"}]}, {"name": "3 × 10 : 60", "init": {"IX": "&8000", "mem": [{"addr": "&8000", "bytes": [3, 10]}]}, "checks": [{"label": "HL vaut 60", "reg": "HL", "eq": "60"}]}, {"name": "1 × 1 : 2", "init": {"IX": "&9000", "mem": [{"addr": "&9000", "bytes": [1, 1]}]}, "checks": [{"label": "HL vaut 2", "reg": "HL", "eq": "2"}]}, {"name": "8 × 32 : 512", "init": {"IX": "&8000", "mem": [{"addr": "&8000", "bytes": [8, 32]}]}, "checks": [{"label": "HL vaut 512", "reg": "HL", "eq": "512"}]}], "hints": ["Calculez d’abord la taille d’une ligne (largeur × 2) dans DE, puis additionnez-la à HL autant de fois que la hauteur.", "LD A,(IX+0), ADD A,A, LD E,A, LD D,0 ; LD B,(IX+1) ; LD HL,0 puis une boucle ADD HL,DE / DJNZ."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD A,(IX+0)
+        ADD A,A         ; largeur x 2 = octets par ligne
+        LD E,A
+        LD D,0
+        LD B,(IX+1)     ; hauteur
+        LD HL,0
+BOUCLE: ADD HL,DE
+        DJNZ BOUCLE
+        HALT</code></pre></div></details>
+
+<h2>4. Une routine pour tous les sprites</h2>
+<p>Avec le descripteur et le masque, la routine générale tient en quelques lignes. <code>IX</code> pointe sur le sprite, <code>DE</code> sur l’écran. On place <code>HL</code> sur les données (<code>IX + 2</code>), on lit la hauteur dans <code>B</code>, et pour chaque ligne la largeur dans <code>C</code>. L’adresse de début de ligne est mise de côté sur la pile avec <code>PUSH DE</code> puis récupérée avec <code>POP DE</code> : plus besoin de calculer combien d’octets on a avancés.</p>
+<div class="z80pg" data-id="masque-general" data-title="Dessin avec masque" data-rows="44" data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD HL,&C000     ; décor : tout l'écran en stylo 1
+        LD DE,&C001
+        LD BC,&3FFF
+        LD (HL),&F0
+        LDIR
+        LD IX,ANNEAU
+        LD DE,&C000+5*80+20
+        CALL DESSINE
+        LD DE,&C000+9*80+30
+        CALL DESSINE    ; même sprite, autre place
+        RET
+
+DESSINE:                ; IX = sprite, DE = écran
+        PUSH IX
+        POP HL
+        INC HL
+        INC HL          ; HL = premières données
+        LD B,(IX+1)     ; B = hauteur
+LIGNE:  PUSH DE         ; début de la ligne
+        LD C,(IX+0)     ; C = largeur en octets
+OCTET:  LD A,(DE)       ; le décor
+        AND (HL)        ; on perce le trou
+        INC HL
+        OR (HL)         ; on dépose le sprite
+        INC HL
+        LD (DE),A
+        INC DE
+        DEC C
+        JR NZ,OCTET
+        POP DE
+        CALL NEXTLINE
+        DJNZ LIGNE
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &C050 (retour en haut du bloc suivant)
+        ADD A,&50
+        LD E,A
+        LD A,D
+        ADC A,&C0
+        LD D,A
+        RET
+
+ANNEAU: DEFB 2,8
+        DEFB &CC,&33,&33,&CC   ; ..####..
+        DEFB &88,&44,&11,&22   ; .#....#.
+        DEFB &00,&88,&00,&11   ; #......#
+        DEFB &00,&88,&00,&11   ; #......#
+        DEFB &00,&88,&00,&11   ; #......#
+        DEFB &00,&88,&00,&11   ; #......#
+        DEFB &88,&44,&11,&22   ; .#....#.
+        DEFB &CC,&33,&33,&CC   ; ..####..
+</script></div>
+<p>Deux anneaux apparaissent, avec le décor visible tout autour et… à l’extérieur de l’anneau, mais <strong>pas</strong> à l’intérieur : l’intérieur du disque est opaque (stylo 0). Si vous vouliez un trou à travers lequel on voit le décor, il suffirait de dessiner un masque différent : le masque et le sprite sont deux tableaux indépendants.</p>
+<div class="callout exercise"><strong>Exercice 33 · Le cœur de la boucle</strong><p>Complétez la routine : dans la boucle <code>OCTET</code>, il manque la combinaison du décor avec le masque et le sprite. Le décor est à l’adresse <code>DE</code>, et <code>HL</code> pointe sur la paire (masque, sprite) ; à la sortie, <code>DE</code> doit avoir avancé d’un octet et <code>HL</code> de deux.</p></div>
+<div class="z80pg" data-id="masque-exercice" data-title="Exercice 33 · Dessiner avec masque" data-rows="34" data-required data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD HL,&C000
+        LD DE,&C001
+        LD BC,&3FFF
+        LD (HL),&F0
+        LDIR
+        LD IX,ANNEAU
+        LD DE,&C000+5*80+20
+        CALL DESSINE
+        RET
+
+DESSINE:
+        PUSH IX
+        POP HL
+        INC HL
+        INC HL
+        LD B,(IX+1)
+LIGNE:  PUSH DE
+        LD C,(IX+0)
+OCTET:
+        ; à compléter : décor AND masque, puis OR sprite, puis on avance
+        DEC C
+        JR NZ,OCTET
+        POP DE
+        CALL NEXTLINE
+        DJNZ LIGNE
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &C050 (retour en haut du bloc suivant)
+        ADD A,&50
+        LD E,A
+        LD A,D
+        ADC A,&C0
+        LD D,A
+        RET
+
+ANNEAU: DEFB 2,8
+        DEFB &CC,&33,&33,&CC   ; ..####..
+        DEFB &88,&44,&11,&22   ; .#....#.
+        DEFB &00,&88,&00,&11   ; #......#
+        DEFB &00,&88,&00,&11   ; #......#
+        DEFB &00,&88,&00,&11   ; #......#
+        DEFB &00,&88,&00,&11   ; #......#
+        DEFB &88,&44,&11,&22   ; .#....#.
+        DEFB &CC,&33,&33,&CC   ; ..####..
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"checks": [{"label": "Le coin (80, 40) garde le décor : stylo 1", "pixel": [80, 40], "pen": "1"}, {"label": "Le coin (87, 47) garde le décor : stylo 1", "pixel": [87, 47], "pen": "1"}, {"label": "La bordure (82, 40) est en stylo 3", "pixel": [82, 40], "pen": "3"}, {"label": "Le flanc (80, 43) est en stylo 3", "pixel": [80, 43], "pen": "3"}, {"label": "Le centre (83, 43) est en stylo 0", "pixel": [83, 43], "pen": "0"}, {"label": "Le décor voisin (79, 43) est intact", "pixel": [79, 43], "pen": "1"}]}], "hints": ["LD A,(DE) puis AND (HL) : on obtient le décor percé. INC HL, puis OR (HL) ajoute le sprite.", "N’oubliez pas LD (DE),A, INC DE et un deuxième INC HL pour passer à la paire suivante."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD HL,&amp;C000
+        LD DE,&amp;C001
+        LD BC,&amp;3FFF
+        LD (HL),&amp;F0
+        LDIR
+        LD IX,ANNEAU
+        LD DE,&amp;C000+5*80+20
+        CALL DESSINE
+        RET
+
+DESSINE:
+        PUSH IX
+        POP HL
+        INC HL
+        INC HL
+        LD B,(IX+1)
+LIGNE:  PUSH DE
+        LD C,(IX+0)
+OCTET:  LD A,(DE)
+        AND (HL)
+        INC HL
+        OR (HL)
+        INC HL
+        LD (DE),A
+        INC DE
+        DEC C
+        JR NZ,OCTET
+        POP DE
+        CALL NEXTLINE
+        DJNZ LIGNE
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &amp;800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &amp;C050 (retour en haut du bloc suivant)
+        ADD A,&amp;50
+        LD E,A
+        LD A,D
+        ADC A,&amp;C0
+        LD D,A
+        RET
+
+ANNEAU: DEFB 2,8
+        DEFB &amp;CC,&amp;33,&amp;33,&amp;CC   ; ..####..
+        DEFB &amp;88,&amp;44,&amp;11,&amp;22   ; .#....#.
+        DEFB &amp;00,&amp;88,&amp;00,&amp;11   ; #......#
+        DEFB &amp;00,&amp;88,&amp;00,&amp;11   ; #......#
+        DEFB &amp;00,&amp;88,&amp;00,&amp;11   ; #......#
+        DEFB &amp;00,&amp;88,&amp;00,&amp;11   ; #......#
+        DEFB &amp;88,&amp;44,&amp;11,&amp;22   ; .#....#.
+        DEFB &amp;CC,&amp;33,&amp;33,&amp;CC   ; ..####..</code></pre></div></details>
+
+<div class="callout goals"><strong>À retenir</strong><ul class="plain">
+<li>Copier un sprite écrase le décor : les pixels vides forment un rectangle noir.</li>
+<li>Avec un masque, on dessine par <code>AND masque</code> puis <code>OR sprite</code>. Le masque vaut 1 là où le décor reste visible, 0 là où le sprite est opaque.</li>
+<li>En mode 1, on range les données par paires (masque, sprite) ; un pixel opaque a ses deux bits à 0 dans le masque.</li>
+<li>Un descripteur (largeur, hauteur) permet d’écrire une seule routine pour tous les sprites.</li>
+<li><code>IX</code> et <code>IY</code> adressent la mémoire avec un décalage : <code>LD A,(IX+d)</code>, d de −128 à +127. Leurs instructions sont plus lentes que celles avec <code>HL</code>.</li>
+<li><code>PUSH DE</code> / <code>POP DE</code> met de côté un début de ligne, sans calcul.</li></ul></div>
+
+<h2>Quiz de compréhension</h2><p>Le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 9 : recommencez pour en voir d’autres.</p>
+<div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Pourquoi la copie simple d’un sprite laisse-t-elle un rectangle noir sur le décor ?</legend><button class="qz-opt" data-ok="0" type="button">Le sprite est trop grand</button><button class="qz-opt" data-ok="1" type="button">Les pixels de stylo 0 du sprite remplacent ceux du décor</button><button class="qz-opt" data-ok="0" type="button">La mémoire vidéo est protégée</button><button class="qz-opt" data-ok="0" type="button">Le mode d’écran change</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>La copie remplace chaque octet de l’écran ; les pixels vides du sprite écrasent donc le décor.</p></fieldset><fieldset class="qz-q"><legend>2. Quelle suite d’instructions applique un masque ?</legend><button class="qz-opt" data-ok="0" type="button">OR masque puis AND sprite</button><button class="qz-opt" data-ok="1" type="button">AND masque puis OR sprite</button><button class="qz-opt" data-ok="0" type="button">XOR masque puis XOR sprite</button><button class="qz-opt" data-ok="0" type="button">ADD masque puis ADD sprite</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>AND avec le masque perce le décor ; OR avec le sprite dépose les pixels dans le trou.</p></fieldset><fieldset class="qz-q"><legend>3. Que vaut un octet de masque pour 4 pixels opaques ?</legend><button class="qz-opt" data-ok="0" type="button">&amp;FF</button><button class="qz-opt" data-ok="1" type="button">&amp;00</button><button class="qz-opt" data-ok="0" type="button">&amp;F0</button><button class="qz-opt" data-ok="0" type="button">&amp;0F</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Un pixel opaque a ses bits à 0 dans le masque pour que l’AND efface le décor.</p></fieldset><fieldset class="qz-q"><legend>4. Que vaut un octet de masque pour 4 pixels transparents ?</legend><button class="qz-opt" data-ok="1" type="button">&amp;FF</button><button class="qz-opt" data-ok="0" type="button">&amp;00</button><button class="qz-opt" data-ok="0" type="button">&amp;F0</button><button class="qz-opt" data-ok="0" type="button">&amp;0F</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Tous les bits à 1 : l’AND laisse le décor intact.</p></fieldset><fieldset class="qz-q"><legend>5. Avec le décor &amp;F0, le masque &amp;88 et le sprite &amp;44, quel octet obtient-on ?</legend><button class="qz-opt" data-ok="1" type="button">&amp;C4</button><button class="qz-opt" data-ok="0" type="button">&amp;F4</button><button class="qz-opt" data-ok="0" type="button">&amp;80</button><button class="qz-opt" data-ok="0" type="button">&amp;44</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>&F0 AND &88 donne &80, puis &80 OR &44 donne &C4.</p></fieldset><fieldset class="qz-q"><legend>6. Que fait <code>LD A,(IX+3)</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Charge A avec IX + 3</button><button class="qz-opt" data-ok="1" type="button">Charge A avec l’octet situé à l’adresse IX + 3</button><button class="qz-opt" data-ok="0" type="button">Ajoute 3 à IX</button><button class="qz-opt" data-ok="0" type="button">Charge IX avec A</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Les parenthèses désignent le contenu de la mémoire à l’adresse IX + 3.</p></fieldset><fieldset class="qz-q"><legend>7. Quel est l’intervalle du décalage <code>d</code> dans <code>(IX+d)</code> ?</legend><button class="qz-opt" data-ok="0" type="button">0 à 255</button><button class="qz-opt" data-ok="1" type="button">−128 à +127</button><button class="qz-opt" data-ok="0" type="button">−32768 à +32767</button><button class="qz-opt" data-ok="0" type="button">0 à 7</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le décalage est un nombre signé sur un octet, comme celui de JR.</p></fieldset><fieldset class="qz-q"><legend>8. À quoi sert l’en-tête (largeur, hauteur) d’un sprite ?</legend><button class="qz-opt" data-ok="0" type="button">À colorier le sprite</button><button class="qz-opt" data-ok="1" type="button">À écrire une seule routine de dessin pour toutes les tailles</button><button class="qz-opt" data-ok="0" type="button">À accélérer le dessin</button><button class="qz-opt" data-ok="0" type="button">À changer de mode d’écran</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>La routine lit largeur et hauteur dans l’en-tête et boucle en conséquence.</p></fieldset><fieldset class="qz-q"><legend>9. Pourquoi mettre le début de ligne de côté avec <code>PUSH DE</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Pour sauvegarder le sprite</button><button class="qz-opt" data-ok="1" type="button">Pour retrouver le début de la ligne sans calculer la largeur parcourue</button><button class="qz-opt" data-ok="0" type="button">Pour changer la pile</button><button class="qz-opt" data-ok="0" type="button">Pour effacer DE</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>POP DE rend l’adresse de début de ligne, d’où l’on peut passer à la ligne suivante avec NEXTLINE.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer avec d’autres questions</button></div>
+<div class="callout info z80-chapter-status" data-z80-status><strong>Pour valider ce chapitre</strong><p data-z80-status-text></p></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="11-sprite-mode-1.html">← Chapitre 11</a><a class="btn btn-primary" href="../index.html">Sommaire du cours →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer src="../../../js/course-progress-v23.js"></script>
+<script defer src="../../../js/activity-sync.js"></script>
+<script defer src="../../../js/nav-auth.js"></script>
+</body>
+</html>

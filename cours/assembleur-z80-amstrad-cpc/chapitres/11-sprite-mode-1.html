@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<title>Chapitre 11 — Un sprite en mode 1 · Assembleur Z80 — SpriteWorks</title>
+<link href="../../../css/style.css" rel="stylesheet"/>
+<link href="../../../css/z80.css" rel="stylesheet"/>
+<script defer src="../../../js/z80/z80-core.js"></script>
+<script defer src="../../../js/z80/z80-asm.js"></script>
+<script defer src="../../../js/z80/z80-playground.js"></script>
+<script defer src="../quiz.js"></script>
+<script defer src="../z80-chapter.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header>
+<div class="nav-container">
+<a class="brand" href="../../../index.html">
+<span class="brand-badge">SW</span>
+<span>SpriteWorks</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button"><span aria-hidden="true" class="nav-toggle-bars"></span><span class="sr-only">Menu</span></button>
+<nav aria-label="Navigation principale" id="site-nav">
+<ul>
+<li><a href="../../../index.html">Accueil</a></li>
+<li><a aria-current="page" class="active" href="../../../catalogue.html">Formations</a></li>
+<li><a href="../../../parcours.html">Parcours</a></li>
+<li><a href="../../../projets.html">Projets</a></li>
+<li><a href="../../../mon-espace.html">Mon espace</a></li>
+<li><a href="../../../connexion.html">Connexion</a></li>
+<li><a class="nav-support" href="../../../soutenir.html">Soutenir</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="contenu">
+<section class="catalog-section course-page lesson">
+<div class="section-container">
+<a class="back-link" href="../index.html">← Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 4 · Chapitre 11 sur 15 · 60 min</span><h1>Un sprite en mode 1</h1><p class="section-subtitle">Encoder une image en octets, passer d’une ligne d’écran à la suivante et dessiner.</p></div></div>
+<div class="callout info z80-limit-callout"><strong>Limites du simulateur — à connaître</strong><p>Ce bac à sable est un outil pédagogique Z80, pas un émulateur complet d’Amstrad CPC. Il exécute un sous-ensemble d’instructions et une machine mémoire simplifiée. Il reproduit seulement quelques routines du firmware, un écran en mémoire vidéo (modes 0, 1 et 2, palette) et un clavier simulé par une file de touches ; il ne reproduit ni le firmware complet, ni les interruptions, ni le son, ni les périphériques de la CPC. Un programme qui fonctionne ici doit donc être adapté et testé séparément dans un émulateur CPC complet ou sur la machine réelle.</p><p>Dans les exercices, les routines du firmware que vous appelez avec <code>CALL</code> (<code>&amp;BB5A</code> pour afficher le caractère de A, <code>&amp;BB06</code> et <code>&amp;BB09</code> pour lire une touche, <code>&amp;BC0E</code>, <code>&amp;BC14</code>, <code>&amp;BC32</code> et <code>&amp;BC38</code> pour l’écran) sont des simulations limitées, pas l’exécution du vrai firmware.</p><p><a href="../index.html#compatibilite-simulateur">Consulter le détail des instructions et des compatibilités</a>.</p></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain">
+<li>Définir un sprite et expliquer comment une image est stockée sous forme d’octets.</li>
+<li>Encoder une image 8 × 8 pour le mode 1, avec les stylos 0 et 3 puis avec les quatre stylos.</li>
+<li>Écrire la routine qui passe d’une ligne d’écran à la suivante.</li>
+<li>Dessiner un sprite à une position choisie de l’écran.</li></ul></div>
+
+<p>Au chapitre précédent, vous avez écrit des octets dans la mémoire vidéo et vu apparaître des pixels. Un <strong>sprite</strong> est simplement une petite image, stockée dans un tableau d’octets, que le programme <strong>recopie</strong> à l’écran à l’endroit voulu. Tout jeu en est fait : le vaisseau, l’ennemi, la balle. Il n’y a rien de magique : un sprite est une série d’<code>LD (DE),A</code>, bien rangée.</p>
+
+<h2>1. Un sprite est une image dans un tableau</h2>
+<p>En mode 1, un octet contient <strong>4 pixels</strong> côte à côte. Un sprite de 8 pixels de large occupe donc <strong>2 octets par ligne</strong>. Notre sprite fait 8 × 8 pixels : 8 lignes de 2 octets, soit <strong>16 octets</strong>. On le dessine d’abord avec des caractères, ce qui est bien plus lisible que des chiffres :</p>
+<pre class="code-demo"><code>...##...
+..####..
+.######.
+########
+..####..
+..####..
+.##..##.
+.#....#.</code></pre>
+<p>Chaque <code>#</code> est un pixel de stylo 3, chaque <code>.</code> un pixel de stylo 0. Il reste à transformer cette grille en octets.</p>
+
+<h2>2. Encoder une ligne en mode 1</h2>
+<p>Souvenez-vous du chapitre 10 : le stylo du pixel <code>p</code> (de 0 à 3, de gauche à droite) est formé du <strong>bit (7 − p)</strong> pour le poids faible et du <strong>bit (3 − p)</strong> pour le poids fort. Pour un pixel de stylo 3, <strong>les deux bits valent 1</strong> ; pour un pixel de stylo 0, les deux valent 0. Les deux moitiés de l’octet sont donc identiques : le <strong>quartet</strong> (4 bits) qui dit « pixel allumé ou éteint » apparaît <strong>deux fois</strong>.</p>
+<table class="table-demo"><caption>Quatre pixels (stylos 0 et 3) et l’octet obtenu</caption><thead><tr><th scope="col">Pixels</th><th scope="col">Quartet</th><th scope="col">Octet</th></tr></thead><tbody>
+<tr><td><code>....</code></td><td><code>0000</code> = 0</td><td><code>&amp;00</code></td></tr>
+<tr><td><code>...#</code></td><td><code>0001</code> = 1</td><td><code>&amp;11</code></td></tr>
+<tr><td><code>..#.</code></td><td><code>0010</code> = 2</td><td><code>&amp;22</code></td></tr>
+<tr><td><code>.##.</code></td><td><code>0110</code> = 6</td><td><code>&amp;66</code></td></tr>
+<tr><td><code>#...</code></td><td><code>1000</code> = 8</td><td><code>&amp;88</code></td></tr>
+<tr><td><code>####</code></td><td><code>1111</code> = 15</td><td><code>&amp;FF</code></td></tr></tbody></table>
+<p>La règle est donc : <strong>on écrit le quartet en hexadécimal, deux fois</strong>. La première ligne de la fusée, <code>...##...</code>, se coupe en deux groupes de quatre pixels : <code>...#</code> (quartet 1) et <code>#...</code> (quartet 8), ce qui donne <code>&amp;11</code> et <code>&amp;88</code>. Voici le tableau complet de la fusée, avec la grille en commentaire :</p>
+<div class="code-block"><div class="code-head"><span></span><span class="code-tag">exemple</span></div><pre><code>FUSEE:  DEFB &amp;11,&amp;88      ; ...##...
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;77,&amp;EE      ; .######.
+        DEFB &amp;FF,&amp;FF      ; ########
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;66,&amp;66      ; .##..##.
+        DEFB &amp;44,&amp;22      ; .#....#.</code></pre></div>
+<p>Et pour les stylos 1 et 2 ? Ils n’ont qu’<strong>un seul</strong> des deux bits. Notez <code>L</code> le quartet des pixels dont le stylo a son bit de poids faible à 1 (stylos 1 et 3), et <code>H</code> celui des pixels dont le bit de poids fort est à 1 (stylos 2 et 3) : l’octet vaut <code>L × 16 + H</code>. Un octet de quatre pixels de stylo 1 est donc <code>&amp;F0</code>, et de stylo 2 <code>&amp;0F</code>. Avec les stylos 0 et 3 seulement, <code>L = H</code> : on retrouve la règle du quartet doublé.</p>
+<div class="z80pg" data-id="une-ligne" data-title="Une ligne de la fusée à l’écran" data-rows="9" data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD HL,LIGNE
+        LD DE,&C000     ; premier octet de la première ligne d'écran
+        LDI             ; copie 1 octet de (HL) vers (DE), puis HL+1 et DE+1
+        LDI             ; et un deuxième
+        RET
+
+LIGNE:  DEFB &11,&88    ; ...#  #...  c'est-a-dire ...##...
+</script></div>
+<p>Deux petits carrés apparaissent en haut à gauche de l’écran : c’est la pointe de la fusée. <code>LDI</code> copie l’octet pointé par <code>HL</code> vers l’adresse pointée par <code>DE</code> puis avance les deux pointeurs (et décrémente <code>BC</code>, ce qui n’a pas d’importance ici).</p>
+<div class="callout exercise"><strong>Exercice 28 · Encoder quatre lignes</strong><p>Voici le bas de la fusée en grille : complétez les <code>DEFB</code> (deux octets par ligne) à l’aide de la règle du quartet doublé. Les octets doivent être en mémoire à l’étiquette <code>BAS</code>.</p></div>
+<div class="z80pg" data-id="encoder-lignes" data-title="Exercice 28 · Encoder quatre lignes" data-rows="9" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        RET
+
+BAS:    DEFB 0,0        ; #......#
+        DEFB 0,0        ; .#....#.
+        DEFB 0,0        ; ..####..
+        DEFB 0,0        ; ########
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"checks": [{"label": "Ligne 1 : #......#", "mem": "BAS", "bytes": ["&88", "&11"]}, {"label": "Ligne 2 : .#....#.", "mem": "BAS+2", "bytes": ["&44", "&22"]}, {"label": "Ligne 3 : ..####..", "mem": "BAS+4", "bytes": ["&33", "&CC"]}, {"label": "Ligne 4 : ########", "mem": "BAS+6", "bytes": ["&FF", "&FF"]}]}], "hints": ["Coupez chaque ligne en deux groupes de quatre pixels. Le premier groupe de #......# est #... (quartet 8).", "Ligne 2 : .#.. (quartet 4) et ..#. (quartet 2) donnent &44 et &22."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        RET
+
+BAS:    DEFB &amp;88,&amp;11    ; #......#
+        DEFB &amp;44,&amp;22    ; .#....#.
+        DEFB &amp;33,&amp;CC    ; ..####..
+        DEFB &amp;FF,&amp;FF    ; ########</code></pre></div></details>
+
+<h2>3. Passer à la ligne suivante</h2>
+<p>Pour dessiner les 8 lignes du sprite, il faut descendre d’une ligne d’écran à chaque fois. Souvenez-vous de l’entrelacement : <strong>la ligne suivante est à +&amp;800</strong> (&amp;C000, &amp;C800, &amp;D000… jusqu’à &amp;F800 pour la huitième). Mais après la huitième ligne d’un bloc, il faut revenir en haut de la mémoire vidéo et avancer d’une rangée de caractères, soit <strong>+&amp;C050</strong> modulo 65 536 (&amp;F800 + &amp;800 donne &amp;0000, plus &amp;C050 donne &amp;C050).</p>
+<p>La routine ci-dessous fait exactement cela sur <code>DE</code>. Elle additionne 8 à l’octet de poids fort ; s’il n’y a pas de retenue, c’est fini. S’il y en a une, on ajoute encore <code>&amp;C050</code> en deux temps, octet de poids faible puis octet de poids fort avec <code>ADC</code> (qui reprend la retenue). Elle n’utilise que <code>A</code> et préserve donc <code>B</code>, <code>C</code>, <code>H</code> et <code>L</code>.</p>
+<div class="code-block"><div class="code-head"><span></span><span class="code-tag">exemple</span></div><pre><code>NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &amp;800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &amp;C050 (retour en haut du bloc suivant)
+        ADD A,&amp;50
+        LD E,A
+        LD A,D
+        ADC A,&amp;C0
+        LD D,A
+        RET</code></pre></div>
+<p>Essayez-la : le programme suivant trace une barre verticale de 20 lignes de haut. Regardez la barre traverser sans cassure la frontière entre le premier et le deuxième bloc de 8 lignes.</p>
+<div class="z80pg" data-id="barre" data-title="Une barre verticale de 20 lignes" data-rows="22" data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD DE,&C000
+        LD B,20
+LIGNE:  LD A,&88        ; un pixel de stylo 3 à gauche de l'octet
+        LD (DE),A
+        CALL NEXTLINE
+        DJNZ LIGNE
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &C050 (retour en haut du bloc suivant)
+        ADD A,&50
+        LD E,A
+        LD A,D
+        ADC A,&C0
+        LD D,A
+        RET
+</script></div>
+<div class="callout exercise"><strong>Exercice 29 · La ligne suivante</strong><p>Écrivez vous-même <code>NEXTLINE</code> : <code>DE</code> contient l’adresse d’une ligne d’écran ; mettez dans <code>DE</code> l’adresse de la ligne située juste en dessous, puis terminez par <code>RET</code>. Aucune boucle n’est nécessaire.</p></div>
+<div class="z80pg" data-id="ligne-suivante" data-title="Exercice 29 · Ligne suivante" data-rows="11" data-required><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        CALL NEXTLINE
+        HALT
+
+NEXTLINE:
+        ; DE = adresse de la ligne suivante
+        RET
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"name": "De la ligne 0 à la ligne 1", "init": {"DE": "&C000"}, "checks": [{"label": "DE vaut &C800", "reg": "DE", "eq": "&C800"}]}, {"name": "Milieu d’un bloc", "init": {"DE": "&D81F"}, "checks": [{"label": "DE vaut &E01F", "reg": "DE", "eq": "&E01F"}]}, {"name": "De la ligne 7 à la ligne 8", "init": {"DE": "&F800"}, "checks": [{"label": "DE vaut &C050", "reg": "DE", "eq": "&C050"}]}, {"name": "Fin de bloc, colonne 20", "init": {"DE": "&F814"}, "checks": [{"label": "DE vaut &C064", "reg": "DE", "eq": "&C064"}]}, {"name": "Retenue entre les deux octets", "init": {"DE": "&FFC0"}, "checks": [{"label": "DE vaut &C810", "reg": "DE", "eq": "&C810"}]}], "hints": ["+&800 revient à ajouter 8 à D. S’il y a une retenue, D est repassé en bas de la mémoire : il faut ajouter &C050 à DE.", "Ajoutez &50 à E avec ADD, puis &C0 à D avec ADC : la retenue éventuelle du premier calcul est reprise."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        CALL NEXTLINE
+        HALT
+
+NEXTLINE:
+        LD A,D
+        ADD A,8
+        LD D,A
+        RET NC
+        LD A,E
+        ADD A,&amp;50
+        LD E,A
+        LD A,D
+        ADC A,&amp;C0
+        LD D,A
+        RET</code></pre></div></details>
+
+<h2>4. Dessiner le sprite</h2>
+<p>Il ne reste qu’à assembler les morceaux : pour chacune des 8 lignes, copier 2 octets, revenir au début de la ligne, descendre d’une ligne. On copie à la main avec <code>LD A,(HL)</code> et <code>LD (DE),A</code> plutôt qu’avec <code>LDI</code> : <code>LDI</code> décrémente <code>BC</code>, donc il détruirait le compteur de lignes qui est dans <code>B</code>.</p>
+<div class="z80pg" data-id="dessine" data-title="Dessiner la fusée" data-rows="40" data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        LD HL,FUSEE
+        LD DE,&C000+3*80+10     ; colonne 10, ligne d'écran 24
+        CALL DESSINE
+        RET
+
+DESSINE:                ; HL = sprite, DE = écran
+        LD B,8          ; 8 lignes
+LIGNE:  LD A,(HL)       ; premier octet de la ligne
+        LD (DE),A
+        INC HL
+        INC DE
+        LD A,(HL)       ; deuxième octet
+        LD (DE),A
+        INC HL
+        DEC DE          ; retour au début de la ligne
+        CALL NEXTLINE
+        DJNZ LIGNE
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &C050 (retour en haut du bloc suivant)
+        ADD A,&50
+        LD E,A
+        LD A,D
+        ADC A,&C0
+        LD D,A
+        RET
+
+FUSEE:  DEFB &11,&88      ; ...##...
+        DEFB &33,&CC      ; ..####..
+        DEFB &77,&EE      ; .######.
+        DEFB &FF,&FF      ; ########
+        DEFB &33,&CC      ; ..####..
+        DEFB &33,&CC      ; ..####..
+        DEFB &66,&66      ; .##..##.
+        DEFB &44,&22      ; .#....#.
+</script></div>
+<p>La fusée apparaît. Notez comment on a écrit sa position : <code>&amp;C000+3*80+10</code>. L’assembleur calcule l’expression, ce qui rend l’adresse lisible : ligne d’écran 24 (donc 3 rangées de 80 octets), colonne 10.</p>
+
+<h2>5. Où poser le sprite ?</h2>
+<p>L’adresse du coin supérieur gauche d’un sprite, en mode 1, est :</p>
+<pre class="code-demo"><code>&amp;C000 + (y mod 8) × &amp;800 + (y div 8) × 80 + (x div 4)</code></pre>
+<p>Deux conséquences. Descendre d’une ligne coûte un appel à <code>NEXTLINE</code> ; aller à droite coûte un simple <code>INC DE</code>... mais d’un octet entier, soit <strong>4 pixels</strong>. En mode 1, un sprite ne peut donc se placer qu’à une colonne sur quatre. Pour un déplacement plus fin, on prépare à l’avance plusieurs copies du sprite décalées d’un pixel : nous y reviendrons avec l’animation.</p>
+<div class="callout exercise"><strong>Exercice 30 · La fusée en (80, 40)</strong><p>Écrivez la routine qui dessine la fusée avec son coin supérieur gauche au pixel (80, 40) : colonne d’octet 20, ligne d’écran 40. Les données, la routine <code>NEXTLINE</code> et un point d’entrée sont fournis.</p></div>
+<div class="z80pg" data-id="dessine-position" data-title="Exercice 30 · La fusée en (80, 40)" data-rows="14" data-required data-screen><script type="text/plain" class="z80pg-code">
+        ORG &4000
+        ; Dessinez la fusée avec son coin haut-gauche au pixel (80, 40).
+        ; HL = FUSEE ; DE = adresse de l'octet (colonne 20, ligne 40).
+
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &C050 (retour en haut du bloc suivant)
+        ADD A,&50
+        LD E,A
+        LD A,D
+        ADC A,&C0
+        LD D,A
+        RET
+
+FUSEE:  DEFB &11,&88      ; ...##...
+        DEFB &33,&CC      ; ..####..
+        DEFB &77,&EE      ; .######.
+        DEFB &FF,&FF      ; ########
+        DEFB &33,&CC      ; ..####..
+        DEFB &33,&CC      ; ..####..
+        DEFB &66,&66      ; .##..##.
+        DEFB &44,&22      ; .#....#.
+</script><script type="application/json" class="z80pg-exercise">{"cases": [{"checks": [{"label": "Pointe (83, 40) : stylo 3", "pixel": [83, 40], "pen": "3"}, {"label": "Pointe (84, 40) : stylo 3", "pixel": [84, 40], "pen": "3"}, {"label": "Coin (80, 40) : stylo 0", "pixel": [80, 40], "pen": "0"}, {"label": "Ligne pleine (87, 43) : stylo 3", "pixel": [87, 43], "pen": "3"}, {"label": "Pied gauche (81, 47) : stylo 3", "pixel": [81, 47], "pen": "3"}, {"label": "Pied gauche (80, 47) : stylo 0", "pixel": [80, 47], "pen": "0"}]}], "hints": ["Colonne 20, ligne 40 : DE = &C000 + (40 div 8) × 80 + 20 = &C1A4.", "Reprenez la routine DESSINE de l’exemple : 8 lignes, deux octets par ligne, CALL NEXTLINE entre les lignes."]}</script></div><details class="solution"><summary>Voir une solution</summary><div class="code-block"><div class="code-head"><span></span><span class="code-tag">solution</span></div><pre><code>        ORG &amp;4000
+        LD HL,FUSEE
+        LD DE,&amp;C000+5*80+20
+        LD B,8
+LIGNE:  LD A,(HL)
+        LD (DE),A
+        INC HL
+        INC DE
+        LD A,(HL)
+        LD (DE),A
+        INC HL
+        DEC DE
+        CALL NEXTLINE
+        DJNZ LIGNE
+        RET
+
+NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &amp;800
+        ADD A,8
+        LD D,A
+        RET NC          ; pas de retenue : on reste dans le même bloc de 8 lignes
+        LD A,E          ; sinon on ajoute encore &amp;C050 (retour en haut du bloc suivant)
+        ADD A,&amp;50
+        LD E,A
+        LD A,D
+        ADC A,&amp;C0
+        LD D,A
+        RET
+
+FUSEE:  DEFB &amp;11,&amp;88      ; ...##...
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;77,&amp;EE      ; .######.
+        DEFB &amp;FF,&amp;FF      ; ########
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;33,&amp;CC      ; ..####..
+        DEFB &amp;66,&amp;66      ; .##..##.
+        DEFB &amp;44,&amp;22      ; .#....#.</code></pre></div></details>
+
+<div class="callout goals"><strong>À retenir</strong><ul class="plain">
+<li>Un sprite est une image rectangulaire rangée dans un tableau d’octets, recopiée à l’écran par le programme.</li>
+<li>En mode 1, un octet contient 4 pixels ; un octet de pixels de stylos 0 ou 3 est un quartet écrit deux fois (<code>&amp;11</code>, <code>&amp;88</code>, <code>&amp;FF</code>…). En général, l’octet vaut <code>L × 16 + H</code>.</li>
+<li>Ligne suivante : <code>DE + &amp;800</code> ; s’il y a une retenue sur l’octet de poids fort, ajouter encore <code>&amp;C050</code>.</li>
+<li>Adresse d’un sprite : <code>&amp;C000 + (y mod 8) × &amp;800 + (y div 8) × 80 + x div 4</code> ; la position horizontale avance par pas de 4 pixels.</li>
+<li><code>LDI</code> modifie <code>BC</code> : ne l’utilisez pas si <code>B</code> ou <code>C</code> sert de compteur.</li></ul></div>
+
+<h2>Quiz de compréhension</h2><p>Le seuil de réussite est de 75 %. Les 5 questions sont tirées au hasard parmi 9 : recommencez pour en voir d’autres.</p>
+<div class="qz" data-draw="5"><fieldset class="qz-q"><legend>1. Combien d’octets occupe un sprite de 8 × 8 pixels en mode 1 ?</legend><button class="qz-opt" data-ok="0" type="button">8</button><button class="qz-opt" data-ok="1" type="button">16</button><button class="qz-opt" data-ok="0" type="button">32</button><button class="qz-opt" data-ok="0" type="button">64</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>8 pixels de large font 2 octets (4 pixels par octet) et il y a 8 lignes : 2 × 8 = 16 octets.</p></fieldset><fieldset class="qz-q"><legend>2. Quel octet représente la ligne de pixels <code>####</code> (stylo 3) ?</legend><button class="qz-opt" data-ok="0" type="button">&amp;0F</button><button class="qz-opt" data-ok="0" type="button">&amp;F0</button><button class="qz-opt" data-ok="1" type="button">&amp;FF</button><button class="qz-opt" data-ok="0" type="button">&amp;88</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Les quatre pixels de stylo 3 ont tous leurs deux bits à 1 : tous les bits de l’octet valent 1, soit &FF.</p></fieldset><fieldset class="qz-q"><legend>3. Quel octet représente <code>#...</code> en stylo 3 ?</legend><button class="qz-opt" data-ok="0" type="button">&amp;80</button><button class="qz-opt" data-ok="0" type="button">&amp;08</button><button class="qz-opt" data-ok="1" type="button">&amp;88</button><button class="qz-opt" data-ok="0" type="button">&amp;11</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le premier pixel utilise les bits 7 et 3 : 10001000 = &88.</p></fieldset><fieldset class="qz-q"><legend>4. Quel octet représente quatre pixels de stylo 1 ?</legend><button class="qz-opt" data-ok="0" type="button">&amp;0F</button><button class="qz-opt" data-ok="1" type="button">&amp;F0</button><button class="qz-opt" data-ok="0" type="button">&amp;FF</button><button class="qz-opt" data-ok="0" type="button">&amp;11</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le stylo 1 n’a que le bit de poids faible : bits 7 à 4 à 1, bits 3 à 0 à 0, soit &F0.</p></fieldset><fieldset class="qz-q"><legend>5. De combien d’octets avance-t-on pour passer d’une ligne d’écran à la suivante (hors cas particulier) ?</legend><button class="qz-opt" data-ok="0" type="button">80 (&amp;50)</button><button class="qz-opt" data-ok="0" type="button">&amp;100</button><button class="qz-opt" data-ok="1" type="button">&amp;800</button><button class="qz-opt" data-ok="0" type="button">&amp;4000</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Les lignes sont entrelacées : la ligne suivante est 8 × 256 = &800 octets plus loin, tant qu’on reste dans le même bloc de 8 lignes.</p></fieldset><fieldset class="qz-q"><legend>6. Pourquoi ajoute-t-on &amp;C050 après la huitième ligne d’un bloc ?</legend><button class="qz-opt" data-ok="0" type="button">Pour passer au sprite suivant</button><button class="qz-opt" data-ok="1" type="button">Pour revenir en haut de la mémoire vidéo et descendre d’une rangée de caractères</button><button class="qz-opt" data-ok="0" type="button">Pour effacer la ligne</button><button class="qz-opt" data-ok="0" type="button">Pour changer de mode</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>&F800 + &800 déborde sur 16 bits et donne &0000 ; ajouter &C050 amène à &C050, début de la neuvième ligne.</p></fieldset><fieldset class="qz-q"><legend>7. Pourquoi la routine <code>NEXTLINE</code> utilise-t-elle <code>ADC A,&amp;C0</code> et non <code>ADD A,&amp;C0</code> ?</legend><button class="qz-opt" data-ok="0" type="button">Pour être plus rapide</button><button class="qz-opt" data-ok="1" type="button">Pour reprendre la retenue de l’addition sur E</button><button class="qz-opt" data-ok="0" type="button">Pour effacer les drapeaux</button><button class="qz-opt" data-ok="0" type="button">Parce que ADD n’existe pas avec une valeur</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>L’addition de &50 à E peut produire une retenue ; ADC l’ajoute à l’octet de poids fort, ce qui réalise une addition sur 16 bits.</p></fieldset><fieldset class="qz-q"><legend>8. Pourquoi n’utilise-t-on pas <code>LDI</code> quand <code>B</code> sert de compteur de lignes ?</legend><button class="qz-opt" data-ok="0" type="button">LDI est trop lent</button><button class="qz-opt" data-ok="1" type="button">LDI décrémente BC</button><button class="qz-opt" data-ok="0" type="button">LDI modifie A</button><button class="qz-opt" data-ok="0" type="button">LDI ne fonctionne pas avec DE</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>LDI décrémente la paire BC, donc B changerait tout seul : le compteur de lignes serait faussé.</p></fieldset><fieldset class="qz-q"><legend>9. En mode 1, de combien de pixels déplace-t-on un sprite avec un <code>INC DE</code> ?</legend><button class="qz-opt" data-ok="0" type="button">1</button><button class="qz-opt" data-ok="0" type="button">2</button><button class="qz-opt" data-ok="1" type="button">4</button><button class="qz-opt" data-ok="0" type="button">8</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Un octet contient 4 pixels en mode 1 : on avance par pas de 4 pixels.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer avec d’autres questions</button></div>
+<div class="callout info z80-chapter-status" data-z80-status><strong>Pour valider ce chapitre</strong><p data-z80-status-text></p></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="10-ecran-modes-palette.html">← Chapitre 10</a><a class="btn btn-primary" href="12-masque-ix.html">Chapitre 12 →</a></div>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">
+<a class="brand" href="../../../index.html"><span class="brand-badge">SW</span><span>SpriteWorks</span></a>
+<p>Des formations gratuites pour apprendre à programmer des jeux vidéo, du premier fichier HTML au moteur complet.</p>
+<a class="btn btn-outline btn-sm" href="../../../soutenir.html">Soutenir le projet</a>
+</div>
+<nav aria-label="Pied de page" class="footer-cols">
+<div><h2>Apprendre</h2><ul><li><a href="../../../catalogue.html">Formations</a></li><li><a href="../../../parcours.html">Parcours</a></li><li><a href="../../../activites.html">Quiz et exercices</a></li><li><a href="../../../projets.html">Projets</a></li></ul></div>
+<div><h2>Ressources</h2><ul><li><a href="../../../blog.html">Blog &amp; astuces</a></li><li><a href="../../../faq.html">FAQ</a></li><li><a href="../../../a-propos.html">À propos</a></li></ul></div>
+<div><h2>Compte</h2><ul><li><a href="../../../inscription.html">Créer un compte</a></li><li><a href="../../../mon-espace.html">Mon espace</a></li><li><a href="../../../soutenir.html">Faire un don</a></li></ul></div>
+</nav>
+<div class="footer-bottom"><span>© 2026 SpriteWorks</span><span>Cours et ressources gratuits pour la création de jeux vidéo.</span></div>
+</div>
+</footer>
+<script defer src="../../../js/course-progress-v23.js"></script>
+<script defer src="../../../js/activity-sync.js"></script>
+<script defer src="../../../js/nav-auth.js"></script>
+</body>
+</html>
