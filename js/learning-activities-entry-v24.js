@@ -8,12 +8,14 @@
   var supported=['html5-pour-debutants','css-en-profondeur','javascript-en-profondeur','pong-en-profondeur','tetris-en-profondeur'];
   if(supported.indexOf(slug)===-1) return;
   if(document.querySelector('[data-v24-activities-link]')) return;
-  var courseRoot='/cours/'+match[1]+'/';
-  var relative=location.pathname.slice(location.pathname.indexOf(courseRoot)+courseRoot.length);
-  var depth=relative ? relative.split('/').filter(Boolean).length : 0;
-  var prefix='../'.repeat(depth+1);
-  /* Phase 2 : style dans css/style.css (.activities-link). Affiché sous le titre de la page
-     de présentation du cours, jamais dans les chapitres. */
+
+  /* Le script est servi depuis <racine-du-site>/js/. On déduit la racine
+     depuis son URL réelle : cela conserve le préfixe /SpriteWorks/ de GitHub Pages. */
+  var script=document.currentScript;
+  if(!script || !script.src) return;
+  var siteRoot=new URL('../', script.src);
+  var activitiesUrl=new URL('activites.html', siteRoot);
+
   var aside=document.createElement('aside');
   aside.className='activities-link';
   aside.setAttribute('data-v24-activities-link','');
@@ -21,7 +23,8 @@
   p.innerHTML='<strong>Vérifiez vos acquis</strong>Quiz et exercice corrigés automatiquement pour cette formation.';
   var a=document.createElement('a');
   a.className='btn btn-outline btn-sm';
-  a.href=prefix+'activites.html?course='+encodeURIComponent(slug);
+  activitiesUrl.searchParams.set('course', slug);
+  a.href=activitiesUrl.href;
   a.textContent='Faire le quiz et les exercices →';
   aside.appendChild(p); aside.appendChild(a);
   if(document.querySelector('.lesson .callout.gate')) return; /* module verrouillé */
