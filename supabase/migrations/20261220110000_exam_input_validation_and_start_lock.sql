@@ -129,13 +129,23 @@ returns json language plpgsql security definer set search_path=public,pg_temp as
 declare v_attempt public.exam_attempts%rowtype;
 begin
   if auth.uid() is null then raise exception 'AUTH_REQUIRED'; end if;
-  if p_draft is null or jsonb_typeof(p_draft) is distinct from 'object'
-     or jsonb_typeof(p_draft->'answers') is distinct from 'array'
-     or jsonb_array_length(p_draft->'answers')<>20
-     or jsonb_typeof(p_draft->'analysis_answers') is distinct from 'array'
-     or jsonb_array_length(p_draft->'analysis_answers')<>5
-     or jsonb_typeof(p_draft->'css_submission') is distinct from 'string' then
+  if p_draft is null or jsonb_typeof(p_draft) is distinct from 'object' then
     raise exception 'DRAFT_INVALID' using hint='Brouillon incomplet ou invalide.';
+  end if;
+  if jsonb_typeof(p_draft->'answers') is distinct from 'array' then
+    raise exception 'DRAFT_INVALID' using hint='Les réponses du QCM doivent former un tableau.';
+  end if;
+  if jsonb_array_length(p_draft->'answers')<>20 then
+    raise exception 'DRAFT_INVALID' using hint='Les 20 réponses du QCM sont requises.';
+  end if;
+  if jsonb_typeof(p_draft->'analysis_answers') is distinct from 'array' then
+    raise exception 'DRAFT_INVALID' using hint='Les réponses d’analyse doivent former un tableau.';
+  end if;
+  if jsonb_array_length(p_draft->'analysis_answers')<>5 then
+    raise exception 'DRAFT_INVALID' using hint='Les cinq réponses d’analyse sont requises.';
+  end if;
+  if jsonb_typeof(p_draft->'css_submission') is distinct from 'string' then
+    raise exception 'DRAFT_INVALID' using hint='La feuille CSS doit être du texte.';
   end if;
   if exists(select 1 from jsonb_array_elements(p_draft->'answers') a
             where jsonb_typeof(a) is distinct from 'number'
@@ -227,8 +237,12 @@ begin
     join public.exam_questions q on q.id=t.qid
     where t.answer is null or t.answer<0 or t.answer>=jsonb_array_length(q.options)
   ) then raise exception 'ANSWERS_INVALID'; end if;
-  if p_analysis_answers is null or jsonb_typeof(p_analysis_answers) is distinct from 'array'
-     or jsonb_array_length(p_analysis_answers)<>5 then raise exception 'ANALYSIS_INVALID'; end if;
+  if p_analysis_answers is null or jsonb_typeof(p_analysis_answers) is distinct from 'array' then
+    raise exception 'ANALYSIS_INVALID';
+  end if;
+  if jsonb_array_length(p_analysis_answers)<>5 then
+    raise exception 'ANALYSIS_INVALID';
+  end if;
   if exists(select 1 from jsonb_array_elements(p_analysis_answers) a
             where jsonb_typeof(a) is distinct from 'string'
                or length(a #>> '{}')>10000 or length(btrim(a #>> '{}'))=0) then
@@ -259,5 +273,60 @@ begin
 end; $$;
 revoke all on function public.sw_submit_css_exam(uuid,integer[],jsonb,text) from public,anon;
 grant execute on function public.sw_submit_css_exam(uuid,integer[],jsonb,text) to authenticated;
+
+
+
+-- Séquence la validation du barème pour éviter jsonb_array_length sur une valeur non-tableau.
+create or replace function public.sw_grade_css_exam(
+  p_attempt uuid,p_analysis_score smallint,p_practice_rubric jsonb,p_notes text default null
+)
+returns json language plpgsql security definer set search_path=public,pg_temp as $
+declare
+  v_attempt public.exam_attempts%rowtype;
+  v_total integer;
+  v_practice integer;
+  v_passed boolean;
+begin
+  if auth.uid() is null or not public.sw_is_admin() then
+    raise exception 'ADMIN_REQUIRED' using hint='Correction réservée à un administrateur.';
+  end if;
+  if p_analysis_score is null or p_analysis_score not between 0 and 10 then
+    raise exception 'GRADE_INVALID' using hint='La note d’analyse doit être comprise entre 0 et 10.';
+  end if;
+  if p_practice_rubric is null or jsonb_typeof(p_practice_rubric) is distinct from 'array' then
+    raise exception 'GRADE_INVALID' using hint='Les cinq critères CSS doivent être transmis sous forme de tableau.';
+  end if;
+  if jsonb_array_length(p_practice_rubric)<>5 then
+    raise exception 'GRADE_INVALID' using hint='Les cinq critères CSS sont requis.';
+  end if;
+  if exists(
+    select 1 from jsonb_array_elements(p_practice_rubric) as item(value)
+    where jsonb_typeof(item.value) is distinct from 'number'
+       or (item.value #>> '{}') !~ '^[0-4]
+  ) then
+    raise exception 'GRADE_INVALID' using hint='Chaque critère CSS doit être noté de 0 à 4.';
+  end if;
+
+  select * into v_attempt from public.exam_attempts
+  where id=p_attempt and course_id='css-en-profondeur' for update;
+  if not found or v_attempt.submitted_at is null or v_attempt.qcm_correct_count is null then
+    raise exception 'ATTEMPT_NOT_READY';
+  end if;
+  select sum((value #>> '{}')::integer) into v_practice
+  from jsonb_array_elements(p_practice_rubric);
+  v_total:=v_attempt.qcm_correct_count+p_analysis_score+v_practice;
+  v_passed:=v_attempt.qcm_correct_count>=16 and v_total>=40;
+  update public.exam_attempts
+  set analysis_score=p_analysis_score,practice_score=v_practice,
+      practice_rubric=p_practice_rubric,total_points=v_total,score=v_total*2,
+      passed=v_passed,grading_notes=left(coalesce(p_notes,''),5000),graded_at=now()
+  where id=p_attempt;
+  return json_build_object('status','graded','qcm_correct',v_attempt.qcm_correct_count,
+    'analysis_score',p_analysis_score,'practice_score',v_practice,
+    'practice_rubric',p_practice_rubric,'total_points',v_total,
+    'score_percent',v_total*2,'passed',v_passed);
+end; $;
+revoke all on function public.sw_grade_css_exam(uuid,smallint,jsonb,text) from public,anon;
+grant execute on function public.sw_grade_css_exam(uuid,smallint,jsonb,text) to authenticated;
 
 commit;
