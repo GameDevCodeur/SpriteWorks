@@ -150,7 +150,7 @@ NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &amp;800
         RET</code></pre></div>
 
 <h2>4. Les collisions</h2>
-<p>La collision la plus simple est celle de deux rectangles. Notre fusée occupe les lignes 160 à 167 ; l’astre, dont la ligne <code>EY</code> est celle de son bord supérieur, occupe <code>EY</code> à <code>EY + 7</code>. Les deux se chevauchent verticalement si <code>152 ≤ EY ≤ 168</code>. Horizontalement, chaque sprite fait 2 octets de large : ils se chevauchent si la différence de leurs colonnes est <strong>inférieure à 2</strong> en valeur absolue. Il faut donc calculer <code>|joueur − ennemi|</code> : on soustrait, et si le résultat est négatif (retenue), on prend l’opposé avec <code>NEG</code>.</p>
+<p>La collision la plus simple est celle de deux rectangles. Notre fusée occupe les lignes 160 à 167 ; l’astre, dont la ligne <code>ENY</code> est celle de son bord supérieur, occupe <code>ENY</code> à <code>ENY + 7</code>. Les deux se chevauchent verticalement si <code>152 ≤ ENY ≤ 168</code>. Horizontalement, chaque sprite fait 2 octets de large : ils se chevauchent si la différence de leurs colonnes est <strong>inférieure à 2</strong> en valeur absolue. Il faut donc calculer <code>|joueur − ennemi|</code> : on soustrait, et si le résultat est négatif (retenue), on prend l’opposé avec <code>NEG</code>.</p>
 <div class="callout exercise"><strong>Exercice 41 · Collision</strong><p><code>B</code> contient la colonne du joueur, <code>C</code> la colonne de l’ennemi et <code>D</code> la ligne de l’ennemi (le joueur est à la ligne 160). Mettez dans <code>A</code> la valeur <strong>1</strong> s’il y a collision (<code>152 ≤ D ≤ 168</code> et colonnes à moins de 2 d’écart), sinon <strong>0</strong>.</p></div>
 <div class="z80pg" data-id="collision" data-title="Exercice 41 · Collision" data-rows="11" data-required><script type="text/plain" class="z80pg-code">
         ORG &4000
@@ -176,7 +176,7 @@ NON:    XOR A
         HALT</code></pre></div></details>
 
 <h2>5. Le jeu complet</h2>
-<p>Voici l’ensemble. Il tient en une centaine de lignes, et vous y reconnaîtrez toutes les briques : la table des lignes, <code>DRAW8</code>, la boucle d’animation, la lecture de la manette avec butées, la collision. Les variables (<code>PX</code>, <code>EX</code>, <code>EY</code>, <code>SCORE</code>, <code>NUM</code>) sont en mémoire à la suite du code : une variable est un octet que l’on lit avec <code>LD A,(adresse)</code> et que l’on écrit avec <code>LD (adresse),A</code>.</p>
+<p>Voici l’ensemble. Il tient en une centaine de lignes, et vous y reconnaîtrez toutes les briques : la table des lignes, <code>DRAW8</code>, la boucle d’animation, la lecture de la manette avec butées, la collision. Les variables (<code>PX</code>, <code>ENX</code>, <code>ENY</code>, <code>SCORE</code>, <code>NUM</code>) sont en mémoire à la suite du code : une variable est un octet que l’on lit avec <code>LD A,(adresse)</code> et que l’on écrit avec <code>LD (adresse),A</code>.</p>
 <p>La manette simulée est réglée pour <strong>esquiver tous les astres</strong> : la fusée attend, puis se décale à droite de 8 colonnes. Lancez le programme : vous voyez le déroulement de la partie. Puis remplacez le script par <code>.x1</code> (la fusée ne bouge pas) : le deuxième astre tombe sur elle et la partie est perdue.</p>
 <div class="z80pg" data-id="jeu" data-title="Esquive : le jeu complet" data-rows="60" data-screen data-basic data-joy=".x50 Dx8"><script type="text/plain" class="z80pg-code">
         ORG &4000
@@ -190,9 +190,9 @@ NBENN   EQU 5           ; nombre d'ennemis à esquiver
         XOR A
         LD (SCORE),A
         LD (NUM),A
-        LD (EY),A
+        LD (ENY),A
         LD A,(ENNEMIS)
-        LD (EX),A       ; colonne du premier ennemi
+        LD (ENX),A       ; colonne du premier ennemi
         LD HL,FUSEE
         LD A,(PX)
         LD B,LIGNEJ
@@ -227,14 +227,14 @@ PASG:   LD A,D
         LD B,LIGNEJ
         CALL DRAW8      ; dessine à la nouvelle colonne
 
-ENNEMI: LD A,(EY)       ; 4. faire tomber l'ennemi
+ENNEMI: LD A,(ENY)       ; 4. faire tomber l'ennemi
         LD B,A
-        LD A,(EX)
+        LD A,(ENX)
         LD HL,ASTRE
         CALL DRAW8      ; efface
-        LD A,(EY)
+        LD A,(ENY)
         ADD A,4
-        LD (EY),A
+        LD (ENY),A
         CP 184
         JR C,SUITE      ; il est toujours à l'écran
         LD A,(SCORE)    ; il est passé : un point de plus
@@ -250,19 +250,19 @@ ENNEMI: LD A,(EY)       ; 4. faire tomber l'ennemi
         LD HL,ENNEMIS
         ADD HL,DE
         LD A,(HL)
-        LD (EX),A       ; colonne du prochain ennemi
+        LD (ENX),A       ; colonne du prochain ennemi
         XOR A
-        LD (EY),A       ; il repart du haut
-SUITE:  LD A,(EY)
+        LD (ENY),A       ; il repart du haut
+SUITE:  LD A,(ENY)
         LD B,A
-        LD A,(EX)
+        LD A,(ENX)
         LD HL,ASTRE
         CALL DRAW8      ; dessine
         LD A,(PX)       ; 5. collision ?
         LD B,A
-        LD A,(EX)
+        LD A,(ENX)
         LD C,A
-        LD A,(EY)
+        LD A,(ENY)
         LD D,A
         CALL TOUCHE
         OR A
@@ -377,8 +377,8 @@ NEXTLINE: LD A,D        ; ligne suivante : DE = DE + &800
         RET
 
 PX:     DEFB 0
-EX:     DEFB 0
-EY:     DEFB 0
+ENX:     DEFB 0
+ENY:     DEFB 0
 SCORE:  DEFB 0
 NUM:    DEFB 0
 ENNEMIS: DEFB 10,38,70,20,60
