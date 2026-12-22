@@ -6,6 +6,7 @@
   <script>document.documentElement.classList.add('js')</script>
   <title>Chapitre 0 — Bases de JavaScript pour ce cours · Tetris — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../quiz.css" />
   <link rel="stylesheet" href="../playground.css" />
   <script src="../playground.js" defer></script>
 </head>
@@ -206,6 +207,8 @@ try {
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Un <code>TypeError</code> (lire une propriété d'une valeur <code>undefined</code>) puis un <code>ReferenceError</code> (<code>scoree is not defined</code>). Votre console affichera les mêmes noms.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Corrigez chaque faute : remplacez <code>grille[5][0]</code> par <code>grille[1][0]</code> et <code>scoree</code> par <code>Math.max(1, 2)</code>. Plus aucune erreur ne doit s'afficher.</div>
         <p>Vous avez maintenant tout ce qu'il faut. Direction le chapitre 1 : on crée les trois fichiers du projet.</p>
+        <h2>Quiz de compréhension</h2><p>Répondez aux questions ci-dessous pour vérifier que vous avez bien compris ce chapitre. Une explication s’affiche après chaque réponse, et vous pouvez recommencer à volonté.</p>
+<div class="qz"><fieldset class="qz-q"><legend>1. Quelle déclaration crée une variable dont la valeur peut changer plus tard ?</legend><button class="qz-opt" data-ok="1" type="button">let score = 0;</button><button class="qz-opt" data-ok="0" type="button">const score = 0;</button><button class="qz-opt" data-ok="0" type="button">score := 0;</button><button class="qz-opt" data-ok="0" type="button">fixed score = 0;</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>let déclare une variable modifiable ; const interdit de réassigner la variable.</p></fieldset><fieldset class="qz-q"><legend>2. Que vaut tab.length pour const tab = [10, 20, 30] ?</legend><button class="qz-opt" data-ok="1" type="button">3</button><button class="qz-opt" data-ok="0" type="button">2</button><button class="qz-opt" data-ok="0" type="button">30</button><button class="qz-opt" data-ok="0" type="button">undefined</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>length compte les éléments du tableau : il y en a trois.</p></fieldset><fieldset class="qz-q"><legend>3. Quel est l'indice du premier élément d'un tableau ?</legend><button class="qz-opt" data-ok="1" type="button">0</button><button class="qz-opt" data-ok="0" type="button">1</button><button class="qz-opt" data-ok="0" type="button">-1</button><button class="qz-opt" data-ok="0" type="button">Cela dépend du tableau</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Les indices commencent à 0 : tab[0] est le premier élément.</p></fieldset><fieldset class="qz-q"><legend>4. Comment lit-on la propriété x d'un objet piece ?</legend><button class="qz-opt" data-ok="1" type="button">piece.x</button><button class="qz-opt" data-ok="0" type="button">piece(x)</button><button class="qz-opt" data-ok="0" type="button">piece-&gt;x</button><button class="qz-opt" data-ok="0" type="button">piece[x()]</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>On utilise la notation pointée : piece.x (ou piece['x']).</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer</button></div>
         <div class="lesson-nav"><a class="btn btn-outline" href="../index.html">&larr; Sommaire</a><a class="btn btn-primary" href="01-mise-en-place.html">Chapitre 1 &rarr;</a></div>
       </div>
     </section>
@@ -228,6 +231,7 @@ try {
     </div>
   </footer>
 
+  <script src="../quiz.js" defer></script>
   <script src="../../../js/course-progress-v23.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
 </body>

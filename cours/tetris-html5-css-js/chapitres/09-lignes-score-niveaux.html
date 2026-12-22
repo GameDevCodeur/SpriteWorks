@@ -6,6 +6,7 @@
   <script>document.documentElement.classList.add('js')</script>
   <title>Chapitre 9 — Lignes complètes, score et niveaux · Tetris — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../quiz.css" />
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -501,6 +502,8 @@ nextKey = nextType();   // on tire d'abord la pièce « suivante »...
 spawnPiece();           // ...qui devient aussitôt la pièce en cours
 update();
 </code></pre></div></details>
+        <h2>Quiz de compréhension</h2><p>Répondez aux questions ci-dessous pour vérifier que vous avez bien compris ce chapitre. Une explication s’affiche après chaque réponse, et vous pouvez recommencer à volonté.</p>
+<div class="qz"><fieldset class="qz-q"><legend>1. Que fait board.splice(y, 1) dans clearLines ?</legend><button class="qz-opt" data-ok="1" type="button">Retire la ligne d'indice y</button><button class="qz-opt" data-ok="0" type="button">Ajoute une ligne en y</button><button class="qz-opt" data-ok="0" type="button">Copie la ligne y</button><button class="qz-opt" data-ok="0" type="button">Vide toute la grille</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>splice(y, 1) supprime un élément à partir de l'indice y.</p></fieldset><fieldset class="qz-q"><legend>2. Pourquoi ajoute-t-on une ligne vide avec unshift ?</legend><button class="qz-opt" data-ok="1" type="button">Pour garder 20 lignes : les lignes du dessus descendent d'un cran</button><button class="qz-opt" data-ok="0" type="button">Pour afficher un message</button><button class="qz-opt" data-ok="0" type="button">Pour augmenter le score</button><button class="qz-opt" data-ok="0" type="button">Pour changer de niveau</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Après splice, la grille aurait 19 lignes ; unshift remet une ligne vide en haut.</p></fieldset><fieldset class="qz-q"><legend>3. Pourquoi ne diminue-t-on pas y après avoir retiré une ligne pleine ?</legend><button class="qz-opt" data-ok="1" type="button">La ligne du dessus a glissé à cet indice et doit être testée à son tour</button><button class="qz-opt" data-ok="0" type="button">C'est une erreur du programme</button><button class="qz-opt" data-ok="0" type="button">Pour gagner du temps</button><button class="qz-opt" data-ok="0" type="button">Parce que la grille est plus haute</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>On reteste le même indice, qui contient maintenant la ligne précédemment située au-dessus.</p></fieldset><fieldset class="qz-q"><legend>4. Avec LINE_POINTS = [0, 100, 300, 500, 800], combien rapporte un Tetris (4 lignes) au niveau 2 ?</legend><button class="qz-opt" data-ok="1" type="button">1 600</button><button class="qz-opt" data-ok="0" type="button">800</button><button class="qz-opt" data-ok="0" type="button">500</button><button class="qz-opt" data-ok="0" type="button">1 000</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>800 points multipliés par le niveau 2.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer</button></div>
         <div class="lesson-nav"><a class="btn btn-outline" href="08-verrouillage.html">&larr; Chapitre 8</a><a class="btn btn-primary" href="10-game-over-et-finitions.html">Chapitre 10 &rarr;</a></div>
       </div>
     </section>
@@ -522,6 +525,7 @@ update();
     </div>
   </footer>
 
+  <script src="../quiz.js" defer></script>
   <script src="../../../js/course-progress-v23.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
 </body>

@@ -6,6 +6,7 @@
   <script>document.documentElement.classList.add('js')</script>
   <title>Chapitre 3 — Les sept tétrominos · Tetris — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../quiz.css" />
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -205,6 +206,8 @@ function draw() {
 
 draw();
 </code></pre></div></details>
+        <h2>Quiz de compréhension</h2><p>Répondez aux questions ci-dessous pour vérifier que vous avez bien compris ce chapitre. Une explication s’affiche après chaque réponse, et vous pouvez recommencer à volonté.</p>
+<div class="qz"><fieldset class="qz-q"><legend>1. Pourquoi chaque tétromino est-il stocké dans une matrice ?</legend><button class="qz-opt" data-ok="1" type="button">Pour pouvoir le dessiner, le tester et le tourner avec les mêmes boucles</button><button class="qz-opt" data-ok="0" type="button">Pour qu'il prenne moins de mémoire</button><button class="qz-opt" data-ok="0" type="button">Parce que le canvas l'exige</button><button class="qz-opt" data-ok="0" type="button">Pour éviter d'utiliser des couleurs</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Une matrice se parcourt avec deux boucles, comme la grille elle-même.</p></fieldset><fieldset class="qz-q"><legend>2. Dans PIECES, que représente le nombre 3 d'une case de la pièce T ?</legend><button class="qz-opt" data-ok="1" type="button">Un index de couleur dans COLORS</button><button class="qz-opt" data-ok="0" type="button">Le nombre de lignes de la pièce</button><button class="qz-opt" data-ok="0" type="button">Sa position à l'écran</button><button class="qz-opt" data-ok="0" type="button">Le nombre de rotations possibles</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>COLORS[3] donne la couleur violette ; 0 reste une case vide.</p></fieldset><fieldset class="qz-q"><legend>3. Combien de cases occupées compte chaque tétromino ?</legend><button class="qz-opt" data-ok="1" type="button">4</button><button class="qz-opt" data-ok="0" type="button">3</button><button class="qz-opt" data-ok="0" type="button">5</button><button class="qz-opt" data-ok="0" type="button">Cela dépend de la pièce</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Tétro signifie quatre : toutes les pièces ont quatre blocs.</p></fieldset><fieldset class="qz-q"><legend>4. Pourquoi drawMatrix saute-t-il les valeurs égales à 0 ?</legend><button class="qz-opt" data-ok="1" type="button">Une case à 0 est vide : il n'y a rien à dessiner</button><button class="qz-opt" data-ok="0" type="button">Pour dessiner plus vite sur les écrans lents</button><button class="qz-opt" data-ok="0" type="button">Parce que 0 est la couleur noire</button><button class="qz-opt" data-ok="0" type="button">Pour éviter les erreurs de division</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Seules les cases non vides colorent la grille.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer</button></div>
         <div class="lesson-nav"><a class="btn btn-outline" href="02-grille-et-cellules.html">&larr; Chapitre 2</a><a class="btn btn-primary" href="04-deplacements-clavier.html">Chapitre 4 &rarr;</a></div>
       </div>
     </section>
@@ -226,6 +229,7 @@ draw();
     </div>
   </footer>
 
+  <script src="../quiz.js" defer></script>
   <script src="../../../js/course-progress-v23.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
 </body>

@@ -6,6 +6,7 @@
   <script>document.documentElement.classList.add('js')</script>
   <title>Chapitre 6 — La boucle de jeu et la chute automatique · Tetris — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../quiz.css" />
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -271,6 +272,8 @@ function update(time = 0) {
 
 update();
 </code></pre></div></details>
+        <h2>Quiz de compréhension</h2><p>Répondez aux questions ci-dessous pour vérifier que vous avez bien compris ce chapitre. Une explication s’affiche après chaque réponse, et vous pouvez recommencer à volonté.</p>
+<div class="qz"><fieldset class="qz-q"><legend>1. Pourquoi utilise-t-on requestAnimationFrame plutôt qu'une boucle while ?</legend><button class="qz-opt" data-ok="1" type="button">Il appelle la fonction avant chaque rafraîchissement sans bloquer la page</button><button class="qz-opt" data-ok="0" type="button">Il s'exécute plus lentement pour économiser de l'énergie</button><button class="qz-opt" data-ok="0" type="button">Il évite d'utiliser des variables</button><button class="qz-opt" data-ok="0" type="button">Il dessine automatiquement la grille</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Une boucle while infinie figerait l'onglet ; requestAnimationFrame laisse le navigateur respirer.</p></fieldset><fieldset class="qz-q"><legend>2. Que contient dropCounter ?</legend><button class="qz-opt" data-ok="1" type="button">Le temps écoulé depuis la dernière descente de la pièce</button><button class="qz-opt" data-ok="0" type="button">Le nombre de pièces tombées</button><button class="qz-opt" data-ok="0" type="button">Le score</button><button class="qz-opt" data-ok="0" type="button">La hauteur de la pile</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Il s'additionne à chaque image jusqu'à dépasser dropInterval, puis on descend la pièce.</p></fieldset><fieldset class="qz-q"><legend>3. Que fait Math.min(time - lastTime, 100) dans update ?</legend><button class="qz-opt" data-ok="1" type="button">Il limite le temps écoulé pour éviter un énorme saut après un onglet inactif</button><button class="qz-opt" data-ok="0" type="button">Il calcule la vitesse de la pièce</button><button class="qz-opt" data-ok="0" type="button">Il arrondit les secondes</button><button class="qz-opt" data-ok="0" type="button">Il choisit la pièce suivante</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Sans cette limite, revenir sur l'onglet ferait tomber la pièce de nombreuses lignes d'un coup.</p></fieldset><fieldset class="qz-q"><legend>4. Si dropInterval vaut 1000, à quelle fréquence la pièce descend-elle ?</legend><button class="qz-opt" data-ok="1" type="button">Une ligne par seconde</button><button class="qz-opt" data-ok="0" type="button">Mille lignes par seconde</button><button class="qz-opt" data-ok="0" type="button">Une ligne toutes les millisecondes</button><button class="qz-opt" data-ok="0" type="button">Une ligne toutes les dix secondes</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>dropInterval est exprimé en millisecondes.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer</button></div>
         <div class="lesson-nav"><a class="btn btn-outline" href="05-rotation.html">&larr; Chapitre 5</a><a class="btn btn-primary" href="07-collisions.html">Chapitre 7 &rarr;</a></div>
       </div>
     </section>
@@ -292,6 +295,7 @@ update();
     </div>
   </footer>
 
+  <script src="../quiz.js" defer></script>
   <script src="../../../js/course-progress-v23.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
 </body>

@@ -6,6 +6,7 @@
   <script>document.documentElement.classList.add('js')</script>
   <title>Chapitre 1 — Mise en place : HTML, CSS et canvas · Tetris — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../quiz.css" />
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -221,6 +222,8 @@ function draw() {
 
 draw();
 </code></pre></div></details>
+        <h2>Quiz de compréhension</h2><p>Répondez aux questions ci-dessous pour vérifier que vous avez bien compris ce chapitre. Une explication s’affiche après chaque réponse, et vous pouvez recommencer à volonté.</p>
+<div class="qz"><fieldset class="qz-q"><legend>1. Quelle balise HTML sert de surface de dessin pour le jeu ?</legend><button class="qz-opt" data-ok="1" type="button">&lt;canvas&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;draw&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;svg-game&gt;</button><button class="qz-opt" data-ok="0" type="button">&lt;board-js&gt;</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>&lt;canvas&gt; offre une surface de pixels sur laquelle JavaScript dessine.</p></fieldset><fieldset class="qz-q"><legend>2. Que renvoie canvas.getContext('2d') ?</legend><button class="qz-opt" data-ok="1" type="button">L'objet qui fournit les méthodes de dessin 2D</button><button class="qz-opt" data-ok="0" type="button">La largeur du canvas</button><button class="qz-opt" data-ok="0" type="button">Un tableau de pixels</button><button class="qz-opt" data-ok="0" type="button">Le contexte de la page entière</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le contexte 2D porte fillRect, strokeRect, fillStyle, etc.</p></fieldset><fieldset class="qz-q"><legend>3. Pourquoi place-t-on la balise &lt;script&gt; à la fin du body ?</legend><button class="qz-opt" data-ok="1" type="button">Pour que le canvas existe déjà quand le script le cherche</button><button class="qz-opt" data-ok="0" type="button">Pour que le script s'exécute plus vite</button><button class="qz-opt" data-ok="0" type="button">Parce que le CSS l'exige</button><button class="qz-opt" data-ok="0" type="button">Pour que le jeu soit invisible</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>document.getElementById ne trouve l'élément que s'il est déjà dans la page.</p></fieldset><fieldset class="qz-q"><legend>4. Quel est le rôle de l'attribut id="board" sur le canvas ?</legend><button class="qz-opt" data-ok="1" type="button">Permettre à JavaScript de retrouver l'élément</button><button class="qz-opt" data-ok="0" type="button">Définir sa couleur</button><button class="qz-opt" data-ok="0" type="button">Lui donner la taille de la grille</button><button class="qz-opt" data-ok="0" type="button">L'afficher au-dessus des autres</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>getElementById('board') s'appuie sur cet identifiant.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer</button></div>
         <div class="lesson-nav"><a class="btn btn-outline" href="00-bases-javascript.html">&larr; Chapitre 0</a><a class="btn btn-primary" href="02-grille-et-cellules.html">Chapitre 2 &rarr;</a></div>
       </div>
     </section>
@@ -242,6 +245,7 @@ draw();
     </div>
   </footer>
 
+  <script src="../quiz.js" defer></script>
   <script src="../../../js/course-progress-v23.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
 </body>

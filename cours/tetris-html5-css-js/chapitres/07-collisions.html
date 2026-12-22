@@ -6,6 +6,7 @@
   <script>document.documentElement.classList.add('js')</script>
   <title>Chapitre 7 — Les collisions · Tetris — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../quiz.css" />
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -305,6 +306,8 @@ function update(time = 0) {
 
 update();
 </code></pre></div></details>
+        <h2>Quiz de compréhension</h2><p>Répondez aux questions ci-dessous pour vérifier que vous avez bien compris ce chapitre. Une explication s’affiche après chaque réponse, et vous pouvez recommencer à volonté.</p>
+<div class="qz"><fieldset class="qz-q"><legend>1. Que renvoie collide(grid, p) lorsqu'une cellule de la pièce sort par la gauche de la grille ?</legend><button class="qz-opt" data-ok="1" type="button">true</button><button class="qz-opt" data-ok="0" type="button">false</button><button class="qz-opt" data-ok="0" type="button">undefined</button><button class="qz-opt" data-ok="0" type="button">Une exception</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>gx &lt; 0 est détecté comme un mur : la fonction renvoie true.</p></fieldset><fieldset class="qz-q"><legend>2. Pourquoi collide ignore-t-elle les cases à 0 de la matrice de la pièce ?</legend><button class="qz-opt" data-ok="1" type="button">Elles sont vides et ne peuvent heurter personne</button><button class="qz-opt" data-ok="0" type="button">Pour aller plus vite uniquement</button><button class="qz-opt" data-ok="0" type="button">Parce que 0 signifie un mur</button><button class="qz-opt" data-ok="0" type="button">Parce qu'elles sont toujours hors de la grille</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Seules les cases occupées de la pièce comptent dans le test.</p></fieldset><fieldset class="qz-q"><legend>3. Comment calcule-t-on la position d'une cellule de la pièce dans la grille ?</legend><button class="qz-opt" data-ok="1" type="button">gx = x + p.x et gy = y + p.y</button><button class="qz-opt" data-ok="0" type="button">gx = x * p.x</button><button class="qz-opt" data-ok="0" type="button">gx = p.x - x</button><button class="qz-opt" data-ok="0" type="button">gx = x et gy = y</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>On ajoute la position de la pièce aux coordonnées de la cellule dans sa matrice.</p></fieldset><fieldset class="qz-q"><legend>4. Dans movePiece, que fait-on si le déplacement provoque une collision ?</legend><button class="qz-opt" data-ok="1" type="button">On annule le déplacement</button><button class="qz-opt" data-ok="0" type="button">On supprime la pièce</button><button class="qz-opt" data-ok="0" type="button">On ajoute des points</button><button class="qz-opt" data-ok="0" type="button">On fait tourner la pièce</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>On essaie, puis on revient en arrière : piece.x -= dir.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer</button></div>
         <div class="lesson-nav"><a class="btn btn-outline" href="06-boucle-de-jeu.html">&larr; Chapitre 6</a><a class="btn btn-primary" href="08-verrouillage.html">Chapitre 8 &rarr;</a></div>
       </div>
     </section>
@@ -326,6 +329,7 @@ update();
     </div>
   </footer>
 
+  <script src="../quiz.js" defer></script>
   <script src="../../../js/course-progress-v23.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
 </body>

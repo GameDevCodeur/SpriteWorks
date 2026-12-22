@@ -6,6 +6,7 @@
   <script>document.documentElement.classList.add('js')</script>
   <title>Chapitre 10 — Game over, pause et finitions · Tetris — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../quiz.css" />
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -114,8 +115,13 @@ function drawOverlay(title, subtitle) {
     drawOverlay('PAUSE', 'P pour reprendre');
   }
 }</code></pre></div>
-        <p>Le clavier gère trois nouveautés : <kbd>P</kbd> met en pause, <kbd>Entrée</kbd> relance après un game over, et plus aucune commande n'agit quand le jeu est en pause ou terminé.</p>
+        <p>Le clavier gère trois nouveautés : <kbd>P</kbd> met en pause, <kbd>Entrée</kbd> relance après un game over, et plus aucune commande n'agit quand le jeu est en pause ou terminé. Une dernière précaution : quand on maintient une touche enfoncée, le navigateur envoie des événements répétés (<code>event.repeat</code> vaut alors <code>true</code>). Sans protection, <kbd>P</kbd> basculerait la pause en boucle et <kbd>Espace</kbd> enchaînerait les chutes directes : on ignore donc ces répétitions pour <kbd>P</kbd>, <kbd>Entrée</kbd> et <kbd>Espace</kbd>.</p>
         <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag code-replace">(remplace la version précédente)</span></div><pre><code>document.addEventListener('keydown', (event) =&gt; {
+  // Une touche maintenue enfoncée se répète : on ignore les répétitions de P, Entrée et Espace
+  if (event.repeat && ['KeyP', 'Enter', 'Space'].includes(event.code)) {
+    event.preventDefault();
+    return;
+  }
   if (event.code === 'Enter' &amp;&amp; gameOver) {   // rejouer
     resetGame();
     return;
@@ -158,7 +164,8 @@ resetGame();   // initialise la partie
 update();</code></pre></div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> <kbd>P</kbd> fige le jeu avec le message PAUSE. Quand la pile touche le haut, GAME OVER s'affiche ; <kbd>Entrée</kbd> relance une partie neuve. <strong>Votre Tetris est complet !</strong></div>
         <h2>Pour aller plus loin</h2>
-        <ul class="plain"><li><strong>Pièce fantôme</strong> : dessinez en transparence l'endroit où la pièce va tomber (copiez la pièce, descendez-la jusqu'à la collision, dessinez-la avec <code>globalAlpha = 0.3</code>).</li><li><strong>Meilleur score</strong> : sauvegardez-le avec <code>localStorage.setItem</code> et affichez-le dans le panneau.</li><li><strong>Commandes tactiles</strong> : ajoutez des boutons HTML qui appellent <code>movePiece</code>, <code>rotatePiece</code> et <code>hardDrop</code>.</li><li><strong>Sons</strong> : jouez un petit son avec <code>new Audio()</code> à chaque ligne supprimée.</li><li><strong>Touche « Hold »</strong> : mettez une pièce de côté pour la reprendre plus tard.</li></ul>
+        <ul class="plain"><li><strong>Pièce fantôme</strong> : dessinez en transparence l'endroit où la pièce va tomber (copiez la pièce, descendez-la jusqu'à la collision, dessinez-la avec <code>globalAlpha = 0.3</code>).</li><li><strong>Meilleur score</strong> : sauvegardez-le avec <code>localStorage.setItem</code> et affichez-le dans le panneau.</li><li><strong>Commandes tactiles</strong> : ajoutez des boutons HTML. Le plus simple est qu'un bouton simule l'appui sur une touche : la version finale du dossier <code>jeu/</code> le fait dans <code>touch.js</code>, sans toucher à <code>tetris.js</code>.</li><li><strong>Sons</strong> : jouez un petit son avec <code>new Audio()</code> à chaque ligne supprimée.</li><li><strong>Touche « Hold »</strong> : mettez une pièce de côté pour la reprendre plus tard.</li></ul>
+        <div class="callout info"><strong>Et après ?</strong> Cette version est volontairement simple : les rotations ne connaissent que des décalages horizontaux, sans le système SRS des jeux officiels, et il n'y a ni pièce fantôme ni réserve. Le cours <a href="../../tetris-en-profondeur/index.html">Tetris en profondeur</a> (niveau avancé) construit un moteur complet : rotations SRS, générateur 7-bag, boucle à pas fixe, DAS/ARR, réserve et T-spins.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Chargez la version finale dans le dossier <code>jeu/</code> de ce cours et comparez-la, fichier par fichier, avec la vôtre. Chaque différence est une occasion d'apprendre.</div>
         <details class="full-code"><summary>Voir le code complet de <code>tetris.js</code> à la fin de ce chapitre</summary><div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">fin du chapitre 10</span></div><pre><code>'use strict';
 
@@ -498,6 +505,11 @@ function draw() {
 }
 
 document.addEventListener('keydown', (event) =&gt; {
+  // Une touche maintenue enfoncée se répète : on ignore les répétitions de P, Entrée et Espace
+  if (event.repeat && ['KeyP', 'Enter', 'Space'].includes(event.code)) {
+    event.preventDefault();
+    return;
+  }
   if (event.code === 'Enter' &amp;&amp; gameOver) {   // rejouer
     resetGame();
     return;
@@ -539,6 +551,8 @@ function update(time = 0) {
 resetGame();   // initialise la partie
 update();
 </code></pre></div></details>
+        <h2>Quiz de compréhension</h2><p>Répondez aux questions ci-dessous pour vérifier que vous avez bien compris ce chapitre. Une explication s’affiche après chaque réponse, et vous pouvez recommencer à volonté.</p>
+<div class="qz"><fieldset class="qz-q"><legend>1. Comment le jeu détecte-t-il le game over ?</legend><button class="qz-opt" data-ok="1" type="button">La nouvelle pièce entre en collision dès son apparition</button><button class="qz-opt" data-ok="0" type="button">Le score dépasse une limite</button><button class="qz-opt" data-ok="0" type="button">Le sac est vide</button><button class="qz-opt" data-ok="0" type="button">Le temps est écoulé</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>spawnPiece teste collide : si la pièce touche déjà un bloc, gameOver devient true.</p></fieldset><fieldset class="qz-q"><legend>2. Que fait la boucle update pendant la pause ?</legend><button class="qz-opt" data-ok="1" type="button">Elle continue de dessiner mais ne fait plus avancer le temps</button><button class="qz-opt" data-ok="0" type="button">Elle s'arrête complètement</button><button class="qz-opt" data-ok="0" type="button">Elle fait tomber la pièce plus vite</button><button class="qz-opt" data-ok="0" type="button">Elle efface la grille</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le message PAUSE doit rester affiché : seul dropCounter cesse d'augmenter.</p></fieldset><fieldset class="qz-q"><legend>3. Que doit faire resetGame pour une nouvelle partie ?</legend><button class="qz-opt" data-ok="1" type="button">Vider la grille et remettre score, lignes, niveau et vitesse à leur valeur de départ</button><button class="qz-opt" data-ok="0" type="button">Recharger la page</button><button class="qz-opt" data-ok="0" type="button">Seulement remettre le score à 0</button><button class="qz-opt" data-ok="0" type="button">Changer les touches</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Tous les états de la partie précédente doivent être réinitialisés, y compris le sac de pièces.</p></fieldset><fieldset class="qz-q"><legend>4. Pourquoi ignorer les répétitions automatiques de P, Entrée et Espace ?</legend><button class="qz-opt" data-ok="1" type="button">Une touche maintenue enfoncée déclencherait l'action plusieurs fois</button><button class="qz-opt" data-ok="0" type="button">Parce que ces touches n'existent pas sur tous les claviers</button><button class="qz-opt" data-ok="0" type="button">Pour gagner des points</button><button class="qz-opt" data-ok="0" type="button">Pour accélérer le jeu</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>event.repeat vaut true pour les répétitions : sans test, la pause basculerait en boucle.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer</button></div>
         <div class="lesson-nav"><a class="btn btn-outline" href="09-lignes-score-niveaux.html">&larr; Chapitre 9</a><a class="btn btn-primary" href="../jeu/index.html">Jouer au jeu terminé &rarr;</a></div>
       </div>
     </section>
@@ -560,6 +574,7 @@ update();
     </div>
   </footer>
 
+  <script src="../quiz.js" defer></script>
   <script src="../../../js/course-progress-v23.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
 </body>
