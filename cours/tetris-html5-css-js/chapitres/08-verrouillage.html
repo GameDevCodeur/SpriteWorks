@@ -6,6 +6,7 @@
   <script>document.documentElement.classList.add('js')</script>
   <title>Chapitre 8 — Verrouiller la pièce et enchaîner · Tetris — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../quiz.css" />
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -395,6 +396,8 @@ function update(time = 0) {
 spawnPiece();   // on commence avec une vraie pièce tirée au hasard
 update();
 </code></pre></div></details>
+        <h2>Quiz de compréhension</h2><p>Répondez aux questions ci-dessous pour vérifier que vous avez bien compris ce chapitre. Une explication s’affiche après chaque réponse, et vous pouvez recommencer à volonté.</p>
+<div class="qz"><fieldset class="qz-q"><legend>1. Que fait merge(board, piece) ?</legend><button class="qz-opt" data-ok="1" type="button">Copie les cases de la pièce dans la grille</button><button class="qz-opt" data-ok="0" type="button">Efface la pièce de l'écran</button><button class="qz-opt" data-ok="0" type="button">Fait tomber la pièce</button><button class="qz-opt" data-ok="0" type="button">Change la couleur de la pièce</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Après merge, la pièce fait partie du décor et n'est plus déplaçable.</p></fieldset><fieldset class="qz-q"><legend>2. Pourquoi utiliser un « sac de 7 » plutôt que Math.random() seul ?</legend><button class="qz-opt" data-ok="1" type="button">Il garantit que chaque pièce sort régulièrement</button><button class="qz-opt" data-ok="0" type="button">Il rend le jeu plus difficile</button><button class="qz-opt" data-ok="0" type="button">Il évite d'utiliser des couleurs</button><button class="qz-opt" data-ok="0" type="button">Il accélère la chute</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Le sac est mélangé puis vidé : aucune longue série de la même pièce.</p></fieldset><fieldset class="qz-q"><legend>3. Quelle méthode retire la dernière pièce du sac mélangé ?</legend><button class="qz-opt" data-ok="1" type="button">bag.pop()</button><button class="qz-opt" data-ok="0" type="button">bag.push()</button><button class="qz-opt" data-ok="0" type="button">bag.shift(0)</button><button class="qz-opt" data-ok="0" type="button">bag.clear()</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>pop retire et renvoie le dernier élément du tableau.</p></fieldset><fieldset class="qz-q"><legend>4. Comment hardDrop sait-il combien de lignes la pièce a parcourues ?</legend><button class="qz-opt" data-ok="1" type="button">Il compte les appels à moveDown qui réussissent</button><button class="qz-opt" data-ok="0" type="button">Il lit la hauteur de la pièce</button><button class="qz-opt" data-ok="0" type="button">Il mesure le temps écoulé</button><button class="qz-opt" data-ok="0" type="button">Il compare avec dropInterval</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>while (moveDown()) rows++ : moveDown renvoie false au moment du verrouillage.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer</button></div>
         <div class="lesson-nav"><a class="btn btn-outline" href="07-collisions.html">&larr; Chapitre 7</a><a class="btn btn-primary" href="09-lignes-score-niveaux.html">Chapitre 9 &rarr;</a></div>
       </div>
     </section>
@@ -416,6 +419,7 @@ update();
     </div>
   </footer>
 
+  <script src="../quiz.js" defer></script>
   <script src="../../../js/course-progress-v23.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
 </body>

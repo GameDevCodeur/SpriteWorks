@@ -8,7 +8,7 @@
 </head>
 <body>
   <main class="game">
-    <canvas id="board"></canvas>
+    <canvas id="board" role="img" aria-label="Plateau de jeu Tetris : grille de 10 colonnes sur 20 lignes"></canvas>
 
     <aside class="panel">
       <h1>Tetris</h1>
@@ -30,9 +30,20 @@
         <li><kbd>Espace</kbd> chute directe</li>
         <li><kbd>P</kbd> pause</li>
       </ul>
+
+      <div class="touch" role="group" aria-label="Commandes tactiles">
+        <button type="button" data-key="ArrowLeft" aria-label="Déplacer à gauche">&larr;</button>
+        <button type="button" data-key="ArrowRight" aria-label="Déplacer à droite">&rarr;</button>
+        <button type="button" data-key="ArrowUp" aria-label="Tourner">&#8635;</button>
+        <button type="button" data-key="ArrowDown" aria-label="Descendre">&darr;</button>
+        <button type="button" data-key="Space" aria-label="Chute directe">&#10515;</button>
+        <button type="button" data-key="KeyP" aria-label="Pause ou reprise">II</button>
+        <button type="button" data-key="Enter" aria-label="Rejouer après un game over" class="touch-wide">Rejouer</button>
+      </div>
     </aside>
   </main>
 
   <script src="tetris.js"></script>
+  <script src="touch.js"></script>
 </body>
 </html>

@@ -6,6 +6,7 @@
   <script>document.documentElement.classList.add('js')</script>
   <title>Chapitre 2 — La grille et le dessin des cellules · Tetris — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../quiz.css" />
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -210,6 +211,8 @@ board[19][1] = 3;
 
 draw();
 </code></pre></div></details>
+        <h2>Quiz de compréhension</h2><p>Répondez aux questions ci-dessous pour vérifier que vous avez bien compris ce chapitre. Une explication s’affiche après chaque réponse, et vous pouvez recommencer à volonté.</p>
+<div class="qz"><fieldset class="qz-q"><legend>1. Comment est représentée la grille de jeu dans le code ?</legend><button class="qz-opt" data-ok="1" type="button">Un tableau de lignes, chacune étant un tableau de nombres</button><button class="qz-opt" data-ok="0" type="button">Une seule chaîne de caractères</button><button class="qz-opt" data-ok="0" type="button">Dix objets distincts</button><button class="qz-opt" data-ok="0" type="button">Une image PNG</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>board est un tableau de 20 lignes contenant chacune 10 nombres ; 0 signifie case vide.</p></fieldset><fieldset class="qz-q"><legend>2. Que fait createMatrix(10, 20) ?</legend><button class="qz-opt" data-ok="1" type="button">Crée 20 lignes de 10 cases remplies de 0</button><button class="qz-opt" data-ok="0" type="button">Crée 10 lignes de 20 cases</button><button class="qz-opt" data-ok="0" type="button">Dessine la grille à l'écran</button><button class="qz-opt" data-ok="0" type="button">Remplit la grille de couleurs aléatoires</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>width est le nombre de colonnes, height le nombre de lignes.</p></fieldset><fieldset class="qz-q"><legend>3. Avec CELL = 30, quelle position en pixels a la cellule de colonne 4 ?</legend><button class="qz-opt" data-ok="1" type="button">120</button><button class="qz-opt" data-ok="0" type="button">34</button><button class="qz-opt" data-ok="0" type="button">4</button><button class="qz-opt" data-ok="0" type="button">30</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>px = x * CELL, soit 4 × 30 = 120.</p></fieldset><fieldset class="qz-q"><legend>4. Quelle méthode du contexte remplit un rectangle de couleur ?</legend><button class="qz-opt" data-ok="1" type="button">fillRect</button><button class="qz-opt" data-ok="0" type="button">drawSquare</button><button class="qz-opt" data-ok="0" type="button">paintBox</button><button class="qz-opt" data-ok="0" type="button">strokeFill</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>fillRect(x, y, largeur, hauteur) utilise la couleur de fillStyle.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer</button></div>
         <div class="lesson-nav"><a class="btn btn-outline" href="01-mise-en-place.html">&larr; Chapitre 1</a><a class="btn btn-primary" href="03-les-tetrominos.html">Chapitre 3 &rarr;</a></div>
       </div>
     </section>
@@ -231,6 +234,7 @@ draw();
     </div>
   </footer>
 
+  <script src="../quiz.js" defer></script>
   <script src="../../../js/course-progress-v23.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
 </body>

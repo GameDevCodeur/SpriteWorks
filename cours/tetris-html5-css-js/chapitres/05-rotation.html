@@ -6,6 +6,7 @@
   <script>document.documentElement.classList.add('js')</script>
   <title>Chapitre 5 — Faire tourner la pièce · Tetris — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../quiz.css" />
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -238,6 +239,8 @@ document.addEventListener('keydown', (event) =&gt; {
 
 draw();
 </code></pre></div></details>
+        <h2>Quiz de compréhension</h2><p>Répondez aux questions ci-dessous pour vérifier que vous avez bien compris ce chapitre. Une explication s’affiche après chaque réponse, et vous pouvez recommencer à volonté.</p>
+<div class="qz"><fieldset class="qz-q"><legend>1. Comment fait-on pivoter une matrice carrée dans le jeu ?</legend><button class="qz-opt" data-ok="1" type="button">On construit une nouvelle matrice en déplaçant chaque case vers sa nouvelle position</button><button class="qz-opt" data-ok="0" type="button">On change les couleurs</button><button class="qz-opt" data-ok="0" type="button">On inverse l'ordre des pièces</button><button class="qz-opt" data-ok="0" type="button">On redessine la pièce à l'envers sans changer les données</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>rotate() crée un résultat et y copie chaque valeur : result[x][n-1-y] = matrix[y][x] pour le sens horaire.</p></fieldset><fieldset class="qz-q"><legend>2. Pourquoi la pièce O est-elle stockée dans une matrice 2×2 ?</legend><button class="qz-opt" data-ok="1" type="button">Elle ne change pas en tournant, une petite matrice suffit</button><button class="qz-opt" data-ok="0" type="button">Elle est plus petite que les autres</button><button class="qz-opt" data-ok="0" type="button">Elle n'a pas de couleur</button><button class="qz-opt" data-ok="0" type="button">Elle ne peut pas être déplacée</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Un carré pivoté reste un carré.</p></fieldset><fieldset class="qz-q"><legend>3. Que fait le « wall kick » du jeu ?</legend><button class="qz-opt" data-ok="1" type="button">Il décale la pièce de quelques colonnes pour accepter une rotation près d'un mur</button><button class="qz-opt" data-ok="0" type="button">Il fait rebondir la pièce contre le mur</button><button class="qz-opt" data-ok="0" type="button">Il supprime la pièce qui touche un mur</button><button class="qz-opt" data-ok="0" type="button">Il tourne la pièce deux fois</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>On essaie les décalages 0, -1, 1, -2, 2 et on garde le premier qui n'entre pas en collision.</p></fieldset><fieldset class="qz-q"><legend>4. Que se passe-t-il si aucune des positions de la rotation n'est libre ?</legend><button class="qz-opt" data-ok="1" type="button">La rotation est annulée</button><button class="qz-opt" data-ok="0" type="button">La pièce est détruite</button><button class="qz-opt" data-ok="0" type="button">La partie s'arrête</button><button class="qz-opt" data-ok="0" type="button">La pièce descend d'une ligne</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>On restaure l'ancienne matrice et l'ancienne colonne.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer</button></div>
         <div class="lesson-nav"><a class="btn btn-outline" href="04-deplacements-clavier.html">&larr; Chapitre 4</a><a class="btn btn-primary" href="06-boucle-de-jeu.html">Chapitre 6 &rarr;</a></div>
       </div>
     </section>
@@ -259,6 +262,7 @@ draw();
     </div>
   </footer>
 
+  <script src="../quiz.js" defer></script>
   <script src="../../../js/course-progress-v23.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
 </body>

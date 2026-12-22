@@ -336,6 +336,11 @@ function draw() {
 }
 
 document.addEventListener('keydown', (event) => {
+  // Une touche maintenue enfoncée se répète : on ignore les répétitions de P, Entrée et Espace
+  if (event.repeat && ['KeyP', 'Enter', 'Space'].includes(event.code)) {
+    event.preventDefault();
+    return;
+  }
   if (event.code === 'Enter' && gameOver) {   // rejouer
     resetGame();
     return;

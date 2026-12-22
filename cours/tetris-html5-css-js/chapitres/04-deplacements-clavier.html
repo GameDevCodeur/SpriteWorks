@@ -6,6 +6,7 @@
   <script>document.documentElement.classList.add('js')</script>
   <title>Chapitre 4 — Déplacer la pièce au clavier · Tetris — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../quiz.css" />
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -201,6 +202,8 @@ document.addEventListener('keydown', (event) =&gt; {
 
 draw();
 </code></pre></div></details>
+        <h2>Quiz de compréhension</h2><p>Répondez aux questions ci-dessous pour vérifier que vous avez bien compris ce chapitre. Une explication s’affiche après chaque réponse, et vous pouvez recommencer à volonté.</p>
+<div class="qz"><fieldset class="qz-q"><legend>1. Quel événement détecte l'appui sur une touche ?</legend><button class="qz-opt" data-ok="1" type="button">keydown</button><button class="qz-opt" data-ok="0" type="button">keypress-grid</button><button class="qz-opt" data-ok="0" type="button">onpress</button><button class="qz-opt" data-ok="0" type="button">keyhit</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>document.addEventListener('keydown', ...) reçoit chaque appui.</p></fieldset><fieldset class="qz-q"><legend>2. Quelle propriété de l'événement identifie la touche physique pressée ?</legend><button class="qz-opt" data-ok="1" type="button">event.code</button><button class="qz-opt" data-ok="0" type="button">event.target</button><button class="qz-opt" data-ok="0" type="button">event.length</button><button class="qz-opt" data-ok="0" type="button">event.timer</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>event.code vaut par exemple 'ArrowLeft' ou 'Space', indépendamment de la disposition du clavier.</p></fieldset><fieldset class="qz-q"><legend>3. À quoi sert event.preventDefault() dans le gestionnaire ?</legend><button class="qz-opt" data-ok="1" type="button">Empêcher le navigateur de faire défiler la page avec les flèches ou l'espace</button><button class="qz-opt" data-ok="0" type="button">Annuler le mouvement de la pièce</button><button class="qz-opt" data-ok="0" type="button">Arrêter le jeu</button><button class="qz-opt" data-ok="0" type="button">Effacer le canvas</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Sans lui, les flèches et la barre d'espace font défiler la page.</p></fieldset><fieldset class="qz-q"><legend>4. Pour déplacer la pièce d'une case vers la droite, que fait-on à piece ?</legend><button class="qz-opt" data-ok="1" type="button">On augmente piece.x de 1</button><button class="qz-opt" data-ok="0" type="button">On diminue piece.y de 1</button><button class="qz-opt" data-ok="0" type="button">On ajoute une colonne à la grille</button><button class="qz-opt" data-ok="0" type="button">On retourne sa matrice</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>x est la colonne du coin supérieur gauche de la matrice de la pièce.</p></fieldset><p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer</button></div>
         <div class="lesson-nav"><a class="btn btn-outline" href="03-les-tetrominos.html">&larr; Chapitre 3</a><a class="btn btn-primary" href="05-rotation.html">Chapitre 5 &rarr;</a></div>
       </div>
     </section>
@@ -222,6 +225,7 @@ draw();
     </div>
   </footer>
 
+  <script src="../quiz.js" defer></script>
   <script src="../../../js/course-progress-v23.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
 </body>
