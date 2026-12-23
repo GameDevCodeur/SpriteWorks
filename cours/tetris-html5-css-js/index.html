@@ -114,6 +114,88 @@
     </div>
   </footer>
 
+  
+<style>
+  .chapter-list a.sw-chapter-locked { opacity: .58; cursor: not-allowed; text-decoration: none; }
+  .chapter-list a .sw-chapter-state { display: inline-block; margin-left: .65rem; font-size: .82em; font-weight: 600; }
+  .chapter-list a.sw-chapter-locked .sw-chapter-state { color: #a45b35; }
+  .chapter-list a.sw-chapter-unlocked .sw-chapter-state { color: #2a8b68; }
+</style>
+<script>
+(function () {
+  'use strict';
+  var prologueChallengeKey = 'spriteworks-tetris-prologue-challenge:v1';
+  var prologueQuizKey = 'spriteworks-tetris-prologue-quiz:v1';
+  var chapter1QuizKey = 'spriteworks-tetris-ch1-gate:v1';
+
+  function read(key) {
+    try { return localStorage.getItem(key); } catch (error) { return null; }
+  }
+  function isChapterUnlocked(chapter) {
+    if (chapter === 0) return true;
+    if (chapter === 1) {
+      return read(prologueChallengeKey) === '1' && read(prologueQuizKey) === '1';
+    }
+    if (chapter === 2) {
+      try {
+        var progress = null;
+        try {
+          for (var i = 0; i < localStorage.length; i++) {
+            var key = localStorage.key(i);
+            if (key && key.indexOf('spriteworks-tetris-guided:') === 0 && key.indexOf('/chapitres/01-mise-en-place') !== -1 && /:v13$/.test(key)) {
+              progress = JSON.parse(localStorage.getItem(key) || 'null');
+              break;
+            }
+          }
+        } catch (storageError) {}
+        var quiz = JSON.parse(read(chapter1QuizKey) || 'null');
+        return !!(progress && progress.completed && quiz && quiz.passed === true && Number(quiz.score) >= 14);
+      } catch (error) { return false; }
+    }
+    return read('spriteworks-tetris-chapter-complete:v1:' + (chapter - 1)) === '1';
+  }
+  function refreshChapterSummary() {
+    var links = document.querySelectorAll('.chapter-list a[href*="chapitres/"]');
+    Array.prototype.forEach.call(links, function (link) {
+      var match = link.getAttribute('href').match(/chapitres\/(\d+)-/);
+      if (!match) return;
+      var chapter = Number(match[1]);
+      var unlocked = isChapterUnlocked(chapter);
+      var state = link.querySelector('.sw-chapter-state');
+      if (!state) {
+        state = document.createElement('span');
+        state.className = 'sw-chapter-state';
+        state.setAttribute('aria-hidden', 'true');
+        link.appendChild(state);
+      }
+      link.classList.toggle('sw-chapter-locked', !unlocked);
+      link.classList.toggle('sw-chapter-unlocked', unlocked);
+      link.setAttribute('aria-disabled', String(!unlocked));
+      if (unlocked) {
+        link.removeAttribute('tabindex');
+        state.textContent = '✓ Accessible';
+        link.removeAttribute('data-sw-locked');
+      } else {
+        link.setAttribute('tabindex', '-1');
+        state.textContent = '🔒 Verrouillé';
+        link.setAttribute('data-sw-locked', 'true');
+      }
+    });
+  }
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest && event.target.closest('.chapter-list a[data-sw-locked="true"]');
+    if (link) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  });
+  document.addEventListener('DOMContentLoaded', refreshChapterSummary);
+  window.addEventListener('pageshow', refreshChapterSummary);
+  window.addEventListener('storage', refreshChapterSummary);
+  refreshChapterSummary();
+}());
+</script>
+
   <script src="../../js/course-progress-v23.js" defer></script>
 <script src="../../js/nav-auth.js" defer></script>
 </body>
