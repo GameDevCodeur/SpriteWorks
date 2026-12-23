@@ -6,6 +6,7 @@
   <script>document.documentElement.classList.add('js')</script>
   <title>Chapitre 1 — Mise en place : HTML, CSS et canvas · Tetris — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../tetris-code-lab.css" />
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -35,192 +36,993 @@
     <section class="catalog-section course-page lesson">
       <div class="section-container">
         <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
-        <div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 1 sur 10 · 15 min</span><h1>Mise en place : HTML, CSS et canvas</h1><p class="section-subtitle">Grille de jeu, canvas et dessin des cellules</p></div></div>
-        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Créer les trois fichiers du projet</li><li>Comprendre le rôle de l'élément <code>&lt;canvas&gt;</code></li><li>Dessiner un fond avec JavaScript</li></ul></div>
+        <div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 1 sur 10 · 45 min</span><h1>Mise en place : HTML, CSS et canvas</h1><p class="section-subtitle">Grille de jeu, canvas et dessin des cellules</p></div></div>
+        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Créer et relier les trois fichiers du projet</li><li>Comprendre la taille réelle et la taille affichée d’un canvas</li><li>Récupérer le contexte de dessin 2D</li><li>Dessiner un fond et vérifier les dimensions du plateau</li></ul><p>À la fin, vous saurez expliquer comment HTML, CSS et JavaScript collaborent pour afficher le plateau de Tetris.</p></div>
         <p>Un jeu dans le navigateur repose sur trois langages qui travaillent ensemble : le <strong>HTML</strong> décrit la page, le <strong>CSS</strong> règle son apparence et <strong>JavaScript</strong> fait vivre le jeu. Pour Tetris, JavaScript fera presque tout le travail : il mémorise la grille, déplace les pièces et dessine le résultat.</p>
         <h2>1. Créer le dossier du projet</h2>
-        <p>Créez un dossier <code>tetris/</code> avec trois fichiers vides : <code>index.html</code>, <code>style.css</code> et <code>tetris.js</code>. Il suffit d'un éditeur de texte (par exemple VS Code) et d'un navigateur. Aucune installation n'est nécessaire.</p>
+        <p>Pour le projet final, préparez un dossier <code>tetris/</code> contenant trois fichiers côte à côte : <code>index.html</code>, <code>style.css</code> et <code>tetris.js</code>. Vous pouvez utiliser un éditeur de texte et un navigateur : aucune bibliothèque ni installation supplémentaire n’est nécessaire. Dans l’atelier ci-dessous, vous construisez d’abord leur contenu étape par étape avant de réunir les trois parties.</p>
         <h2>2. La page HTML</h2>
-        <p>Copiez ce code dans <code>index.html</code>. La balise <code>&lt;canvas&gt;</code> est une zone de dessin : c'est sur elle que JavaScript affichera la grille et les pièces. Le panneau de droite (score, niveau, pièce suivante) restera inerte jusqu'au chapitre 9. Le script est chargé en dernier pour que la page existe déjà quand il démarre.</p>
-        <div class="code-block"><div class="code-head"><span>index.html</span><span class="code-tag">nouveau fichier</span></div><pre><code>&lt;!DOCTYPE html&gt;
-&lt;html lang="fr"&gt;
-&lt;head&gt;
-  &lt;meta charset="UTF-8" /&gt;
-  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
-  &lt;title&gt;Tetris — HTML5, CSS et JavaScript&lt;/title&gt;
-  &lt;link rel="stylesheet" href="style.css" /&gt;
-&lt;/head&gt;
-&lt;body&gt;
-  &lt;main class="game"&gt;
-    &lt;canvas id="board"&gt;&lt;/canvas&gt;
+        <p>L’atelier commence par le HTML : vous créez le conteneur du jeu, le plateau et le panneau latéral. La balise <code>&lt;canvas&gt;</code> fournit la surface sur laquelle JavaScript dessinera. Vous n’avez pas besoin d’ouvrir un fichier externe pendant les exercices : utilisez les éditeurs intégrés, puis récupérez le code validé pour le placer dans <code>index.html</code>.</p>
+        <p><strong>Organisation attendue :</strong> les trois fichiers doivent être côte à côte dans <code>tetris/</code>. Respectez exactement les noms et les extensions : <code>index.html</code>, <code>style.css</code> et <code>tetris.js</code>. Le navigateur ne devine pas qu’un fichier nommé <code>style.css.txt</code> est une feuille de style.</p>
+        <div class="callout"><strong>Deux dimensions à distinguer pour canvas.</strong> Les attributs HTML <code>width</code> et <code>height</code> fixent la résolution de la surface de dessin. Le CSS peut modifier la taille à laquelle cette surface est affichée à l’écran. Dans ce chapitre, nous gardons ces dimensions identiques pour commencer simplement.</div>
+        <div class="callout goals"><strong>Votre mission : construire le premier écran de Tetris</strong><p>Vous allez avancer comme avec un formateur : une seule tâche à la fois. Lisez la consigne, écrivez uniquement ce qui est demandé, cliquez sur « Exécuter », puis comparez votre aperçu avec le résultat attendu. Vous pouvez ouvrir un indice si vous êtes bloqué.</p><ol class="plain"><li><strong>Étapes 1 à 5 — HTML :</strong> construire la structure, le plateau, le panneau, la zone « Suivante » et les commandes clavier.</li><li><strong>Étapes 6 à 8 — CSS :</strong> préparer l’apparence générale, organiser le jeu et mettre en forme le panneau.</li><li><strong>Étapes 9 à 12 — CSS :</strong> mettre en forme les statistiques, la zone « Suivante », les commandes et les touches.</li><li><strong>Étapes 13 à 15 — JavaScript :</strong> préparer la grille, récupérer le canvas, puis dessiner son fond.</li></ol><p><strong>Règle :</strong> ne cherchez pas à tout écrire d'un coup. Faites une étape, testez, corrigez si nécessaire, puis continuez.</p></div>
+                <section id="atelier-chapitre-1" class="tetris-guided-workshop" data-draft-version="9">
+          <div class="callout goals">
+            <strong>Atelier guidé : un éditeur indépendant par étape</strong>
+            <p>Vous allez construire le projet progressivement. Chaque étape possède son propre éditeur et son propre bouton de test. Les éditeurs précédents restent disponibles : votre travail s'accumule jusqu'au résultat final.</p>
+            <p>Modifiez le code d'une étape, cliquez sur « Tester cette étape », observez l'aperçu, puis passez à la suivante. Vous pouvez revenir corriger une étape à tout moment.</p>
+          </div>
+          <article class="tetris-code-lab tetris-step-editor" data-step="1">
+<div class="tetris-lab-head"><span>Étape 1 — Créer la structure principale</span></div>
+<p><strong>HTML :</strong> Commencez le conteneur principal du jeu. Ne le fermez pas maintenant : la fermeture sera ajoutée à l’étape 5.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><p><code>&lt;main&gt;</code> est une balise HTML5 « sémantique » : elle annonce le <strong>contenu principal</strong> de la page (ici, le jeu). Les navigateurs et les lecteurs d’écran s’en servent pour savoir où est l’essentiel, ce qu’une simple boîte <code>&lt;div&gt;</code> ne dit pas. Il n’y a qu’un seul <code>&lt;main&gt;</code> par page.</p><p>Un <strong>attribut</strong> est une information ajoutée à la balise, sous la forme <code>nom="valeur"</code> (par exemple <code>lang="fr"</code>). L’attribut <code>class</code> colle une <strong>étiquette</strong> sur l’élément. Cela ne change rien à l’affichage tout de suite, mais le CSS pourra ensuite viser tous les éléments portant cette étiquette avec un sélecteur de classe, pour régler leur mise en page (étape 7).</p><p>On écrit seulement la balise <strong>ouvrante</strong> : un élément HTML a une ouverture <code>&lt;main&gt;</code> et une fermeture <code>&lt;/main&gt;</code>, et tout ce qui se trouve entre les deux est « dans » le jeu. On refermera à l’étape 5, une fois le plateau et le panneau placés à l’intérieur.</p></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> ajoutez la balise <code>&lt;main&gt;</code> <strong>ouvrante</strong>, avec un attribut <code>class</code> dont la valeur est <code>game</code>. Rien d’autre, et ne la fermez pas encore : le plateau et le panneau viendront à l’intérieur.</p><p class="tetris-step-target"><strong>Réussite :</strong> le test doit trouver un élément <code>main</code> de classe <code>game</code>.</p><p class="tetris-step-help-note">Bloqué ? Cliquez sur <strong>Tester cette étape</strong> : en cas d’erreur, un bouton <strong>Aide</strong> apparaît et vous indique la prochaine pièce à écrire, selon ce que vous avez déjà saisi.</p></div>
 
-    &lt;aside class="panel"&gt;
-      &lt;h1&gt;Tetris&lt;/h1&gt;
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur HTML">
+<button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true">HTML</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="1">Tester cette étape</button>
+</div>
+<label class="tetris-lab-panel is-active">Votre code pour cette étape<textarea id="ch1-step-1" class="tetris-lab-editor" data-step-editor="1" data-language="html" rows="5" spellcheck="false">&lt;!-- Écrivez ici la balise demandée --&gt;</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="1" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
+          <article class="tetris-code-lab tetris-step-editor" data-step="2">
+<div class="tetris-lab-head"><span>Étape 2 — Créer complètement le plateau</span></div>
+<p><strong>HTML :</strong> Complétez entièrement la balise canvas du plateau, y compris ses attributs d’accessibilité, son texte de remplacement et sa balise fermante.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><p><code>&lt;canvas&gt;</code> est une <strong>surface de dessin vide</strong> faite de pixels. Le HTML sait afficher du texte et des boîtes, mais pas des blocs qui bougent : c’est JavaScript qui dessinera tout le jeu sur ce canvas. Chaque attribut a un rôle :</p><ul class="plain"><li><code>id="board"</code> : un nom unique, pour que JavaScript retrouve ce canvas (étape 14). Un <code>id</code> ne doit exister qu’une seule fois dans la page.</li><li><code>width="300"</code> et <code>height="600"</code> : la taille de la surface de dessin, en pixels. C’est 10 colonnes × 30 px et 20 lignes × 30 px, soit la grille de Tetris.</li><li><code>role="img"</code> et <code>aria-label="…"</code> : un lecteur d’écran ne voit pas ce qui est dessiné dans un canvas. Le rôle <code>img</code> le présente comme une image, et l’<code>aria-label</code> la décrit à voix haute.</li></ul><p>Le texte placé entre <code>&lt;canvas&gt;</code> et <code>&lt;/canvas&gt;</code> est un <strong>texte de secours</strong> : il ne s’affiche que si le navigateur ne gère pas le canvas. C’est aussi pour cela que la balise fermante est obligatoire.</p></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> à l’intérieur du conteneur, ajoutez un élément <code>canvas</code> (avec sa balise ouvrante <em>et</em> sa balise fermante) portant cinq attributs :</p><ul class="plain"><li>identifiant : <code>board</code> ;</li><li>largeur : <code>300</code> ; hauteur : <code>600</code> ;</li><li>rôle : <code>img</code> ;</li><li>description (<code>aria-label</code>) : <code>Plateau de Tetris de 10 colonnes sur 20 lignes</code>.</li></ul><p>Entre les deux balises, écrivez le texte de secours : <strong>Votre navigateur ne prend pas en charge l’élément canvas.</strong> (l’apostrophe droite <code>'</code> du clavier est acceptée à la place de <code>’</code>). Ne fermez pas encore <code>main</code>.</p><p class="tetris-step-target"><strong>Réussite :</strong> le test vérifie le canvas complet : ses cinq attributs, son texte de remplacement et sa fermeture.</p><p class="tetris-step-help-note">Bloqué ? Cliquez sur <strong>Tester cette étape</strong> : en cas d’erreur, un bouton <strong>Aide</strong> apparaît et vous indique la prochaine pièce à écrire, selon ce que vous avez déjà saisi.</p></div>
 
-      &lt;div class="stat"&gt;&lt;span&gt;Score&lt;/span&gt;&lt;strong id="score"&gt;0&lt;/strong&gt;&lt;/div&gt;
-      &lt;div class="stat"&gt;&lt;span&gt;Lignes&lt;/span&gt;&lt;strong id="lines"&gt;0&lt;/strong&gt;&lt;/div&gt;
-      &lt;div class="stat"&gt;&lt;span&gt;Niveau&lt;/span&gt;&lt;strong id="level"&gt;1&lt;/strong&gt;&lt;/div&gt;
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur HTML">
+<button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true">HTML</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="2">Tester cette étape</button>
+</div>
+<label class="tetris-lab-panel is-active">Votre code pour cette étape<textarea id="ch1-step-2" class="tetris-lab-editor" data-step-editor="2" data-language="html" rows="7" spellcheck="false">&lt;!-- Étape 2 : écrivez ici le canvas demandé. --&gt;</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="2" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
+          <article class="tetris-code-lab tetris-step-editor" data-step="3">
+<div class="tetris-lab-head"><span>Étape 3 — Terminer la structure HTML du jeu</span></div>
+<p><strong>HTML :</strong> Le plateau est créé aux étapes précédentes. Ajoutez maintenant le panneau latéral et ses informations.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><p><code>&lt;aside&gt;</code> signifie « contenu annexe » : c’est le bon élément pour un panneau d’informations placé à côté du contenu principal. Sa classe <code>panel</code> permettra de le mettre en forme en CSS. <code>&lt;h1&gt;</code> est le titre principal de la page.</p><p>Pour chaque statistique, trois balises avec chacune un rôle :</p><ul class="plain"><li><code>div.stat</code> : la boîte qui regroupe une statistique. La classe <code>stat</code> est la <strong>même pour les trois</strong>, pour leur donner le même style d’un seul coup.</li><li><code>span</code> : le libellé (« Score »), un simple texte en ligne.</li><li><code>strong</code> : la valeur, mise en avant. Son <code>id</code> est <strong>unique</strong> (<code>score</code>, <code>lines</code>, <code>level</code>) : JavaScript s’en servira pour changer ce chiffre pendant la partie, sans toucher au reste.</li></ul><p><strong>Classe ou id ?</strong> Une classe se partage entre plusieurs éléments (pour le style). Un id désigne un seul élément (pour le retrouver précisément).</p></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> après le canvas, ajoutez le panneau latéral : un élément <code>aside</code> de classe <code>panel</code> qui contient un titre de premier niveau <strong>Tetris</strong>, puis trois statistiques. Chaque statistique est un <code>div</code> de classe <code>stat</code> qui contient un <code>span</code> (le libellé) puis un <code>strong</code> (la valeur, qui porte un identifiant) :</p><table class="tetris-spec"><thead><tr><th>Libellé</th><th>Identifiant du strong</th><th>Valeur initiale</th></tr></thead><tbody><tr><td>Score</td><td><code>score</code></td><td>0</td></tr><tr><td>Lignes</td><td><code>lines</code></td><td>0</td></tr><tr><td>Niveau</td><td><code>level</code></td><td>1</td></tr></tbody></table><p>Ne fermez pas encore <code>aside</code> ni <code>main</code>.</p><details><summary>Un exemple de structure semblable (autre sujet)</summary><pre><code>&lt;div class="badge"&gt;
+  &lt;span&gt;Joueur&lt;/span&gt;
+  &lt;strong id="pseudo"&gt;Alex&lt;/strong&gt;
+&lt;/div&gt;</code></pre></details><p class="tetris-step-target"><strong>Réussite :</strong> le test vérifie le panneau, le titre et les trois blocs de statistiques avec leurs libellés, identifiants et valeurs.</p><p class="tetris-step-help-note">Bloqué ? Cliquez sur <strong>Tester cette étape</strong> : en cas d’erreur, un bouton <strong>Aide</strong> apparaît et vous indique la prochaine pièce à écrire, selon ce que vous avez déjà saisi.</p></div>
 
-      &lt;div class="next"&gt;
-        &lt;span&gt;Suivante&lt;/span&gt;
-        &lt;canvas id="next" width="120" height="120"&gt;&lt;/canvas&gt;
-      &lt;/div&gt;
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur HTML">
+<button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true">HTML</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="3">Tester cette étape</button>
+</div>
+<label class="tetris-lab-panel is-active">Votre code pour cette étape<textarea id="ch1-step-3" class="tetris-lab-editor" data-step-editor="3" data-language="html" rows="18" spellcheck="false">&lt;!-- Étape 3 : écrivez ici le panneau demandé. --&gt;</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="3" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
+          <article class="tetris-code-lab tetris-step-editor" data-step="4">
+<div class="tetris-lab-head"><span>Étape 4 — Ajouter la zone « Suivante »</span></div>
+<p><strong>HTML :</strong> Ajoutez dans le panneau latéral le bloc qui affichera l’aperçu de la prochaine pièce.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><p>Dans Tetris, le joueur voit la <strong>pièce suivante</strong> pour anticiper son jeu. On lui réserve un second petit canvas, indépendant du plateau, afin de dessiner cette pièce sans toucher à la grille.</p><ul class="plain"><li><code>div.next</code> regroupe le libellé et le canvas pour pouvoir les mettre en forme ensemble.</li><li><code>width="120" height="120"</code> : 120 px = 4 cellules de 30 px, la place nécessaire pour la plus grande pièce (la barre, longue de 4 cases).</li><li><code>id="next"</code> : comme pour le plateau, un nom unique pour que JavaScript retrouve ce canvas.</li></ul></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> dans le panneau, après les trois statistiques, ajoutez la zone de la pièce suivante : un <code>div</code> de classe <code>next</code> qui contient un <code>span</code> avec le texte <strong>Suivante</strong>, puis un <code>canvas</code> d’identifiant <code>next</code>, large de <code>120</code> et haut de <code>120</code> (avec sa balise fermante). Ne fermez pas encore <code>aside</code> ni <code>main</code>.</p><p class="tetris-step-target"><strong>Réussite :</strong> le test vérifie la zone « Suivante » et les dimensions de son canvas.</p><p class="tetris-step-help-note">Bloqué ? Cliquez sur <strong>Tester cette étape</strong> : en cas d’erreur, un bouton <strong>Aide</strong> apparaît et vous indique la prochaine pièce à écrire, selon ce que vous avez déjà saisi.</p></div>
 
-      &lt;ul class="help"&gt;
-        &lt;li&gt;&lt;kbd&gt;&amp;larr;&lt;/kbd&gt; &lt;kbd&gt;&amp;rarr;&lt;/kbd&gt; déplacer&lt;/li&gt;
-        &lt;li&gt;&lt;kbd&gt;&amp;darr;&lt;/kbd&gt; descendre&lt;/li&gt;
-        &lt;li&gt;&lt;kbd&gt;&amp;uarr;&lt;/kbd&gt; / &lt;kbd&gt;X&lt;/kbd&gt; tourner&lt;/li&gt;
-        &lt;li&gt;&lt;kbd&gt;Z&lt;/kbd&gt; tourner (inverse)&lt;/li&gt;
-        &lt;li&gt;&lt;kbd&gt;Espace&lt;/kbd&gt; chute directe&lt;/li&gt;
-        &lt;li&gt;&lt;kbd&gt;P&lt;/kbd&gt; pause&lt;/li&gt;
-      &lt;/ul&gt;
-    &lt;/aside&gt;
-  &lt;/main&gt;
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur HTML">
+<button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true">HTML</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="4">Tester cette étape</button>
+</div>
+<label class="tetris-lab-panel is-active">Votre code HTML pour cette étape<textarea id="ch1-step-4" class="tetris-lab-editor" data-step-editor="4" data-language="html" rows="9" spellcheck="false">&lt;!-- Étape 4 : écrivez ici la zone demandée. --&gt;</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="4" role="status" aria-live="polite">En attente de la validation de l’étape précédente.</p>
+</article>
+          <article class="tetris-code-lab tetris-step-editor" data-step="5">
+<div class="tetris-lab-head"><span>Étape 5 — Ajouter les commandes clavier</span></div>
+<p><strong>HTML :</strong> Ajoutez la liste des commandes du jeu et terminez la structure HTML.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><p>Le joueur doit connaître les touches : cette liste les lui rappelle. Chaque choix HTML a une raison :</p><ul class="plain"><li><code>&lt;ul&gt;</code> est une liste (à puces) et chaque <code>&lt;li&gt;</code> en est un élément : le navigateur et les lecteurs d’écran comprennent qu’il s’agit d’une liste de commandes.</li><li><code>&lt;kbd&gt;</code> est la balise prévue pour <strong>une touche du clavier</strong>. En l’utilisant, on pourra mettre toutes les touches en forme d’un coup (étape 12).</li><li><code>&amp;larr;</code>, <code>&amp;rarr;</code>… sont des <strong>entités HTML</strong> : des codes qui affichent des flèches sans avoir à les taper au clavier.</li></ul><p><strong>Pourquoi fermer maintenant ?</strong> Chaque balise ouverte doit être refermée, <strong>dans l’ordre inverse</strong> de l’ouverture : on a ouvert <code>main</code> (étape 1) puis <code>aside</code> (étape 3), on ferme donc <code>&lt;/aside&gt;</code> puis <code>&lt;/main&gt;</code>. Sinon, le navigateur « devine » la structure et la mise en page peut se casser.</p></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> toujours dans le panneau, après la zone « Suivante », ajoutez une liste <code>ul</code> de classe <code>help</code> contenant six éléments <code>li</code>, dans cet ordre. Chaque touche s’écrit dans une balise <code>kbd</code> ; le libellé qui la suit reste du texte normal :</p><table class="tetris-spec"><thead><tr><th>Touche(s)</th><th>Texte qui suit</th></tr></thead><tbody><tr><td>flèche gauche, puis flèche droite</td><td>déplacer</td></tr><tr><td>flèche bas</td><td>descendre</td></tr><tr><td>flèche haut, puis le caractère <code>/</code>, puis la touche X</td><td>tourner</td></tr><tr><td>Z</td><td>tourner (inverse)</td></tr><tr><td>Espace</td><td>chute directe</td></tr><tr><td>P</td><td>pause</td></tr></tbody></table><p>Les flèches s’écrivent avec les entités HTML <code>&amp;larr;</code> (gauche), <code>&amp;rarr;</code> (droite), <code>&amp;darr;</code> (bas) et <code>&amp;uarr;</code> (haut), ou directement avec les caractères ← → ↓ ↑. Terminez en fermant le panneau, puis le conteneur principal, dans cet ordre, sans rien écrire après.</p><p class="tetris-step-target"><strong>Réussite :</strong> le test contrôle les six commandes, leur ordre, les balises <code>kbd</code>, puis <code>&lt;/aside&gt;</code> et <code>&lt;/main&gt;</code>.</p><p class="tetris-step-help-note">Bloqué ? Cliquez sur <strong>Tester cette étape</strong> : en cas d’erreur, un bouton <strong>Aide</strong> apparaît et vous indique la prochaine pièce à écrire, selon ce que vous avez déjà saisi.</p></div>
 
-  &lt;script src="tetris.js"&gt;&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
-</code></pre></div>
-        <h2>3. La feuille de style</h2>
-        <p>Copiez ceci dans <code>style.css</code>. Il centre le jeu, applique la palette sombre de SpriteWorks et met en forme le panneau latéral. Vous pouvez le lire rapidement : rien d'important n'y est lié à la logique du jeu.</p>
-        <div class="code-block"><div class="code-head"><span>style.css</span><span class="code-tag">nouveau fichier</span></div><pre><code>/* Tetris — mise en page et apparence */
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur HTML"><button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true">HTML</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="5">Tester cette étape</button></div>
+<label class="tetris-lab-panel is-active">Votre code HTML pour cette étape<textarea id="ch1-step-5" class="tetris-lab-editor" data-step-editor="5" data-language="html" rows="14" spellcheck="false">&lt;!-- Étape 5 : écrivez ici la liste des commandes, puis les fermetures. --&gt;</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="5" role="status" aria-live="polite">En attente de la validation de l’étape précédente.</p></article>
+          <article class="tetris-code-lab tetris-step-editor" data-step="6">
+<div class="tetris-lab-head"><span>Étape 6 — Préparer l’apparence générale</span></div>
+<p><strong>CSS :</strong> Commencez par définir les règles communes à toute la page, puis préparez le fond, le texte et la police du jeu.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><p>Le HTML décrit la <strong>structure</strong>, le CSS décrit l’<strong>apparence</strong>. On commence par les règles qui valent pour toute la page.</p><ul class="plain"><li><code>*</code> cible <strong>tous</strong> les éléments. Chaque navigateur ajoute par défaut des marges et des espaces différents (autour du titre, de la liste…). On les remet à zéro pour décider soi-même de chaque espace.</li><li><code>box-sizing: border-box</code> : la largeur d’un élément <strong>inclut</strong> sa bordure et son espace intérieur. Sans cela, une boîte de 180 px avec une bordure ferait plus de 180 px et les calculs deviendraient pénibles.</li><li><code>min-height: 100vh</code> : <code>vh</code> vaut 1 % de la hauteur de la fenêtre, donc le <code>body</code> occupe au moins tout l’écran. Sans cela, il n’y aurait rien à centrer verticalement.</li><li><code>display: flex</code> avec <code>align-items</code> et <code>justify-content: center</code> : Flexbox sert à aligner des éléments, ici pour <strong>centrer le jeu</strong> horizontalement et verticalement.</li><li>Fond sombre et texte blanc : les pièces colorées ressortent mieux. Une <strong>police système</strong> s’affiche vite, sans rien télécharger.</li></ul></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> écrivez le CSS général de la page. Commencez par ce commentaire de titre, exactement : <code>/* Tetris — mise en page et apparence */</code> (le tiret long <code>—</code> ou un tiret simple <code>-</code> est accepté). Puis écrivez deux règles :</p><p class="tetris-spec-title">Règle pour le sélecteur <code>*</code></p><table class="tetris-spec"><thead><tr><th>Propriété</th><th>Valeur</th></tr></thead><tbody><tr><td><code>box-sizing</code></td><td><code>border-box</code></td></tr><tr><td><code>margin</code></td><td><code>0</code></td></tr><tr><td><code>padding</code></td><td><code>0</code></td></tr></tbody></table><p class="tetris-spec-title">Règle pour le sélecteur <code>body</code></p><table class="tetris-spec"><thead><tr><th>Propriété</th><th>Valeur</th></tr></thead><tbody><tr><td><code>min-height</code></td><td><code>100vh</code></td></tr><tr><td><code>display</code></td><td><code>flex</code></td></tr><tr><td><code>align-items</code></td><td><code>center</code></td></tr><tr><td><code>justify-content</code></td><td><code>center</code></td></tr><tr><td><code>background</code></td><td><code>#131615</code></td></tr><tr><td><code>color</code></td><td><code>#ffffff</code></td></tr><tr><td><code>font-family</code></td><td><code>-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif</code></td></tr></tbody></table><p>Écrivez uniquement du CSS, et <strong>conservez</strong> les règles des étapes précédentes. Chaque règle s’écrit : le sélecteur, une accolade ouvrante, une déclaration par ligne sous la forme <em>propriété : valeur ;</em>, puis une accolade fermante.</p><p class="tetris-step-target"><strong>Réussite :</strong> le test vérifie les sélecteurs, les propriétés et leurs valeurs, en conservant le CSS des étapes précédentes.</p><p class="tetris-step-help-note">Bloqué ? Cliquez sur <strong>Tester cette étape</strong> : en cas d’erreur, un bouton <strong>Aide</strong> apparaît et vous indique la prochaine pièce à écrire, selon ce que vous avez déjà saisi.</p></div>
 
-body {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #131615;
-  color: #ffffff;
-  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-}
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeurs HTML et CSS">
+<button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab is-active" role="tab" data-code-tab="css" aria-selected="true">CSS</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="6">Tester cette étape</button>
+</div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Code HTML de la partie A (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false">Le code HTML apparaîtra après la validation de la partie A.</textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="css">Votre code CSS pour cette étape<textarea id="ch1-step-6" class="tetris-lab-editor" data-step-editor="6" data-language="css" rows="18" spellcheck="false"></textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="6" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
+          <article class="tetris-code-lab tetris-step-editor" data-step="7">
+<div class="tetris-lab-head"><span>Étape 7 — Organiser le jeu et mettre en forme le plateau</span></div>
+<p><strong>CSS :</strong> Après avoir préparé l’apparence générale à l’étape 6, vous allez placer le plateau et le panneau côte à côte, puis donner au plateau sa bordure, son fond et son ombre.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><p>Un sélecteur dit <em>à quel élément</em> s’applique la règle. <code>.game</code> commence par un <strong>point</strong> : il vise les éléments portant la <strong>classe</strong> <code>game</code>, celle posée à l’étape 1. <code>#board</code> commence par un <strong>dièse</strong> : il vise l’élément dont l’<strong>id</strong> est <code>board</code>.</p><ul class="plain"><li><code>display: flex</code> sur <code>.game</code> place ses enfants (le plateau et le panneau) <strong>côte à côte</strong>. <code>flex-wrap: wrap</code> les autorise à passer à la ligne si la fenêtre est étroite, ce qui est utile sur téléphone.</li><li><code>gap</code> crée un espace entre eux, <code>padding</code> un espace à l’intérieur du conteneur. L’unité <code>rem</code> est relative à la taille de police : si l’utilisateur agrandit le texte, les espaces suivent.</li><li>Bordure, coins arrondis, fond et ombre sur <code>#board</code> : le plateau se détache du fond de la page et on voit où commence la zone de jeu.</li></ul></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> après les règles de l’étape 6, ajoutez deux règles : l’une pour le conteneur du jeu (sélecteur de <strong>classe</strong>), l’autre pour le plateau (sélecteur d’<strong>identifiant</strong>).</p><p class="tetris-spec-title">Règle pour le sélecteur <code>.game</code></p><table class="tetris-spec"><thead><tr><th>Propriété</th><th>Valeur</th></tr></thead><tbody><tr><td><code>display</code></td><td><code>flex</code></td></tr><tr><td><code>flex-wrap</code></td><td><code>wrap</code></td></tr><tr><td><code>gap</code></td><td><code>1.5rem</code></td></tr><tr><td><code>padding</code></td><td><code>1.5rem</code></td></tr></tbody></table><p class="tetris-spec-title">Règle pour le sélecteur <code>#board</code></p><table class="tetris-spec"><thead><tr><th>Propriété</th><th>Valeur</th></tr></thead><tbody><tr><td><code>border</code></td><td><code>3px solid #2aa379</code></td></tr><tr><td><code>border-radius</code></td><td><code>4px</code></td></tr><tr><td><code>background</code></td><td><code>#101417</code></td></tr><tr><td><code>box-shadow</code></td><td><code>0 20px 50px rgba(0, 0, 0, 0.6)</code></td></tr></tbody></table><p>Écrivez uniquement du CSS, et <strong>conservez</strong> les règles des étapes précédentes. Chaque règle s’écrit : le sélecteur, une accolade ouvrante, une déclaration par ligne sous la forme <em>propriété : valeur ;</em>, puis une accolade fermante.</p><p class="tetris-step-target"><strong>Réussite :</strong> le test vérifie les sélecteurs, les propriétés et leurs valeurs, en conservant le CSS des étapes précédentes.</p><p class="tetris-step-help-note">Bloqué ? Cliquez sur <strong>Tester cette étape</strong> : en cas d’erreur, un bouton <strong>Aide</strong> apparaît et vous indique la prochaine pièce à écrire, selon ce que vous avez déjà saisi.</p></div>
 
-.game {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  padding: 1.5rem;
-}
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeurs HTML et CSS">
+<button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab is-active" role="tab" data-code-tab="css" aria-selected="true">CSS</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="7">Tester cette étape</button>
+</div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Code HTML de la partie A (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false">Le code HTML apparaîtra après la validation de la partie A.</textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="css">Votre code CSS pour cette étape<textarea id="ch1-step-7" class="tetris-lab-editor" data-step-editor="7" data-language="css" rows="12" spellcheck="false">/* Étape 7 : conservez le CSS de l’étape 6, puis ajoutez les règles demandées. */</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="7" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
+                    <article class="tetris-code-lab tetris-step-editor" data-step="8">
+<div class="tetris-lab-head"><span>Étape 8 — Organiser le panneau et mettre en valeur son titre</span></div>
+<p><strong>CSS :</strong> Ajoutez deux règles pour organiser les éléments du panneau latéral et donner au titre « Tetris » sa couleur et sa typographie.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><ul class="plain"><li><code>.panel</code> : une <strong>largeur fixe</strong> évite que le panneau change de taille selon son contenu. <code>flex-direction: column</code> <strong>empile</strong> le titre, les statistiques et les commandes les uns sous les autres, et <code>gap</code> règle d’un coup l’espace entre eux, sans marges individuelles.</li><li><code>.panel h1</code> est un <strong>sélecteur descendant</strong> : il vise seulement le <code>h1</code> qui se trouve <em>dans</em> le panneau, pas ceux d’ailleurs dans la page.</li><li>On reprend le vert <code>#2aa379</code> de la bordure du plateau : réutiliser quelques couleurs donne un aspect cohérent.</li></ul></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> ajoutez deux règles pour organiser le panneau latéral et donner sa couleur au titre. La seconde utilise un sélecteur <strong>descendant</strong> : deux éléments séparés par une espace.</p><p class="tetris-spec-title">Règle pour le sélecteur <code>.panel</code></p><table class="tetris-spec"><thead><tr><th>Propriété</th><th>Valeur</th></tr></thead><tbody><tr><td><code>width</code></td><td><code>180px</code></td></tr><tr><td><code>display</code></td><td><code>flex</code></td></tr><tr><td><code>flex-direction</code></td><td><code>column</code></td></tr><tr><td><code>gap</code></td><td><code>1rem</code></td></tr></tbody></table><p class="tetris-spec-title">Règle pour le sélecteur <code>.panel h1</code></p><table class="tetris-spec"><thead><tr><th>Propriété</th><th>Valeur</th></tr></thead><tbody><tr><td><code>font-size</code></td><td><code>1.8rem</code></td></tr><tr><td><code>color</code></td><td><code>#2aa379</code></td></tr><tr><td><code>letter-spacing</code></td><td><code>0.05em</code></td></tr></tbody></table><p>Écrivez uniquement du CSS, et <strong>conservez</strong> les règles des étapes précédentes. Chaque règle s’écrit : le sélecteur, une accolade ouvrante, une déclaration par ligne sous la forme <em>propriété : valeur ;</em>, puis une accolade fermante.</p><p class="tetris-step-target"><strong>Réussite :</strong> le test vérifie les sélecteurs, les propriétés et leurs valeurs, en conservant le CSS des étapes précédentes.</p><p class="tetris-step-help-note">Bloqué ? Cliquez sur <strong>Tester cette étape</strong> : en cas d’erreur, un bouton <strong>Aide</strong> apparaît et vous indique la prochaine pièce à écrire, selon ce que vous avez déjà saisi.</p></div>
 
-#board {
-  border: 3px solid #2aa379;
-  border-radius: 4px;
-  background: #101417;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-}
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeurs HTML et CSS">
+<button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab is-active" role="tab" data-code-tab="css" aria-selected="true">CSS</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="8">Tester cette étape</button>
+</div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Code HTML de la partie A (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="16" readonly spellcheck="false">Le code HTML apparaîtra après la validation de la partie A.</textarea></label>
 
-.panel {
-  width: 180px;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
+<label class="tetris-lab-panel is-active" data-code-panel="css">Votre code CSS pour cette étape<textarea id="ch1-step-8" class="tetris-lab-editor" data-step-editor="8" data-language="css" rows="12" spellcheck="false">/* Étape 8 : conservez le CSS précédent, puis ajoutez les règles demandées. */</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="8" role="status" aria-live="polite">En attente de la validation de l’étape précédente.</p>
+</article>
+<article class="tetris-code-lab tetris-step-editor" data-step="9">
+<div class="tetris-lab-head"><span>Étape 9 — Mettre en forme les statistiques</span></div>
+<p><strong>CSS :</strong> Stylisez les blocs Score, Lignes et Niveau du panneau.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><ul class="plain"><li><code>justify-content: space-between</code> envoie le libellé à gauche et la valeur à droite de la même boîte ; <code>align-items: baseline</code> aligne le bas du texte malgré les deux tailles différentes.</li><li>Fond et bordure légère (<code>rgba</code> = une couleur avec de la transparence) séparent visuellement chaque statistique.</li><li>Le libellé est <strong>discret</strong> (gris, petit, en majuscules) et la valeur est <strong>grande</strong> : c’est une hiérarchie visuelle, l’œil lit d’abord le chiffre.</li><li><code>.stat span</code> et <code>.stat strong</code> visent les balises placées <em>dans</em> un <code>.stat</code> : c’est pour cela que le HTML de l’étape 3 utilise ces trois balises.</li></ul></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> mettez en forme les statistiques avec trois règles : le bloc, son libellé (<code>span</code>) et sa valeur (<code>strong</code>).</p><p class="tetris-spec-title">Règle pour le sélecteur <code>.stat</code></p><table class="tetris-spec"><thead><tr><th>Propriété</th><th>Valeur</th></tr></thead><tbody><tr><td><code>display</code></td><td><code>flex</code></td></tr><tr><td><code>justify-content</code></td><td><code>space-between</code></td></tr><tr><td><code>align-items</code></td><td><code>baseline</code></td></tr><tr><td><code>padding</code></td><td><code>0.5rem 0.75rem</code></td></tr><tr><td><code>background</code></td><td><code>#1c2120</code></td></tr><tr><td><code>border</code></td><td><code>1px solid rgba(255, 255, 255, 0.12)</code></td></tr><tr><td><code>border-radius</code></td><td><code>4px</code></td></tr></tbody></table><p class="tetris-spec-title">Règle pour le sélecteur <code>.stat span</code></p><table class="tetris-spec"><thead><tr><th>Propriété</th><th>Valeur</th></tr></thead><tbody><tr><td><code>color</code></td><td><code>#8f9995</code></td></tr><tr><td><code>font-size</code></td><td><code>0.8rem</code></td></tr><tr><td><code>text-transform</code></td><td><code>uppercase</code></td></tr></tbody></table><p class="tetris-spec-title">Règle pour le sélecteur <code>.stat strong</code></p><table class="tetris-spec"><thead><tr><th>Propriété</th><th>Valeur</th></tr></thead><tbody><tr><td><code>font-size</code></td><td><code>1.2rem</code></td></tr></tbody></table><p>Écrivez uniquement du CSS, et <strong>conservez</strong> les règles des étapes précédentes. Chaque règle s’écrit : le sélecteur, une accolade ouvrante, une déclaration par ligne sous la forme <em>propriété : valeur ;</em>, puis une accolade fermante.</p><p class="tetris-step-target"><strong>Réussite :</strong> le test vérifie les sélecteurs, les propriétés et leurs valeurs, en conservant le CSS des étapes précédentes.</p><p class="tetris-step-help-note">Bloqué ? Cliquez sur <strong>Tester cette étape</strong> : en cas d’erreur, un bouton <strong>Aide</strong> apparaît et vous indique la prochaine pièce à écrire, selon ce que vous avez déjà saisi.</p></div>
 
-.panel h1 {
-  font-size: 1.8rem;
-  color: #2aa379;
-  letter-spacing: 0.05em;
-}
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeurs HTML et CSS">
+<button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab is-active" role="tab" data-code-tab="css" aria-selected="true">CSS</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="9">Tester cette étape</button></div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Code HTML de la partie A (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false">Le code HTML apparaîtra après la validation de la partie A.</textarea></label>
+<label class="tetris-lab-panel" data-code-panel="css" hidden>Code CSS des étapes précédentes (lecture seule)<textarea class="tetris-lab-editor" data-css-reference rows="12" readonly spellcheck="false">Le code CSS apparaîtra après la validation des étapes précédentes.</textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="css">Votre code CSS pour cette étape<textarea id="ch1-step-9" class="tetris-lab-editor" data-step-editor="9" data-language="css" rows="16" spellcheck="false">/* Étape 9 : ajoutez les règles demandées. */</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="9" role="status" aria-live="polite">En attente de la validation de l’étape précédente.</p>
+</article><article class="tetris-code-lab tetris-step-editor" data-step="10">
+<div class="tetris-lab-head"><span>Étape 10 — Mettre en forme la zone « Suivante »</span></div>
+<p><strong>CSS :</strong> Organisez le libellé et le canvas qui affichera la prochaine pièce.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><ul class="plain"><li><code>.next</code> met le libellé « Suivante » <strong>au-dessus</strong> du canvas (colonne), avec le même style discret que les libellés des statistiques.</li><li><code>#next</code> donne une bordure au canvas : tant que rien n’y est dessiné, il serait invisible, et la bordure montre où se trouvera la prochaine pièce.</li><li>On utilise ici une classe pour le bloc (<code>.next</code>) et un id pour le canvas (<code>#next</code>) : le même nom peut servir aux deux sans conflit, car <code>.</code> et <code>#</code> ne désignent pas la même chose.</li></ul></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> mettez en forme la zone « Suivante » avec deux règles : le bloc (classe) et son canvas (identifiant).</p><p class="tetris-spec-title">Règle pour le sélecteur <code>.next</code></p><table class="tetris-spec"><thead><tr><th>Propriété</th><th>Valeur</th></tr></thead><tbody><tr><td><code>display</code></td><td><code>flex</code></td></tr><tr><td><code>flex-direction</code></td><td><code>column</code></td></tr><tr><td><code>gap</code></td><td><code>0.4rem</code></td></tr><tr><td><code>color</code></td><td><code>#8f9995</code></td></tr><tr><td><code>font-size</code></td><td><code>0.8rem</code></td></tr><tr><td><code>text-transform</code></td><td><code>uppercase</code></td></tr></tbody></table><p class="tetris-spec-title">Règle pour le sélecteur <code>#next</code></p><table class="tetris-spec"><thead><tr><th>Propriété</th><th>Valeur</th></tr></thead><tbody><tr><td><code>border</code></td><td><code>1px solid rgba(255, 255, 255, 0.12)</code></td></tr><tr><td><code>border-radius</code></td><td><code>4px</code></td></tr></tbody></table><p>Écrivez uniquement du CSS, et <strong>conservez</strong> les règles des étapes précédentes. Chaque règle s’écrit : le sélecteur, une accolade ouvrante, une déclaration par ligne sous la forme <em>propriété : valeur ;</em>, puis une accolade fermante.</p><p class="tetris-step-target"><strong>Réussite :</strong> le test vérifie les sélecteurs, les propriétés et leurs valeurs, en conservant le CSS des étapes précédentes.</p><p class="tetris-step-help-note">Bloqué ? Cliquez sur <strong>Tester cette étape</strong> : en cas d’erreur, un bouton <strong>Aide</strong> apparaît et vous indique la prochaine pièce à écrire, selon ce que vous avez déjà saisi.</p></div>
 
-.stat {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 0.5rem 0.75rem;
-  background: #1c2120;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 4px;
-}
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeurs HTML et CSS">
+<button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab is-active" role="tab" data-code-tab="css" aria-selected="true">CSS</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="10">Tester cette étape</button></div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Code HTML de la partie A (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false">Le code HTML apparaîtra après la validation de la partie A.</textarea></label>
+<label class="tetris-lab-panel" data-code-panel="css" hidden>Code CSS des étapes précédentes (lecture seule)<textarea class="tetris-lab-editor" data-css-reference rows="12" readonly spellcheck="false">Le code CSS apparaîtra après la validation des étapes précédentes.</textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="css">Votre code CSS pour cette étape<textarea id="ch1-step-10" class="tetris-lab-editor" data-step-editor="10" data-language="css" rows="14" spellcheck="false">/* Étape 10 : ajoutez les règles demandées. */</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="10" role="status" aria-live="polite">En attente de la validation de l’étape précédente.</p>
+</article><article class="tetris-code-lab tetris-step-editor" data-step="11">
+<div class="tetris-lab-head"><span>Étape 11 — Mettre en forme la liste des commandes</span></div>
+<p><strong>CSS :</strong> Retirez les puces de la liste et améliorez la lisibilité des commandes clavier.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><ul class="plain"><li><code>list-style: none</code> supprime les puces : ici ce n’est pas une liste de courses mais une légende, plus propre sans puces.</li><li>Une couleur claire mais moins vive que le texte principal et une petite taille : ces indications restent lisibles sans prendre le dessus sur le jeu.</li><li><code>line-height: 1.9</code> : un nombre <strong>sans unité</strong> est un multiple de la taille du texte. On aère les lignes, car les touches <code>kbd</code> sont plus hautes que le texte.</li></ul></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> mettez en forme la liste des commandes avec une règle.</p><p class="tetris-spec-title">Règle pour le sélecteur <code>.help</code></p><table class="tetris-spec"><thead><tr><th>Propriété</th><th>Valeur</th></tr></thead><tbody><tr><td><code>list-style</code></td><td><code>none</code></td></tr><tr><td><code>color</code></td><td><code>#c7cecb</code></td></tr><tr><td><code>font-size</code></td><td><code>0.8rem</code></td></tr><tr><td><code>line-height</code></td><td><code>1.9</code></td></tr></tbody></table><p>Écrivez uniquement du CSS, et <strong>conservez</strong> les règles des étapes précédentes. Chaque règle s’écrit : le sélecteur, une accolade ouvrante, une déclaration par ligne sous la forme <em>propriété : valeur ;</em>, puis une accolade fermante.</p><p class="tetris-step-target"><strong>Réussite :</strong> le test vérifie les sélecteurs, les propriétés et leurs valeurs, en conservant le CSS des étapes précédentes.</p><p class="tetris-step-help-note">Bloqué ? Cliquez sur <strong>Tester cette étape</strong> : en cas d’erreur, un bouton <strong>Aide</strong> apparaît et vous indique la prochaine pièce à écrire, selon ce que vous avez déjà saisi.</p></div>
 
-.stat span {
-  color: #8f9995;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-}
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeurs HTML et CSS">
+<button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab is-active" role="tab" data-code-tab="css" aria-selected="true">CSS</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="11">Tester cette étape</button></div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Code HTML de la partie A (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false">Le code HTML apparaîtra après la validation de la partie A.</textarea></label>
+<label class="tetris-lab-panel" data-code-panel="css" hidden>Code CSS des étapes précédentes (lecture seule)<textarea class="tetris-lab-editor" data-css-reference rows="12" readonly spellcheck="false">Le code CSS apparaîtra après la validation des étapes précédentes.</textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="css">Votre code CSS pour cette étape<textarea id="ch1-step-11" class="tetris-lab-editor" data-step-editor="11" data-language="css" rows="10" spellcheck="false">/* Étape 11 : ajoutez la règle demandée. */</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="11" role="status" aria-live="polite">En attente de la validation de l’étape précédente.</p>
+</article><article class="tetris-code-lab tetris-step-editor" data-step="12">
+<div class="tetris-lab-head"><span>Étape 12 — Mettre en évidence les touches du clavier</span></div>
+<p><strong>CSS :</strong> Donnez aux éléments <code>kbd</code> l’apparence de petites touches.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><ul class="plain"><li><code>display: inline-block</code> garde la touche sur la ligne de texte tout en acceptant une largeur minimale (<code>min-width</code>), que le mode <code>inline</code> ignorerait.</li><li><code>min-width</code> et <code>text-align: center</code> : « P » et « Espace » ont des touches de largeurs cohérentes, avec la lettre centrée.</li><li>Fond, bordure et coins arrondis donnent l’aspect d’une vraie touche ; la police monospace distingue la touche du texte autour.</li></ul></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> donnez aux éléments <code>kbd</code> l’aspect de petites touches avec une règle. Ici, le sélecteur est le nom de la balise, sans point ni dièse.</p><p class="tetris-spec-title">Règle pour le sélecteur <code>kbd</code></p><table class="tetris-spec"><thead><tr><th>Propriété</th><th>Valeur</th></tr></thead><tbody><tr><td><code>display</code></td><td><code>inline-block</code></td></tr><tr><td><code>min-width</code></td><td><code>1.6rem</code></td></tr><tr><td><code>padding</code></td><td><code>0 0.35rem</code></td></tr><tr><td><code>text-align</code></td><td><code>center</code></td></tr><tr><td><code>background</code></td><td><code>#222827</code></td></tr><tr><td><code>border</code></td><td><code>1px solid rgba(255, 255, 255, 0.2)</code></td></tr><tr><td><code>border-radius</code></td><td><code>3px</code></td></tr><tr><td><code>font-family</code></td><td><code>Consolas, monospace</code></td></tr></tbody></table><p>Écrivez uniquement du CSS, et <strong>conservez</strong> les règles des étapes précédentes. Chaque règle s’écrit : le sélecteur, une accolade ouvrante, une déclaration par ligne sous la forme <em>propriété : valeur ;</em>, puis une accolade fermante.</p><p class="tetris-step-target"><strong>Réussite :</strong> le test vérifie les sélecteurs, les propriétés et leurs valeurs, en conservant le CSS des étapes précédentes.</p><p class="tetris-step-help-note">Bloqué ? Cliquez sur <strong>Tester cette étape</strong> : en cas d’erreur, un bouton <strong>Aide</strong> apparaît et vous indique la prochaine pièce à écrire, selon ce que vous avez déjà saisi.</p></div>
 
-.stat strong {
-  font-size: 1.2rem;
-}
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeurs HTML et CSS">
+<button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab is-active" role="tab" data-code-tab="css" aria-selected="true">CSS</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="12">Tester cette étape</button></div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Code HTML de la partie A (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false">Le code HTML apparaîtra après la validation de la partie A.</textarea></label>
+<label class="tetris-lab-panel" data-code-panel="css" hidden>Code CSS des étapes précédentes (lecture seule)<textarea class="tetris-lab-editor" data-css-reference rows="12" readonly spellcheck="false">Le code CSS apparaîtra après la validation des étapes précédentes.</textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="css">Votre code CSS pour cette étape<textarea id="ch1-step-12" class="tetris-lab-editor" data-step-editor="12" data-language="css" rows="14" spellcheck="false">/* Étape 12 : ajoutez la règle demandée. */</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="12" role="status" aria-live="polite">En attente de la validation de l’étape précédente.</p>
+</article>
+<article class="tetris-code-lab tetris-step-editor" data-step="13">
+<div class="tetris-lab-head"><span>Étape 13 — Définir les dimensions de la grille</span></div>
+<p><strong>JavaScript :</strong> Déclarez les dimensions logiques de la grille. <code>COLS</code> indique le nombre de colonnes, <code>ROWS</code> le nombre de lignes et <code>CELL</code> la taille d’une cellule en pixels.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><p>Un même nombre (10 colonnes, 20 lignes, 30 pixels) reviendra des dizaines de fois dans le jeu. Plutôt que de l’écrire partout, on lui donne un <strong>nom</strong>.</p><p>La première ligne <code>'use strict';</code> est une <strong>directive JavaScript</strong> qui active le <strong>mode strict</strong> pour le script. Ce mode applique des règles plus rigoureuses et aide à détecter certaines erreurs. Par exemple, il est interdit d’utiliser une variable qui n’a pas été déclarée avec <code>const</code>, <code>let</code> ou <code>var</code> : une faute de frappe dans un nom de variable provoquera ainsi une erreur au lieu de créer silencieusement une variable globale. Placez cette directive au début du script, avant les autres instructions. Dans cet atelier, elle est déjà écrite pour vous : vous pouvez la conserver telle quelle.</p><ul class="plain"><li>Pour changer la taille des cases, on ne modifie qu’<strong>une seule ligne</strong> : c’est exactement le défi proposé à la fin du chapitre.</li><li><code>const</code> déclare une valeur qui <strong>ne doit plus changer</strong> : JavaScript refuse de la réassigner, ce qui évite des erreurs.</li><li>Les noms en majuscules sont une convention pour les constantes.</li><li>On distingue la taille <strong>logique</strong> (10 × 20 cases) de la taille en <strong>pixels</strong> (300 × 600), obtenue en multipliant par <code>CELL</code>.</li></ul></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> déclarez trois constantes nommées : <code>COLS</code> (le nombre de colonnes) vaut <code>10</code>, <code>ROWS</code> (le nombre de lignes) vaut <code>20</code> et <code>CELL</code> (la taille d’une cellule en pixels) vaut <code>30</code>. Une déclaration par ligne.</p><p class="tetris-step-target"><strong>Réussite :</strong> le test vérifie les trois constantes et leurs valeurs.</p><p class="tetris-step-help-note">Bloqué ? Cliquez sur <strong>Tester cette étape</strong> : en cas d’erreur, un bouton <strong>Aide</strong> apparaît et vous indique la prochaine pièce à écrire, selon ce que vous avez déjà saisi.</p></div>
 
-.next {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  color: #8f9995;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-}
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeurs HTML, CSS et JavaScript">
+<button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="css" aria-selected="false">CSS</button><button type="button" class="tetris-lab-tab is-active" role="tab" data-code-tab="javascript" aria-selected="true">JavaScript</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="13">Tester cette étape</button>
+</div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Code HTML de la partie A (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false">Le code HTML apparaîtra après la validation de la partie A.</textarea></label>
+<label class="tetris-lab-panel" data-code-panel="css" hidden>Code CSS de la partie B (lecture seule)<textarea class="tetris-lab-editor" data-css-reference rows="12" readonly spellcheck="false">Le code CSS apparaîtra après la validation de la partie B.</textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="javascript">Votre code JavaScript pour cette étape<textarea id="ch1-step-13" class="tetris-lab-editor" data-step-editor="13" data-language="javascript" rows="6" spellcheck="false">'use strict';
 
-#next {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 4px;
-}
+// Étape 13 : déclarez les trois constantes demandées.</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="13" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
+<article class="tetris-code-lab tetris-step-editor" data-step="14">
+<div class="tetris-lab-head"><span>Étape 14 — Récupérer le canvas et son contexte</span></div>
+<p><strong>JavaScript :</strong> Retrouvez le canvas créé en HTML et préparez-le pour le dessin en deux dimensions.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><ul class="plain"><li>JavaScript ne « voit » pas le HTML tout seul : <code>getElementById('board')</code> va chercher l’élément dont l’<code>id</code> est <code>board</code>, celui créé à l’étape 2.</li><li>Le canvas est la <strong>surface</strong>, le <strong>contexte 2D</strong> est le « pinceau » : c’est lui qui fournit les méthodes de dessin comme <code>fillRect</code>. On le demande avec <code>getContext('2d')</code>.</li><li><code>COLS * CELL</code> : on <strong>calcule</strong> la taille au lieu d’écrire 300, pour qu’elle suive automatiquement si <code>CELL</code> change.</li><li>L’ordre compte : une constante doit être déclarée avant d’être utilisée, et on règle les dimensions <strong>avant</strong> de dessiner, car changer <code>width</code> ou <code>height</code> efface le canvas.</li></ul></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> à la suite des constantes, réalisez quatre opérations, dans cet ordre :</p><ol class="plain"><li>stockez dans une constante nommée <code>canvas</code> l’élément HTML dont l’identifiant est <code>board</code> ;</li><li>stockez dans une constante nommée <code>ctx</code> le contexte de dessin 2D de ce canvas ;</li><li>réglez la <strong>largeur</strong> du canvas : nombre de colonnes × taille d’une cellule ;</li><li>réglez sa <strong>hauteur</strong> : nombre de lignes × taille d’une cellule.</li></ol><p>Avec les constantes de l’étape 13, la surface de dessin mesure donc 300 × 600 pixels.</p><p class="tetris-step-target"><strong>Réussite :</strong> le test vérifie la récupération du canvas, du contexte 2D et le calcul des deux dimensions.</p><p class="tetris-step-help-note">Bloqué ? Cliquez sur <strong>Tester cette étape</strong> : en cas d’erreur, un bouton <strong>Aide</strong> apparaît et vous indique la prochaine pièce à écrire, selon ce que vous avez déjà saisi.</p></div>
 
-.help {
-  list-style: none;
-  color: #c7cecb;
-  font-size: 0.8rem;
-  line-height: 1.9;
-}
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeurs HTML, CSS et JavaScript">
+<button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="css" aria-selected="false">CSS</button><button type="button" class="tetris-lab-tab is-active" role="tab" data-code-tab="javascript" aria-selected="true">JavaScript</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="14">Tester cette étape</button>
+</div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Code HTML de la partie A (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false">Le code HTML apparaîtra après la validation de la partie A.</textarea></label>
+<label class="tetris-lab-panel" data-code-panel="css" hidden>Code CSS de la partie B (lecture seule)<textarea class="tetris-lab-editor" data-css-reference rows="12" readonly spellcheck="false">Le code CSS apparaîtra après la validation de la partie B.</textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="javascript">Votre code JavaScript pour cette étape<textarea id="ch1-step-14" class="tetris-lab-editor" data-step-editor="14" data-language="javascript" rows="11" spellcheck="false">// Étape 14 : récupérez le canvas et son contexte, puis réglez ses dimensions.</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="14" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
+<article class="tetris-code-lab tetris-step-editor" data-step="15">
+<div class="tetris-lab-head"><span>Étape 15 — Dessiner le fond du plateau</span></div>
+<p><strong>JavaScript :</strong> Dessinez un fond bleu nuit (<code>#17202a</code>) sur toute la surface du plateau.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><ul class="plain"><li>Une <strong>fonction</strong> regroupe des instructions sous un nom. On aura besoin de redessiner le fond à chaque image du jeu (chapitre 6) : écrire <code>draw()</code> suffira.</li><li>Définir une fonction ne l’exécute pas : c’est l’appel <code>draw();</code> qui lance le dessin.</li><li><code>fillStyle</code> règle la couleur <strong>avant</strong> de peindre : le pinceau doit être chargé avant le coup de pinceau. <code>fillRect(0, 0, largeur, hauteur)</code> part du coin <strong>haut gauche</strong> du canvas, l’axe vertical descendant vers le bas.</li></ul></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> créez une fonction nommée <code>draw</code>, sans paramètre. Dans cette fonction : choisissez la couleur de remplissage <code>#17202a</code>, puis dessinez un rectangle plein qui part du coin haut gauche <code>(0, 0)</code> et couvre toute la largeur et toute la hauteur du canvas. Après la fonction, appelez-la.</p><p class="tetris-step-target"><strong>Réussite :</strong> le test vérifie la fonction, la couleur, le rectangle et l’appel de <code>draw</code>.</p><p class="tetris-step-help-note">Bloqué ? Cliquez sur <strong>Tester cette étape</strong> : en cas d’erreur, un bouton <strong>Aide</strong> apparaît et vous indique la prochaine pièce à écrire, selon ce que vous avez déjà saisi.</p></div>
 
-kbd {
-  display: inline-block;
-  min-width: 1.6rem;
-  padding: 0 0.35rem;
-  text-align: center;
-  background: #222827;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 3px;
-  font-family: Consolas, monospace;
-}
-</code></pre></div>
-        <h2>4. Premier code JavaScript</h2>
-        <p>Dans <code>tetris.js</code>, on commence par fixer les dimensions. Une grille de Tetris classique fait <strong>10 colonnes sur 20 lignes</strong>. Chaque cellule mesure 30 pixels, donc le canvas fait 300 × 600 pixels. Changer <code>CELL</code> suffira plus tard pour agrandir ou réduire tout le jeu.</p>
-        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">à ajouter</span></div><pre><code>'use strict';
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeurs HTML, CSS et JavaScript">
+<button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="css" aria-selected="false">CSS</button><button type="button" class="tetris-lab-tab is-active" role="tab" data-code-tab="javascript" aria-selected="true">JavaScript</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="15">Tester cette étape</button>
+</div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Code HTML de la partie A (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false">Le code HTML apparaîtra après la validation de la partie A.</textarea></label>
+<label class="tetris-lab-panel" data-code-panel="css" hidden>Code CSS de la partie B (lecture seule)<textarea class="tetris-lab-editor" data-css-reference rows="12" readonly spellcheck="false">Le code CSS apparaîtra après la validation de la partie B.</textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="javascript">Votre code JavaScript pour cette étape<textarea id="ch1-step-15" class="tetris-lab-editor" data-step-editor="15" data-language="javascript" rows="16" spellcheck="false">// Étape 15 : créez la fonction demandée, dessinez le fond, puis appelez la fonction.</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="15" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
+<div class="tetris-guided-preview">
+            <h3>Aperçu de votre projet</h3>
+            <iframe title="Aperçu progressif du projet Tetris" sandbox="allow-scripts"></iframe>
+            <div class="tetris-guided-status" role="status" aria-live="polite">Testez l'étape 1 pour commencer.</div>
+          </div>
+          <button type="button" class="btn btn-primary" id="ch1-test-all">Tester le projet complet</button>
+          <section class="callout exercise" id="ch1-download-final" aria-labelledby="ch1-download-title">
+            <h2 id="ch1-download-title">Télécharger votre projet Tetris</h2>
+            <p>Après avoir validé les 15 étapes, téléchargez les trois fichiers contenant tout le code construit dans ce chapitre. Créez un dossier nommé <code>tetris</code> sur votre ordinateur et placez les trois fichiers téléchargés à l’intérieur.</p>
+            <div class="cta-group">
+              <button type="button" class="btn btn-primary" data-download-file="html" disabled>Télécharger tetris.html</button>
+              <button type="button" class="btn btn-outline" data-download-file="css" disabled>Télécharger tetris.css</button>
+              <button type="button" class="btn btn-outline" data-download-file="javascript" disabled>Télécharger tetris.js</button>
+            </div>
+            <p id="ch1-download-feedback" role="status" aria-live="polite">Les téléchargements seront disponibles après la validation des 15 étapes.</p>
+          </section>
+        </section>
+        <script>
+        (function () {
+          'use strict';
+          var root = document.getElementById('atelier-chapitre-1');
+          if (!root) return;
+          // Délégation installée dès le début : le bouton reste actif même si une
+          // initialisation secondaire de l'atelier échoue ensuite.
+          root.addEventListener('click', function (event) {
+            var button = event.target.closest('.tetris-step-run[data-run-step]');
+            if (!button || !root.contains(button)) return;
+            event.preventDefault();
+            var card = button.closest('.tetris-step-editor');
+            var feedback = card && card.querySelector('[data-step-feedback]');
+            try {
+              runStep(button);
+            } catch (error) {
+              if (feedback) {
+                feedback.className = 'tetris-step-feedback is-error';
+                feedback.textContent = 'Le test a rencontré une erreur : ' + (error && error.message ? error.message : 'erreur inconnue') + '. Rechargez la page puis réessayez.';
+              }
+              if (window.console && console.error) console.error('Erreur de validation Tetris', error);
+            }
+          });
+          var frame = root.querySelector('iframe');
+          var status = root.querySelector('.tetris-guided-status');
+          var storageKey = 'spriteworks-tetris-guided:' + location.pathname + ':v13';
+          var areas = Array.prototype.slice.call(root.querySelectorAll('[data-step-editor]'));
+          var defaults = {};
+          areas.forEach(function (area) { defaults[area.getAttribute('data-step-editor')] = area.value; });
+          var active = { html: '', css: '', javascript: '' };
+          var completed = {};
+          function save() {
+            try { localStorage.setItem(storageKey, JSON.stringify({ values: areas.map(function(a){return a.value;}), active: active, completed: completed })); } catch (error) {}
+          }
+          try {
+            var saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+            if (saved && Array.isArray(saved.values)) {
+              areas.forEach(function (area, i) { if (typeof saved.values[i] === 'string') area.value = saved.values[i]; });
+              if (saved.active) active = saved.active;
+              if (saved.completed) completed = saved.completed;
+            }
+          } catch (error) {}
+          save();
+          function isComplete(n) {
+            for (var i = 1; i <= n; i++) if (!completed[String(i)]) return false;
+            return true;
+          }
+          function refreshLocks() {
+            root.querySelectorAll('.tetris-step-editor').forEach(function (card) {
+              var n = Number(card.getAttribute('data-step'));
+              var locked = n > 1 && !isComplete(n - 1);
+              var area = card.querySelector('[data-step-editor]');
+              var button = card.querySelector('[data-run-step]');
+              card.classList.toggle('is-locked', locked);
+              if (area) area.disabled = locked;
+              if (button) button.disabled = locked;
+              card.setAttribute('aria-disabled', locked ? 'true' : 'false');
+              var note = card.querySelector('.tetris-step-lock-note');
+              if (locked && !note) {
+                note = document.createElement('p');
+                note.className = 'tetris-step-lock-note';
+                note.textContent = 'Cette étape se débloquera après la validation de l’étape ' + (n - 1) + '.';
+                card.querySelector('.tetris-lab-head').appendChild(note);
+              } else if (!locked && note) note.remove();
+            });
+          }
+          function buildPreview() {
+            if (!isComplete(5)) {
+              frame.srcdoc = '<!doctype html><html lang="fr"><meta charset="utf-8"><body style="font-family:Arial,sans-serif;padding:24px;color:#26332f"><p>Validez d’abord les 5 étapes de la structure HTML pour afficher l’aperçu.</p></body></html>';
+              return;
+            }
+            var html = active.html, css = active.css, js = active.javascript;
+            // Vérifier la syntaxe avant l'injection : une erreur dans le code apprenant
+            // ne doit pas produire un script srcdoc tronqué et une erreur obscure.
+            try {
+              new Function(js);
+            } catch (error) {
+              frame.srcdoc = '<!doctype html><html lang="fr"><meta charset="utf-8"><body style="font-family:Arial,sans-serif;padding:24px;color:#8b2525"><p>Le JavaScript contient une erreur de syntaxe. Corrigez le code puis testez à nouveau.</p></body></html>';
+              status.textContent = 'Aperçu suspendu : ' + (error && error.message ? error.message : 'syntaxe JavaScript invalide') + '.';
+              return;
+            }
+            // Le saut de ligne protège notamment la fermeture du try/catch si le
+            // code apprenant se termine par un commentaire JavaScript //.
+            var doc = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{padding:24px;color:white}'+css+'</style></head><body>'+html+'<script>try{'+js+'\n}catch(e){document.body.insertAdjacentHTML("beforeend","<pre style=color:red>"+e.message+"</pre>");}</'+'script></body></html>';
+            frame.srcdoc = doc;
+          }
+          function updateHtmlReferences() {
+            root.querySelectorAll('[data-html-reference]').forEach(function (area) {
+              area.value = active.html || 'Le code HTML apparaîtra après la validation de la partie A.';
+            });
+            root.querySelectorAll('[data-css-reference]').forEach(function (area) {
+              area.value = active.css || 'Le code CSS apparaîtra après la validation de la partie B.';
+            });
+          }
+          function updatePreviewCode() {
+            ['html','css','javascript'].forEach(function (lang) {
+              var matching = areas.filter(function(a){return a.getAttribute('data-language')===lang && completed[a.getAttribute('data-step-editor')];});
+              active[lang] = matching.length ? matching[matching.length - 1].value : '';
+            });
+            updateHtmlReferences();
+          }
+          root.addEventListener('click', function(event) {
+            var tab = event.target.closest('[data-code-tab]');
+            if (!tab || !root.contains(tab)) return;
+            var card = tab.closest('.tetris-step-editor');
+            if (!card) return;
+            var language = tab.getAttribute('data-code-tab');
+            card.querySelectorAll('[data-code-tab]').forEach(function(button) {
+              var selected = button === tab;
+              button.classList.toggle('is-active', selected);
+              button.setAttribute('aria-selected', selected ? 'true' : 'false');
+            });
+            card.querySelectorAll('[data-code-panel]').forEach(function(panel) {
+              panel.hidden = panel.getAttribute('data-code-panel') !== language;
+              panel.classList.toggle('is-active', !panel.hidden);
+            });
+          });
+          function invalidateAfter(n) {
+            for (var i=n; i<=15; i++) {
+              delete completed[String(i)];
+              var feedback = root.querySelector('[data-step-feedback="'+i+'"]');
+              if (feedback && i>n) {
+                feedback.className = 'tetris-step-feedback';
+                feedback.textContent = 'En attente de la validation de l’étape précédente.';
+              }
+            }
+            updatePreviewCode();
+            save();
+            refreshLocks();
+          }
+          areas.forEach(function (area) {
+            area.addEventListener('input', function () {
+              var n = Number(area.getAttribute('data-step-editor'));
+              if (completed[String(n)]) invalidateAfter(n);
+              save();
+            });
+            area.addEventListener('keydown', function (event) {
+              if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                event.preventDefault();
+                area.closest('.tetris-step-editor').querySelector('.tetris-step-run').click();
+              }
+              if (event.key === 'Tab' && !event.shiftKey) {
+                event.preventDefault();
+                area.setRangeText('  ', area.selectionStart, area.selectionEnd, 'end');
+                save();
+              }
+            });
+          });
+          function validateStep(n) {
+            var area = root.querySelector('[data-step-editor="' + n + '"]');
+            var code = area ? area.value : '';
+            var clean = code.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').trim();
+            var step1Valid = /^<main\s+class\s*=\s*["']game["']\s*>$/i.test(clean);
+            var checks = {
+              1: step1Valid,
+              2: /<main\s+class=["']game["'][^>]*>/i.test(clean) && /<canvas\b(?=[^>]*\bid=["']board["'])(?=[^>]*\bwidth=["']300["'])(?=[^>]*\bheight=["']600["'])(?=[^>]*\brole=["']img["'])(?=[^>]*\baria-label=["']Plateau de Tetris de 10 colonnes sur 20 lignes["'])[^>]*>\s*Votre navigateur ne prend pas en charge l['’]élément canvas\.\s*<\/canvas>/i.test(clean),
+              3: /<aside\b[^>]*\bclass\s*=\s*(["'])[^"']*\bpanel\b[^"']*\1\s*>[\s\S]*?<h1>\s*Tetris\s*<\/h1>/i.test(clean) && /<div\b[^>]*\bclass=["'][^"']*\bstat\b[^"']*["'][^>]*>\s*<span[^>]*>\s*Score\s*<\/span>\s*<strong\b[^>]*\bid=["']score["'][^>]*>\s*0\s*<\/strong>\s*<\/div>/i.test(clean) && /<div\b[^>]*\bclass=["'][^"']*\bstat\b[^"']*["'][^>]*>\s*<span[^>]*>\s*Lignes\s*<\/span>\s*<strong\b[^>]*\bid=["']lines["'][^>]*>\s*0\s*<\/strong>\s*<\/div>/i.test(clean) && /<div\b[^>]*\bclass=["'][^"']*\bstat\b[^"']*["'][^>]*>\s*<span[^>]*>\s*Niveau\s*<\/span>\s*<strong\b[^>]*\bid=["']level["'][^>]*>\s*1\s*<\/strong>\s*<\/div>/i.test(clean),
+              4: /<div\b[^>]*class=["'][^"']*\bnext\b[^"']*["'][^>]*>\s*<span[^>]*>\s*Suivante\s*<\/span>\s*<canvas\b(?=[^>]*\bid=["']next["'])(?=[^>]*\bwidth=["']120["'])(?=[^>]*\bheight=["']120["'])[^>]*>\s*<\/canvas>\s*<\/div>/i.test(clean),
+              5: /<ul\s+class=["']help["'][^>]*>[\s\S]*?<kbd>\s*(?:&larr;|←)\s*<\/kbd>\s*<kbd>\s*(?:&rarr;|→)\s*<\/kbd>\s*déplacer[\s\S]*?<kbd>\s*(?:&darr;|↓)\s*<\/kbd>\s*descendre[\s\S]*?<kbd>\s*(?:&uarr;|↑)\s*<\/kbd>\s*\/\s*<kbd>\s*X\s*<\/kbd>\s*tourner[\s\S]*?<kbd>\s*Z\s*<\/kbd>\s*tourner\s*\(inverse\)[\s\S]*?<kbd>\s*Espace\s*<\/kbd>\s*chute directe[\s\S]*?<kbd>\s*P\s*<\/kbd>\s*pause[\s\S]*?<\/ul>/i.test(clean) && /<\/aside>\s*<\/main>/i.test(clean),
+              6: /\*\s*Tetris\s*[—-]\s*mise en page et apparence\s*\*\//i.test(code) && /\*\s*\{(?=[^}]*box-sizing\s*:\s*border-box)(?=[^}]*margin\s*:\s*0)(?=[^}]*padding\s*:\s*0)[^}]+\}/i.test(clean) && /body\s*\{(?=[^}]*min-height\s*:\s*100vh)(?=[^}]*display\s*:\s*flex)(?=[^}]*align-items\s*:\s*center)(?=[^}]*justify-content\s*:\s*center)(?=[^}]*background\s*:\s*#131615)(?=[^}]*color\s*:\s*#ffffff)(?=[^}]*font-family\s*:\s*-apple-system[^}]*sans-serif)[^}]+\}/i.test(clean),
+               7: /\*\s*Tetris\s*[—-]\s*mise en page et apparence\s*\*\//i.test(code) && /\*\s*\{(?=[^}]*box-sizing\s*:\s*border-box)(?=[^}]*margin\s*:\s*0)(?=[^}]*padding\s*:\s*0)[^}]+\}/i.test(clean) && /body\s*\{(?=[^}]*min-height\s*:\s*100vh)(?=[^}]*display\s*:\s*flex)(?=[^}]*align-items\s*:\s*center)(?=[^}]*justify-content\s*:\s*center)(?=[^}]*background\s*:\s*#131615)(?=[^}]*color\s*:\s*#ffffff)(?=[^}]*font-family\s*:\s*-apple-system[^}]*sans-serif)[^}]+\}/i.test(clean) && /\.game\s*\{(?=[^}]*display\s*:\s*flex)(?=[^}]*flex-wrap\s*:\s*wrap)(?=[^}]*gap\s*:\s*1\.5rem)(?=[^}]*padding\s*:\s*1\.5rem)[^}]+\}/i.test(clean) && /#board\s*\{(?=[^}]*border\s*:\s*3px\s+solid\s+#2aa379)(?=[^}]*border-radius\s*:\s*4px)(?=[^}]*background\s*:\s*#101417)(?=[^}]*box-shadow\s*:\s*0\s+20px\s+50px\s+rgba\(0,\s*0,\s*0,\s*0\.6\))[^}]+\}/i.test(clean),
+               8: /\.panel\s*\{(?=[^}]*width\s*:\s*180px)(?=[^}]*display\s*:\s*flex)(?=[^}]*flex-direction\s*:\s*column)(?=[^}]*gap\s*:\s*1rem)[^}]+\}/i.test(clean) && /\.panel\s+h1\s*\{(?=[^}]*font-size\s*:\s*1\.8rem)(?=[^}]*color\s*:\s*#2aa379)(?=[^}]*letter-spacing\s*:\s*0\.05em)[^}]+\}/i.test(clean),
+               9:  /\.stat\s*\{(?=[^}]*display\s*:\s*flex)(?=[^}]*justify-content\s*:\s*space-between)(?=[^}]*align-items\s*:\s*baseline)(?=[^}]*padding\s*:\s*0\.5rem\s+0\.75rem)(?=[^}]*background\s*:\s*#1c2120)(?=[^}]*border\s*:\s*1px\s+solid\s+rgba\(255,\s*255,\s*255,\s*0\.12\))(?=[^}]*border-radius\s*:\s*4px)[^}]+\}/i.test(clean) && /\.stat\s+span\s*\{(?=[^}]*color\s*:\s*#8f9995)(?=[^}]*font-size\s*:\s*0\.8rem)(?=[^}]*text-transform\s*:\s*uppercase)[^}]+\}/i.test(clean) && /\.stat\s+strong\s*\{(?=[^}]*font-size\s*:\s*1\.2rem)[^}]+\}/i.test(clean),
+               10:  /\.stat\s*\{[\s\S]*\.stat\s+span\s*\{[\s\S]*\.stat\s+strong\s*\{/i.test(clean) && /\.next\s*\{(?=[^}]*display\s*:\s*flex)(?=[^}]*flex-direction\s*:\s*column)(?=[^}]*gap\s*:\s*0\.4rem)(?=[^}]*color\s*:\s*#8f9995)(?=[^}]*font-size\s*:\s*0\.8rem)(?=[^}]*text-transform\s*:\s*uppercase)[^}]+\}/i.test(clean) && /#next\s*\{(?=[^}]*border\s*:\s*1px\s+solid\s+rgba\(255,\s*255,\s*255,\s*0\.12\))(?=[^}]*border-radius\s*:\s*4px)[^}]+\}/i.test(clean),
+               11:  /\.help\s*\{(?=[^}]*list-style\s*:\s*none)(?=[^}]*color\s*:\s*#c7cecb)(?=[^}]*font-size\s*:\s*0\.8rem)(?=[^}]*line-height\s*:\s*1\.9)[^}]+\}/i.test(clean),
+               12:  /kbd\s*\{(?=[^}]*display\s*:\s*inline-block)(?=[^}]*min-width\s*:\s*1\.6rem)(?=[^}]*padding\s*:\s*0\s+0\.35rem)(?=[^}]*text-align\s*:\s*center)(?=[^}]*background\s*:\s*#222827)(?=[^}]*border\s*:\s*1px\s+solid\s+rgba\(255,\s*255,\s*255,\s*0\.2\))(?=[^}]*border-radius\s*:\s*3px)(?=[^}]*font-family\s*:\s*Consolas,\s*monospace)[^}]+\}/i.test(clean),
+               13: /const\s+COLS\s*=\s*10\s*;?/.test(clean) && /const\s+ROWS\s*=\s*20\s*;?/.test(clean) && /const\s+CELL\s*=\s*(?:30|24)\s*;?/.test(clean),
+               14: /const\s+COLS\s*=\s*10\s*;?/.test(clean) && /const\s+ROWS\s*=\s*20\s*;?/.test(clean) && /const\s+CELL\s*=\s*(?:30|24)\s*;?/.test(clean) && /const\s+canvas\s*=\s*document\.getElementById\(['"]board['"]\)\s*;?/.test(clean) && /const\s+ctx\s*=\s*canvas\.getContext\(['"]2d['"]\)\s*;?/.test(clean) && /canvas\.width\s*=\s*COLS\s*\*\s*CELL\s*;?/.test(clean) && /canvas\.height\s*=\s*ROWS\s*\*\s*CELL\s*;?/.test(clean),
+               15: /const\s+COLS\s*=\s*10\s*;?/.test(clean) && /const\s+ROWS\s*=\s*20\s*;?/.test(clean) && /const\s+CELL\s*=\s*(?:30|24)\s*;?/.test(clean) && /document\.getElementById\(['"]board['"]\)/.test(clean) && /getContext\(['"]2d['"]\)/.test(clean) && /canvas\.width\s*=\s*COLS\s*\*\s*CELL/.test(clean) && /canvas\.height\s*=\s*ROWS\s*\*\s*CELL/.test(clean) && /function\s+draw\s*\(/.test(clean) && /fillStyle\s*=\s*['"]#17202a['"]/i.test(clean) && /fillRect\s*\(/.test(clean) && /(?:^|[;}\s])draw\s*\(\s*\)\s*;?/m.test(clean.replace(/function\s+draw\s*\(\s*\)/, ''))
+            };
+            return !!checks[n];
+          }
+          var hints = {
+            1:'Écrivez uniquement la balise main ouvrante, avec un attribut class dont la valeur est le nom demandé.',
+            2:'Complétez canvas#board avec width="300", height="600", role="img", le aria-label demandé, le texte de remplacement exact et </canvas>. Ne fermez pas main avant l’étape 5.',
+            3:'Ajoutez le panneau aside.panel, le titre Tetris et les trois statistiques avec leurs conteneurs div.stat, leurs span et leurs strong.',
+            4:'Ajoutez div.next avec le libellé Suivante et canvas#next avec width="120" et height="120".',
+            5:'Ajoutez ul.help avec les six commandes clavier, chaque touche dans kbd, puis terminez par </aside> et </main>.',
+            6:'Recopiez le bloc CSS demandé : le sélecteur * doit définir box-sizing: border-box, margin: 0 et padding: 0. Le body doit définir min-height: 100vh, display: flex, align-items: center, justify-content: center, background: #131615, color: #ffffff et la police système indiquée.',
+            7:'Conservez le CSS de l’étape 6. Ajoutez deux règles : .game (display, flex-wrap, gap, padding) et #board (border, border-radius, background, box-shadow). Vérifiez chaque valeur dans la consigne.',
+            8:'Conservez les règles CSS précédentes. Ajoutez .panel (width, display, flex-direction, gap) et .panel h1 (font-size, color, letter-spacing), avec les valeurs exactes de la consigne.',
+            9:'Conservez le CSS précédent. Ajoutez .stat, .stat span et .stat strong avec toutes les propriétés et valeurs indiquées.',
+            10:'Conservez le CSS précédent. Ajoutez .next et #next avec toutes les propriétés et valeurs indiquées.',
+            11:'Conservez le CSS précédent. Ajoutez la règle .help avec list-style, color, font-size et line-height.',
+            12:'Conservez le CSS précédent. Ajoutez la règle kbd avec les huit propriétés demandées.',
+            13:'Déclarez COLS = 10, ROWS = 20 et CELL = 30.',
+            14:'Conservez les trois constantes, puis déclarez canvas, puis ctx, puis réglez la largeur et la hauteur du canvas à partir de COLS, ROWS et CELL, dans cet ordre.',
+            15:'Conservez le code précédent, créez draw(), appliquez la couleur #17202a avec fillStyle, remplissez le canvas avec fillRect(), puis appelez draw().'
+          };
+          // Message précis pour l'étape 2 : indique ce qui manque au lieu d'un indice général.
+          function diagnose(n, code) {
+            if (n !== 2) return '';
+            var clean = code.replace(/<!--[\s\S]*?-->/g, '');
+            var missing = [];
+            if (!/<main\s+class=["']game["']/i.test(clean)) missing.push('la ligne <main class="game"> de l’étape 1 doit rester au début');
+            var tag = clean.match(/<canvas\b[^>]*>/i);
+            if (!tag) {
+              missing.push('la balise <canvas> est absente');
+            } else {
+              [['id="board"', /\bid=["']board["']/], ['width="300"', /\bwidth=["']300["']/], ['height="600"', /\bheight=["']600["']/],
+               ['role="img"', /\brole=["']img["']/], ['aria-label="Plateau de Tetris de 10 colonnes sur 20 lignes"', /\baria-label=["']Plateau de Tetris de 10 colonnes sur 20 lignes["']/]
+              ].forEach(function (item) { if (!item[1].test(tag[0])) missing.push('il manque ' + item[0] + ' dans la balise canvas'); });
+            }
+            if (!/ne prend pas en charge l['’]élément canvas\.\s*<\/canvas>/i.test(clean)) missing.push('il manque le texte de remplacement « Votre navigateur ne prend pas en charge l’élément canvas. » suivi de </canvas>');
+            return missing.length ? ' À corriger : ' + missing.join(' ; ') + '.' : '';
+          }
+          function area0(n) { var el = getStepEditor(n); return el ? el.value : ''; }
 
-// --- Réglages de base ---
-const COLS = 10;   // nombre de colonnes de la grille
-const ROWS = 20;   // nombre de lignes de la grille
-const CELL = 30;   // taille d'une cellule, en pixels
+          // ---------- Aide contextuelle : indique la prochaine pièce à écrire, selon la saisie ----------
+          var CSS_SPEC = [[6, "*", [["box-sizing", "border-box"], ["margin", "0"], ["padding", "0"]]], [6, "body", [["min-height", "100vh"], ["display", "flex"], ["align-items", "center"], ["justify-content", "center"], ["background", "#131615"], ["color", "#ffffff"], ["font-family", "-apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"]]], [7, ".game", [["display", "flex"], ["flex-wrap", "wrap"], ["gap", "1.5rem"], ["padding", "1.5rem"]]], [7, "#board", [["border", "3px solid #2aa379"], ["border-radius", "4px"], ["background", "#101417"], ["box-shadow", "0 20px 50px rgba(0, 0, 0, 0.6)"]]], [8, ".panel", [["width", "180px"], ["display", "flex"], ["flex-direction", "column"], ["gap", "1rem"]]], [8, ".panel h1", [["font-size", "1.8rem"], ["color", "#2aa379"], ["letter-spacing", "0.05em"]]], [9, ".stat", [["display", "flex"], ["justify-content", "space-between"], ["align-items", "baseline"], ["padding", "0.5rem 0.75rem"], ["background", "#1c2120"], ["border", "1px solid rgba(255, 255, 255, 0.12)"], ["border-radius", "4px"]]], [9, ".stat span", [["color", "#8f9995"], ["font-size", "0.8rem"], ["text-transform", "uppercase"]]], [9, ".stat strong", [["font-size", "1.2rem"]]], [10, ".next", [["display", "flex"], ["flex-direction", "column"], ["gap", "0.4rem"], ["color", "#8f9995"], ["font-size", "0.8rem"], ["text-transform", "uppercase"]]], [10, "#next", [["border", "1px solid rgba(255, 255, 255, 0.12)"], ["border-radius", "4px"]]], [11, ".help", [["list-style", "none"], ["color", "#c7cecb"], ["font-size", "0.8rem"], ["line-height", "1.9"]]], [12, "kbd", [["display", "inline-block"], ["min-width", "1.6rem"], ["padding", "0 0.35rem"], ["text-align", "center"], ["background", "#222827"], ["border", "1px solid rgba(255, 255, 255, 0.2)"], ["border-radius", "3px"], ["font-family", "Consolas, monospace"]]]];
+          function escRe(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+          function valRe(v) { return escRe(v).replace(/,\s/g, ',\\s*').replace(/\s+/g, '\\s+'); }
+          function selRe(sel) { return escRe(sel).replace(/\s+/g, '\\s+'); }
+          function stripComments(code) { return code.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, ''); }
+          function piece(label, ok, todo, snippet) { return { label: label, ok: ok, todo: todo, snippet: snippet || '' }; }
+          function htmlPieces(n) {
+            var P = [];
+            var statRe = function (lab, id, val) { return new RegExp('<div\\b[^>]*\\bclass=["\'][^"\']*\\bstat\\b[^"\']*["\'][^>]*>\\s*<span[^>]*>\\s*' + lab + '\\s*<\\/span>\\s*<strong\\b[^>]*\\bid=["\']' + id + '["\'][^>]*>\\s*' + val + '\\s*<\\/strong>\\s*<\\/div>', 'i'); };
+            if (n >= 1) {
+              P.push(piece('la balise main ouvrante', /<main\b/i, 'Écrivez le nom de la balise entre chevrons, sans la fermer.', '<main …>'));
+              P.push(piece('l’attribut class sur main', /<main\b[^>]*\bclass\s*=/i, 'Ajoutez l’attribut class dans la balise ouvrante, sous la forme nom="valeur".', '<main class="…">'));
+              P.push(piece('la classe game', /<main\b[^>]*\bclass\s*=\s*["']game["']/i, 'La valeur de la classe doit être exactement le nom demandé (game).', 'class="game"'));
+            }
+            if (n >= 2) {
+              P.push(piece('la balise canvas ouvrante', /<canvas\b/i, 'Ajoutez un élément canvas à l’intérieur du conteneur.', '<canvas …>'));
+              var cv = function (re) { return function (c) { var m = c.match(/<canvas\b[^>]*>/i); return !!m && re.test(m[0]); }; };
+              P.push(piece('l’identifiant du canvas', cv(/\bid=["']board["']/i), 'Ajoutez l’attribut id avec la valeur board.', 'id="board"'));
+              P.push(piece('la largeur du canvas', cv(/\bwidth=["']300["']/i), 'Ajoutez la largeur en pixels : 300.', 'width="300"'));
+              P.push(piece('la hauteur du canvas', cv(/\bheight=["']600["']/i), 'Ajoutez la hauteur en pixels : 600.', 'height="600"'));
+              P.push(piece('le rôle du canvas', cv(/\brole=["']img["']/i), 'Ajoutez le rôle img, pour les lecteurs d’écran.', 'role="img"'));
+              P.push(piece('la description du canvas', cv(/\baria-label=["']Plateau de Tetris de 10 colonnes sur 20 lignes["']/i), 'Ajoutez la description (aria-label) demandée, mot pour mot.', 'aria-label="…"'));
+              P.push(piece('le texte de secours et </canvas>', /ne prend pas en charge l['’]élément canvas\.\s*<\/canvas>/i, 'Entre les balises ouvrante et fermante, écrivez le texte de secours demandé, puis fermez avec </canvas>.', '<canvas …>Texte de secours</canvas>'));
+            }
+            if (n >= 3) {
+              P.push(piece('la balise aside', /<aside\b/i, 'Ajoutez le panneau latéral : un élément aside.', '<aside …>'));
+              P.push(piece('la classe panel', /<aside\b[^>]*\bclass\s*=\s*(["'])[^"']*\bpanel\b[^"']*\1/i, 'Donnez à l’aside la classe panel.', 'class="panel"'));
+              P.push(piece('le titre Tetris', /<h1>\s*Tetris\s*<\/h1>/i, 'Ajoutez le titre de premier niveau avec le texte Tetris.', '<h1>…</h1>'));
+              P.push(piece('la statistique Score', statRe('Score', 'score', '0'), 'Ajoutez la statistique « Score » : un div de classe stat, un span pour le libellé, puis un strong avec l’identifiant score et la valeur 0.', '<div class="stat">\n  <span>Score</span>\n  <strong id="…">…</strong>\n</div>'));
+              P.push(piece('la statistique Lignes', statRe('Lignes', 'lines', '0'), 'Ajoutez la statistique « Lignes » avec la même structure : identifiant lines, valeur initiale 0.', '<div class="stat">\n  <span>Lignes</span>\n  …\n</div>'));
+              P.push(piece('la statistique Niveau', statRe('Niveau', 'level', '1'), 'Ajoutez la statistique « Niveau » avec la même structure : identifiant level, valeur initiale 1.', '<div class="stat">\n  <span>Niveau</span>\n  …\n</div>'));
+            }
+            if (n >= 4) {
+              P.push(piece('le bloc next', /<div\b[^>]*\bclass\s*=\s*["'][^"']*\bnext\b[^"']*["']/i, 'Ajoutez un div de classe next, après les statistiques.', '<div class="next">\n  …\n</div>'));
+              P.push(piece('le libellé Suivante', /<span[^>]*>\s*Suivante\s*<\/span>/i, 'Dans ce div, ajoutez un span avec le texte Suivante.', '<span>…</span>'));
+              P.push(piece('le canvas next', /<canvas\b[^>]*\bid=["']next["']/i, 'Ajoutez un canvas dont l’identifiant est next.', '<canvas id="next" …>'));
+              P.push(piece('la taille du canvas next', function (c) { var m = c.match(/<canvas\b[^>]*\bid=["']next["'][^>]*>/i); return !!m && /\bwidth=["']120["']/.test(m[0]) && /\bheight=["']120["']/.test(m[0]); }, 'Réglez la largeur et la hauteur du canvas next à 120 pixels.', 'width="120" height="120"'));
+              P.push(piece('la fermeture du bloc next', /<canvas\b[^>]*\bid=["']next["'][^>]*>\s*<\/canvas>\s*<\/div>/i, 'Fermez le canvas avec </canvas>, puis le bloc avec </div>.', '…</canvas>\n</div>'));
+            }
+            if (n >= 5) {
+              P.push(piece('la liste ul.help', /<ul\s+class=["']help["']/i, 'Ajoutez une liste ul de classe help.', '<ul class="help">'));
+              var li = [
+                [/<kbd>\s*(?:&larr;|←)\s*<\/kbd>\s*<kbd>\s*(?:&rarr;|→)\s*<\/kbd>\s*déplacer/i, 'la commande « déplacer »', 'Ajoutez la première commande : les deux flèches horizontales, chacune dans un kbd, suivies du texte déplacer.', '<li><kbd>…</kbd> <kbd>…</kbd> déplacer</li>'],
+                [/<kbd>\s*(?:&darr;|↓)\s*<\/kbd>\s*descendre/i, 'la commande « descendre »', 'Ajoutez la commande de la flèche bas, suivie du texte descendre.', '<li><kbd>…</kbd> descendre</li>'],
+                [/<kbd>\s*(?:&uarr;|↑)\s*<\/kbd>\s*\/\s*<kbd>\s*X\s*<\/kbd>\s*tourner/i, 'la commande « tourner »', 'Ajoutez la commande : flèche haut dans un kbd, puis /, puis X dans un kbd, puis le texte tourner.', '<li><kbd>…</kbd> / <kbd>…</kbd> tourner</li>'],
+                [/<kbd>\s*Z\s*<\/kbd>\s*tourner\s*\(inverse\)/i, 'la commande « tourner (inverse) »', 'Ajoutez la commande de la touche Z, suivie du texte tourner (inverse).', '<li><kbd>…</kbd> tourner (inverse)</li>'],
+                [/<kbd>\s*Espace\s*<\/kbd>\s*chute directe/i, 'la commande « chute directe »', 'Ajoutez la commande de la touche Espace, suivie du texte chute directe.', '<li><kbd>…</kbd> chute directe</li>'],
+                [/<kbd>\s*P\s*<\/kbd>\s*pause/i, 'la commande « pause »', 'Ajoutez la commande de la touche P, suivie du texte pause.', '<li><kbd>…</kbd> pause</li>']
+              ];
+              li.forEach(function (x) { P.push(piece(x[1], x[0], x[2], x[3])); });
+              P.push(piece('la fermeture de la liste', /<\/ul>/i, 'Fermez la liste avec </ul>.', '</ul>'));
+              P.push(piece('la fermeture de aside puis main', /<\/aside>\s*<\/main>/i, 'Fermez le panneau, puis le conteneur principal, dans cet ordre et sans rien entre les deux.', '</…>\n</…>'));
+            }
+            return P;
+          }
+          function cssPieces(n) {
+            var P = [];
+            P.push(piece('le commentaire de titre', function (c, raw) { return /\/\*\s*Tetris\s*[—-]\s*mise en page et apparence\s*\*\//i.test(raw); }, 'Commencez par le commentaire de titre indiqué dans la consigne, exactement.', '/* Tetris — … */'));
+            CSS_SPEC.forEach(function (rule) {
+              var st = rule[0], sel = rule[1], props = rule[2];
+              if (st > n) return;
+              var re = new RegExp('(?:^|[\\s}])' + selRe(sel) + '\\s*\\{([^}]*)\\}', 'i');
+              var carry = st < n ? 'Conservez le CSS des étapes précédentes : ' : '';
+              P.push(piece('la règle ' + sel, function (c) { return re.test(c); }, carry + 'écrivez la règle pour le sélecteur ' + sel + ' (le sélecteur, des accolades, une déclaration par ligne).', sel + ' {\n  ' + props[0][0] + ': …;\n  …\n}'));
+              props.forEach(function (pv) {
+                var pre = new RegExp('(?:^|[;\\s{])' + escRe(pv[0]) + '\\s*:\\s*' + (pv[0] === 'font-family' && sel === 'body' ? '-apple-system[^;}]*sans-serif' : valRe(pv[1])), 'i');
+                P.push(piece(sel + ' : ' + pv[0], function (c) { var m = c.match(re); return !!m && pre.test(m[1]); }, carry + 'dans la règle ' + sel + ', ajoutez la propriété ' + pv[0] + ' avec la valeur indiquée dans le tableau.', pv[0] + ': …;'));
+              });
+            });
+            return P;
+          }
+          function jsPieces(n) {
+            var P = [];
+            var k = function (name, v, re) { P.push(piece('la constante ' + name, re, 'Déclarez la constante ' + name + ' avec la valeur ' + v + '.', 'const ' + name + ' = …;')); };
+            if (n >= 13) {
+              k('COLS', '10', /const\s+COLS\s*=\s*10\b/);
+              k('ROWS', '20', /const\s+ROWS\s*=\s*20\b/);
+              k('CELL', '30', /const\s+CELL\s*=\s*(?:30|24)\b/);
+            }
+            if (n >= 14) {
+              P.push(piece('la constante canvas', /const\s+canvas\s*=/, 'Déclarez une constante nommée canvas.', 'const canvas = …;'));
+              P.push(piece('la récupération du canvas', /const\s+canvas\s*=\s*document\.getElementById\(\s*['"]board['"]\s*\)/, 'Remplissez canvas avec l’élément HTML retrouvé par son identifiant : méthode getElementById de document, avec l’identifiant du canvas.', 'const canvas = document.getElementById(…);'));
+              P.push(piece('la constante ctx', /const\s+ctx\s*=/, 'Déclarez une constante nommée ctx.', 'const ctx = …;'));
+              P.push(piece('le contexte 2D', /const\s+ctx\s*=\s*canvas\.getContext\(\s*['"]2d['"]\s*\)/, 'Remplissez ctx avec le contexte de dessin : méthode getContext du canvas, avec le type de dessin en deux dimensions.', 'const ctx = canvas.getContext(…);'));
+              P.push(piece('la largeur du canvas', /canvas\.width\s*=\s*COLS\s*\*\s*CELL/, 'Réglez canvas.width : nombre de colonnes multiplié par la taille d’une cellule.', 'canvas.width = … * …;'));
+              P.push(piece('la hauteur du canvas', /canvas\.height\s*=\s*ROWS\s*\*\s*CELL/, 'Réglez canvas.height : nombre de lignes multiplié par la taille d’une cellule.', 'canvas.height = … * …;'));
+            }
+            if (n >= 15) {
+              P.push(piece('la fonction draw', /function\s+draw\s*\(/, 'Créez une fonction nommée draw.', 'function draw() {\n  …\n}'));
+              P.push(piece('la couleur du fond', /fillStyle\s*=\s*['"]#17202a['"]/i, 'Dans draw, choisissez la couleur de remplissage avec ctx.fillStyle.', 'ctx.fillStyle = …;'));
+              P.push(piece('le rectangle de fond', /fillRect\s*\(/, 'Dessinez le rectangle plein avec ctx.fillRect(x, y, largeur, hauteur), à partir du coin haut gauche.', 'ctx.fillRect(…, …, …, …);'));
+              P.push(piece('l’appel de draw', function (c) { return /(?:^|[;}\s])draw\s*\(\s*\)\s*;?/m.test(c.replace(/function\s+draw\s*\(\s*\)/, '')); }, 'Après la définition de la fonction, appelez-la pour lancer le dessin.', 'draw…;'));
+            }
+            return P;
+          }
+          function piecesFor(n) { return n <= 5 ? htmlPieces(n) : (n <= 12 ? cssPieces(n) : jsPieces(n)); }
+          function helpFor(n) {
+            var raw = area0(n), clean = stripComments(raw), done = [], earlier = 0, next = null;
+            var before = {};
+            if (n > 1 && (n <= 5 || (n > 6 && n <= 12) || n > 13)) piecesFor(n - 1).forEach(function (p) { before[p.label] = true; });
+            piecesFor(n).forEach(function (p) {
+              var ok = typeof p.ok === 'function' ? p.ok(clean, raw) : p.ok.test(clean);
+              if (ok) { if (before[p.label]) earlier++; else done.push(p.label); } else if (!next) next = p;
+            });
+            return { done: done, earlier: earlier, next: next };
+          }
+          var helpDialog = document.createElement('dialog');
+          helpDialog.className = 'tetris-help-dialog';
+          helpDialog.setAttribute('aria-labelledby', 'ch1-help-title');
+          helpDialog.innerHTML = '<h3 id="ch1-help-title"></h3><div class="tetris-help-body"></div><div class="tetris-help-actions"><button type="button" class="btn btn-primary" data-help-close>J’ai compris, je continue</button></div>';
+          root.appendChild(helpDialog);
+          var helpOpener = null;
+          function closeHelp() { if (helpDialog.close) helpDialog.close(); else helpDialog.removeAttribute('open'); if (helpOpener) helpOpener.focus(); }
+          helpDialog.querySelector('[data-help-close]').addEventListener('click', closeHelp);
+          helpDialog.addEventListener('click', function (event) { if (event.target === helpDialog) closeHelp(); });
+          function openHelp(n, opener) {
+            var h = helpFor(n), body = helpDialog.querySelector('.tetris-help-body');
+            helpOpener = opener || null;
+            helpDialog.querySelector('#ch1-help-title').textContent = 'Aide — étape ' + n;
+            body.textContent = '';
+            if (h.done.length) {
+              var p1 = document.createElement('p'); p1.innerHTML = '<strong>Déjà en place dans votre code :</strong>'; body.appendChild(p1);
+              var ul = document.createElement('ul'); ul.className = 'plain tetris-help-done';
+              h.done.forEach(function (t) { var li = document.createElement('li'); li.textContent = '✓ ' + t; ul.appendChild(li); });
+              body.appendChild(ul);
+            }
+            if (h.earlier) { var pe = document.createElement('p'); pe.className = 'tetris-help-note'; pe.textContent = 'Votre code des étapes précédentes est bien conservé (' + h.earlier + ' éléments vérifiés).'; body.appendChild(pe); }
+            var p2 = document.createElement('p');
+            if (h.next) {
+              p2.innerHTML = '<strong>La prochaine pièce à écrire :</strong>'; body.appendChild(p2);
+              var t = document.createElement('p'); t.textContent = h.next.todo; body.appendChild(t);
+              if (h.next.snippet) {
+                var pre = document.createElement('pre'), code = document.createElement('code');
+                code.textContent = h.next.snippet; pre.appendChild(code); body.appendChild(pre);
+                var note = document.createElement('p'); note.className = 'tetris-help-note';
+                note.textContent = 'Les « … » sont à compléter par vous. Écrivez cette pièce dans votre éditeur, puis testez de nouveau.'; body.appendChild(note);
+              }
+            } else {
+              p2.innerHTML = '<strong>Toutes les pièces demandées semblent présentes.</strong> Vérifiez l’orthographe exacte, les guillemets, l’ordre des éléments et qu’il ne reste rien en trop. ';
+              body.appendChild(p2);
+              var d = diagnose(n, area0(n)); if (d) { var dp = document.createElement('p'); dp.textContent = d; body.appendChild(dp); }
+            }
+            if (helpDialog.showModal) helpDialog.showModal(); else helpDialog.setAttribute('open', '');
+            helpDialog.querySelector('[data-help-close]').focus();
+          }
+          root.querySelectorAll('.tetris-step-editor').forEach(function (card) {
+            var n = Number(card.getAttribute('data-step')), run = card.querySelector('.tetris-step-run');
+            if (!run) return;
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'tetris-lab-run tetris-step-help'; b.hidden = true; b.textContent = 'Aide';
+            b.setAttribute('data-help-step', n);
+            b.setAttribute('aria-label', 'Aide pour l’étape ' + n);
+            b.addEventListener('click', function () { openHelp(n, b); });
+            run.parentNode.insertBefore(b, run);
+          });
+          function showHelpButton(n, visible) {
+            var b = root.querySelector('[data-help-step="' + n + '"]'); if (b) b.hidden = !visible;
+          }
+          function getStepEditor(n) {
+            return root.querySelector('[data-step-editor="' + n + '"]');
+          }
+          function seedNext(n) {
+            var previous = getStepEditor(n);
+            var next = getStepEditor(n + 1);
+            if (!next || !previous) return;
+            var sameLanguage = previous.getAttribute('data-language') === next.getAttribute('data-language');
+            next.value = (sameLanguage ? previous.value + '\n\n' : '') + defaults[String(n+1)];
+          }
+          function runStep(button) {
+            var step = button.closest('.tetris-step-editor');
+            var n = Number(step && step.getAttribute('data-step'));
+            var feedback = step && step.querySelector('[data-step-feedback]');
+            if (!isComplete(n-1) && n>1) return;
+            if (!validateStep(n)) {
+              invalidateAfter(n);
+              showHelpButton(n, true);
+              if (feedback) {
+                feedback.className = 'tetris-step-feedback is-error';
+                feedback.textContent = 'Pas encore réussi. ' + hints[n] + diagnose(n, area0(n)) + ' Besoin d’un coup de pouce ? Cliquez sur « Aide ».';
+              }
+              status.textContent = 'Étape ' + n + ' à corriger. L’étape suivante reste verrouillée.';
+              return;
+            }
+            completed[String(n)] = true;
+            showHelpButton(n, false);
+            if (n < 15) seedNext(n);
+            updatePreviewCode();
+            save();
+            refreshLocks();
+            refreshDownloads();
+            buildPreview();
+            if (feedback) {
+              feedback.className = 'tetris-step-feedback is-success';
+              feedback.textContent = 'Étape ' + n + ' réussie ! Le code est transmis à l’étape suivante, maintenant débloquée.';
+            }
+            status.textContent = 'Bravo ! Étape ' + n + '/15 validée. ' + (n<15 ? 'L’étape '+(n+1)+' est débloquée avec votre code.' : 'Le projet complet est prêt dans l’aperçu.');
+          }
+          // Le clic est géré par délégation, dès l'initialisation de l'atelier.
+          var downloadSection = document.getElementById('ch1-download-final');
+          var downloadFeedback = document.getElementById('ch1-download-feedback');
+          function refreshDownloads() {
+            if (!downloadSection) return;
+            var ready = isComplete(15);
+            downloadSection.querySelectorAll('[data-download-file]').forEach(function(button) {
+              button.disabled = !ready;
+            });
+            if (downloadFeedback) {
+              downloadFeedback.textContent = ready
+                ? 'Projet complet validé : vos trois fichiers sont prêts à être téléchargés.'
+                : 'Les téléchargements seront disponibles après la validation des 15 étapes.';
+            }
+          }
+          function downloadText(filename, content, type) {
+            var blob = new Blob([content], { type: type + ';charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+          }
+          if (downloadSection) {
+            downloadSection.addEventListener('click', function(event) {
+              var button = event.target.closest('[data-download-file]');
+              if (!button || button.disabled || !isComplete(15)) return;
+              var kind = button.getAttribute('data-download-file');
+              // Les téléchargements utilisent exactement les mêmes codes cumulés que l’aperçu.
+              updatePreviewCode();
+              var html = active.html;
+              var css = active.css;
+              var js = active.javascript;
+              if (kind === 'html') {
+                var documentHtml = '<!DOCTYPE html>\n<html lang="fr">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>Tetris</title>\n  <link rel="stylesheet" href="tetris.css">\n  <script src="tetris.js" defer><\/script>\n</head>\n<body>\n' + html + '\n</body>\n</html>\n';
+                downloadText('tetris.html', documentHtml, 'text/html');
+              } else if (kind === 'css') {
+                downloadText('tetris.css', css, 'text/css');
+              } else if (kind === 'javascript') {
+                downloadText('tetris.js', js, 'text/javascript');
+              }
+            });
+          }
+          refreshDownloads();
+          var allButton = document.getElementById('ch1-test-all');
+          if (allButton) allButton.addEventListener('click', function () {
+            for (var n = 1; n <= 15; n++) {
+              if (!completed[String(n)]) {
+                status.textContent = 'Respectez l’ordre : validez d’abord l’étape ' + n + '. Le bouton de cette étape est disponible.';
+                var firstPending = root.querySelector('.tetris-step-editor[data-step="' + n + '"]');
+                if (firstPending) firstPending.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+              }
+            }
+            updatePreviewCode();
+            save();
+            buildPreview();
+            status.textContent = 'Bravo ! Les 15 étapes ont été validées dans l’ordre. Votre projet complet est affiché dans l’aperçu.';
+          });
+          root.querySelectorAll('[data-step-feedback]').forEach(function(el,i){
+            if (i>0) el.textContent = 'En attente de la validation de l’étape précédente.';
+          });
+          refreshLocks();
+          updatePreviewCode();
+          if (isComplete(5)) buildPreview();
+          refreshDownloads();
+          root.querySelectorAll('.tetris-step-editor').forEach(function(card){
+            var n=Number(card.getAttribute('data-step'));
+            if(completed[String(n)]) {
+              var fb=card.querySelector('[data-step-feedback]');
+              if(fb){fb.className='tetris-step-feedback is-success';fb.textContent='Étape '+n+' déjà validée. Le code est conservé.';}
+            }
+          });
+          save();
+        })();
+        </script>
+        <style>
+          .tetris-guided-workshop{margin:2rem 0}
+          .tetris-step-editor.is-locked{opacity:.72;border-style:dashed}
+          .tetris-step-editor.is-locked .tetris-lab-head{filter:grayscale(.45)}
+          .tetris-step-editor .tetris-step-lock-note{margin:0 1.2rem .7rem;color:#ffe0a6;font-size:.9rem;font-weight:600}
+          .tetris-step-editor.is-locked .tetris-lab-editor{cursor:not-allowed;background:#18201d;color:#87938d}
+          .tetris-step-editor .tetris-step-run:disabled{cursor:not-allowed;opacity:.42;filter:grayscale(1);transform:none;box-shadow:none}
+          .tetris-step-editor{margin:1.5rem 0;padding:0;border:1px solid #53616d;border-radius:12px;background:#17201f;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+          .tetris-step-editor .tetris-lab-head{padding:1rem 1.2rem;background:#26332f;color:#fff;font-size:1rem;font-weight:700}
+          .tetris-step-editor .tetris-lab-tabs{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:0 1.2rem;padding:.65rem .8rem;border:1px solid #52645d;border-radius:8px;background:#26332f}
+          .tetris-step-editor .tetris-lab-tabs .tetris-lab-tab{margin:0}
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-run{
+            display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+            margin-left:auto;min-height:42px;padding:.65rem 1.15rem;
+            border:1px solid #42d99a;border-radius:8px;
+            background:linear-gradient(180deg,#19a974 0%,#08794f 100%);
+            color:#fff;font:700 .95rem/1.2 inherit;letter-spacing:.01em;
+            white-space:nowrap;cursor:pointer;
+            box-shadow:0 3px 0 #075b3d,0 5px 12px rgba(0,0,0,.24);
+            transition:transform .14s ease,filter .14s ease,box-shadow .14s ease;
+          }
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-run::before{content:"▶";font-size:.72em}
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-run:hover{
+            filter:brightness(1.12);transform:translateY(-1px);
+            box-shadow:0 4px 0 #075b3d,0 7px 15px rgba(0,0,0,.3)
+          }
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-run:active{
+            transform:translateY(2px);box-shadow:0 1px 0 #075b3d
+          }
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-run:focus-visible{
+            outline:3px solid #b5ffdc;outline-offset:3px
+          }
+          @media(prefers-reduced-motion:reduce){
+            .tetris-step-editor .tetris-lab-tabs .tetris-step-run{transition:none}
+          }
+          @media(max-width:420px){.tetris-step-editor .tetris-lab-tabs{margin:0 .8rem;flex-wrap:wrap}.tetris-step-editor .tetris-lab-tabs .tetris-step-run{width:100%}}
+          .tetris-step-editor .tetris-lab-panel{display:block;margin:0;padding:1rem 1.2rem;color:#f1f5f3;font-size:1rem;font-weight:600}
+          .tetris-step-editor .tetris-lab-panel[hidden]{display:none}
+          .tetris-step-editor [data-html-reference]{background:#18231f;color:#b9d8c8;cursor:default}
+          .tetris-step-editor .tetris-lab-editor{min-height:170px;margin-top:.65rem;border:1px solid #52645d;border-radius:8px;background:#080e0c;color:#f3f7f5;font-size:1rem;line-height:1.7;padding:1rem}
+          .tetris-step-editor .tetris-lab-editor:focus{outline:3px solid #55d6a0;outline-offset:2px}
+          .tetris-step-editor>p{margin:.9rem 1.2rem;color:#e0e9e4;font-size:1rem;line-height:1.7}
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-help{margin-left:auto;min-height:42px;padding:.65rem 1.15rem;border:1px solid #f0c75e;border-radius:8px;background:#3a3118;color:#ffe39a;font:700 .95rem/1.2 inherit;cursor:pointer}
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-help::before{content:"?";display:inline-block;margin-right:.45rem;width:1.3em;height:1.3em;line-height:1.3em;text-align:center;border-radius:50%;background:#f0c75e;color:#2a2210}
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-help:hover{filter:brightness(1.2)}
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-help:focus-visible{outline:3px solid #ffe39a;outline-offset:3px}
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-help:not([hidden])+.tetris-step-run{margin-left:.6rem}
+          .tetris-step-help-note{font-size:.95rem;color:#c9d6cf}
+          table.tetris-spec{border-collapse:collapse;margin:.5rem 0 1rem;font-size:.95rem}
+          table.tetris-spec th,table.tetris-spec td{padding:.35rem .7rem;border:1px solid #52645d;text-align:left;vertical-align:top}
+          table.tetris-spec th{background:#26332f;color:#fff}
+          .tetris-spec-title{margin:.9rem 0 .2rem;font-weight:700}
+          .tetris-help-dialog{position:fixed;inset:0;margin:auto;height:fit-content;max-height:90vh;overflow:auto;max-width:min(560px,92vw);padding:1.2rem 1.4rem;border:1px solid #f0c75e;border-radius:12px;background:#1d2420;color:#f1f5f3;line-height:1.65}
+          .tetris-help-dialog::backdrop{background:rgba(0,0,0,.6)}
+          .tetris-help-dialog h3{margin:0 0 .6rem;color:#ffe39a}
+          .tetris-help-dialog pre{margin:.6rem 0;padding:.8rem 1rem;border-radius:8px;background:#080e0c;color:#a8f0cb;overflow:auto}
+          .tetris-help-dialog code{font-size:.95em}
+          .tetris-help-done{margin:.3rem 0 .8rem;padding-left:1.1rem;list-style:none;color:#a8f0cb}
+          .tetris-help-note{font-size:.9rem;color:#c9d6cf}
+          .tetris-help-actions{margin-top:1rem;text-align:right}
+          @media(max-width:420px){.tetris-step-editor .tetris-lab-tabs .tetris-step-help{width:100%;margin-left:0}.tetris-step-editor .tetris-lab-tabs .tetris-step-help:not([hidden])+.tetris-step-run{margin-left:0}}
+          .tetris-step-why{margin:1rem 1.2rem 0;padding:1rem 1.1rem;border:1px solid #6b5d2e;border-left:5px solid #f0c75e;border-radius:8px;background:#2a2619;color:#f6efd8;font-size:1rem;line-height:1.7}
+          .tetris-step-why p{margin:.45rem 0;color:#f6efd8}
+          .tetris-step-why .plain{margin:.45rem 0;padding-left:1.2rem}
+          .tetris-step-why li{margin:.35rem 0;color:#f6efd8}
+          .tetris-step-why strong{color:#fff}
+          .tetris-step-why code{display:inline-block;padding:.12rem .4rem;border:1px solid #7a6a35;border-radius:5px;background:#1b170c;color:#ffe39a;font-size:.95em}
+          .tetris-step-guide{margin:1rem 1.2rem 1.2rem;padding:1rem 1.1rem;border:1px solid #52645d;border-left:5px solid #55d6a0;border-radius:8px;background:#202c28;color:#f1f5f3;font-size:1rem;line-height:1.7}
+          .tetris-step-guide p{margin:.45rem 0;color:#f1f5f3}
+          .tetris-step-guide strong{color:#fff}
+          .tetris-step-guide code{display:inline-block;padding:.12rem .4rem;border:1px solid #536b60;border-radius:5px;background:#101a15;color:#a8f0cb;font-size:.95em}
+          .tetris-step-guide details{margin:.85rem 0 0;padding:.75rem .9rem;border-radius:7px;background:#17221d}
+          .tetris-step-guide summary{color:#a8f0cb;font-weight:700;cursor:pointer}
+          .tetris-step-feedback,.tetris-guided-status{margin:0 1.2rem 1.2rem;padding:.85rem 1rem;border:1px solid #53616d;border-radius:8px;background:#26332f;color:#fff;font-size:.95rem;line-height:1.6}
+          .tetris-step-feedback.is-success{background:#123d2a;color:#d9ffea;border-color:#39a96e}
+          .tetris-step-feedback.is-error{background:#48271e;color:#ffe4d8;border-color:#d77b52}
+          .tetris-step-target{font-size:1rem}
+          .tetris-guided-preview{margin:1.5rem 0;border:1px solid #687582;border-radius:10px;overflow:hidden}
+          .tetris-guided-preview h3{padding:.9rem 1rem;margin:0;background:#26332f;color:white}
+          .tetris-guided-preview iframe{display:block;width:100%;height:680px;border:0;background:#fff}
+          @media(max-width:600px){.tetris-step-why{margin-left:.8rem;margin-right:.8rem}.tetris-step-editor .tetris-lab-head{padding:.85rem}.tetris-step-editor>p,.tetris-step-guide{margin-left:.8rem;margin-right:.8rem}.tetris-step-editor .tetris-lab-panel{padding:.8rem}.tetris-step-feedback{margin-left:.8rem;margin-right:.8rem}.tetris-guided-preview iframe{height:540px}}
+        </style>
+        <div class="callout exercise">
+          <strong>Défi guidé : changer la taille des cellules.</strong>
+          <p>Dans l’éditeur de l’étape 13, remplacez <code>CELL = 30</code> par <code>CELL = 24</code>, puis testez de nouveau les étapes 13 à 15. Le plateau doit mesurer 240 × 480 pixels (10 × 24 et 20 × 24).</p>
+          <button class="btn btn-outline" type="button" id="ch1-test-cell">Tester le résultat attendu</button>
+          <p id="ch1-cell-feedback" role="status" aria-live="polite">Le test vérifiera la valeur CELL et les deux calculs de dimensions dans votre code JavaScript (étapes 13 à 15).</p>
+        </div>
+        <script>
+          (function () {
+            'use strict';
+            var lab = document.getElementById('atelier-chapitre-1');
+            var button = document.getElementById('ch1-test-cell');
+            var feedback = document.getElementById('ch1-cell-feedback');
+            if (!lab || !button || !feedback) return;
+            button.addEventListener('click', function () {
+              var js = Array.prototype.map.call(lab.querySelectorAll('[data-language="javascript"]'), function (area) { return area.value; }).join('\n');
+              var ok = /CELL\s*=\s*24\b/.test(js) &&
+                /COLS\s*=\s*10\b/.test(js) &&
+                /ROWS\s*=\s*20\b/.test(js) &&
+                /canvas\.width\s*=\s*COLS\s*\*\s*CELL/.test(js) &&
+                /canvas\.height\s*=\s*ROWS\s*\*\s*CELL/.test(js);
+              feedback.textContent = ok
+                ? 'Réussi ! Avec CELL = 24, le plateau mesure bien 240 × 480 pixels.'
+                : 'Pas encore validé : vérifiez COLS = 10, ROWS = 20, CELL = 24, puis les deux calculs de dimensions du canvas.';
+            });
+          })();
+        </script>
+<div class="callout check"><strong>Ce que vous devez voir.</strong> Enregistrez les trois fichiers, puis ouvrez <code>index.html</code> dans un navigateur (double-clic). Vous devez voir un rectangle sombre bordé de vert, avec le panneau à droite.</div>
+        
+        <h2>5. En cas de problème</h2>
+        <ul class="plain">
+          <li><strong>La page affiche du texte sans mise en forme :</strong> vérifiez que <code>style.css</code> est dans le même dossier et que son nom est exactement celui indiqué dans le lien HTML.</li>
+          <li><strong>Le panneau apparaît, mais le plateau ne se dessine pas :</strong> vérifiez que <code>tetris.js</code> est dans le même dossier et que l’appel <code>draw();</code> se trouve bien à la fin du fichier.</li>
+          <li><strong>Une erreur apparaît dans la console :</strong> ouvrez les outils de développement avec F12, choisissez l’onglet Console et lisez la première erreur rouge. Vérifiez d’abord les apostrophes, parenthèses et noms de fichiers.</li>
+          <li><strong>Le fichier s’ouvre comme du texte :</strong> vérifiez qu’il se termine par <code>.html</code> et non par <code>.txt</code>.</li>
+        </ul>
+        <section class="progressive-deepening">
+          <h2>Approfondissement progressif</h2>
+          <p>Pour comprendre le rendu, suivez le trajet d’une information :</p>
+          <ol class="plain">
+            <li><strong>HTML :</strong> crée l’élément <code>&lt;canvas&gt;</code> et lui donne un identifiant.</li>
+            <li><strong>JavaScript :</strong> retrouve cet élément avec <code>getElementById('board')</code>, puis demande son contexte 2D.</li>
+            <li><strong>Dimensions :</strong> calcule la taille du dessin en multipliant le nombre de cellules par leur taille en pixels.</li>
+            <li><strong>Dessin :</strong> utilise <code>fillStyle</code> et <code>fillRect()</code> pour colorier le plateau.</li>
+            <li><strong>CSS :</strong> ajoute la bordure, le fond de page et la mise en page autour du canvas.</li>
+          </ol>
+          <div class="callout"><strong>À ne pas confondre.</strong> Les attributs HTML <code>width</code> et <code>height</code> définissent la surface de dessin du canvas. Les dimensions CSS changent sa taille affichée. Les deux valeurs peuvent différer : cela peut étirer ou réduire le dessin.</div>
+          <h3>Checklist avant le chapitre 2</h3>
+          <ul class="plain">
+            <li>Je sais expliquer le rôle respectif du HTML, du CSS et du JavaScript.</li>
+            <li>Je sais récupérer un canvas et son contexte 2D.</li>
+            <li>Je sais calculer 10 × CELL et 20 × CELL.</li>
+            <li>Je sais dessiner un rectangle avec <code>fillRect()</code>.</li>
+            <li>Je sais ouvrir la console du navigateur pour lire une erreur.</li>
+          </ul>
+          <p>Pour revoir les notions JavaScript, consultez le <a href="00-glossaire-javascript.html">mini-glossaire</a> et la <a href="00-fiche-memo.html">fiche mémo du prologue</a>.</p>
+        </section>
+        <section class="ch1-quiz" id="quiz-chapitre-1">
+          <h2>6. Vérifier ce que vous avez compris</h2>
+          <p>Le quiz comporte 15 questions : une question sur chaque partie « À quoi ça sert ? » des étapes 1 à 15. Il faut obtenir au moins 14 bonnes réponses sur 15 (93,3 %, donc au moins 90 %) et avoir validé les 15 étapes pour débloquer le chapitre suivant.</p>
+          <form id="chapter-check" class="callout exercise">
+            <div id="ch1-quiz-questions"></div>
+            <button class="btn btn-primary" type="submit">Vérifier mes réponses</button>
+            <button class="btn btn-outline" type="button" id="ch1-quiz-retry" hidden>Recommencer le quiz</button>
+            <p id="chapter-check-feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+        <script>
+          (function () {
+            'use strict';
+            var form = document.getElementById('chapter-check');
+            if (!form) return;
+            var bank = [
+              {step:1,q:'À quoi sert la balise <main> dans la structure du jeu ?',a:['À identifier le contenu principal de la page','À dessiner les pièces du jeu','À appliquer les couleurs du plateau'],ok:0,why:'<main> désigne le contenu principal de la page. Cette balise sémantique aide notamment les navigateurs et les lecteurs d’écran à repérer l’essentiel.'},
+              {step:2,q:'Dans le canvas du plateau, à quoi sert aria-label ?',a:['À donner une description accessible du plateau','À définir sa largeur en pixels','À choisir la couleur du dessin'],ok:0,why:'aria-label fournit une description textuelle aux technologies d’assistance, car le dessin du canvas n’est pas directement lisible par un lecteur d’écran.'},
+              {step:3,q:'Pourquoi les statistiques utilisent-elles une classe stat et des identifiants score, lines et level ?',a:['La classe partage le style ; chaque id repère une valeur précise','La classe donne une valeur unique ; les id partagent le style','Les deux servent uniquement à changer la couleur'],ok:0,why:'Une classe peut être partagée par plusieurs éléments pour leur appliquer le même style. Chaque id doit être unique et permet à JavaScript de retrouver précisément une valeur.'},
+              {step:4,q:'Pourquoi la zone « Suivante » possède-t-elle son propre canvas ?',a:['Pour dessiner la prochaine pièce indépendamment du plateau','Pour remplacer le canvas principal sur petit écran','Pour stocker les statistiques du joueur'],ok:0,why:'Le second canvas est une surface de dessin indépendante : la prochaine pièce peut y être affichée sans modifier le plateau principal.'},
+              {step:5,q:'À quoi sert la balise HTML <kbd> dans la liste des commandes ?',a:['À représenter une touche du clavier','À créer une liste à puces','À fermer le panneau latéral'],ok:0,why:'<kbd> est l’élément sémantique prévu pour représenter une touche ou une entrée clavier. Il peut ensuite recevoir un style commun en CSS.'},
+              {step:6,q:'Quel est l’intérêt de box-sizing: border-box dans la règle générale ?',a:['La bordure et le padding sont inclus dans la largeur et la hauteur calculées','La boîte ignore ses dimensions et prend toute la fenêtre','La marge extérieure est automatiquement ajoutée à la largeur'],ok:0,why:'Avec border-box, la largeur et la hauteur déclarées incluent le contenu, le padding et la bordure. Les dimensions sont ainsi plus faciles à maîtriser.'},
+              {step:7,q:'Dans l’étape 7, que permet display: flex sur .game ?',a:['De placer le plateau et le panneau côte à côte','De dessiner les cellules dans le canvas','De transformer chaque cellule en élément HTML'],ok:0,why:'Flexbox organise les enfants de .game sur un axe. Ici, le plateau et le panneau sont placés côte à côte ; flex-wrap autorise le retour à la ligne si nécessaire.'},
+              {step:8,q:'Que signifie le sélecteur CSS .panel h1 ?',a:['Un h1 situé à l’intérieur d’un élément panel','Tous les h1 et tous les éléments panel séparément','L’élément unique dont l’id est panel'],ok:0,why:'L’espace entre .panel et h1 forme un sélecteur descendant : il cible les titres h1 contenus dans un élément de classe panel.'},
+              {step:9,q:'Pourquoi align-items: baseline est-il utilisé dans une statistique ?',a:['Pour aligner la ligne de base du libellé et de la valeur','Pour placer le libellé au-dessus de la valeur','Pour répartir les statistiques sur plusieurs colonnes'],ok:0,why:'baseline aligne les textes sur leur ligne de base, même si le libellé et la valeur ont des tailles de police différentes.'},
+              {step:10,q:'Dans l’étape 10, pourquoi .next et #next peuvent-ils coexister ?',a:['Le point cible une classe et le dièse cible un id','Le point cible une balise et le dièse une propriété CSS','Les deux sélecteurs ciblent obligatoirement le même élément'],ok:0,why:'.next cible la classe du bloc qui regroupe le libellé et le canvas. #next cible l’id du canvas. Classe et id sont deux attributs distincts.'},
+              {step:11,q:'À quoi sert line-height: 1.9 dans la liste des commandes ?',a:['À augmenter l’espace vertical entre les lignes selon la taille du texte','À fixer chaque ligne à 1,9 pixel','À agrandir uniquement les touches du clavier'],ok:0,why:'Une valeur numérique sans unité pour line-height est un multiplicateur de la taille de police. Elle aère les lignes sans imposer une hauteur fixe en pixels.'},
+              {step:12,q:'Pourquoi utiliser display: inline-block pour styliser les touches kbd ?',a:['Pour garder la touche dans la ligne tout en lui donnant une largeur minimale','Pour forcer chaque touche à occuper toute la ligne','Pour rendre la touche invisible au lecteur d’écran'],ok:0,why:'inline-block conserve le placement dans le flux du texte tout en permettant d’appliquer notamment min-width, padding et text-align.'},
+              {step:13,q:'Dans l’étape 13, quel est le rôle de const et de « use strict » ?',a:['const déclare une valeur non réassignable ; le mode strict applique des règles plus rigoureuses','const crée une variable globale modifiable ; le mode strict désactive les erreurs','use strict calcule les dimensions du canvas automatiquement'],ok:0,why:'const empêche de réassigner la constante. « use strict » active un mode JavaScript plus rigoureux, qui aide notamment à détecter l’utilisation de variables non déclarées.'},
+              {step:14,q:'Pourquoi récupérer getContext("2d") après avoir retrouvé le canvas ?',a:['Pour obtenir l’objet qui fournit les méthodes de dessin en deux dimensions','Pour récupérer automatiquement le code HTML du canvas','Pour connaître le nombre de lignes de la grille'],ok:0,why:'getElementById retrouve la surface canvas ; getContext("2d") fournit le contexte, comparable à un pinceau, qui expose les méthodes de dessin.'},
+              {step:15,q:'Dans draw(), quel est le rôle de fillStyle et fillRect() ?',a:['fillStyle choisit la couleur, puis fillRect dessine un rectangle rempli','fillStyle dessine le rectangle, puis fillRect choisit sa couleur','Les deux fonctions redimensionnent le canvas'],ok:0,why:'On définit d’abord la couleur avec fillStyle, puis fillRect(x, y, largeur, hauteur) peint le rectangle à partir du point indiqué.'}
+              ,
+              {step:1,q:"Pourquoi le jeu est-il placé dans un élément <main> plutôt que dans une simple boîte sans rôle ?",a:["Pour identifier sémantiquement le contenu principal","Pour appliquer automatiquement une grille CSS","Pour rendre le JavaScript prioritaire"],ok:0,why:"main indique aux navigateurs et aux technologies d’assistance où se trouve le contenu principal."},
+              {step:2,q:"Quel avantage apporte un id unique comme board au canvas principal ?",a:["Il permet de retrouver précisément le canvas en JavaScript","Il donne automatiquement une couleur au canvas","Il remplace les dimensions width et height"],ok:0,why:"Un identifiant unique permet notamment à getElementById de retrouver le bon élément."},
+              {step:3,q:"Pourquoi les valeurs score, lines et level reçoivent-elles chacune un id différent ?",a:["Pour que JavaScript puisse mettre à jour chaque valeur séparément","Pour que les trois statistiques partagent obligatoirement le même texte","Pour créer trois feuilles CSS distinctes"],ok:0,why:"Chaque id unique permet de cibler précisément la valeur à modifier pendant la partie."},
+              {step:4,q:"Pourquoi le canvas de la pièce suivante mesure-t-il 120 × 120 pixels ?",a:["Pour réserver 4 cellules de 30 pixels dans chaque dimension","Pour afficher les 10 colonnes du plateau principal","Pour agrandir automatiquement la pièce"],ok:0,why:"120 pixels correspondent à quatre cellules de 30 pixels, assez pour prévisualiser la pièce la plus longue."},
+              {step:5,q:"Quel est l’intérêt d’utiliser <ul> et <li> pour présenter les commandes ?",a:["Indiquer qu’il s’agit d’une liste structurée de commandes","Créer les événements clavier du jeu","Dessiner les touches directement dans le canvas"],ok:0,why:"ul et li donnent une structure de liste compréhensible par le navigateur et les lecteurs d’écran."},
+              {step:6,q:"Avec box-sizing: border-box, que comprend une largeur déclarée ?",a:["Le contenu, le padding et la bordure","Le contenu et la marge extérieure uniquement","La bordure, mais jamais le padding"],ok:0,why:"border-box inclut le contenu, le padding et la bordure dans la largeur et la hauteur déclarées."},
+              {step:7,q:"Quel comportement complète display:flex lorsque flex-wrap:wrap est également utilisé ?",a:["Les éléments peuvent passer à la ligne si l’espace manque","Les éléments sont dessinés dans le canvas","Les éléments deviennent invisibles sur mobile"],ok:0,why:"flex-wrap autorise les éléments flexibles à revenir sur une nouvelle ligne lorsque nécessaire."},
+              {step:8,q:"Dans un sélecteur .panel h1, quel élément est ciblé ?",a:["Un titre h1 descendant d’un élément de classe panel","Un élément dont l’id est panel","Tous les éléments h1 et panel indépendamment"],ok:0,why:"L’espace indique une relation descendante : le h1 doit se trouver à l’intérieur de .panel."},
+              {step:9,q:"Que permet l’alignement baseline entre le libellé et la valeur d’une statistique ?",a:["D’aligner les textes sur leur ligne de base","De centrer les blocs sur toute la hauteur du panneau","D’aligner les bordures des deux éléments"],ok:0,why:"baseline aligne la ligne de base typographique des textes, même si leurs tailles diffèrent."},
+              {step:10,q:"Quel élément est ciblé par le sélecteur #next ?",a:["L’élément qui possède l’identifiant next","Tous les éléments de classe next","Tous les canvas de la page"],ok:0,why:"#next cible un id ; .next cible une classe. Ils peuvent donc désigner des éléments différents."},
+              {step:11,q:"Pourquoi une valeur line-height sans unité est-elle pratique ?",a:["Elle multiplie la taille de police pour déterminer l’interligne","Elle fixe la hauteur de chaque ligne en pixels","Elle règle la largeur de la liste"],ok:0,why:"Une valeur sans unité est un multiplicateur de la taille de police et suit donc les changements de texte."},
+              {step:12,q:"Quelle propriété de inline-block est utile pour donner une largeur minimale aux touches ?",a:["Elle permet de régler les dimensions tout en restant dans le flux de texte","Elle force chaque touche à occuper une ligne entière","Elle supprime l’élément de l’ordre de lecture"],ok:0,why:"inline-block conserve le placement en ligne tout en autorisant notamment min-width et padding."},
+              {step:13,q:"Que se passe-t-il si un script en mode strict utilise une variable qui n’a jamais été déclarée ?",a:["Le navigateur signale une erreur au lieu de créer implicitement une variable globale","La variable reçoit automatiquement la valeur zéro","Le mode strict désactive les erreurs JavaScript"],ok:0,why:"En mode strict, affecter une variable non déclarée provoque une erreur, ce qui aide à repérer les fautes de nom."},
+              {step:14,q:"Quelle est la différence entre getElementById('board') et getContext('2d') ?",a:["Le premier retrouve l’élément ; le second fournit les outils de dessin 2D","Le premier dessine le fond ; le second règle la taille HTML","Les deux renvoient directement la largeur du canvas"],ok:0,why:"getElementById récupère l’élément canvas, puis getContext fournit l’interface de dessin en deux dimensions."},
+              {step:15,q:"Dans quel ordre prépare-t-on un rectangle rempli avec l’API canvas ?",a:["Choisir fillStyle, puis appeler fillRect()","Appeler fillRect(), puis définir fillStyle","Définir getContext(), puis appeler fillStyle comme une fonction"],ok:0,why:"fillStyle définit la couleur de remplissage utilisée ensuite par fillRect pour peindre le rectangle."}
+            ];
+            var current = [];
+            function shuffle(items) {
+              var copy = items.slice();
+              for (var i = copy.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+              }
+              return copy;
+            }
+            function stepsCompleted() {
+              var key = 'spriteworks-tetris-guided:' + location.pathname + ':v13';
+              try {
+                var saved = JSON.parse(localStorage.getItem(key) || 'null');
+                if (!saved || !saved.completed) return [];
+                var missing = [];
+                for (var n = 1; n <= 15; n++) if (!saved.completed[String(n)]) missing.push(n);
+                return missing;
+              } catch (error) {
+                var all = [];
+                for (var n = 1; n <= 15; n++) all.push(n);
+                return all;
+              }
+            }
+            function drawQuiz() {
+              current = [];
+              for (var step = 1; step <= 15; step++) {
+                var candidates = bank.filter(function (item) { return item.step === step; });
+                if (candidates.length) current.push(shuffle(candidates)[0]);
+              }
+              current = shuffle(current);
+              var host = document.getElementById('ch1-quiz-questions');
+              host.innerHTML = '';
+              current.forEach(function (item, index) {
+                var field = document.createElement('fieldset');
+                var legend = document.createElement('legend');
+                legend.textContent = (index + 1) + '. ' + item.q;
+                field.appendChild(legend);
+                var choices = shuffle(item.a.map(function (label, i) { return {label:label, correct:i===item.ok}; }));
+                choices.forEach(function (choice, choiceIndex) {
+                  var label = document.createElement('label');
+                  label.style.display = 'inline-flex';
+                  label.style.alignItems = 'center';
+                  label.style.gap = '.35rem';
+                  label.style.margin = '.35rem .9rem .35rem 0';
+                  var input = document.createElement('input');
+                  input.type = 'radio'; input.name = 'ch1q' + index; input.value = String(choiceIndex);
+                  input.setAttribute('data-correct', choice.correct ? '1' : '0');
+                  label.appendChild(input); label.appendChild(document.createTextNode(choice.label));
+                  field.appendChild(label);
+                });
+                var explanation = document.createElement('p');
+                explanation.hidden = true; explanation.className = 'ch1-quiz-explanation';
+                explanation.textContent = item.why;
+                field.appendChild(explanation); host.appendChild(field);
+              });
+              document.getElementById('chapter-check-feedback').textContent = '15 questions tirées au hasard : une par étape, parmi 30 questions disponibles. Répondez à toutes les questions.';
+              document.getElementById('ch1-quiz-retry').hidden = true;
+            }
+            form.addEventListener('submit', function (event) {
+              event.preventDefault();
+              var score = 0, missingAnswer = false;
+              current.forEach(function (_, index) {
+                var selected = form.querySelector('input[name="ch1q' + index + '"]:checked');
+                if (!selected) missingAnswer = true;
+                else if (selected.getAttribute('data-correct') === '1') score++;
+              });
+              if (missingAnswer) {
+                document.getElementById('chapter-check-feedback').textContent = 'Répondez aux 15 questions avant de vérifier.';
+                return;
+              }
+              Array.prototype.forEach.call(form.querySelectorAll('.ch1-quiz-explanation'), function (el) { el.hidden = false; });
+              var feedback = document.getElementById('chapter-check-feedback');
+              var missingSteps = stepsCompleted();
+              if (score >= 14 && missingSteps.length === 0) {
+                feedback.textContent = 'Bravo ! ' + score + '/15. Les 15 étapes sont validées et le seuil de 90 % est atteint : le chapitre suivant est débloqué.';
+                window.dispatchEvent(new CustomEvent('sw:chapter-complete'));
+              } else if (score >= 14) {
+                feedback.textContent = score + '/15 : quiz réussi. Il reste à valider les étapes ' + missingSteps.join(', ') + ' avant de débloquer le chapitre suivant.';
+                document.getElementById('ch1-quiz-retry').hidden = false;
+              } else {
+                feedback.textContent = score + '/15. Il faut au moins 14 bonnes réponses sur 15 (93,3 %). Relisez les explications et recommencez.';
+                document.getElementById('ch1-quiz-retry').hidden = false;
+              }
+            });
+            document.getElementById('ch1-quiz-retry').addEventListener('click', drawQuiz);
+            drawQuiz();
+          })();
+        </script>
 
-const canvas = document.getElementById('board');
-const ctx = canvas.getContext('2d');
 
-canvas.width = COLS * CELL;    // 10 x 30 = 300 px
-canvas.height = ROWS * CELL;   // 20 x 30 = 600 px</code></pre></div>
-        <p>Ensuite, une première fonction <code>draw()</code> remplit le fond du canvas. <code>fillStyle</code> choisit la couleur, <code>fillRect(x, y, largeur, hauteur)</code> colorie un rectangle. Toutes nos fonctions de dessin suivront ce modèle.</p>
-        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">à ajouter</span></div><pre><code>function draw() {
-  ctx.fillStyle = '#101417';                          // couleur du fond
-  ctx.fillRect(0, 0, canvas.width, canvas.height);    // on remplit tout le canvas
-}</code></pre></div>
-        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">à ajouter</span></div><pre><code>draw();</code></pre></div>
-        <div class="callout check"><strong>Ce que vous devez voir.</strong> Ouvrez <code>index.html</code> dans votre navigateur (double-clic). Vous devez voir un rectangle sombre bordé de vert, avec le panneau à droite. Si la page est blanche, ouvrez la console (touche F12) pour lire le message d'erreur.</div>
-        <div class="callout exercise"><strong>À vous de jouer.</strong> Passez <code>CELL</code> à 24 et rechargez la page : tout le plateau rétrécit. Remettez ensuite 30.</div>
-        <details class="full-code"><summary>Voir le code complet de <code>tetris.js</code> à la fin de ce chapitre</summary><div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">fin du chapitre 1</span></div><pre><code>'use strict';
-
-// --- Réglages de base ---
-const COLS = 10;   // nombre de colonnes de la grille
-const ROWS = 20;   // nombre de lignes de la grille
-const CELL = 30;   // taille d'une cellule, en pixels
-
-const canvas = document.getElementById('board');
-const ctx = canvas.getContext('2d');
-
-canvas.width = COLS * CELL;    // 10 x 30 = 300 px
-canvas.height = ROWS * CELL;   // 20 x 30 = 600 px
-
-function draw() {
-  ctx.fillStyle = '#101417';                          // couleur du fond
-  ctx.fillRect(0, 0, canvas.width, canvas.height);    // on remplit tout le canvas
-}
-
-draw();
-</code></pre></div></details>
         <div class="lesson-nav"><a class="btn btn-outline" href="00-bases-javascript.html">&larr; Chapitre 0</a><a class="btn btn-primary" href="02-grille-et-cellules.html">Chapitre 2 &rarr;</a></div>
       </div>
     </section>
@@ -242,6 +1044,31 @@ draw();
     </div>
   </footer>
 
+
+  <script>
+  (function () {
+    'use strict';
+    var challengeKey = 'spriteworks-tetris-prologue-challenge:v1';
+    var quizKey = 'spriteworks-tetris-prologue-quiz:v1';
+    var container = document.querySelector('.section-container');
+    if (!container) return;
+    function hasPassed(key) {
+      try { return localStorage.getItem(key) === '1'; } catch (error) { return false; }
+    }
+    if (hasPassed(challengeKey) && hasPassed(quizKey)) return;
+    var back = container.querySelector('.back-link');
+    var heading = container.querySelector('.section-header');
+    Array.prototype.forEach.call(container.children, function (child) {
+      if (child !== back && child !== heading) child.hidden = true;
+    });
+    var gate = document.createElement('section');
+    gate.className = 'callout gate';
+    gate.setAttribute('role', 'status');
+    gate.innerHTML = '<strong>Chapitre verrouillé</strong><p>Pour accéder à ce chapitre, terminez d’abord le prologue :</p><ul><li>Réussir le défi <code>estDansLaGrille(x, y)</code> dans l’éditeur HTML/CSS/JavaScript.</li><li>Obtenir au moins 4 bonnes réponses sur les 5 questions du quiz.</li></ul><p>Les deux validations sont conservées dans ce navigateur.</p><a class="btn btn-primary" href="00-bases-javascript.html#defi-final-grille">Revenir au défi final et au quiz</a>';
+    if (heading) heading.insertAdjacentElement('afterend', gate);
+    else container.appendChild(gate);
+  })();
+  </script>
   <script src="../../../js/course-progress-v23.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
 </body>
