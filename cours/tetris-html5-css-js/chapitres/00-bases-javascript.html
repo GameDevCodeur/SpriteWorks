@@ -7,7 +7,18 @@
   <title>Chapitre 0 — Bases de JavaScript pour ce cours · Tetris — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
   <link rel="stylesheet" href="../playground.css" />
+  <link rel="stylesheet" href="../tetris-code-lab.css" />
   <script src="../playground.js" defer></script>
+  <script src="../tetris-code-lab.js" defer></script>
+<style>
+.chapter-resources{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.2rem 0 1.5rem}
+.resource-page{max-width:900px;margin:0 auto}
+.resource-page dl{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:.7rem 1rem}
+.resource-page dt{font-weight:700}
+.resource-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.2rem 0}
+@media(max-width:600px){.resource-page dl{grid-template-columns:1fr;gap:.25rem}.resource-page dd{margin:0 0 .8rem}}
+@media print{header,footer,.back-link,.resource-actions,.skip-link{display:none!important}.resource-page{max-width:none}}
+</style>
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -38,12 +49,50 @@
       <div class="section-container">
         <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
         <div class="section-header"><div><span class="section-kicker">Prologue · Chapitre 0 · 30 min</span><h1>Bases de JavaScript pour ce cours</h1><p class="section-subtitle">Variables, boucles, fonctions, tableaux et objets : l'essentiel, à essayer directement dans la page</p></div></div>
+        <nav class="chapter-resources" aria-label="Ressources du chapitre">
+          <a class="btn btn-outline" href="00-glossaire-javascript.html">📖 Consulter le mini-glossaire JavaScript</a>
+          <a class="btn btn-outline" href="00-fiche-memo.html">📝 Ouvrir et télécharger la fiche mémo</a>
+        </nav>
         <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Lire et modifier du code JavaScript sans crainte</li><li>Manipuler un tableau à deux dimensions (la grille) et un objet (la pièce)</li><li>Savoir lire un message d'erreur de la console</li></ul></div>
         <p>Ce cours ne suppose aucune expérience, mais le jeu est écrit en JavaScript : ce chapitre présente, en quelques exemples que vous pouvez <strong>modifier et exécuter ici même</strong>, les seules notions dont vous aurez besoin. Chaque exemple s'exécute dans un cadre isolé et affiche son résultat juste en dessous. N'essayez pas de tout retenir : revenez ici quand un mot du code d'un chapitre vous est inconnu.</p>
         <ul class="plain"><li>Les <strong>variables</strong> et les types de valeurs.</li><li>Les <strong>conditions</strong> et les <strong>boucles</strong>.</li><li>Les <strong>fonctions</strong>.</li><li>Les <strong>tableaux</strong>, y compris à deux dimensions : c'est la grille de Tetris.</li><li>Les <strong>objets</strong> : c'est ainsi qu'on représente une pièce.</li><li>Les <strong>événements</strong> : réagir au clavier et au temps.</li></ul>
+        <section class="progressive-deepening">
+          <h2>Approfondissement progressif : comment lire le code du jeu</h2>
+          <p>Vous n'avez pas besoin de maîtriser tout JavaScript avant de commencer. Avancez par petites étapes : repérez d'abord les valeurs, puis les conditions, puis les fonctions qui les utilisent.</p>
+          <ol class="plain">
+            <li><strong>Observer.</strong> Repérez le nom d'une variable, par exemple <code>score</code>, et cherchez où elle est déclarée.</li>
+            <li><strong>Comprendre.</strong> Suivez les instructions qui modifient cette valeur, comme <code>score += 100</code>.</li>
+            <li><strong>Modifier.</strong> Changez une seule valeur dans un exemple, exécutez-le et comparez le résultat.</li>
+            <li><strong>Transférer.</strong> Retrouvez la même notion dans le code de Tetris : <code>board</code> est un tableau, <code>player</code> est un objet et <code>collide()</code> est une fonction.</li>
+          </ol>
+          <div class="callout check"><strong>Repère important.</strong> Si un extrait vous semble difficile, identifiez d'abord les variables et les fonctions. Vous pourrez ensuite lire les instructions une par une, sans essayer de comprendre tout le fichier d'un seul coup.</div>
+        </section>
         <h2>1. Variables et types</h2>
         <p>Une variable est une boîte nommée qui contient une valeur. <code>const</code> déclare une valeur qui ne sera pas réaffectée (la grande majorité des cas, comme <code>COLS</code> ou <code>CELL</code> dans le jeu) ; <code>let</code> déclare une valeur qui changera (le score, par exemple). Les valeurs ont un <em>type</em> : nombre, texte (entre guillemets), booléen (<code>true</code> ou <code>false</code>), et <code>null</code> pour « rien ».</p>
-        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="13" aria-label="Code JavaScript modifiable">const COLS = 10;          // ne changera jamais
+        <div class="tetris-code-lab" data-draft-version="2">
+          <div class="tetris-lab-head"><span>Atelier interactif · variables et types</span><span class="tetris-lab-actions"><button type="button" class="tetris-lab-run">▶ Exécuter</button><button type="button" class="tetris-lab-reset">Réinitialiser</button></span></div>
+          <div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur HTML, CSS et JavaScript">
+            <button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-tab="html">HTML</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="css">CSS</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="js">JavaScript</button>
+          </div>
+          <label class="tetris-lab-panel is-active"><span class="sr-only">Code HTML</span><textarea class="tetris-lab-editor" data-editor="html" rows="9" spellcheck="false" aria-label="Code HTML modifiable"><main>
+  <h1 id="titre">Mon premier programme</h1>
+  <p id="resultat">Le résultat apparaîtra ici.</p>
+</main></textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code CSS</span><textarea class="tetris-lab-editor" data-editor="css" rows="9" spellcheck="false" aria-label="Code CSS modifiable">body {
+  font-family: Arial, sans-serif;
+  padding: 1rem;
+  color: #243142;
+}
+h1 { color: #2457a7; }
+#resultat {
+  padding: .75rem;
+  background: #eef4ff;
+  border-radius: 8px;
+  white-space: pre-line;
+}</textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code JavaScript</span><textarea class="tetris-lab-editor" data-editor="js" rows="13" spellcheck="false" aria-label="Code JavaScript modifiable">const COLS = 10;          // ne changera jamais
 const CELL = 30;
 let score = 0;            // va changer
 
@@ -55,12 +104,42 @@ const largeur = COLS * CELL;
 console.log(`Largeur du canvas : ${largeur} px`);   // texte avec valeurs insérées
 console.log(typeof largeur, typeof 'bonjour', typeof true, typeof null);
 
-// COLS = 12;             // décommentez : une erreur, car COLS est une constante</textarea><div class="pg-out" aria-live="polite"></div></div>
+// Afficher les résultats aussi dans l'aperçu HTML.
+const resultat = document.getElementById('resultat');
+if (resultat) {
+  resultat.textContent = `Score : ${score}\nLargeur du canvas : ${largeur} px\nTypes : ${typeof largeur}, ${typeof 'bonjour'}, ${typeof true}, ${typeof null}`;
+}
+
+// COLS = 12;             // décommentez : une erreur, car COLS est une constante</textarea></label>
+          <div class="tetris-lab-preview"><div class="tetris-lab-preview-title">Aperçu de la page</div><iframe title="Aperçu isolé HTML CSS JavaScript" sandbox="allow-scripts"></iframe></div>
+          <div class="tetris-lab-output" aria-live="polite" role="status">Cliquez sur « Exécuter » pour lancer le code.</div>
+          <p class="tetris-lab-help">Modifiez les trois onglets puis exécutez. Raccourci : Ctrl + Entrée. Votre brouillon est conservé dans ce navigateur.</p>
+        </div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Le score vaut 150, la largeur 300 px, et les types affichés sont <code>number string boolean object</code> (oui, <code>typeof null</code> vaut <code>object</code> : c'est une bizarrerie historique de JavaScript).</div>
         <h2>2. Conditions et boucles</h2>
         <p><code>if</code> exécute un bloc seulement si une condition est vraie. <code>for</code> répète un bloc un nombre connu de fois : c'est l'outil pour parcourir une grille. <code>while</code> répète tant qu'une condition reste vraie (attention à ne pas la rendre éternellement vraie : le navigateur se figerait). Les opérateurs de comparaison sont <code>===</code> (égal), <code>!==</code> (différent), <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>, et on combine les conditions avec <code>&amp;&amp;</code> (et) et <code>||</code> (ou).</p>
-        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="20" aria-label="Code JavaScript modifiable">const COLS = 10;
+        <div class="tetris-code-lab" data-draft-version="3" data-lab-id="1">
+          <div class="tetris-lab-head"><span>Essayez : modifiez puis exécutez · atelier 1</span><span class="tetris-lab-actions"><button type="button" class="tetris-lab-run">▶ Exécuter</button><button type="button" class="tetris-lab-reset">Réinitialiser</button></span></div>
+          <div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur HTML, CSS et JavaScript">
+            <button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-tab="html">HTML</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="css">CSS</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="js">JavaScript</button>
+          </div>
+          <label class="tetris-lab-panel is-active"><span class="sr-only">Code HTML</span><textarea class="tetris-lab-editor" data-editor="html" rows="8" spellcheck="false" aria-label="Code HTML modifiable"><main>
+  <h1>Plateau de démonstration</h1>
+  <p>Le plateau généré par les boucles apparaîtra ci-dessous.</p>
+  <p id="resultat"></p>
+</main></textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code CSS</span><textarea class="tetris-lab-editor" data-editor="css" rows="8" spellcheck="false" aria-label="Code CSS modifiable">body {
+  font-family: Arial, sans-serif;
+  padding: 1rem;
+  color: #243142;
+}
+h1 { color: #2457a7; }
+#resultat { padding: .75rem; background: #eef4ff; white-space: pre; font: 1rem/1.5 Consolas, monospace; }</textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code JavaScript</span><textarea class="tetris-lab-editor" data-editor="js" rows="20" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript modifiable">const COLS = 10;
 const ROWS = 4;
+const plateau = [];
 
 for (let y = 0; y &lt; ROWS; y++) {
   let ligne = '';
@@ -71,19 +150,48 @@ for (let y = 0; y &lt; ROWS; y++) {
       ligne += '.';
     }
   }
+  plateau.push(ligne);
   console.log(ligne);
 }
+
+// Afficher aussi le plateau dans l'aperçu HTML.
+const resultat = document.getElementById('resultat');
+if (resultat) resultat.textContent = plateau.join('\n');
 
 let n = 0;
 while (n &lt; 3) {
   n++;
 }
-console.log('n vaut', n);</textarea><div class="pg-out" aria-live="polite"></div></div>
+console.log('n vaut', n);</textarea></label>
+          <div class="tetris-lab-preview"><div class="tetris-lab-preview-title">Aperçu de la page</div><iframe title="Aperçu isolé HTML CSS JavaScript" sandbox="allow-scripts"></iframe></div>
+          <div class="tetris-lab-output" aria-live="polite" role="status">Cliquez sur « Exécuter » pour lancer le code.</div>
+          <p class="tetris-lab-help">Modifiez les onglets HTML, CSS et JavaScript. Cliquez sur Exécuter ou utilisez Ctrl + Entrée. Votre brouillon est conservé séparément pour chaque atelier dans ce navigateur.</p>
+        </div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Un petit plateau de 4 lignes entouré de <code>#</code> à gauche, à droite et en bas. Une boucle dans une boucle, c'est exactement la façon dont le jeu parcourt chaque case (<code>y</code> pour les lignes, <code>x</code> pour les colonnes).</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Passez <code>ROWS</code> à 6, puis ajoutez un plafond : affichez aussi <code>#</code> quand <code>y === 0</code>.</div>
         <h2>3. Les fonctions</h2>
-        <p>Une fonction regroupe des instructions sous un nom pour les réutiliser. Elle reçoit des <em>paramètres</em> et peut <em>renvoyer</em> un résultat avec <code>return</code>. Le jeu en est constitué : <code>draw()</code>, <code>collides(...)</code>, <code>rotate(...)</code>. Il existe une écriture courte, la <em>fonction fléchée</em> <code>(a, b) =&gt; a + b</code>, très utilisée avec les tableaux.</p>
-        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="16" aria-label="Code JavaScript modifiable">function estDansLaGrille(x, y) {
+        <p>Une fonction regroupe des instructions sous un nom pour les réutiliser. Elle reçoit des <em>paramètres</em> et peut <em>renvoyer</em> un résultat avec <code>return</code>. Commencez par lire la forme classique <code>function nom(parametre) { ... }</code> : c'est celle qu'il faut savoir écrire avant de découvrir les syntaxes plus courtes.</p>
+        <div class="callout"><strong>À reconnaître, sans l'apprendre par cœur.</strong> Dans les chapitres suivants, vous verrez aussi les fonctions fléchées, par exemple <code>(n) =&gt; n * 2</code>. Elles signifient ici la même chose qu'une fonction classique qui reçoit <code>n</code> et renvoie <code>n * 2</code>. Nous les détaillerons au moment où elles seront utiles.</div>
+        <div class="tetris-code-lab" data-draft-version="2" data-lab-id="2">
+          <div class="tetris-lab-head"><span>Essayez : modifiez puis exécutez · atelier 2</span><span class="tetris-lab-actions"><button type="button" class="tetris-lab-run">▶ Exécuter</button><button type="button" class="tetris-lab-reset">Réinitialiser</button></span></div>
+          <div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur HTML, CSS et JavaScript">
+            <button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-tab="html">HTML</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="css">CSS</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="js">JavaScript</button>
+          </div>
+          <label class="tetris-lab-panel is-active"><span class="sr-only">Code HTML</span><textarea class="tetris-lab-editor" data-editor="html" rows="8" spellcheck="false" aria-label="Code HTML modifiable"><main>
+  <h1>Mon atelier Tetris</h1>
+  <p>Modifiez le HTML, le CSS ou le JavaScript, puis exécutez.</p>
+  <p id="resultat"></p>
+</main></textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code CSS</span><textarea class="tetris-lab-editor" data-editor="css" rows="8" spellcheck="false" aria-label="Code CSS modifiable">body {
+  font-family: Arial, sans-serif;
+  padding: 1rem;
+  color: #243142;
+}
+h1 { color: #2457a7; }
+#resultat { padding: .5rem; background: #eef4ff; }</textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code JavaScript</span><textarea class="tetris-lab-editor" data-editor="js" rows="16" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript modifiable">function estDansLaGrille(x, y) {
   return x &gt;= 0 &amp;&amp; x &lt; 10 &amp;&amp; y &gt;= 0 &amp;&amp; y &lt; 20;
 }
 
@@ -98,11 +206,34 @@ function dessiner(x, y, couleur = 'bleu') {   // valeur par défaut
   console.log(`case (${x}, ${y}) en ${couleur}`);
 }
 dessiner(2, 3);
-dessiner(2, 3, 'rouge');</textarea><div class="pg-out" aria-live="polite"></div></div>
+dessiner(2, 3, 'rouge');</textarea></label>
+          <div class="tetris-lab-preview"><div class="tetris-lab-preview-title">Aperçu de la page</div><iframe title="Aperçu isolé HTML CSS JavaScript" sandbox="allow-scripts"></iframe></div>
+          <div class="tetris-lab-output" aria-live="polite" role="status">Cliquez sur « Exécuter » pour lancer le code.</div>
+          <p class="tetris-lab-help">Modifiez les onglets HTML, CSS et JavaScript. Cliquez sur Exécuter ou utilisez Ctrl + Entrée. Votre brouillon est conservé séparément pour chaque atelier dans ce navigateur.</p>
+        </div>
         <div class="callout"><strong>À savoir.</strong> Les variables déclarées <em>dans</em> une fonction n'existent que dans cette fonction. Celles déclarées en haut du fichier (<code>COLS</code>, <code>board</code>...) sont visibles partout : c'est pourquoi le jeu les place au début.</div>
         <h2>4. Les tableaux : de la liste à la grille</h2>
         <p>Un tableau est une liste ordonnée de valeurs, numérotées à partir de <strong>0</strong> : <code>liste[0]</code> est le premier élément. Un tableau peut contenir des tableaux : la <strong>grille de Tetris</strong> est un tableau de 20 lignes, chacune étant un tableau de 10 cases. On lit une case avec <code>grille[y][x]</code> : d'abord la ligne (<code>y</code>), puis la colonne (<code>x</code>).</p>
-        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="17" aria-label="Code JavaScript modifiable">const couleurs = ['rouge', 'vert', 'bleu'];
+        <div class="tetris-code-lab" data-draft-version="2" data-lab-id="3">
+          <div class="tetris-lab-head"><span>Essayez : modifiez puis exécutez · atelier 3</span><span class="tetris-lab-actions"><button type="button" class="tetris-lab-run">▶ Exécuter</button><button type="button" class="tetris-lab-reset">Réinitialiser</button></span></div>
+          <div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur HTML, CSS et JavaScript">
+            <button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-tab="html">HTML</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="css">CSS</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="js">JavaScript</button>
+          </div>
+          <label class="tetris-lab-panel is-active"><span class="sr-only">Code HTML</span><textarea class="tetris-lab-editor" data-editor="html" rows="8" spellcheck="false" aria-label="Code HTML modifiable"><main>
+  <h1>Mon atelier Tetris</h1>
+  <p>Modifiez le HTML, le CSS ou le JavaScript, puis exécutez.</p>
+  <p id="resultat"></p>
+</main></textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code CSS</span><textarea class="tetris-lab-editor" data-editor="css" rows="8" spellcheck="false" aria-label="Code CSS modifiable">body {
+  font-family: Arial, sans-serif;
+  padding: 1rem;
+  color: #243142;
+}
+h1 { color: #2457a7; }
+#resultat { padding: .5rem; background: #eef4ff; }</textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code JavaScript</span><textarea class="tetris-lab-editor" data-editor="js" rows="17" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript modifiable">const couleurs = ['rouge', 'vert', 'bleu'];
 console.log(couleurs[0], couleurs.length);
 couleurs.push('jaune');                 // ajouter à la fin
 console.log(couleurs);
@@ -118,17 +249,63 @@ console.log(grille.map((ligne) =&gt; ligne.join(' ')).join('\n'));
 // Quelques outils très utilisés par le jeu :
 console.log(grille[2].some((c) =&gt; c !== 0));   // y a-t-il au moins une case occupée ?
 console.log(grille[2].every((c) =&gt; c !== 0));  // la ligne est-elle pleine ?
-[1, 2, 3].forEach((n) =&gt; console.log('élément', n));</textarea><div class="pg-out" aria-live="polite"></div></div>
+[1, 2, 3].forEach((n) =&gt; console.log('élément', n));</textarea></label>
+          <div class="tetris-lab-preview"><div class="tetris-lab-preview-title">Aperçu de la page</div><iframe title="Aperçu isolé HTML CSS JavaScript" sandbox="allow-scripts"></iframe></div>
+          <div class="tetris-lab-output" aria-live="polite" role="status">Cliquez sur « Exécuter » pour lancer le code.</div>
+          <p class="tetris-lab-help">Modifiez les onglets HTML, CSS et JavaScript. Cliquez sur Exécuter ou utilisez Ctrl + Entrée. Votre brouillon est conservé séparément pour chaque atelier dans ce navigateur.</p>
+        </div>
         <div class="callout"><strong>À savoir.</strong> Le piège classique : <code>Array(3).fill(Array(5).fill(0))</code> n'est <em>pas</em> une grille ! Le même tableau de 5 cases serait partagé par les 3 lignes, et écrire dans l'une l'écrirait dans toutes. C'est pourquoi on crée une nouvelle ligne à chaque tour de boucle, comme ci-dessus.</div>
-        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="5" aria-label="Code JavaScript modifiable">// Le piège, en direct
+        <div class="tetris-code-lab" data-draft-version="2" data-lab-id="4">
+          <div class="tetris-lab-head"><span>Essayez : modifiez puis exécutez · atelier 4</span><span class="tetris-lab-actions"><button type="button" class="tetris-lab-run">▶ Exécuter</button><button type="button" class="tetris-lab-reset">Réinitialiser</button></span></div>
+          <div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur HTML, CSS et JavaScript">
+            <button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-tab="html">HTML</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="css">CSS</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="js">JavaScript</button>
+          </div>
+          <label class="tetris-lab-panel is-active"><span class="sr-only">Code HTML</span><textarea class="tetris-lab-editor" data-editor="html" rows="8" spellcheck="false" aria-label="Code HTML modifiable"><main>
+  <h1>Mon atelier Tetris</h1>
+  <p>Modifiez le HTML, le CSS ou le JavaScript, puis exécutez.</p>
+  <p id="resultat"></p>
+</main></textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code CSS</span><textarea class="tetris-lab-editor" data-editor="css" rows="8" spellcheck="false" aria-label="Code CSS modifiable">body {
+  font-family: Arial, sans-serif;
+  padding: 1rem;
+  color: #243142;
+}
+h1 { color: #2457a7; }
+#resultat { padding: .5rem; background: #eef4ff; }</textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code JavaScript</span><textarea class="tetris-lab-editor" data-editor="js" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript modifiable">// Le piège, en direct
 const mauvaise = Array(3).fill(Array(5).fill(0));
 mauvaise[2][1] = 7;
 console.log(mauvaise.map((l) =&gt; l.join(' ')).join('\n'));
-console.log('Le 7 apparaît sur toutes les lignes : elles sont la même ligne.');</textarea><div class="pg-out" aria-live="polite"></div></div>
+console.log('Le 7 apparaît sur toutes les lignes : elles sont la même ligne.');</textarea></label>
+          <div class="tetris-lab-preview"><div class="tetris-lab-preview-title">Aperçu de la page</div><iframe title="Aperçu isolé HTML CSS JavaScript" sandbox="allow-scripts"></iframe></div>
+          <div class="tetris-lab-output" aria-live="polite" role="status">Cliquez sur « Exécuter » pour lancer le code.</div>
+          <p class="tetris-lab-help">Modifiez les onglets HTML, CSS et JavaScript. Cliquez sur Exécuter ou utilisez Ctrl + Entrée. Votre brouillon est conservé séparément pour chaque atelier dans ce navigateur.</p>
+        </div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Le <code>7</code> apparaît dans les trois lignes de la mauvaise grille, alors qu'on n'en a écrit qu'un.</div>
         <h2>5. Les objets : représenter une pièce</h2>
-        <p>Un objet regroupe des valeurs nommées (des <em>propriétés</em>). Une pièce de Tetris est naturellement un objet : un type, une position et une forme. On lit et modifie une propriété avec un point : <code>piece.x</code>. Deux écritures pratiques : la <em>déstructuration</em> (<code>const { x, y } = piece</code> extrait des propriétés) et le <em>spread</em> (<code>{ ...piece }</code> fabrique une <strong>copie</strong>).</p>
-        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="20" aria-label="Code JavaScript modifiable">const piece = {
+        <p>Un objet regroupe des valeurs nommées (des <em>propriétés</em>). Une pièce de Tetris est naturellement un objet : un type, une position et une forme. On lit et modifie une propriété avec un point : <code>piece.x</code>. La priorité est de comprendre cette lecture et cette modification. La déstructuration (<code>const { x, y } = piece</code>) et le spread (<code>{ ...piece }</code>) sont des raccourcis que vous retrouverez dans le code ; ils sont expliqués juste après.</p>
+        <div class="tetris-code-lab" data-draft-version="2" data-lab-id="5">
+          <div class="tetris-lab-head"><span>Essayez : modifiez puis exécutez · atelier 5</span><span class="tetris-lab-actions"><button type="button" class="tetris-lab-run">▶ Exécuter</button><button type="button" class="tetris-lab-reset">Réinitialiser</button></span></div>
+          <div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur HTML, CSS et JavaScript">
+            <button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-tab="html">HTML</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="css">CSS</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="js">JavaScript</button>
+          </div>
+          <label class="tetris-lab-panel is-active"><span class="sr-only">Code HTML</span><textarea class="tetris-lab-editor" data-editor="html" rows="8" spellcheck="false" aria-label="Code HTML modifiable"><main>
+  <h1>Mon atelier Tetris</h1>
+  <p>Modifiez le HTML, le CSS ou le JavaScript, puis exécutez.</p>
+  <p id="resultat"></p>
+</main></textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code CSS</span><textarea class="tetris-lab-editor" data-editor="css" rows="8" spellcheck="false" aria-label="Code CSS modifiable">body {
+  font-family: Arial, sans-serif;
+  padding: 1rem;
+  color: #243142;
+}
+h1 { color: #2457a7; }
+#resultat { padding: .5rem; background: #eef4ff; }</textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code JavaScript</span><textarea class="tetris-lab-editor" data-editor="js" rows="20" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript modifiable">const piece = {
   type: 'T',
   x: 3,
   y: 0,
@@ -149,26 +326,123 @@ piece.forme.forEach((ligne, r) =&gt; {
   ligne.forEach((valeur, c) =&gt; {
     if (valeur) console.log(`case pleine en (${piece.x + c}, ${piece.y + r})`);
   });
-});</textarea><div class="pg-out" aria-live="polite"></div></div>
+});</textarea></label>
+          <div class="tetris-lab-preview"><div class="tetris-lab-preview-title">Aperçu de la page</div><iframe title="Aperçu isolé HTML CSS JavaScript" sandbox="allow-scripts"></iframe></div>
+          <div class="tetris-lab-output" aria-live="polite" role="status">Cliquez sur « Exécuter » pour lancer le code.</div>
+          <p class="tetris-lab-help">Modifiez les onglets HTML, CSS et JavaScript. Cliquez sur Exécuter ou utilisez Ctrl + Entrée. Votre brouillon est conservé séparément pour chaque atelier dans ce navigateur.</p>
+        </div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Quatre lignes <code>case pleine en (x, y)</code> : les quatre carrés du T, positionnés sur la grille. C'est exactement ce que fait le jeu pour dessiner une pièce et tester une collision.</div>
+        <div class="callout"><strong>Attention : une copie superficielle.</strong> <code>{ ...piece }</code> copie les propriétés de premier niveau, mais ne duplique pas automatiquement les objets ou tableaux imbriqués. Ici, <code>copie.forme</code> et <code>piece.forme</code> désignent encore le même tableau. Modifier une case de <code>copie.forme</code> modifierait donc aussi la forme de <code>piece</code>. Le spread ne réalise pas une copie profonde.</div>
+        <div class="tetris-code-lab" data-draft-version="2" data-lab-id="6">
+          <div class="tetris-lab-head"><span>Vérifiez la différence · atelier 6</span><span class="tetris-lab-actions"><button type="button" class="tetris-lab-run">▶ Exécuter</button><button type="button" class="tetris-lab-reset">Réinitialiser</button></span></div>
+          <div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur HTML, CSS et JavaScript">
+            <button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-tab="html">HTML</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="css">CSS</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="js">JavaScript</button>
+          </div>
+          <label class="tetris-lab-panel is-active"><span class="sr-only">Code HTML</span><textarea class="tetris-lab-editor" data-editor="html" rows="8" spellcheck="false" aria-label="Code HTML modifiable"><main>
+  <h1>Mon atelier Tetris</h1>
+  <p>Modifiez le HTML, le CSS ou le JavaScript, puis exécutez.</p>
+  <p id="resultat"></p>
+</main></textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code CSS</span><textarea class="tetris-lab-editor" data-editor="css" rows="8" spellcheck="false" aria-label="Code CSS modifiable">body {
+  font-family: Arial, sans-serif;
+  padding: 1rem;
+  color: #243142;
+}
+h1 { color: #2457a7; }
+#resultat { padding: .5rem; background: #eef4ff; }</textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code JavaScript</span><textarea class="tetris-lab-editor" data-editor="js" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript modifiable">const piece = { x: 2, forme: [[1, 0], [1, 1]] };
+const copie = { ...piece };
+
+copie.x = 8;
+copie.forme[0][0] = 9;
+
+console.log('position originale :', piece.x);
+console.log('forme originale :', piece.forme[0][0]);
+console.log('forme copiée :', copie.forme[0][0]);
+// La position est indépendante, mais le tableau imbriqué est partagé.</textarea></label>
+          <div class="tetris-lab-preview"><div class="tetris-lab-preview-title">Aperçu de la page</div><iframe title="Aperçu isolé HTML CSS JavaScript" sandbox="allow-scripts"></iframe></div>
+          <div class="tetris-lab-output" aria-live="polite" role="status">Cliquez sur « Exécuter » pour lancer le code.</div>
+          <p class="tetris-lab-help">Modifiez les onglets HTML, CSS et JavaScript. Cliquez sur Exécuter ou utilisez Ctrl + Entrée. Votre brouillon est conservé séparément pour chaque atelier dans ce navigateur.</p>
+        </div>
+        <div class="callout exercise"><strong>Exercice guidé.</strong> Modifiez l'exemple pour que <code>copie.forme</code> soit une nouvelle grille indépendante. Indice : recopiez chaque ligne avec <code>map</code> et <code>slice</code>, puis vérifiez que la forme originale reste inchangée.</div>
         <h2>6. Réagir au clavier et au temps</h2>
         <p>Un jeu doit réagir à des <em>événements</em>. On dit au navigateur : « quand telle chose arrive, appelle cette fonction ». Ces exemples ont besoin de la page web et ne peuvent pas tourner dans les bacs à sable ci-dessus ; vous les rencontrerez aux chapitres 4 et 6, voici simplement leur forme.</p>
-        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">aperçu des chapitres 4 et 6</span></div><pre><code>// Réagir à une touche
-document.addEventListener('keydown', (event) =&gt; {
-  switch (event.code) {
-    case 'ArrowLeft':  /* déplacer à gauche */ break;
-    case 'ArrowRight': /* déplacer à droite */ break;
+        <div class="tetris-code-lab" data-draft-version="3" data-lab-id="9">
+          <div class="tetris-lab-head"><span>Atelier interactif · clavier et animation</span><span class="tetris-lab-actions"><button type="button" class="tetris-lab-run">▶ Exécuter</button><button type="button" class="tetris-lab-reset">Réinitialiser</button></span></div>
+          <div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur HTML, CSS et JavaScript">
+            <button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-tab="html">HTML</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="css">CSS</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="js">JavaScript</button>
+          </div>
+          <label class="tetris-lab-panel is-active"><span class="sr-only">Code HTML</span><textarea class="tetris-lab-editor" data-editor="html" rows="11" spellcheck="false" aria-label="Code HTML modifiable"><main>
+  <h1>Déplace la pièce</h1>
+  <p>Utilise les flèches gauche et droite dans l'aperçu.</p>
+  <div id="zone"><div id="piece">■</div></div>
+  <p id="etat">Position : 4</p>
+  <p>Temps écoulé : <strong id="temps">0.0 s</strong></p>
+</main></textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code CSS</span><textarea class="tetris-lab-editor" data-editor="css" rows="11" spellcheck="false" aria-label="Code CSS modifiable">body { font-family: Arial, sans-serif; padding: 1rem; color: #243142; }
+#zone { position: relative; height: 72px; max-width: 360px; background: #e8eef7; border: 2px solid #9aabc0; border-radius: 8px; }
+#piece { position: absolute; left: 0; top: 8px; color: #2457a7; font-size: 42px; transition: left .08s linear; }
+#etat { font-weight: bold; }</textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code JavaScript</span><textarea class="tetris-lab-editor" data-editor="js" rows="20" spellcheck="false" aria-label="Code JavaScript modifiable">let x = 4;
+const piece = document.getElementById('piece');
+const etat = document.getElementById('etat');
+const affichageTemps = document.getElementById('temps');
+const debut = performance.now();
+
+function dessiner() {
+  piece.style.left = (x * 36) + 'px';
+  etat.textContent = 'Position : ' + x;
+}
+
+// Le navigateur appelle cette fonction après une pression sur une touche.
+document.addEventListener('keydown', function (event) {
+  if (event.code === 'ArrowLeft') {
+    x = Math.max(0, x - 1);
+    event.preventDefault();
+  } else if (event.code === 'ArrowRight') {
+    x = Math.min(8, x + 1);
+    event.preventDefault();
   }
+  dessiner();
 });
 
-// Répéter une action à chaque image affichée par le navigateur (≈ 60 fois par seconde)
+// Le navigateur rappelle cette fonction avant chaque affichage.
 function boucle(temps) {
-  // ... mettre le jeu à jour, puis dessiner ...
+  affichageTemps.textContent = ((temps - debut) / 1000).toFixed(1) + ' s';
   requestAnimationFrame(boucle);
 }
-requestAnimationFrame(boucle);</code></pre></div>
-        <p><code>switch</code> choisit une branche selon une valeur ; <code>break</code> termine la branche. Pour s'entraîner sans page web, simulons une touche :</p>
-        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="20" aria-label="Code JavaScript modifiable">let x = 4;
+dessiner();
+requestAnimationFrame(boucle);</textarea></label>
+          <div class="tetris-lab-preview"><div class="tetris-lab-preview-title">Aperçu de la page · cliquez ici puis utilisez les flèches</div><iframe title="Démonstration clavier et animation" sandbox="allow-scripts"></iframe></div>
+          <div class="tetris-lab-output" aria-live="polite" role="status">Exécutez le code, puis cliquez dans l'aperçu pour déplacer la pièce avec les flèches.</div>
+          <p class="tetris-lab-help">La flèche gauche et la flèche droite déplacent la pièce. Le temps est mis à jour avec requestAnimationFrame. Ctrl + Entrée exécute le code.</p>
+        </div>
+        <p><strong>La différence importante :</strong> le gestionnaire <code>keydown</code> attend un événement ponctuel. <code>requestAnimationFrame</code>, lui, demande au navigateur de rappeler la fonction avant le prochain affichage. On programme le rappel suivant à la fin de la fonction : c'est ce qui crée la boucle. Ce n'est pas une boucle <code>while</code> qui bloque la page.</p>
+        <p><code>switch</code> choisit une branche selon une valeur ; <code>break</code> termine la branche. Dans un vrai jeu, le navigateur déclenche le gestionnaire après l'appui sur une touche : le code ne tourne donc pas en boucle pour surveiller le clavier. Pour s'entraîner sans page web, simulons plusieurs événements :</p>
+        <div class="tetris-code-lab" data-draft-version="2" data-lab-id="7">
+          <div class="tetris-lab-head"><span>Essayez : modifiez puis exécutez · atelier 7</span><span class="tetris-lab-actions"><button type="button" class="tetris-lab-run">▶ Exécuter</button><button type="button" class="tetris-lab-reset">Réinitialiser</button></span></div>
+          <div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur HTML, CSS et JavaScript">
+            <button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-tab="html">HTML</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="css">CSS</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="js">JavaScript</button>
+          </div>
+          <label class="tetris-lab-panel is-active"><span class="sr-only">Code HTML</span><textarea class="tetris-lab-editor" data-editor="html" rows="8" spellcheck="false" aria-label="Code HTML modifiable"><main>
+  <h1>Mon atelier Tetris</h1>
+  <p>Modifiez le HTML, le CSS ou le JavaScript, puis exécutez.</p>
+  <p id="resultat"></p>
+</main></textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code CSS</span><textarea class="tetris-lab-editor" data-editor="css" rows="8" spellcheck="false" aria-label="Code CSS modifiable">body {
+  font-family: Arial, sans-serif;
+  padding: 1rem;
+  color: #243142;
+}
+h1 { color: #2457a7; }
+#resultat { padding: .5rem; background: #eef4ff; }</textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code JavaScript</span><textarea class="tetris-lab-editor" data-editor="js" rows="20" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript modifiable">let x = 4;
 
 function toucheAppuyee(code) {
   switch (code) {
@@ -187,10 +461,46 @@ toucheAppuyee('ArrowLeft');
 toucheAppuyee('ArrowLeft');
 toucheAppuyee('ArrowRight');
 toucheAppuyee('KeyQ');
-console.log('x vaut maintenant', x);</textarea><div class="pg-out" aria-live="polite"></div></div>
+console.log('x vaut maintenant', x);</textarea></label>
+          <div class="tetris-lab-preview"><div class="tetris-lab-preview-title">Aperçu de la page</div><iframe title="Aperçu isolé HTML CSS JavaScript" sandbox="allow-scripts"></iframe></div>
+          <div class="tetris-lab-output" aria-live="polite" role="status">Cliquez sur « Exécuter » pour lancer le code.</div>
+          <p class="tetris-lab-help">Modifiez les onglets HTML, CSS et JavaScript. Cliquez sur Exécuter ou utilisez Ctrl + Entrée. Votre brouillon est conservé séparément pour chaque atelier dans ce navigateur.</p>
+        </div>
+        <section class="progressive-deepening">
+          <h2>Erreurs fréquentes dans les premiers exercices</h2>
+          <table>
+            <thead><tr><th>Symptôme</th><th>Cause possible</th><th>Vérification</th></tr></thead>
+            <tbody>
+              <tr><td>La variable est « not defined »</td><td>Nom mal orthographié ou variable hors de portée.</td><td>Comparez chaque lettre et vérifiez où la variable est déclarée.</td></tr>
+              <tr><td>La page se bloque</td><td>Boucle <code>while</code> dont la condition ne devient jamais fausse.</td><td>Vérifiez que la variable de contrôle évolue à chaque tour.</td></tr>
+              <tr><td>Toutes les lignes de la grille changent ensemble</td><td>Les lignes partagent le même tableau.</td><td>Créez un nouveau tableau pour chaque ligne.</td></tr>
+              <tr><td>Une copie modifie aussi l'original</td><td>Un tableau imbriqué est partagé après une copie superficielle.</td><td>Copiez aussi les lignes ou les objets imbriqués nécessaires.</td></tr>
+              <tr><td>Une case vaut <code>undefined</code></td><td>Indice en dehors des limites du tableau.</td><td>Vérifiez les bornes : 0 à 9 pour les colonnes et 0 à 19 pour les lignes.</td></tr>
+            </tbody>
+          </table>
+        </section>
         <h2>7. Lire les erreurs</h2>
         <p>Quand le code contient une faute, le navigateur affiche une erreur dans la <strong>console</strong> (touche F12, onglet « Console ») avec le nom du problème et la ligne. Les trois plus fréquentes : <code>ReferenceError</code> (un nom qui n'existe pas, souvent une faute de frappe), <code>TypeError</code> (on utilise une valeur d'une façon impossible, par exemple lire <code>grille[25][0]</code> alors que la ligne 25 n'existe pas) et <code>SyntaxError</code> (une parenthèse ou une accolade oubliée). Lisez le message : il dit presque toujours où chercher.</p>
-        <div class="pg"><div class="pg-head"><span>Essayez : modifiez puis exécutez</span><span class="pg-buttons"><button type="button" class="pg-run">&#9654; Exécuter</button><button type="button" class="pg-reset">Réinitialiser</button></span></div><textarea class="pg-code" spellcheck="false" autocomplete="off" autocapitalize="off" rows="13" aria-label="Code JavaScript modifiable">const grille = [[0, 0], [0, 0]];
+        <div class="tetris-code-lab" data-draft-version="2" data-lab-id="8">
+          <div class="tetris-lab-head"><span>Essayez : modifiez puis exécutez · atelier 8</span><span class="tetris-lab-actions"><button type="button" class="tetris-lab-run">▶ Exécuter</button><button type="button" class="tetris-lab-reset">Réinitialiser</button></span></div>
+          <div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur HTML, CSS et JavaScript">
+            <button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-tab="html">HTML</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="css">CSS</button>
+            <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="js">JavaScript</button>
+          </div>
+          <label class="tetris-lab-panel is-active"><span class="sr-only">Code HTML</span><textarea class="tetris-lab-editor" data-editor="html" rows="8" spellcheck="false" aria-label="Code HTML modifiable"><main>
+  <h1>Mon atelier Tetris</h1>
+  <p>Modifiez le HTML, le CSS ou le JavaScript, puis exécutez.</p>
+  <p id="resultat"></p>
+</main></textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code CSS</span><textarea class="tetris-lab-editor" data-editor="css" rows="8" spellcheck="false" aria-label="Code CSS modifiable">body {
+  font-family: Arial, sans-serif;
+  padding: 1rem;
+  color: #243142;
+}
+h1 { color: #2457a7; }
+#resultat { padding: .5rem; background: #eef4ff; }</textarea></label>
+          <label class="tetris-lab-panel"><span class="sr-only">Code JavaScript</span><textarea class="tetris-lab-editor" data-editor="js" rows="13" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code JavaScript modifiable">const grille = [[0, 0], [0, 0]];
 
 try {
   console.log(grille[5][0]);            // la ligne 5 n'existe pas
@@ -202,11 +512,257 @@ try {
   console.log(scoree);                  // faute de frappe
 } catch (erreur) {
   console.log(erreur.name + ' : ' + erreur.message);
-}</textarea><div class="pg-out" aria-live="polite"></div></div>
+}</textarea></label>
+          <div class="tetris-lab-preview"><div class="tetris-lab-preview-title">Aperçu de la page</div><iframe title="Aperçu isolé HTML CSS JavaScript" sandbox="allow-scripts"></iframe></div>
+          <div class="tetris-lab-output" aria-live="polite" role="status">Cliquez sur « Exécuter » pour lancer le code.</div>
+          <p class="tetris-lab-help">Modifiez les onglets HTML, CSS et JavaScript. Cliquez sur Exécuter ou utilisez Ctrl + Entrée. Votre brouillon est conservé séparément pour chaque atelier dans ce navigateur.</p>
+        </div>
         <div class="callout check"><strong>Ce que vous devez voir.</strong> Un <code>TypeError</code> (lire une propriété d'une valeur <code>undefined</code>) puis un <code>ReferenceError</code> (<code>scoree is not defined</code>). Votre console affichera les mêmes noms.</div>
         <div class="callout exercise"><strong>À vous de jouer.</strong> Corrigez chaque faute : remplacez <code>grille[5][0]</code> par <code>grille[1][0]</code> et <code>scoree</code> par <code>Math.max(1, 2)</code>. Plus aucune erreur ne doit s'afficher.</div>
-        <p>Vous avez maintenant tout ce qu'il faut. Direction le chapitre 1 : on crée les trois fichiers du projet.</p>
-        <div class="lesson-nav"><a class="btn btn-outline" href="../index.html">&larr; Sommaire</a><a class="btn btn-primary" href="01-mise-en-place.html">Chapitre 1 &rarr;</a></div>
+        <section class="progressive-deepening">
+          <h2>Récapitulatif des notions à connaître</h2>
+          <table>
+            <thead><tr><th>Notion</th><th>À quoi elle sert dans Tetris</th><th>Exemple à reconnaître</th></tr></thead>
+            <tbody>
+              <tr><td><code>const</code> / <code>let</code></td><td>Déclarer une constante ou une valeur qui évolue.</td><td><code>const COLS = 10</code>, <code>let score = 0</code></td></tr>
+              <tr><td>Condition</td><td>Décider si un déplacement ou une action est autorisé.</td><td><code>if (collision) { ... }</code></td></tr>
+              <tr><td>Boucle</td><td>Parcourir les lignes, colonnes ou cellules.</td><td><code>for</code>, <code>while</code></td></tr>
+              <tr><td>Fonction</td><td>Regrouper une action réutilisable.</td><td><code>draw()</code>, <code>collide()</code></td></tr>
+              <tr><td>Tableau</td><td>Stocker le plateau et les formes.</td><td><code>board[y][x]</code></td></tr>
+              <tr><td>Objet</td><td>Regrouper les informations de la pièce active.</td><td><code>player.x</code>, <code>player.matrix</code></td></tr>
+              <tr><td>Événement</td><td>Réagir au clavier.</td><td><code>keydown</code></td></tr>
+              <tr><td>Animation</td><td>Programmer le prochain affichage du jeu.</td><td><code>requestAnimationFrame()</code></td></tr>
+            </tbody>
+          </table>
+        </section>
+        <style>
+          #quiz-comprehension .tetris-quiz-question { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem 1rem; margin:1rem 0; padding:1rem; border:1px solid var(--border, #d5dce5); border-radius:8px; }
+          #quiz-comprehension .tetris-quiz-question legend { flex:0 0 100%; max-width:100%; font-weight:700; padding:0 .25rem; }
+          #quiz-comprehension .tetris-quiz-option { display:inline-flex; align-items:center; gap:.4rem; margin:0; cursor:pointer; }
+          #quiz-comprehension .tetris-quiz-option input { margin:0; }
+          #quiz-comprehension .tetris-quiz-feedback { flex:0 0 100%; margin:.35rem 0 0; }
+          #quiz-comprehension .tetris-quiz-feedback.is-correct { color:#18713b; }
+          #quiz-comprehension .tetris-quiz-feedback.is-incorrect { color:#a52a2a; }
+          #quiz-comprehension .tetris-quiz-actions { display:flex; flex-wrap:wrap; gap:.6rem; margin:1rem 0; }
+          #defi-final-feedback { padding:.75rem; border-radius:6px; background:#fff4df; color:#704b00; }
+          #defi-final-feedback.is-complete { background:#e7f6ec; color:#176536; }
+          #tetris-chapter-1-link.is-disabled { opacity:.55; cursor:not-allowed; }
+          @media (max-width:560px) { #quiz-comprehension .tetris-quiz-option { flex:1 1 100%; } }
+        </style>
+        <section class="tetris-knowledge-quiz" id="quiz-comprehension" aria-labelledby="quiz-comprehension-title">
+          <h2 id="quiz-comprehension-title">8. Vérifier ce que vous avez compris</h2>
+          <p>Un quiz de 5 questions est composé au hasard à chaque nouvelle tentative parmi une banque de questions sur les notions de ce chapitre. Les propositions sont également mélangées. Répondez, puis corrigez-vous à l'aide des explications.</p>
+          <div class="callout check"><strong>Comment ça marche ?</strong> Chaque tentative propose 5 questions différentes ou dans un ordre différent. Votre score s'affiche à la fin ; vous pouvez recommencer pour obtenir une nouvelle série.</div>
+          <form id="tetris-knowledge-quiz-form">
+            <div id="tetris-knowledge-quiz-questions" aria-live="polite"></div>
+            <div class="tetris-quiz-actions">
+              <button class="btn btn-primary" type="submit">Valider mes réponses</button>
+              <button class="btn btn-outline" type="button" id="tetris-knowledge-quiz-restart">Nouvelle série aléatoire</button>
+            </div>
+          </form>
+          <div id="tetris-knowledge-quiz-result" class="tetris-lab-output" role="status" aria-live="polite" hidden></div>
+        </section>
+        <script>
+        (function () {
+          'use strict';
+          var form = document.getElementById('tetris-knowledge-quiz-form');
+          var container = document.getElementById('tetris-knowledge-quiz-questions');
+          var result = document.getElementById('tetris-knowledge-quiz-result');
+          var restart = document.getElementById('tetris-knowledge-quiz-restart');
+          if (!form || !container || !result || !restart) return;
+
+          var bank = [
+            {q:'Quelle déclaration choisir pour une variable qui sera réaffectée, comme le score ?',a:['const','let','function','return'],c:1,e:'let permet de réaffecter la variable score au fil de la partie.'},
+            {q:'Quel indice désigne le premier élément d’un tableau JavaScript ?',a:['0','1','-1','La longueur du tableau'],c:0,e:'Les indices des tableaux JavaScript commencent à 0.'},
+            {q:'Dans grille[y][x], à quoi correspond y ?',a:['À la colonne','À la ligne','Au nombre de cellules','À la valeur stockée'],c:1,e:'Le premier indice sélectionne la ligne ; le second sélectionne la colonne.'},
+            {q:'Que fait return dans une fonction ?',a:['Il répète la fonction','Il affiche automatiquement un message','Il renvoie une valeur à l’appelant','Il déclare une variable globale'],c:2,e:'return termine l’exécution de la fonction et fournit sa valeur de retour.'},
+            {q:'Pourquoi Array(3).fill(Array(5).fill(0)) est-il inadapté pour créer une grille ?',a:['Les lignes partagent le même tableau','Les nombres sont convertis en texte','Les indices commencent à 1','fill ne fonctionne qu’avec des objets'],c:0,e:'fill réutilise la même référence de tableau pour chaque ligne ; modifier une ligne affecte donc les autres.'},
+            {q:'Que réalise { ...piece } ?',a:['Une copie profonde de toutes les données','Une copie des propriétés de premier niveau','Une conversion en tableau','Une suppression des propriétés imbriquées'],c:1,e:'La syntaxe spread réalise une copie superficielle : les objets ou tableaux imbriqués restent partagés.'},
+            {q:'Que teste event.code === "ArrowLeft" ?',a:['Si la touche Entrée est pressée','Si la souris est déplacée','Si la flèche gauche est pressée','Si le navigateur a fini de charger'],c:2,e:'event.code identifie la touche physique ; ArrowLeft correspond à la flèche gauche.'},
+            {q:'À quoi sert requestAnimationFrame() ?',a:['À demander un rappel avant un prochain affichage','À créer une boucle infinie immédiate','À enregistrer le score sur le serveur','À détecter les erreurs de syntaxe'],c:0,e:'requestAnimationFrame demande au navigateur de rappeler une fonction au moment adapté au prochain rendu.'},
+            {q:'Que signale généralement une ReferenceError ?',a:['Une règle CSS invalide','Un nom de variable ou de fonction non défini','Une image trop volumineuse','Un tableau vide'],c:1,e:'Une ReferenceError apparaît notamment lorsqu’un identifiant utilisé n’est pas défini dans la portée accessible.'},
+            {q:'Quelle démarche adopter face à une erreur JavaScript ?',a:['Supprimer tout le script','Changer plusieurs lignes au hasard','Lire le type, le message et la ligne indiquée','Recharger sans examiner le message'],c:2,e:'Le type et le message orientent le diagnostic ; la ligne indiquée aide à localiser le problème.'},
+            {q:'Quelle instruction permet de parcourir successivement les éléments d’un tableau ?',a:['for','return','const','typeof'],c:0,e:'Une boucle for permet de parcourir les éléments, notamment avec un indice.'},
+            {q:'Quel type de valeur représente true ?',a:['Un nombre','Un texte','Un booléen','Une fonction'],c:2,e:'true est une valeur booléenne, comme false.'}
+          ];
+
+          function shuffle(items) {
+            var copy = items.slice();
+            for (var i = copy.length - 1; i > 0; i--) {
+              var j = Math.floor(Math.random() * (i + 1));
+              var temp = copy[i]; copy[i] = copy[j]; copy[j] = temp;
+            }
+            return copy;
+          }
+
+          var current = [];
+          function render() {
+            current = shuffle(bank).slice(0, 5);
+            container.innerHTML = '';
+            result.hidden = true;
+            result.textContent = '';
+            current.forEach(function (item, index) {
+              var question = document.createElement('fieldset');
+              question.className = 'tetris-quiz-question';
+              var legend = document.createElement('legend');
+              legend.textContent = (index + 1) + '. ' + item.q;
+              question.appendChild(legend);
+              var answers = shuffle(item.a.map(function (label, originalIndex) {
+                return {label: label, correct: originalIndex === item.c};
+              }));
+              answers.forEach(function (answer, answerIndex) {
+                var label = document.createElement('label');
+                label.className = 'tetris-quiz-option';
+                var input = document.createElement('input');
+                input.type = 'radio';
+                input.name = 'question-' + index;
+                input.value = String(answerIndex);
+                input.required = true;
+                label.appendChild(input);
+                var text = document.createElement('span');
+                text.textContent = answer.label;
+                label.appendChild(text);
+                question.appendChild(label);
+              });
+              question.dataset.explanation = item.e;
+              question.dataset.correctLabel = answers.filter(function (answer) { return answer.correct; })[0].label;
+              container.appendChild(question);
+            });
+          }
+
+          form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var score = 0;
+            Array.prototype.forEach.call(container.querySelectorAll('.tetris-quiz-question'), function (question, index) {
+              var selected = question.querySelector('input:checked');
+              var correct = question.dataset.correctLabel;
+              var isCorrect = selected && selected.parentNode.querySelector('span').textContent === correct;
+              if (isCorrect) score++;
+              var feedback = document.createElement('p');
+              feedback.className = 'tetris-quiz-feedback ' + (isCorrect ? 'is-correct' : 'is-incorrect');
+              feedback.textContent = (isCorrect ? 'Bonne réponse. ' : 'À revoir. Réponse attendue : ' + correct + '. ') + question.dataset.explanation;
+              question.appendChild(feedback);
+              Array.prototype.forEach.call(question.querySelectorAll('input'), function (input) { input.disabled = true; });
+            });
+            result.hidden = false;
+            var quizPassed = score >= 4;
+            try {
+              if (quizPassed) localStorage.setItem('spriteworks-tetris-prologue-quiz:v1', '1');
+              else localStorage.removeItem('spriteworks-tetris-prologue-quiz:v1');
+            } catch (storageError) {}
+            result.textContent = 'Résultat : ' + score + ' / ' + current.length + '. ' +
+              (quizPassed ? 'Condition remplie : vous avez au moins 4 bonnes réponses sur 5.' :
+               'Il faut au moins 4 bonnes réponses sur 5 pour débloquer le chapitre 1. Relisez les explications et recommencez.');
+            window.dispatchEvent(new CustomEvent('sw:tetris-quiz-result', { detail: { passed: quizPassed, score: score } }));
+            form.querySelector('button[type="submit"]').disabled = true;
+          });
+
+          restart.addEventListener('click', function () {
+            try { localStorage.removeItem('spriteworks-tetris-prologue-quiz:v1'); } catch (storageError) {}
+            window.dispatchEvent(new CustomEvent('sw:tetris-quiz-reset'));
+            form.querySelector('button[type="submit"]').disabled = false;
+            render();
+            container.scrollIntoView({behavior:'smooth', block:'start'});
+          });
+          render();
+        })();
+        </script>
+        <section class="callout exercise" id="defi-final-grille" aria-labelledby="defi-final-grille-title">
+          <h2 id="defi-final-grille-title">Petit défi final — Valider une position dans la grille</h2>
+          <p>Sans recopier un exemple, écrivez vous-même la fonction <code>estDansLaGrille(x, y)</code>. Elle doit renvoyer le booléen <code>true</code> si <code>0 ≤ x &lt; 10</code> et <code>0 ≤ y &lt; 20</code>, et <code>false</code> dans tous les autres cas.</p>
+          <p><strong>Consigne :</strong> écrivez votre fonction dans l'onglet JavaScript, puis cliquez sur « Exécuter ». Le vérificateur testera plusieurs positions, dont une position valide et des positions hors limites. Le défi est réussi uniquement si tous les tests passent.</p>
+          <div class="tetris-code-lab" data-draft-version="1" data-lab-id="10" data-challenge="grid-bounds">
+            <div class="tetris-lab-head"><span>Votre espace de travail — défi final</span><span class="tetris-lab-actions"><button type="button" class="tetris-lab-run">▶ Exécuter et vérifier</button><button type="button" class="tetris-lab-reset">Réinitialiser</button></span></div>
+            <div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur HTML, CSS et JavaScript du défi final">
+              <button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-tab="html">HTML</button>
+              <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="css">CSS</button>
+              <button type="button" class="tetris-lab-tab" role="tab" aria-selected="false" data-tab="js">JavaScript</button>
+            </div>
+            <label class="tetris-lab-panel is-active"><span class="sr-only">Code HTML du défi</span><textarea class="tetris-lab-editor" data-editor="html" rows="8" spellcheck="false" aria-label="Code HTML modifiable"><main>
+  <h3>Test de la grille Tetris</h3>
+  <p>Écrivez votre fonction dans l'onglet JavaScript, puis lancez les tests.</p>
+  <p id="defi-resultat" aria-live="polite">En attente de votre fonction…</p>
+</main></textarea></label>
+            <label class="tetris-lab-panel"><span class="sr-only">Code CSS du défi</span><textarea class="tetris-lab-editor" data-editor="css" rows="8" spellcheck="false" aria-label="Code CSS modifiable">body {
+  font-family: Arial, sans-serif;
+  padding: 1rem;
+  color: #243142;
+}
+h3 { color: #2457a7; }
+#defi-resultat { padding: .7rem; background: #eef4ff; border-radius: 6px; }</textarea></label>
+            <label class="tetris-lab-panel"><span class="sr-only">Code JavaScript du défi" </span><textarea class="tetris-lab-editor" data-editor="js" rows="10" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Écrivez votre fonction JavaScript ici">// À vous de jouer :
+// Écrivez ici estDansLaGrille(x, y).
+// La grille contient 10 colonnes (x) et 20 lignes (y).
+//
+// N'oubliez pas : les coordonnées commencent à 0.
+</textarea></label>
+            <div class="tetris-lab-preview"><div class="tetris-lab-preview-title">Aperçu HTML/CSS</div><iframe title="Aperçu isolé du défi final Tetris" sandbox="allow-scripts"></iframe></div>
+            <div class="tetris-lab-output" aria-live="polite" role="status">Écrivez votre fonction, puis cliquez sur « Exécuter et vérifier ».</div>
+            <p class="tetris-lab-help">Les tests contrôlent le résultat de votre fonction. Une modification du code après réussite réinitialise la validation : relancez les tests pour confirmer votre solution.</p>
+          </div>
+          <p id="defi-final-feedback" role="status" aria-live="polite">Défi non validé : écrivez votre fonction et réussissez les tests pour continuer.</p>
+        </section>
+        <p>Le chapitre 1 se débloquera lorsque vous aurez réussi ce défi et obtenu au moins 4 bonnes réponses sur les 5 questions du quiz.</p>
+
+        <script>
+        (function () {
+          'use strict';
+          /* Le lien du chapitre 1 est déclaré après ce script : attendre le DOM complet. */
+          function initChallengeGate() {
+            var challengeKey = 'spriteworks-tetris-prologue-challenge:v1';
+            var quizKey = 'spriteworks-tetris-prologue-quiz:v1';
+            var link = document.getElementById('tetris-chapter-1-link');
+            var feedback = document.getElementById('defi-final-feedback');
+            if (!link) return;
+            function passed(key) {
+              try { return localStorage.getItem(key) === '1'; } catch (error) { return false; }
+            }
+            function refresh() {
+              var challengeDone = passed(challengeKey);
+              var quizDone = passed(quizKey);
+              var unlocked = challengeDone && quizDone;
+              link.href = unlocked ? '01-mise-en-place.html' : '#chapitre-verrouille';
+              link.setAttribute('aria-disabled', String(!unlocked));
+              link.textContent = unlocked ? 'Chapitre 1 débloqué →' : 'Chapitre 1 verrouillé 🔒';
+              link.classList.toggle('is-disabled', !unlocked);
+              if (feedback) {
+                feedback.textContent = (challengeDone ? '✓ Défi final réussi.' : 'Défi final non validé.') + ' ' +
+                  (quizDone ? '✓ Quiz réussi (au moins 4/5).' : 'Quiz non validé : obtenez au moins 4/5.') +
+                  (unlocked ? ' Vous pouvez maintenant accéder au chapitre 1.' : ' Réussissez les deux activités pour continuer.');
+                feedback.classList.toggle('is-complete', unlocked);
+              }
+            }
+            link.addEventListener('click', function (event) {
+              if (link.getAttribute('aria-disabled') === 'true') {
+                event.preventDefault();
+                var target = document.getElementById('defi-final-grille');
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            });
+            window.addEventListener('sw:tetris-grid-challenge', function (event) {
+              try {
+                if (event.detail && event.detail.passed) localStorage.setItem(challengeKey, '1');
+                else localStorage.removeItem(challengeKey);
+              } catch (error) {}
+              refresh();
+            });
+            window.addEventListener('sw:tetris-lab-edited', function () {
+              try { localStorage.removeItem(challengeKey); } catch (error) {}
+              refresh();
+            });
+            window.addEventListener('sw:tetris-quiz-result', refresh);
+            window.addEventListener('sw:tetris-quiz-reset', refresh);
+            refresh();
+          }
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initChallengeGate);
+          } else {
+            initChallengeGate();
+          }
+        })();
+        </script>
+
+        <div class="lesson-nav"><a class="btn btn-outline" href="../index.html">&larr; Sommaire</a><a class="btn btn-primary" id="tetris-chapter-1-link" href="#chapitre-verrouille" aria-disabled="true">Chapitre 1 verrouillé 🔒</a></div>
       </div>
     </section>
   
