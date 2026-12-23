@@ -158,15 +158,23 @@
           .catch(function (e) { paint(box, 'Sauvegarde distante impossible : ' + (e.message || e)); });
         paint(box);
       });
-      var host = document.querySelector('.lesson-nav') || document.querySelector('.section-container') || document.querySelector('main');
-      var progressAnchor = document.querySelector('[data-sw-progress-anchor]');
-      // Un chapitre peut demander un emplacement explicite ; les autres conservent leur placement habituel.
+      var host = document.querySelector('.section-container') || document.querySelector('main');
       var isLocked = !!document.querySelector('.lesson .callout.gate');
-      if (progressAnchor && !isPrologue && !isLocked) {
-        progressAnchor.parentNode.insertBefore(box, progressAnchor);
-        progressAnchor.remove();
-      } else if (host && !isPrologue && !isLocked) {
-        host.parentNode.insertBefore(box, host.classList.contains('lesson-nav') ? host : host.querySelector('.lesson-nav') || null);
+      // Dans le cours Tetris, la progression est toujours visible en bas du contenu du chapitre.
+      // Elle se met à jour dès que le chapitre est validé/débloqué.
+      if (host && !isPrologue && !isLocked) {
+        if (courseId === 'tetris-html5-css-js') host.appendChild(box);
+        else {
+          var progressAnchor = document.querySelector('[data-sw-progress-anchor]');
+          if (progressAnchor) {
+            progressAnchor.parentNode.insertBefore(box, progressAnchor);
+            progressAnchor.remove();
+          } else {
+            var nav = document.querySelector('.lesson-nav');
+            if (nav && nav.parentNode === host) host.insertBefore(box, nav);
+            else host.appendChild(box);
+          }
+        }
       }
     } else {
       box = makeBox();
