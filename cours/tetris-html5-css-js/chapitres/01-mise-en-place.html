@@ -1008,6 +1008,7 @@
               var missingSteps = stepsCompleted();
               if (score >= 14 && missingSteps.length === 0) {
                 feedback.textContent = 'Bravo ! ' + score + '/15. Les 15 étapes sont validées et le seuil de 90 % est atteint : le chapitre suivant est débloqué.';
+                try { localStorage.setItem('spriteworks-tetris-ch1-gate:v1', JSON.stringify({ passed: true, score: score, steps: 15, validatedAt: Date.now() })); } catch (error) {}
                 window.dispatchEvent(new CustomEvent('sw:chapter-complete'));
               } else if (score >= 14) {
                 feedback.textContent = score + '/15 : quiz réussi. Il reste à valider les étapes ' + missingSteps.join(', ') + ' avant de débloquer le chapitre suivant.';
@@ -1023,7 +1024,38 @@
         </script>
 
 
-        <div class="lesson-nav"><a class="btn btn-outline" href="00-bases-javascript.html">&larr; Chapitre 0</a><a class="btn btn-primary" href="02-grille-et-cellules.html">Chapitre 2 &rarr;</a></div>
+        <div class="lesson-nav"><a class="btn btn-outline" href="00-bases-javascript.html">&larr; Chapitre 0</a><a id="ch1-next-chapter" class="btn btn-primary" href="02-grille-et-cellules.html" aria-disabled="true" tabindex="-1">Chapitre 2 verrouillé 🔒</a></div>
+        <script>
+          (function () {
+            var next = document.getElementById("ch1-next-chapter");
+            if (!next) return;
+            function canOpenChapter2() {
+              try {
+                var progressKey = "spriteworks-tetris-guided:" + location.pathname + ":v13";
+                var progress = JSON.parse(localStorage.getItem(progressKey) || "null");
+                var quiz = JSON.parse(localStorage.getItem("spriteworks-tetris-ch1-gate:v1") || "null");
+                if (!progress || !progress.completed || !quiz || quiz.passed !== true || Number(quiz.score) < 14) return false;
+                for (var n = 1; n <= 15; n++) if (!progress.completed[String(n)]) return false;
+                return true;
+              } catch (error) { return false; }
+            }
+            function refreshNextLink() {
+              var unlocked = canOpenChapter2();
+              next.setAttribute("aria-disabled", unlocked ? "false" : "true");
+              if (unlocked) {
+                next.textContent = "Chapitre 2 débloqué →";
+                next.removeAttribute("tabindex"); next.style.pointerEvents = ""; next.style.opacity = ""; next.removeAttribute("title");
+              } else {
+                next.textContent = "Chapitre 2 verrouillé 🔒";
+                next.setAttribute("tabindex", "-1"); next.style.pointerEvents = "none"; next.style.opacity = ".5";
+                next.setAttribute("title", "Validez les 15 étapes et obtenez au moins 14/15 au quiz du chapitre 1.");
+              }
+            }
+            next.addEventListener("click", function (event) { if (next.getAttribute("aria-disabled") === "true") event.preventDefault(); });
+            window.addEventListener("sw:chapter-complete", refreshNextLink);
+            refreshNextLink();
+          })();
+        </script>
       </div>
     </section>
   </main>
