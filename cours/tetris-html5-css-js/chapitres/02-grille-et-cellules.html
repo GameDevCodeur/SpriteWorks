@@ -554,7 +554,7 @@ if(stepNine){
   var source=stepNine.value||'';
   if(source.indexOf(marker)!==-1){
     source=source.replace(/^\s*\/\/ Étape 9 : ajoutez ici le code demandé\.\s*\n?/gm,'');
-    var drawPosition=source.search(/function\s+draw\s*\\(/);
+    var drawPosition=source.search(/function\s+draw\s*\(/);
     if(drawPosition!==-1){source=source.slice(0,drawPosition)+marker+'\n'+source.slice(drawPosition).replace(/^\s+/, '');stepNine.value=source;}
   }
 }
