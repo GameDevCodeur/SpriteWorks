@@ -458,7 +458,7 @@ function balanced(code,start){
  return '';
 }
 function literalAfter(code,name,opener){
- var m=new RegExp('(?:const|let|var)\s+'+name+'\s*=\s*').exec(code);if(!m)return null;
+ var m=new RegExp('(?:const|let|var)\\s+'+name+'\\s*=\\s*').exec(code);if(!m)return null;
  var at=m.index+m[0].length;if(code.charAt(at)!==opener)return null;
  var text=balanced(code,at);if(!text)return null;
  try{return Function('"use strict";return ('+text+');')();}catch(e){return null;}
