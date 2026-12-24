@@ -423,8 +423,8 @@ root.addEventListener('click',function(event){
 var firstStepEditor=root.querySelector('[data-step-editor="1"]');
 if(firstStepEditor&&projectFiles.javascript){
   var chapterOneCode=projectFiles.javascript;
-  chapterOneCode=chapterOneCode.replace(/((?:const|let|var)\\s+canvas\\s*=\\s*document\\.getElementById\\(\\s*['"]board['"]\\s*\\)\\s*;)/, '$1\\n// Ajoutez ici la vérification de canvas.');
-  chapterOneCode=chapterOneCode.replace(/((?:const|let|var)\\s+ctx\\s*=\\s*canvas\\.getContext\\(\\s*['"]2d['"]\\s*\\)\\s*;)/, '$1\\n// Ajoutez ici la vérification de ctx.');
+  chapterOneCode=chapterOneCode.replace(/((?:const|let|var)\s+canvas\s*=\s*document\.getElementById\\(\s*['"]board['"]\s*\\)\s*;)/, '$1\n// Ajoutez ici la vérification de canvas.');
+  chapterOneCode=chapterOneCode.replace(/((?:const|let|var)\s+ctx\s*=\s*canvas\.getContext\\(\s*['"]2d['"]\s*\\)\s*;)/, '$1\n// Ajoutez ici la vérification de ctx.');
   firstStepEditor.value=chapterOneCode;
 }
 var areas=Array.prototype.slice.call(root.querySelectorAll('[data-step-editor]'));
@@ -458,7 +458,7 @@ function balanced(code,start){
  return '';
 }
 function literalAfter(code,name,opener){
- var m=new RegExp('(?:const|let|var)\\s+'+name+'\\s*=\\s*').exec(code);if(!m)return null;
+ var m=new RegExp('(?:const|let|var)\s+'+name+'\s*=\s*').exec(code);if(!m)return null;
  var at=m.index+m[0].length;if(code.charAt(at)!==opener)return null;
  var text=balanced(code,at);if(!text)return null;
  try{return Function('"use strict";return ('+text+');')();}catch(e){return null;}
@@ -467,7 +467,7 @@ var EXPECTED_COLORS=[null,'#56b6c2','#e5c07b','#c678dd','#98c379','#e06c75','#61
 var EXPECTED_PIECES_TIGHT={I:[[1,1,1,1]],O:[[2,2],[2,2]],T:[[0,3,0],[3,3,3]],S:[[0,4,4],[4,4,0]],Z:[[5,5,0],[0,5,5]],J:[[6,0,0],[6,6,6]],L:[[0,0,7],[7,7,7]]};
 var EXPECTED_PIECES={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],O:[[2,2],[2,2]],T:[[0,3,0],[3,3,3],[0,0,0]],S:[[0,4,4],[4,4,0],[0,0,0]],Z:[[5,5,0],[0,5,5],[0,0,0]],J:[[6,0,0],[6,6,6],[0,0,0]],L:[[0,0,7],[7,7,7],[0,0,0]]};
 function fnBody(code,name){
- var m=new RegExp('function\\s+'+name+'\\s*\\([^)]*\\)\\s*\\{').exec(code);if(!m)return '';
+ var m=new RegExp('function\s+'+name+'\s*\\([^)]*\\)\s*\\{').exec(code);if(!m)return '';
  return balanced(code,m.index+m[0].length-1);
 }
 function deepCheck(n,code){
@@ -553,9 +553,9 @@ if(stepNine){
   var marker='// Étape 9 : ajoutez ici le code demandé.';
   var source=stepNine.value||'';
   if(source.indexOf(marker)!==-1){
-    source=source.replace(/^\\s*\\/\\/ Étape 9 : ajoutez ici le code demandé\\.\\s*\\n?/gm,'');
-    var drawPosition=source.search(/function\\s+draw\\s*\\(/);
-    if(drawPosition!==-1){source=source.slice(0,drawPosition)+marker+'\\n'+source.slice(drawPosition).replace(/^\\s+/, '');stepNine.value=source;}
+    source=source.replace(/^\s*\/\/ Étape 9 : ajoutez ici le code demandé\.\s*\n?/gm,'');
+    var drawPosition=source.search(/function\s+draw\s*\\(/);
+    if(drawPosition!==-1){source=source.slice(0,drawPosition)+marker+'\n'+source.slice(drawPosition).replace(/^\s+/, '');stepNine.value=source;}
   }
 }
 window.addEventListener('sw:quiz-finished',function(e){if(e.detail&&e.detail.good===e.detail.total&&areas.every(function(a){return !!completed[a.getAttribute('data-step-editor')];})){window.dispatchEvent(new CustomEvent('sw:chapter-complete'));}});
@@ -602,7 +602,7 @@ else if(n>1&&!completed[String(n-1)]&&fb){fb.textContent='En attente de la valid
     html=html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi,'')
              .replace(/<script\b[^>]*\/>/gi,'')
              .replace(/<link\b(?=[^>]*rel\s*=\s*["']?stylesheet)(?=[^>]*href\s*=\s*["'][^"']*tetris\.css)[^>]*>/gi,'');
-    var style='<style>html,body{min-height:100%;margin:0}body{padding:16px;box-sizing:border-box}'+css.replace(/<\/style/gi,'<\\/style')+'</style>';
+    var style='<style>html,body{min-height:100%;margin:0}body{padding:16px;box-sizing:border-box}'+css.replace(/<\/style/gi,'<\/style')+'</style>';
     var script='<script>'+js+String.fromCharCode(60)+'/script>';
     if(/<head\b[^>]*>/i.test(html))html=html.replace(/<head\b[^>]*>/i,function(match){return match+style;});
     else html='<!doctype html><html lang="fr"><head><meta charset="utf-8">'+style+'</head><body>'+html+'</body></html>';
