@@ -547,6 +547,17 @@ previewMsg.textContent='Aperçu identique au résultat de l’étape 10 : platea
 refreshLocks();
 }
 try{var saved=JSON.parse(localStorage.getItem(key)||'null'),migrated=false;if(!saved){saved=JSON.parse(localStorage.getItem(previousKey)||'null');migrated=!!saved;}if(saved){areas.forEach(function(a,i){var value=saved.values&&typeof saved.values[i]==='string'?saved.values[i]:'';if(value)a.value=value;});completed=saved.completed||{};if(migrated){for(var step=9;step<=10;step++)completed[String(step)]=false;save();}}}catch(e){}
+// Répare les anciens brouillons où le commentaire de l’étape 9 avait été déplacé sous le code.
+var stepNine=root.querySelector('[data-step-editor="9"]');
+if(stepNine){
+  var marker='// Étape 9 : ajoutez ici le code demandé.';
+  var source=stepNine.value||'';
+  if(source.indexOf(marker)!==-1){
+    source=source.replace(/^\\s*\\/\\/ Étape 9 : ajoutez ici le code demandé\\.\\s*\\n?/gm,'');
+    var drawPosition=source.search(/function\\s+draw\\s*\\(/);
+    if(drawPosition!==-1){source=source.slice(0,drawPosition)+marker+'\\n'+source.slice(drawPosition).replace(/^\\s+/, '');stepNine.value=source;}
+  }
+}
 window.addEventListener('sw:quiz-finished',function(e){if(e.detail&&e.detail.good===e.detail.total&&areas.every(function(a){return !!completed[a.getAttribute('data-step-editor')];})){window.dispatchEvent(new CustomEvent('sw:chapter-complete'));}});
 root.addEventListener('click',function(e){
 var b=e.target.closest('[data-run-step]');if(!b)return;
