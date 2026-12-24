@@ -3,9 +3,147 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>document.documentElement.classList.add('js')</script>
+  <script>
+  document.documentElement.classList.add('js');
+  (function () {
+    var chapter1Path = location.pathname.replace(/02-grille-et-cellules(?:\.html)?\/?$/, function (match) { return match.indexOf('.html') !== -1 ? '01-mise-en-place.html' : '01-mise-en-place'; });
+    var stepsKey = 'spriteworks-tetris-guided:' + chapter1Path + ':v13';
+    var quizKey = 'spriteworks-tetris-ch1-gate:v1';
+    function hasAccess() {
+      try {
+        var progress = JSON.parse(localStorage.getItem(stepsKey) || 'null');
+        var quiz = JSON.parse(localStorage.getItem(quizKey) || 'null');
+        if (!progress || !progress.completed || !quiz || quiz.passed !== true || Number(quiz.score) < 14) return false;
+        for (var n = 1; n <= 15; n++) if (!progress.completed[String(n)]) return false;
+        return true;
+      } catch (error) { return false; }
+    }
+    if (!hasAccess()) document.documentElement.classList.add('sw-ch2-locked');
+    document.addEventListener('DOMContentLoaded', function () {
+      if (hasAccess()) return;
+      var main = document.getElementById('contenu');
+      if (!main) return;
+      var gate = document.createElement('section');
+      gate.id = 'sw-ch2-gate';
+      gate.className = 'callout gate sw-ch2-gate';
+      gate.setAttribute('role', 'status');
+      gate.innerHTML = '<h1>Chapitre 2 verrouillé</h1><p>Ce chapitre se débloque après validation des <strong>15 étapes</strong> du chapitre 1 et réussite de son quiz avec au moins <strong>14 bonnes réponses sur 15 (93,3 %)</strong>.</p><p>Terminez d’abord le chapitre 1, puis revenez ici : le déblocage sera vérifié automatiquement.</p><p><a class="btn btn-primary" href="01-mise-en-place.html">Retourner au chapitre 1</a></p>';
+      main.insertBefore(gate, main.firstChild);
+    });
+  })();
+</script>
+<style>
+  html.sw-ch2-locked #contenu > *:not(#sw-ch2-gate) { display: none !important; }
+  html.sw-ch2-locked #sw-ch2-gate { display: block !important; margin: 2rem auto; max-width: 900px; }
+</style>
   <title>Chapitre 2 — La grille et le dessin des cellules · Tetris — SpriteWorks</title>
   <link rel="stylesheet" href="../../../css/style.css" />
+  <link rel="stylesheet" href="../quiz.css" />
+  <link rel="stylesheet" href="../tetris-code-lab.css" />
+<!-- Styles repris du chapitre 1 pour harmoniser l'atelier du chapitre 2 -->
+<style>
+          .tetris-guided-workshop{margin:2rem 0}
+          .tetris-step-editor.is-locked{opacity:.72;border-style:dashed}
+          .tetris-step-editor.is-locked .tetris-lab-head{filter:grayscale(.45)}
+          .tetris-step-editor .tetris-step-lock-note{margin:0 1.2rem .7rem;color:#ffe0a6;font-size:.9rem;font-weight:600}
+          .tetris-step-editor.is-locked .tetris-lab-editor{cursor:not-allowed;background:#18201d;color:#87938d}
+          .tetris-step-editor .tetris-step-run:disabled{cursor:not-allowed;opacity:.42;filter:grayscale(1);transform:none;box-shadow:none}
+          .tetris-step-editor{margin:1.5rem 0;padding:0;border:1px solid #53616d;border-radius:12px;background:#17201f;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+          .tetris-step-editor .tetris-lab-head{padding:1rem 1.2rem;background:#26332f;color:#fff;font-size:1rem;font-weight:700}
+          .tetris-step-editor .tetris-lab-tabs{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:0 1.2rem;padding:.65rem .8rem;border:1px solid #52645d;border-radius:8px;background:#26332f}
+          .tetris-step-editor .tetris-lab-tabs .tetris-lab-tab{margin:0}
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-run{
+            display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+            margin-left:auto;min-height:42px;padding:.65rem 1.15rem;
+            border:1px solid #42d99a;border-radius:8px;
+            background:linear-gradient(180deg,#19a974 0%,#08794f 100%);
+            color:#fff;font:700 .95rem/1.2 inherit;letter-spacing:.01em;
+            white-space:nowrap;cursor:pointer;
+            box-shadow:0 3px 0 #075b3d,0 5px 12px rgba(0,0,0,.24);
+            transition:transform .14s ease,filter .14s ease,box-shadow .14s ease;
+          }
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-run::before{content:"▶";font-size:.72em}
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-run:hover{
+            filter:brightness(1.12);transform:translateY(-1px);
+            box-shadow:0 4px 0 #075b3d,0 7px 15px rgba(0,0,0,.3)
+          }
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-run:active{
+            transform:translateY(2px);box-shadow:0 1px 0 #075b3d
+          }
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-run:focus-visible{
+            outline:3px solid #b5ffdc;outline-offset:3px
+          }
+          @media(prefers-reduced-motion:reduce){
+            .tetris-step-editor .tetris-lab-tabs .tetris-step-run{transition:none}
+          }
+          @media(max-width:420px){.tetris-step-editor .tetris-lab-tabs{margin:0 .8rem;flex-wrap:wrap}.tetris-step-editor .tetris-lab-tabs .tetris-step-run{width:100%}}
+          .tetris-step-editor .tetris-lab-panel{display:block;margin:0;padding:1rem 1.2rem;color:#f1f5f3;font-size:1rem;font-weight:600}
+          .tetris-step-editor .tetris-lab-panel[hidden]{display:none}
+          .tetris-step-editor [data-html-reference]{background:#18231f;color:#b9d8c8;cursor:default}
+          .tetris-step-editor .tetris-lab-editor{min-height:170px;margin-top:.65rem;border:1px solid #52645d;border-radius:8px;background:#080e0c;color:#f3f7f5;font-size:1rem;line-height:1.7;padding:1rem}
+          .tetris-step-editor .tetris-lab-editor:focus{outline:3px solid #55d6a0;outline-offset:2px}
+          .tetris-step-editor>p{margin:.9rem 1.2rem;color:#e0e9e4;font-size:1rem;line-height:1.7}
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-help{margin-left:auto;min-height:42px;padding:.65rem 1.15rem;border:1px solid #f0c75e;border-radius:8px;background:#3a3118;color:#ffe39a;font:700 .95rem/1.2 inherit;cursor:pointer}
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-help::before{content:"?";display:inline-block;margin-right:.45rem;width:1.3em;height:1.3em;line-height:1.3em;text-align:center;border-radius:50%;background:#f0c75e;color:#2a2210}
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-help:hover{filter:brightness(1.2)}
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-help:focus-visible{outline:3px solid #ffe39a;outline-offset:3px}
+          .tetris-step-editor .tetris-lab-tabs .tetris-step-help:not([hidden])+.tetris-step-run{margin-left:.6rem}
+          .tetris-step-help-note{font-size:.95rem;color:#c9d6cf}
+          table.tetris-spec{border-collapse:collapse;margin:.5rem 0 1rem;font-size:.95rem}
+          table.tetris-spec th,table.tetris-spec td{padding:.35rem .7rem;border:1px solid #52645d;text-align:left;vertical-align:top}
+          table.tetris-spec th{background:#26332f;color:#fff}
+          .tetris-spec-title{margin:.9rem 0 .2rem;font-weight:700}
+          .tetris-help-dialog{position:fixed;inset:0;margin:auto;height:fit-content;max-height:90vh;overflow:auto;max-width:min(560px,92vw);padding:1.2rem 1.4rem;border:1px solid #f0c75e;border-radius:12px;background:#1d2420;color:#f1f5f3;line-height:1.65}
+          .tetris-help-dialog::backdrop{background:rgba(0,0,0,.6)}
+          .tetris-help-dialog h3{margin:0 0 .6rem;color:#ffe39a}
+          .tetris-help-dialog pre{margin:.6rem 0;padding:.8rem 1rem;border-radius:8px;background:#080e0c;color:#a8f0cb;overflow:auto}
+          .tetris-help-dialog code{font-size:.95em}
+          .tetris-help-done{margin:.3rem 0 .8rem;padding-left:1.1rem;list-style:none;color:#a8f0cb}
+          .tetris-help-note{font-size:.9rem;color:#c9d6cf}
+          .tetris-help-actions{margin-top:1rem;text-align:right}
+          @media(max-width:420px){.tetris-step-editor .tetris-lab-tabs .tetris-step-help{width:100%;margin-left:0}.tetris-step-editor .tetris-lab-tabs .tetris-step-help:not([hidden])+.tetris-step-run{margin-left:0}}
+
+          .tetris-help-dialog{z-index:10000}
+          .tetris-cell-preview-dialog{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;z-index:10001;width:min(900px,92vw);max-width:92vw;max-height:86vh;overflow:hidden;box-sizing:border-box;border:1px solid #55d6a0;border-radius:12px;padding:1.2rem;background:#1d2420;color:#f1f5f3}
+          .tetris-cell-preview-dialog::backdrop{background:rgba(0,0,0,.72)}
+          .tetris-cell-preview-dialog h3{margin:0 0 .5rem;color:#a8f0cb}
+          .tetris-cell-preview-dialog{width:min(1100px,94vw);height:min(820px,90vh);display:flex;flex-direction:column}
+          .tetris-cell-preview-dialog[open]{display:flex}
+          .tetris-cell-preview-dialog:not([open]){display:none}
+          .tetris-cell-preview-dialog .tetris-preview-frame{display:block;flex:1;min-height:0;width:100%;border:1px solid #52645d;border-radius:8px;background:#fff}
+          .tetris-cell-preview-dialog .tetris-preview-actions{display:flex;justify-content:flex-end;margin-top:1rem}
+          @media(max-width:600px){.tetris-cell-preview-dialog{width:96vw;height:92vh;padding:.8rem}}
+          .tetris-step-preview{min-height:42px;padding:.65rem 1.15rem;border:1px solid #55d6a0;border-radius:8px;background:#173c2c;color:#c9ffe3;font:700 .95rem/1.2 inherit;cursor:pointer}
+          .tetris-step-preview:disabled{cursor:not-allowed;opacity:.62;filter:grayscale(.65)}
+          .tetris-step-preview:disabled::after{content:" 🔒";display:inline-block;margin-left:.35rem}
+          .tetris-step-preview:hover{filter:brightness(1.15)}
+          .tetris-step-preview:focus-visible{outline:3px solid #b5ffdc;outline-offset:3px}
+          @media(max-width:420px){.tetris-step-preview{width:100%}}
+          .tetris-help-dialog .tetris-help-section{margin:.85rem 0;padding:.75rem .9rem;border-radius:8px;background:#26332f}
+          .tetris-help-dialog .tetris-help-section h4{margin:0 0 .4rem;color:#a8f0cb;font-size:1rem}
+          .tetris-help-dialog .tetris-help-section p{margin:.35rem 0}
+          .tetris-help-dialog .tetris-help-actions button{min-height:42px}
+          .tetris-step-why{margin:1rem 1.2rem 0;padding:1rem 1.1rem;border:1px solid #6b5d2e;border-left:5px solid #f0c75e;border-radius:8px;background:#2a2619;color:#f6efd8;font-size:1rem;line-height:1.7}
+          .tetris-step-why p{margin:.45rem 0;color:#f6efd8}
+          .tetris-step-why .plain{margin:.45rem 0;padding-left:1.2rem}
+          .tetris-step-why li{margin:.35rem 0;color:#f6efd8}
+          .tetris-step-why strong{color:#fff}
+          .tetris-step-why code{display:inline-block;padding:.12rem .4rem;border:1px solid #7a6a35;border-radius:5px;background:#1b170c;color:#ffe39a;font-size:.95em}
+          .tetris-step-guide{margin:1rem 1.2rem 1.2rem;padding:1rem 1.1rem;border:1px solid #52645d;border-left:5px solid #55d6a0;border-radius:8px;background:#202c28;color:#f1f5f3;font-size:1rem;line-height:1.7}
+          .tetris-step-guide p{margin:.45rem 0;color:#f1f5f3}
+          .tetris-step-guide strong{color:#fff}
+          .tetris-step-guide code{display:inline-block;padding:.12rem .4rem;border:1px solid #536b60;border-radius:5px;background:#101a15;color:#a8f0cb;font-size:.95em}
+          .tetris-step-guide details{margin:.85rem 0 0;padding:.75rem .9rem;border-radius:7px;background:#17221d}
+          .tetris-step-guide summary{color:#a8f0cb;font-weight:700;cursor:pointer}
+          .tetris-step-feedback,.tetris-guided-status{margin:0 1.2rem 1.2rem;padding:.85rem 1rem;border:1px solid #53616d;border-radius:8px;background:#26332f;color:#fff;font-size:.95rem;line-height:1.6}
+          .tetris-step-feedback.is-success{background:#123d2a;color:#d9ffea;border-color:#39a96e}
+          .tetris-step-feedback.is-error{background:#48271e;color:#ffe4d8;border-color:#d77b52}
+          .tetris-step-target{font-size:1rem}
+          .tetris-guided-preview{margin:1.5rem 0;border:1px solid #687582;border-radius:10px;overflow:hidden}
+          .tetris-guided-preview h3{padding:.9rem 1rem;margin:0;background:#26332f;color:white}
+          .tetris-guided-preview iframe{display:block;width:100%;height:680px;border:0;background:#fff}
+          @media(max-width:600px){.tetris-step-why{margin-left:.8rem;margin-right:.8rem}.tetris-step-editor .tetris-lab-head{padding:.85rem}.tetris-step-editor>p,.tetris-step-guide{margin-left:.8rem;margin-right:.8rem}.tetris-step-editor .tetris-lab-panel{padding:.8rem}.tetris-step-feedback{margin-left:.8rem;margin-right:.8rem}.tetris-guided-preview iframe{height:540px}}
+        </style>
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -31,189 +169,164 @@
     </div>
   </header>
 
-  <main id="contenu">
-    <section class="catalog-section course-page lesson">
-      <div class="section-container">
-        <a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
-        <div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 2 sur 10 · 25 min</span><h1>La grille et le dessin des cellules</h1><p class="section-subtitle">Grille de jeu, canvas et dessin des cellules</p></div></div>
-        <div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Représenter la grille par un tableau à deux dimensions</li><li>Associer un nombre à une couleur</li><li>Dessiner chaque cellule du plateau</li></ul></div>
-        <p>Le jeu doit se souvenir de ce que contient chaque case. La solution la plus simple est un <strong>tableau de tableaux</strong> : 20 lignes, chacune contenant 10 nombres. <code>0</code> signifie « case vide », et un nombre de 1 à 7 indique la couleur du bloc posé.</p>
-        <p>On lit une case avec <code>board[y][x]</code> : <strong>y</strong> est le numéro de ligne (de haut en bas, 0 en haut) et <strong>x</strong> le numéro de colonne (de gauche à droite). Attention : l'axe y descend, c'est l'usage en informatique graphique.</p>
-        <h2>1. Palette et création de la grille</h2>
-        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">à ajouter</span></div><pre><code>// Index 0 = case vide, 1 à 7 = couleur d'une pièce
-const COLORS = [
-  null,
-  '#56b6c2',   // 1 : cyan
-  '#e5c07b',   // 2 : jaune
-  '#c678dd',   // 3 : violet
-  '#98c379',   // 4 : vert
-  '#e06c75',   // 5 : rouge
-  '#61afef',   // 6 : bleu
-  '#d19a66',   // 7 : orange
-];</code></pre></div>
-        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">à ajouter</span></div><pre><code>// Crée un tableau de tableaux (width colonnes x height lignes) rempli de 0
-function createMatrix(width, height) {
-  const matrix = [];
-  for (let y = 0; y &lt; height; y++) {
-    matrix.push(new Array(width).fill(0));
-  }
-  return matrix;
-}</code></pre></div>
-        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">à ajouter</span></div><pre><code>const board = createMatrix(COLS, ROWS);   // la grille : board[y][x]</code></pre></div>
-        <h2>2. Dessiner une cellule, puis toute une matrice</h2>
-        <p><code>drawCell</code> dessine un carré avec un petit reflet et un contour. <code>drawMatrix</code> parcourt un tableau et appelle <code>drawCell</code> pour chaque case non vide. Les paramètres <code>offsetX</code> et <code>offsetY</code> permettront de décaler une pièce à n'importe quel endroit de la grille, et <code>size</code> servira à dessiner l'aperçu de la pièce suivante plus petit.</p>
-        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">à ajouter</span></div><pre><code>// Dessine UNE cellule colorée à la position (x, y) de la grille
-function drawCell(context, x, y, value, size = CELL) {
-  const px = x * size;
-  const py = y * size;
-
-  context.fillStyle = COLORS[value];
-  context.fillRect(px, py, size, size);
-
-  context.fillStyle = 'rgba(255, 255, 255, 0.22)';   // petit reflet en haut
-  context.fillRect(px, py, size, size / 6);
-
-  context.strokeStyle = 'rgba(0, 0, 0, 0.45)';       // contour sombre
-  context.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
-}
-
-// Dessine toutes les cellules non vides d'une matrice, décalée de (offsetX, offsetY)
-function drawMatrix(context, matrix, offsetX = 0, offsetY = 0, size = CELL) {
-  for (let y = 0; y &lt; matrix.length; y++) {
-    for (let x = 0; x &lt; matrix[y].length; x++) {
-      if (matrix[y][x] !== 0) {
-        drawCell(context, x + offsetX, y + offsetY, matrix[y][x], size);
-      }
-    }
-  }
-}</code></pre></div>
-        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">à ajouter</span></div><pre><code>// Quadrillage discret pour mieux voir les cellules
-function drawGrid() {
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let x = 1; x &lt; COLS; x++) {
-    ctx.moveTo(x * CELL + 0.5, 0);
-    ctx.lineTo(x * CELL + 0.5, canvas.height);
-  }
-  for (let y = 1; y &lt; ROWS; y++) {
-    ctx.moveTo(0, y * CELL + 0.5);
-    ctx.lineTo(canvas.width, y * CELL + 0.5);
-  }
-  ctx.stroke();
-}</code></pre></div>
-        <p>On met à jour <code>draw()</code> pour afficher le quadrillage et le contenu de la grille :</p>
-        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag code-replace">(remplace la version précédente)</span></div><pre><code>function draw() {
-  ctx.fillStyle = '#101417';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  drawGrid();
-  drawMatrix(ctx, board);   // les cellules déjà posées dans la grille
-}</code></pre></div>
-        <p>Enfin, un test temporaire : on remplit à la main deux cases du bas pour vérifier que l'affichage fonctionne.</p>
-        <div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag code-replace">(remplace la version précédente)</span></div><pre><code>// Test temporaire : on colore deux cellules du bas de la grille
-board[19][0] = 1;
-board[19][1] = 3;
-
-draw();</code></pre></div>
-        <div class="callout check"><strong>Ce que vous devez voir.</strong> Deux petits blocs, un cyan et un violet, apparaissent en bas à gauche du plateau, avec un quadrillage discret sur tout le fond.</div>
-        <div class="callout exercise"><strong>À vous de jouer.</strong> Ajoutez <code>board[19][9] = 5;</code> avant <code>draw();</code> : où apparaît le bloc rouge ? Essayez aussi <code>board[0][5] = 4;</code>. Vous venez de vérifier que y = 0 correspond bien à la ligne du haut.</div>
-        <details class="full-code"><summary>Voir le code complet de <code>tetris.js</code> à la fin de ce chapitre</summary><div class="code-block"><div class="code-head"><span>tetris.js</span><span class="code-tag">fin du chapitre 2</span></div><pre><code>'use strict';
-
-// --- Réglages de base ---
-const COLS = 10;   // nombre de colonnes de la grille
-const ROWS = 20;   // nombre de lignes de la grille
-const CELL = 30;   // taille d'une cellule, en pixels
-
-const canvas = document.getElementById('board');
-const ctx = canvas.getContext('2d');
-
-canvas.width = COLS * CELL;    // 10 x 30 = 300 px
-canvas.height = ROWS * CELL;   // 20 x 30 = 600 px
-
-// Index 0 = case vide, 1 à 7 = couleur d'une pièce
-const COLORS = [
-  null,
-  '#56b6c2',   // 1 : cyan
-  '#e5c07b',   // 2 : jaune
-  '#c678dd',   // 3 : violet
-  '#98c379',   // 4 : vert
-  '#e06c75',   // 5 : rouge
-  '#61afef',   // 6 : bleu
-  '#d19a66',   // 7 : orange
-];
-
-// Crée un tableau de tableaux (width colonnes x height lignes) rempli de 0
-function createMatrix(width, height) {
-  const matrix = [];
-  for (let y = 0; y &lt; height; y++) {
-    matrix.push(new Array(width).fill(0));
-  }
-  return matrix;
-}
-
-const board = createMatrix(COLS, ROWS);   // la grille : board[y][x]
-
-// Dessine UNE cellule colorée à la position (x, y) de la grille
-function drawCell(context, x, y, value, size = CELL) {
-  const px = x * size;
-  const py = y * size;
-
-  context.fillStyle = COLORS[value];
-  context.fillRect(px, py, size, size);
-
-  context.fillStyle = 'rgba(255, 255, 255, 0.22)';   // petit reflet en haut
-  context.fillRect(px, py, size, size / 6);
-
-  context.strokeStyle = 'rgba(0, 0, 0, 0.45)';       // contour sombre
-  context.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
-}
-
-// Dessine toutes les cellules non vides d'une matrice, décalée de (offsetX, offsetY)
-function drawMatrix(context, matrix, offsetX = 0, offsetY = 0, size = CELL) {
-  for (let y = 0; y &lt; matrix.length; y++) {
-    for (let x = 0; x &lt; matrix[y].length; x++) {
-      if (matrix[y][x] !== 0) {
-        drawCell(context, x + offsetX, y + offsetY, matrix[y][x], size);
-      }
-    }
-  }
-}
-
-// Quadrillage discret pour mieux voir les cellules
-function drawGrid() {
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let x = 1; x &lt; COLS; x++) {
-    ctx.moveTo(x * CELL + 0.5, 0);
-    ctx.lineTo(x * CELL + 0.5, canvas.height);
-  }
-  for (let y = 1; y &lt; ROWS; y++) {
-    ctx.moveTo(0, y * CELL + 0.5);
-    ctx.lineTo(canvas.width, y * CELL + 0.5);
-  }
-  ctx.stroke();
-}
-
+  <main id="contenu"><section class="catalog-section course-page lesson"><div class="section-container">
+<a class="back-link" href="../index.html">&larr; Sommaire du cours</a>
+<div class="section-header"><div><span class="section-kicker">Module 1 · Chapitre 2 sur 10 · 35 min</span><h1>La grille et le dessin des cellules</h1><p class="section-subtitle">Construire la matrice, associer les couleurs et dessiner le plateau</p></div></div>
+<div class="callout goals"><strong>Objectifs du chapitre</strong><ul class="plain"><li>Représenter la grille par un tableau à deux dimensions</li><li>Associer un nombre à une couleur</li><li>Dessiner une cellule et parcourir une matrice</li><li>Afficher le quadrillage et les cellules sur le canvas</li></ul><p>À la fin, vous saurez construire et dessiner le plateau de Tetris.</p></div>
+<p>Au chapitre 1, vous avez préparé la page et le canvas. Dans ce chapitre, vous allez représenter les cases en mémoire puis les dessiner. Le plateau contient 20 lignes et 10 colonnes. Chaque case contient un nombre : 0 pour une case vide et 1 à 7 pour une couleur.</p>
+<div class="callout"><strong>Repère important : <code>board[y][x]</code>.</strong> On indique d’abord la ligne, puis la colonne. L’indice y augmente de haut en bas : <code>board[19][0]</code> est en bas à gauche et <code>board[0][9]</code> en haut à droite.</div>
+<div class="callout goals"><strong>Votre mission : construire le moteur d’affichage de la grille</strong><p>Chaque étape possède son propre éditeur et son bouton de test. Votre code validé est conservé et assemblé dans l’ordre. Vous pouvez revenir corriger une étape, puis retester.</p><ol class="plain"><li>Étape 1 : vérifier le contexte et dimensionner le canvas.</li><li>Étapes 2 à 5 : palette, tétrominos, matrice et initialisation du plateau.</li><li>Étapes 6 à 8 : fonctions de dessin des cellules et du quadrillage.</li><li>Étapes 9 et 10 : rendu final et test visuel.</li></ol></div>
+<section id="atelier-chapitre-2" class="tetris-guided-workshop" data-draft-version="1">
+<section class="tetris-code-lab" id="ch2-project-files" aria-labelledby="ch2-project-files-title">
+<h2 id="ch2-project-files-title">Votre projet Tetris — fichiers du chapitre 1</h2>
+<p>Retrouvez ici les trois fichiers construits au chapitre 1. Ils sont chargés depuis votre progression enregistrée, puis restent modifiables pendant ce chapitre.</p>
+<div class="tetris-lab-tabs" role="tablist" aria-label="Fichiers du projet Tetris">
+<button type="button" class="tetris-lab-tab is-active" role="tab" data-project-tab="html" aria-selected="true">HTML</button>
+<button type="button" class="tetris-lab-tab" role="tab" data-project-tab="css" aria-selected="false">CSS</button>
+<button type="button" class="tetris-lab-tab" role="tab" data-project-tab="javascript" aria-selected="false">JavaScript</button>
+</div>
+<label class="tetris-lab-panel is-active" data-project-panel="html">Fichier tetris.html<textarea id="ch2-project-html" class="tetris-lab-editor" data-project-editor="html" rows="16" spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel" data-project-panel="css" hidden>Fichier tetris.css<textarea id="ch2-project-css" class="tetris-lab-editor" data-project-editor="css" rows="16" spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel" data-project-panel="javascript" hidden>Fichier tetris.js<textarea id="ch2-project-javascript" class="tetris-lab-editor" data-project-editor="javascript" rows="16" spellcheck="false"></textarea></label>
+<p id="ch2-project-files-feedback" role="status" aria-live="polite">Chargement des fichiers du chapitre 1…</p>
+<div class="cta-group">
+<button type="button" class="btn btn-outline" data-project-download="html">Télécharger tetris.html</button>
+<button type="button" class="btn btn-outline" data-project-download="css">Télécharger tetris.css</button>
+<button type="button" class="btn btn-outline" data-project-download="javascript">Télécharger tetris.js</button>
+</div>
+</section>
+<div class="callout goals"><strong>Atelier guidé : un éditeur indépendant par étape</strong><p>Écrivez le code demandé, cliquez sur « Tester cette étape », observez le retour, puis passez à la suivante. Vous pouvez revenir corriger une étape à tout moment.</p></div>
+<article class="tetris-code-lab tetris-step-editor" data-step="1">
+<div class="tetris-lab-head"><span>Étape 1 — Vérifier le canvas et son contexte 2D</span></div>
+<p><strong>JavaScript :</strong> Le code final du chapitre 1 est repris automatiquement dans cet éditeur. Conservez-le et complétez-le en ajoutant les deux vérifications : après la récupération de <code>canvas</code>, vérifiez que le canvas existe ; après la récupération de <code>ctx</code>, vérifiez que le contexte 2D est disponible. Ne supprimez pas le code déjà présent.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><p>Avant de dessiner la grille, le programme doit s’assurer que la surface de dessin existe et que le navigateur peut fournir un contexte Canvas 2D. La vérification de <code>canvas</code> permet d’afficher une erreur claire si l’élément HTML <code>board</code> est absent. La vérification de <code>ctx</code> évite de poursuivre si le contexte 2D n’est pas disponible. Ces contrôles empêchent les erreurs dans les étapes suivantes.</p></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> ajoutez les quatre éléments dans cet ordre : récupérer <code>canvas</code>, vérifier <code>!canvas</code> et lancer une erreur, récupérer <code>ctx</code>, puis vérifier <code>!ctx</code> et lancer une erreur.</p><p class="tetris-step-target"><strong>Réussite :</strong> les deux ressources doivent être récupérées et chacune doit être vérifiée avant de poursuivre.</p></div>
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur JavaScript"><button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-code-tab="javascript">JavaScript</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="css" aria-selected="false">CSS</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="1">Tester cette étape</button></div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Fichier HTML du projet (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel" data-code-panel="css" hidden>Fichier CSS du projet (lecture seule)<textarea class="tetris-lab-editor" data-css-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="javascript">Code du chapitre 1 à compléter<textarea id="ch2-step-1" class="tetris-lab-editor" data-step-editor="1" data-language="javascript" rows="18" spellcheck="false">// Le JavaScript du chapitre 1 sera repris ici automatiquement.</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="1" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
+<article class="tetris-code-lab tetris-step-editor" data-step="2">
+<div class="tetris-lab-head"><span>Étape 2 — Créer la palette</span></div>
+<p><strong>JavaScript :</strong> Créez COLORS avec null puis les sept couleurs du cours, dans l’ordre.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><p>La palette fait le lien entre les nombres stockés dans la matrice et les couleurs visibles. COLORS[0] vaut null : zéro signifie qu’une case est vide. Les valeurs 1 à 7 correspondent chacune à une couleur. Ainsi, drawCell pourra lire COLORS[value] sans multiplier les conditions.</p></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> déclarez une constante nommée <code>COLORS</code> et initialisez-la avec un tableau de huit entrées, dans cet ordre : <code>null</code>, <code>#56b6c2</code>, <code>#e5c07b</code>, <code>#c678dd</code>, <code>#98c379</code>, <code>#e06c75</code>, <code>#61afef</code> et <code>#d19a66</code>. Respectez l’ordre : l’indice 0 représente une case vide et les indices 1 à 7 correspondent aux sept couleurs.</p><p class="tetris-step-target"><strong>Réussite :</strong> le tableau <code>COLORS</code> contient exactement ces huit entrées dans le bon ordre.</p></div>
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur JavaScript"><button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-code-tab="javascript">JavaScript</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="css" aria-selected="false">CSS</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="2">Tester cette étape</button></div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Fichier HTML du projet (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel" data-code-panel="css" hidden>Fichier CSS du projet (lecture seule)<textarea class="tetris-lab-editor" data-css-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="javascript">Votre code pour cette étape<textarea id="ch2-step-2" class="tetris-lab-editor" data-step-editor="2" data-language="javascript" rows="3" spellcheck="false">// Écrivez ici le code demandé</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="2" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
+<article class="tetris-code-lab tetris-step-editor" data-step="3">
+<div class="tetris-lab-head"><span>Étape 3 — Créer les 7 tétrominos</span></div>
+<p><strong>JavaScript :</strong> Déclarez la constante <code>PIECES</code>. Elle doit contenir les sept tétrominos (I, O, T, S, Z, J et L). Pour chaque pièce, écrivez une <strong>matrice</strong> : un tableau de lignes, dans lequel chaque ligne est elle-même un tableau de cases. Les nombres décrivent l’occupation et la couleur de chaque case.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>Qu’est-ce qu’une matrice de pièce ?</strong></p><p>Une matrice est un tableau à deux dimensions : le premier niveau contient les lignes et chaque ligne contient les cases de gauche à droite. Par exemple, cette petite matrice de 2 lignes et 2 colonnes (qui n’est pas l’une des sept pièces) décrit un coin de trois cases :</p><pre><code>[
+  [0, 1],
+  [1, 1]
+]</code></pre><p>Chaque nombre correspond à une case : <code>0</code> signifie « aucune partie de la pièce ici » ; un nombre de <code>1</code> à <code>7</code> signifie « une partie de la pièce », et ce nombre sert d’indice dans <code>COLORS</code> pour choisir sa couleur. Ainsi, les trois <code>1</code> de cet exemple forment le coin. Les zéros ne dessinent rien : ils laissent des espaces vides autour de la forme.</p><p>Chaque tétromino possède sa propre matrice, qui peut avoir une largeur et une hauteur différentes. Ces matrices décrivent la forme de départ des pièces ; elles seront ensuite parcourues case par case pour les dessiner.</p><p><strong>Forme de chaque tétromino :</strong> chaque ligne ci-dessous correspond à une ligne de la matrice, <code>#</code> est une case occupée et <code>.</code> une case vide. La matrice est « serrée » autour de la pièce : elle ne contient que les lignes et les colonnes nécessaires.</p><table class="tetris-spec"><thead><tr><th>Pièce</th><th>Taille</th><th>Forme (ligne 0 en haut)</th></tr></thead><tbody><tr><td>I</td><td>1 × 4</td><td><code>####</code></td></tr><tr><td>O</td><td>2 × 2</td><td><code>##</code> / <code>##</code></td></tr><tr><td>T</td><td>2 × 3</td><td><code>.#.</code> / <code>###</code></td></tr><tr><td>S</td><td>2 × 3</td><td><code>.##</code> / <code>##.</code></td></tr><tr><td>Z</td><td>2 × 3</td><td><code>##.</code> / <code>.##</code></td></tr><tr><td>J</td><td>2 × 3</td><td><code>#..</code> / <code>###</code></td></tr><tr><td>L</td><td>2 × 3</td><td><code>..#</code> / <code>###</code></td></tr></tbody></table><p><strong>Numéro de couleur à utiliser pour chaque tétromino :</strong></p><table class="tetris-spec"><thead><tr><th>Pièce</th><th>Valeur dans la matrice</th><th>Couleur de COLORS</th></tr></thead><tbody><tr><td>I</td><td><code>1</code></td><td>Cyan — <code>#56b6c2</code></td></tr><tr><td>O</td><td><code>2</code></td><td>Jaune — <code>#e5c07b</code></td></tr><tr><td>T</td><td><code>3</code></td><td>Violet — <code>#c678dd</code></td></tr><tr><td>S</td><td><code>4</code></td><td>Vert — <code>#98c379</code></td></tr><tr><td>Z</td><td><code>5</code></td><td>Rouge — <code>#e06c75</code></td></tr><tr><td>J</td><td><code>6</code></td><td>Bleu — <code>#61afef</code></td></tr><tr><td>L</td><td><code>7</code></td><td>Orange — <code>#d19a66</code></td></tr></tbody></table><p>Dans chaque matrice, remplacez donc les cases occupées par le numéro associé à la pièce. Par exemple, toutes les cases occupées de la matrice <code>T</code> doivent contenir <code>3</code>, tandis que les cases vides restent à <code>0</code>.</p></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> déclarez <code>const PIECES</code> comme un objet contenant exactement les sept propriétés <code>I</code>, <code>O</code>, <code>T</code>, <code>S</code>, <code>Z</code>, <code>J</code> et <code>L</code>. La valeur de chaque propriété doit être une matrice : une suite de lignes entre crochets, chaque ligne contenant les nombres des cases dans l’ordre gauche-droite. Traduisez chaque forme du tableau en matrice de nombres : remplacez chaque <code>#</code> par le numéro de couleur de la pièce et chaque <code>.</code> par <code>0</code>.</p><p><strong>À retenir :</strong> <code>PIECES.T[0][1]</code> désigne la case de la première ligne et de la deuxième colonne de la matrice du T. On lit donc d’abord la ligne, puis la colonne, comme pour <code>board[y][x]</code>.</p><p class="tetris-step-target"><strong>Réussite :</strong> les sept matrices sont présentes, leurs dimensions et leurs valeurs correspondent aux formes attendues, et les zéros ne sont pas confondus avec des cases colorées.</p></div>
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur JavaScript"><button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-code-tab="javascript">JavaScript</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="css" aria-selected="false">CSS</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="3">Tester cette étape</button></div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Fichier HTML du projet (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel" data-code-panel="css" hidden>Fichier CSS du projet (lecture seule)<textarea class="tetris-lab-editor" data-css-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="javascript">Votre code pour cette étape<textarea id="ch2-step-3" class="tetris-lab-editor" data-step-editor="3" data-language="javascript" rows="18" spellcheck="false"></textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="3" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
+<article class="tetris-code-lab tetris-step-editor" data-step="4">
+<div class="tetris-lab-head"><span>Étape 4 — Créer la fonction createMatrix</span></div>
+<p><strong>JavaScript :</strong> Écrivez createMatrix(width, height) : elle crée height lignes indépendantes, chacune contenant width zéros.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><p>Le plateau est une grille de height lignes et width colonnes. Une matrice est un tableau qui contient des tableaux. Il faut créer une nouvelle ligne à chaque tour : si toutes les lignes partageaient le même tableau, modifier une case pourrait modifier plusieurs lignes à la fois. fill(0) initialise chaque case à zéro, donc vide.</p></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> écrivez la fonction <code>createMatrix(width, height)</code>. Elle doit créer un tableau vide nommé <code>matrix</code>, parcourir les lignes de <code>0</code> à <code>height - 1</code>, ajouter à chaque tour une nouvelle ligne contenant <code>width</code> zéros avec <code>new Array(width).fill(0)</code>, puis retourner <code>matrix</code>. Chaque ligne doit être un tableau indépendant.</p><p class="tetris-step-target"><strong>Réussite :</strong> la fonction retourne une matrice de <code>height</code> lignes et <code>width</code> colonnes, toutes les cases étant initialisées à <code>0</code>.</p></div>
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur JavaScript"><button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-code-tab="javascript">JavaScript</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="css" aria-selected="false">CSS</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="4">Tester cette étape</button></div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Fichier HTML du projet (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel" data-code-panel="css" hidden>Fichier CSS du projet (lecture seule)<textarea class="tetris-lab-editor" data-css-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="javascript">Votre code pour cette étape<textarea id="ch2-step-4" class="tetris-lab-editor" data-step-editor="4" data-language="javascript" rows="3" spellcheck="false">// Écrivez ici le code demandé</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="4" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
+<article class="tetris-code-lab tetris-step-editor" data-step="5">
+<div class="tetris-lab-head"><span>Étape 5 — Créer la grille board</span></div>
+<p><strong>JavaScript :</strong> Créez board en appelant createMatrix(COLS, ROWS).</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><p>board est l’état du plateau en mémoire : il conserve la valeur de chaque cellule. On utilise board[y][x] : y choisit la ligne et x la colonne. Comme les indices commencent à zéro, la première case est board[0][0] et la dernière ligne est ROWS - 1. Cette convention sera réutilisée pour placer et déplacer les pièces.</p></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> déclarez une constante nommée <code>board</code> et initialisez-la en appelant <code>createMatrix(COLS, ROWS)</code>. Passez le nombre de colonnes <code>COLS</code> en premier argument et le nombre de lignes <code>ROWS</code> en second argument.</p><p class="tetris-step-target"><strong>Réussite :</strong> <code>board</code> contient la matrice du plateau, avec 20 lignes et 10 colonnes grâce aux constantes définies précédemment.</p></div>
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur JavaScript"><button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-code-tab="javascript">JavaScript</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="css" aria-selected="false">CSS</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="5">Tester cette étape</button></div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Fichier HTML du projet (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel" data-code-panel="css" hidden>Fichier CSS du projet (lecture seule)<textarea class="tetris-lab-editor" data-css-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="javascript">Votre code pour cette étape<textarea id="ch2-step-5" class="tetris-lab-editor" data-step-editor="5" data-language="javascript" rows="3" spellcheck="false">// Écrivez ici le code demandé</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="5" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
+<article class="tetris-code-lab tetris-step-editor" data-step="6">
+<div class="tetris-lab-head"><span>Étape 6 — Dessiner une cellule</span></div>
+<p><strong>JavaScript :</strong> Écrivez <code>drawCell(ctx, x, y, value, size = CELL)</code>. Calculez <code>px</code> et <code>py</code>, puis dessinez la cellule avec <code>COLORS[value]</code>.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><p>Le canvas mesure les positions en pixels, mais notre plateau utilise des coordonnées de cases : x indique la colonne et y la ligne. drawCell fait le lien entre ces deux repères. Par exemple, si une case mesure 30 pixels, la colonne 2 commence à 2 × 30 = 60 pixels et la ligne 3 à 3 × 30 = 90 pixels. La valeur value sert d’indice dans COLORS pour choisir la couleur. fillRect peint le carré, le reflet ajoute un petit effet de lumière et strokeRect dessine sa bordure.</p></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> écrivez <code>drawCell(ctx, x, y, value, size = CELL)</code>. Calculez <code>px = x * size</code> et <code>py = y * size</code>. Choisissez la couleur avec <code>ctx.fillStyle = COLORS[value]</code>, dessinez la cellule avec <code>ctx.fillRect(px, py, size, size)</code>, ajoutez le reflet blanc avec une hauteur de <code>size / 6</code>, puis dessinez son contour avec <code>ctx.strokeRect</code> en conservant une marge de <code>0.5</code> pixel.</p><p><strong>Test visuel :</strong> après l’appel <code>draw();</code> situé à la fin du code, ajoutez exactement <code>drawCell(ctx, 0, 0, 2);</code>. Cliquez ensuite sur <strong>Aperçu</strong> : une cellule de couleur 2 doit apparaître dans la case en haut à gauche du plateau.</p><p class="tetris-step-target"><strong>Réussite :</strong> la fonction dessine correctement une cellule et le test ajouté après <code>draw();</code> affiche cette cellule dans le plateau à l’ouverture de l’aperçu.</p></div>
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur JavaScript"><button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-code-tab="javascript">JavaScript</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="css" aria-selected="false">CSS</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="6">Tester cette étape</button><button type="button" class="tetris-lab-tab tetris-step-preview" data-preview-step="6" aria-haspopup="dialog">Aperçu</button></div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Fichier HTML du projet (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel" data-code-panel="css" hidden>Fichier CSS du projet (lecture seule)<textarea class="tetris-lab-editor" data-css-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="javascript">Votre code pour cette étape<textarea id="ch2-step-6" class="tetris-lab-editor" data-step-editor="6" data-language="javascript" rows="3" spellcheck="false">// Écrivez ici le code demandé</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="6" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
+<article class="tetris-code-lab tetris-step-editor" data-step="7">
+<div class="tetris-lab-head"><span>Étape 7 — Dessiner une matrice</span></div>
+<p><strong>JavaScript :</strong> Écrivez <code>drawMatrix</code> avec deux boucles imbriquées. Pour chaque valeur non nulle, appelez <code>drawCell</code> avec les décalages. Ensuite, remplacez l’appel de test <code>drawCell(ctx, 0, 0, 2);</code> par <code>drawMatrix(ctx, PIECES.T);</code> pour visualiser le tétromino T.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><p>Une matrice contient les informations du tétromino, pas encore son image. drawMatrix lit ces informations case par case : la première boucle choisit une ligne (y), la seconde une colonne (x). La valeur trouvée indique la couleur à dessiner. Quand cette valeur vaut 0, la case est vide : on ne dessine rien. Pour les autres valeurs, drawCell dessine la case. offsetX et offsetY déplacent l’ensemble du tétromino sans modifier les données de sa matrice.</p></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> écrivez <code>drawMatrix(context, matrix, offsetX = 0, offsetY = 0, size = CELL)</code>. Utilisez deux boucles imbriquées : la première parcourt les lignes de <code>matrix</code>, la seconde les colonnes de chaque ligne. Pour chaque case dont la valeur est différente de <code>0</code>, appelez <code>drawCell</code> avec le contexte, les coordonnées décalées <code>x + offsetX</code> et <code>y + offsetY</code>, la valeur de la case et la taille <code>size</code>. Enfin, à la fin du code, après <code>draw();</code>, remplacez <code>drawCell(ctx, 0, 0, 2);</code> par <code>drawMatrix(ctx, PIECES.T);</code>.</p><p class="tetris-step-target"><strong>Réussite :</strong> la fonction dessine les cases non vides de la matrice et l’appel <code>drawMatrix(ctx, PIECES.T);</code> affiche le tétromino T dans l’aperçu.</p></div>
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur JavaScript"><button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-code-tab="javascript">JavaScript</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="css" aria-selected="false">CSS</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="7">Tester cette étape</button><button type="button" class="tetris-lab-tab tetris-step-preview" data-preview-step="7" aria-haspopup="dialog">Aperçu</button></div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Fichier HTML du projet (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel" data-code-panel="css" hidden>Fichier CSS du projet (lecture seule)<textarea class="tetris-lab-editor" data-css-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="javascript">Votre code pour cette étape<textarea id="ch2-step-7" class="tetris-lab-editor" data-step-editor="7" data-language="javascript" rows="3" spellcheck="false">// Écrivez ici le code demandé</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="7" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
+<article class="tetris-code-lab tetris-step-editor" data-step="8">
+<div class="tetris-lab-head"><span>Étape 8 — Dessiner le quadrillage</span></div>
+<p><strong>JavaScript :</strong> Écrivez <code>drawGrid()</code>, puis ajoutez l’appel <code>drawGrid();</code> après <code>draw();</code> et juste avant <code>drawMatrix(ctx, PIECES.T);</code> pour afficher le quadrillage avant le tétromino T.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><p>Le quadrillage matérialise les limites entre les cases du plateau. Les lignes verticales séparent les colonnes et les lignes horizontales séparent les rangées. On place chaque trait à un multiple de CELL, car CELL représente la largeur et la hauteur d’une case en pixels. Les boucles commencent à 1 et s’arrêtent avant COLS ou ROWS : elles dessinent ainsi uniquement les séparations intérieures, sans ajouter les bords extérieurs. Le décalage de 0,5 pixel aide le navigateur à centrer un trait d’un pixel sur la grille des pixels.</p></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> écrivez la fonction <code>drawGrid()</code>. Définissez une couleur de trait discrète et une épaisseur de <code>1</code> pixel, puis démarrez le tracé avec <code>ctx.beginPath()</code>. Parcourez les colonnes de <code>1</code> à <code>COLS - 1</code> pour tracer les lignes verticales à chaque multiple de <code>CELL</code>. Parcourez ensuite les lignes de <code>1</code> à <code>ROWS - 1</code> pour tracer les lignes horizontales. Utilisez <code>moveTo</code> et <code>lineTo</code> pour chaque segment, puis terminez par <code>ctx.stroke()</code>.</p><p class="tetris-step-target"><strong>Réussite :</strong> le quadrillage comporte les séparations intérieures des colonnes et des lignes, sans tracer le bord extérieur comme une ligne supplémentaire. L’appel <code>drawGrid();</code> est placé après <code>draw();</code> et juste avant <code>drawMatrix(ctx, PIECES.T);</code>.</p></div>
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur JavaScript"><button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-code-tab="javascript">JavaScript</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="css" aria-selected="false">CSS</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="8">Tester cette étape</button><button type="button" class="tetris-lab-tab tetris-step-preview" data-preview-step="8" aria-haspopup="dialog">Aperçu</button></div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Fichier HTML du projet (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel" data-code-panel="css" hidden>Fichier CSS du projet (lecture seule)<textarea class="tetris-lab-editor" data-css-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="javascript">Votre code pour cette étape<textarea id="ch2-step-8" class="tetris-lab-editor" data-step-editor="8" data-language="javascript" rows="3" spellcheck="false">// Écrivez ici le code demandé</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="8" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
+<article class="tetris-code-lab tetris-step-editor" data-step="9">
+<div class="tetris-lab-head"><span>Étape 9 — Créer la fonction draw</span></div>
+<p><strong>JavaScript :</strong> Écrivez <code>draw()</code> pour peindre le fond sombre, afficher le quadrillage, puis dessiner la matrice. La ligne <code>ctx.fillStyle = '#101417';</code> choisit la couleur utilisée par le prochain remplissage : <code>#101417</code> est un gris très foncé, presque noir. Pour comprendre son rôle ou personnaliser le fond, vous pouvez remplacer temporairement ce code hexadécimal par une autre couleur, par exemple <code>#1e293b</code> (bleu ardoise) ou <code>#ffffff</code> (blanc). Conservez les apostrophes et le point-virgule. La ligne <code>ctx.fillStyle</code> doit être placée avant <code>ctx.fillRect(0, 0, canvas.width, canvas.height);</code>, qui applique cette couleur à tout le canvas. Pour valider cette étape, remettez ensuite la valeur attendue <code>#101417</code>.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><p>draw() devient le chef d’orchestre de l’affichage : elle décide dans quel ordre les éléments sont peints. D’abord, fillRect recouvre tout le canvas avec la couleur de fond ; cela efface aussi l’image du dessin précédent. Ensuite, drawGrid trace les repères, puis drawMatrix(ctx, board) dessine les cases réellement présentes dans le plateau. L’ordre est essentiel : si le fond était peint après les cellules, il les masquerait. Plus tard, le jeu pourra rappeler draw() après chaque déplacement ou changement du plateau.</p></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> complétez la fonction <code>draw()</code> déjà commencée. À l’intérieur, juste après <code>ctx.fillRect(0, 0, canvas.width, canvas.height);</code>, ajoutez <code>drawGrid();</code>, puis <code>drawMatrix(ctx, board);</code>. Ces deux appels doivent rester dans la fonction <code>draw()</code>, dans cet ordre.</p><p>Ensuite, à l’extérieur de la fonction, repérez l’appel final <code>draw();</code> et effacez les deux anciennes instructions placées juste après : <code>drawGrid();</code> et <code>drawMatrix(ctx, PIECES.T);</code>. Le quadrillage et le plateau seront désormais dessinés par <code>draw()</code>.</p><p class="tetris-step-target"><strong>Réussite :</strong> les appels à <code>drawGrid()</code> puis <code>drawMatrix(ctx, board)</code> sont dans <code>draw()</code>, après le fond ; les anciens appels sous <code>draw();</code> ont disparu.</p></div>
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur JavaScript"><button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-code-tab="javascript">JavaScript</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="css" aria-selected="false">CSS</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="9">Tester cette étape</button><button type="button" class="tetris-lab-tab tetris-step-preview" data-preview-step="9" aria-haspopup="dialog">Aperçu</button></div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Fichier HTML du projet (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel" data-code-panel="css" hidden>Fichier CSS du projet (lecture seule)<textarea class="tetris-lab-editor" data-css-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="javascript">Votre code pour cette étape<textarea id="ch2-step-9" class="tetris-lab-editor" data-step-editor="9" data-language="javascript" rows="3" spellcheck="false">// Étape 9 : ajoutez ici le code demandé.
 function draw() {
-  ctx.fillStyle = '#101417';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="9" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
+<article class="tetris-code-lab tetris-step-editor" data-step="10">
+<div class="tetris-lab-head"><span>Étape 10 — Ajouter deux cellules de test</span></div>
+<p><strong>JavaScript :</strong> Ajoutez deux valeurs dans la grille : une cellule cyan en bas à gauche et une violette juste à côté.</p>
+<div class="tetris-step-why"><p class="tetris-step-why-title"><strong>À quoi ça sert ?</strong></p><p>Le plateau board est un tableau de 20 lignes et 10 colonnes. Pour lire une case, on écrit board[y][x] : le premier indice désigne la ligne, le second la colonne. Les indices commencent à 0 ; la dernière ligne est donc 19. Ainsi, board[19][0] désigne la case tout en bas à gauche et board[19][1] sa voisine immédiate à droite. Les valeurs 1 et 3 sont des indices de couleurs dans COLORS : ces deux affectations créent un exemple concret pour vérifier que les données du plateau sont bien rendues par draw().</p></div>
+<div class="tetris-step-guide"><p><strong>Votre mission :</strong> dans l’éditeur JavaScript de cette étape, ajoutez les deux affectations <strong>après la création de la matrice <code>board</code></strong> et <strong>avant l’appel final <code>draw();</code></strong>. Placez-les dans cet ordre : <code>board[19][0] = 1;</code> pour mettre une cellule cyan en bas à gauche, puis <code>board[19][1] = 3;</code> pour mettre une cellule violette juste à droite. Ces deux lignes doivent donc se trouver après <code>const board = createMatrix(COLS, ROWS);</code> (ou l’instruction équivalente qui initialise <code>board</code>) et avant <code>draw();</code>, à la fin de cette étape. N’inversez pas les indices : le premier nombre désigne la ligne et le second la colonne.</p><p class="tetris-step-target"><strong>Réussite :</strong> les deux affectations sont présentes dans l’éditeur de l’étape 10, après l’initialisation de <code>board</code> et avant l’appel final <code>draw();</code> à la fin de cette étape. La dernière ligne, colonnes 0 et 1, reçoit respectivement les valeurs 1 et 3.</p></div>
+<div class="tetris-lab-tabs" role="tablist" aria-label="Éditeur JavaScript"><button type="button" class="tetris-lab-tab is-active" role="tab" aria-selected="true" data-code-tab="javascript">JavaScript</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="html" aria-selected="false">HTML</button><button type="button" class="tetris-lab-tab" role="tab" data-code-tab="css" aria-selected="false">CSS</button><button type="button" class="tetris-lab-run tetris-step-run" data-run-step="10">Tester cette étape</button><button type="button" class="tetris-lab-tab tetris-step-preview" data-preview-step="10" aria-haspopup="dialog">Aperçu</button></div>
+<label class="tetris-lab-panel" data-code-panel="html" hidden>Fichier HTML du projet (lecture seule)<textarea class="tetris-lab-editor" data-html-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel" data-code-panel="css" hidden>Fichier CSS du projet (lecture seule)<textarea class="tetris-lab-editor" data-css-reference rows="12" readonly spellcheck="false"></textarea></label>
+<label class="tetris-lab-panel is-active" data-code-panel="javascript">Votre code pour cette étape<textarea id="ch2-step-10" class="tetris-lab-editor" data-step-editor="10" data-language="javascript" rows="3" spellcheck="false">// Étape 10 : ajoutez ici le code demandé.
+function draw() {
+}</textarea></label>
+<p class="tetris-step-feedback" data-step-feedback="10" role="status" aria-live="polite">Étape prête à être testée.</p>
+</article>
 
-  drawGrid();
-  drawMatrix(ctx, board);   // les cellules déjà posées dans la grille
-}
-
-// Test temporaire : on colore deux cellules du bas de la grille
-board[19][0] = 1;
-board[19][1] = 3;
-
-draw();
-</code></pre></div></details>
-        <div class="lesson-nav"><a class="btn btn-outline" href="01-mise-en-place.html">&larr; Chapitre 1</a><a class="btn btn-primary" href="03-les-tetrominos.html">Chapitre 3 &rarr;</a></div>
-      </div>
-    </section>
-  </main>
+<div class="callout exercise"><h2>Aperçu du plateau</h2><p>Après validation des 10 étapes, cet aperçu exécute le code final de l’étape 10 dans un canvas isolé. Il montre le plateau avec les deux cellules de test placées en bas à gauche.</p><iframe id="ch2-preview" title="Aperçu du plateau Tetris" sandbox="allow-scripts" style="display:block;width:100%;max-width:1100px;height:640px;margin:0 auto;border:1px solid #42505a;border-radius:8px;background:#101417" hidden></iframe><p id="ch2-preview-feedback" role="status" aria-live="polite">Terminez les 10 étapes pour afficher le plateau.</p></div>
+<div class="callout goals"><h2>Code final du chapitre 2</h2><p>Après validation, téléchargez le fichier JavaScript complet.</p><button class="btn btn-primary" type="button" id="ch2-download" disabled>Télécharger tetris.js</button><p id="ch2-download-feedback" role="status" aria-live="polite">Le téléchargement sera disponible après validation des 10 étapes.</p><details class="full-code"><summary>Afficher le code assemblé</summary><pre><code id="ch2-final-source">Le code apparaîtra après validation des étapes.</code></pre></details></div>
+</section>
+<h2>Quiz de compréhension</h2><p>Répondez aux questions pour vérifier que vous avez compris les notions du chapitre. Vous pouvez recommencer pour vous entraîner.</p>
+<div class="qz" id="quiz-chapitre-2">
+<fieldset class="qz-q"><legend>1. Que signifie <code>board[y][x]</code> ?</legend><button class="qz-opt" data-ok="1" type="button">La ligne puis la colonne</button><button class="qz-opt" data-ok="0" type="button">La colonne puis la ligne</button><button class="qz-opt" data-ok="0" type="button">La couleur puis la taille</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>On indique d’abord y (ligne), puis x (colonne).</p></fieldset>
+<fieldset class="qz-q"><legend>2. Quelle valeur représente une case vide ?</legend><button class="qz-opt" data-ok="1" type="button">0</button><button class="qz-opt" data-ok="0" type="button">1</button><button class="qz-opt" data-ok="0" type="button">7</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>La valeur zéro signifie que la case ne contient aucune pièce.</p></fieldset>
+<fieldset class="qz-q"><legend>3. Pourquoi crée-t-on chaque ligne séparément ?</legend><button class="qz-opt" data-ok="1" type="button">Pour que les lignes ne partagent pas le même tableau</button><button class="qz-opt" data-ok="0" type="button">Pour donner une couleur à chaque ligne</button><button class="qz-opt" data-ok="0" type="button">Pour supprimer les colonnes</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Chaque ligne est un tableau indépendant.</p></fieldset>
+<fieldset class="qz-q"><legend>4. À quoi servent offsetX et offsetY ?</legend><button class="qz-opt" data-ok="1" type="button">À décaler la matrice en nombre de cellules</button><button class="qz-opt" data-ok="0" type="button">À choisir la couleur</button><button class="qz-opt" data-ok="0" type="button">À définir la largeur du canvas</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>Les décalages sont ajoutés aux coordonnées de chaque cellule.</p></fieldset>
+<fieldset class="qz-q"><legend>5. Où se trouve <code>board[19][9]</code> ?</legend><button class="qz-opt" data-ok="1" type="button">En bas à droite</button><button class="qz-opt" data-ok="0" type="button">En haut à gauche</button><button class="qz-opt" data-ok="0" type="button">En haut à droite</button><p class="qz-exp" hidden><strong class="qz-verdict"></strong>La ligne 19 et la colonne 9 sont les derniers indices.</p></fieldset>
+<p class="qz-score" role="status" hidden></p><button class="qz-retry" type="button" hidden>Recommencer</button></div>
+<div class="lesson-nav"><a class="btn btn-outline" href="01-mise-en-place.html">&larr; Chapitre 1</a><a class="btn btn-primary" href="#chapitre-verrouille" id="tetris-chapter-3-link" data-target-href="03-les-tetrominos.html" aria-disabled="true" tabindex="-1">Chapitre 3 verrouillé 🔒</a></div>
+</div></section></main>
 
   <footer>
     <div class="footer-inner">
@@ -231,7 +344,470 @@ draw();
     </div>
   </footer>
 
+<script>
+(function () {
+'use strict';
+var root=document.getElementById('atelier-chapitre-2'); if(!root)return;
+var projectRoot=document.getElementById('ch2-project-files');
+var projectAreas=projectRoot?Array.prototype.slice.call(projectRoot.querySelectorAll('[data-project-editor]')):[];
+var projectKey='spriteworks:tetris:chapter2:project-files:v1';
+var projectFiles={html:'',css:'',javascript:''};
+var projectFeedback=document.getElementById('ch2-project-files-feedback');
+function saveProjectFiles(){try{localStorage.setItem(projectKey,JSON.stringify(projectFiles));}catch(e){}}
+function projectDownload(filename,content,type){
+var blob=new Blob([content],{type:type+';charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();window.setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+function setProjectFiles(files){
+['html','css','javascript'].forEach(function(kind){
+if(typeof files[kind]==='string'&&files[kind])projectFiles[kind]=files[kind];
+});
+projectAreas.forEach(function(area){var kind=area.getAttribute('data-project-editor');area.value=projectFiles[kind]||'';});
+}
+try{
+var savedProject=JSON.parse(localStorage.getItem(projectKey)||'null');
+if(savedProject)setProjectFiles(savedProject);
+}catch(e){}
+if(!projectFiles.html||!projectFiles.css||!projectFiles.javascript){
+try{
+for(var storageIndex=0;storageIndex<localStorage.length;storageIndex++){
+var storageName=localStorage.key(storageIndex);
+if(!storageName||storageName.indexOf('spriteworks-tetris-guided:')!==0)continue;
+var chapterOne=JSON.parse(localStorage.getItem(storageName)||'null');
+if(chapterOne&&chapterOne.active&&chapterOne.active.html&&chapterOne.active.css&&chapterOne.active.javascript){
+setProjectFiles(chapterOne.active);saveProjectFiles();break;
+}
+}
+}catch(e){}
+}
+if(projectFeedback){
+projectFeedback.textContent=projectFiles.html&&projectFiles.css&&projectFiles.javascript
+?'Les trois fichiers du chapitre 1 ont été récupérés. Vous pouvez les modifier et les télécharger.'
+:'La progression du chapitre 1 n’a pas encore fourni les trois fichiers. Terminez et validez ses 15 étapes, puis revenez ici.';
+}
+projectAreas.forEach(function(area){
+area.addEventListener('input',function(){
+projectFiles[area.getAttribute('data-project-editor')]=area.value;saveProjectFiles();
+if(projectFeedback)projectFeedback.textContent='Modifications enregistrées dans ce navigateur.';
+});
+});
+if(projectRoot){
+projectRoot.addEventListener('click',function(event){
+var tab=event.target.closest('[data-project-tab]');
+if(tab){
+var selected=tab.getAttribute('data-project-tab');
+projectRoot.querySelectorAll('[data-project-tab]').forEach(function(button){
+var active=button===tab;button.classList.toggle('is-active',active);button.setAttribute('aria-selected',active?'true':'false');
+});
+projectRoot.querySelectorAll('[data-project-panel]').forEach(function(panel){
+panel.hidden=panel.getAttribute('data-project-panel')!==selected;panel.classList.toggle('is-active',!panel.hidden);
+});
+return;
+}
+var downloadButton=event.target.closest('[data-project-download]');
+if(downloadButton){
+var kind=downloadButton.getAttribute('data-project-download');
+var names={html:'tetris.html',css:'tetris.css',javascript:'tetris.js'};
+var types={html:'text/html',css:'text/css',javascript:'text/javascript'};
+projectDownload(names[kind],projectFiles[kind]||'',types[kind]);
+}
+});
+}
+root.addEventListener('click',function(event){
+ var tab=event.target.closest('[data-code-tab]');if(!tab||!root.contains(tab))return;
+ var card=tab.closest('.tetris-step-editor');if(!card)return;
+ var language=tab.getAttribute('data-code-tab');
+ card.querySelectorAll('[data-code-tab]').forEach(function(button){var selected=button===tab;button.classList.toggle('is-active',selected);button.setAttribute('aria-selected',selected?'true':'false');});
+ card.querySelectorAll('[data-code-panel]').forEach(function(panel){panel.hidden=panel.getAttribute('data-code-panel')!==language;panel.classList.toggle('is-active',!panel.hidden);});
+});
+var firstStepEditor=root.querySelector('[data-step-editor="1"]');
+if(firstStepEditor&&projectFiles.javascript){
+  var chapterOneCode=projectFiles.javascript;
+  chapterOneCode=chapterOneCode.replace(/((?:const|let|var)\\s+canvas\\s*=\\s*document\\.getElementById\\(\\s*['"]board['"]\\s*\\)\\s*;)/, '$1\\n// Ajoutez ici la vérification de canvas.');
+  chapterOneCode=chapterOneCode.replace(/((?:const|let|var)\\s+ctx\\s*=\\s*canvas\\.getContext\\(\\s*['"]2d['"]\\s*\\)\\s*;)/, '$1\\n// Ajoutez ici la vérification de ctx.');
+  firstStepEditor.value=chapterOneCode;
+}
+var areas=Array.prototype.slice.call(root.querySelectorAll('[data-step-editor]'));
+function updateStepReferences(){
+ root.querySelectorAll('[data-html-reference]').forEach(function(area){area.value=projectFiles.html||'Le fichier HTML du chapitre 1 sera affiché ici.';});
+ root.querySelectorAll('[data-css-reference]').forEach(function(area){area.value=projectFiles.css||'Le fichier CSS du chapitre 1 sera affiché ici.';});
+}
+updateStepReferences();
+var completed={},key='spriteworks:tetris:chapter2:guided:v8',previousKey='spriteworks:tetris:chapter2:guided:v7';
+var preview=document.getElementById('ch2-preview'),previewMsg=document.getElementById('ch2-preview-feedback');
+var finalCode=document.getElementById('ch2-final-source'),download=document.getElementById('ch2-download');
+var checks=[
+/(?:const|let|var)\s+canvas\s*=\s*document\.getElementById\(\s*['"]board['"]\s*\)\s*;[\s\S]*?if\s*\(\s*!canvas\s*\)\s*(?:\{[\s\S]*?throw\s+new\s+Error\([\s\S]*?\)[\s\S]*?\}|throw\s+new\s+Error\([\s\S]*?\)\s*;?)[\s\S]*?(?:const|let|var)\s+ctx\s*=\s*canvas\.getContext\(\s*['"]2d['"]\s*\)\s*;[\s\S]*?if\s*\(\s*!ctx\s*\)\s*(?:\{[\s\S]*?throw\s+new\s+Error\([\s\S]*?\)[\s\S]*?\}|throw\s+new\s+Error\([\s\S]*?\)\s*;?)/,
+/COLORS\s*=\s*\[[\s\S]*#56b6c2[\s\S]*#d19a66/i,
+/const\s+PIECES\s*=\s*\{[\s\S]*\bI\s*:[\s\S]*\bO\s*:[\s\S]*\bT\s*:[\s\S]*\bS\s*:[\s\S]*\bZ\s*:[\s\S]*\bJ\s*:[\s\S]*\bL\s*:[\s\S]*\}\s*;/,
+/function\s+createMatrix\s*\(\s*width\s*,\s*height\s*\)[\s\S]*new\s+Array\(width\)\.fill\(0\)[\s\S]*return\s+matrix/,
+/board\s*=\s*createMatrix\(COLS,\s*ROWS\)/,
+/function\s+drawCell\s*\(\s*(?:ctx|context)\s*,\s*x\s*,\s*y\s*,\s*value[\s\S]*?(?:ctx|context)\.fillStyle\s*=\s*COLORS\s*\[\s*value\s*\][\s\S]*(?:ctx|context)\.fillRect\(px,\s*py,\s*size,\s*size\)[\s\S]*(?:ctx|context)\.strokeRect\([\s\S]*draw\s*\(\s*\)\s*;[\s\S]*drawCell\(\s*ctx\s*,\s*0\s*,\s*0\s*,\s*2\s*\)\s*;/,
+/function\s+drawMatrix[\s\S]*(?:matrix\[y\]\[x\]\s*!==\s*0|value\s*!==\s*0)[\s\S]*drawCell\([\s\S]*draw\s*\(\s*\)\s*;[\s\S]*drawMatrix\(\s*ctx\s*,\s*PIECES\.T\s*\)\s*;/,
+/function\s+drawGrid[\s\S]*ctx\.beginPath\(\)[\s\S]*ctx\.lineTo[\s\S]*ctx\.stroke\(\)[\s\S]*draw\s*\(\s*\)\s*;[\s\S]*drawGrid\s*\(\s*\)\s*;[\s\S]*drawMatrix\(\s*ctx\s*,\s*PIECES\.T\s*\)\s*;/,
+/^(?![\s\S]*draw\s*\(\s*\)\s*;\s*drawGrid\s*\(\s*\)\s*;\s*drawMatrix\s*\(\s*ctx\s*,\s*PIECES\.T\s*\)\s*;)[\s\S]*function\s+draw\s*\(\s*\)\s*\{[^}]*ctx\.fillStyle\s*=\s*['"]#101417['"]\s*;[^}]*ctx\.fillRect\(\s*0\s*,\s*0\s*,\s*canvas\.width\s*,\s*canvas\.height\s*\)\s*;[^}]*drawGrid\s*\(\s*\)\s*;[^}]*drawMatrix\(\s*ctx\s*,\s*board\s*\)\s*;[^}]*\}/,
+/board\[19\]\[0\]\s*=\s*1[\s\S]*board\[19\]\[1\]\s*=\s*3[\s\S]*draw\s*\(\s*\)\s*;\s*$/,
+/draw\s*\(\)\s*;/
+];
+
+// Vérifications sémantiques : le code saisi est analysé (valeurs réelles), pas seulement sa forme.
+function balanced(code,start){
+ var open=code.charAt(start),close=open==='['?']':open==='{'?'}':'',depth=0,i;
+ if(!close)return '';
+ for(i=start;i<code.length;i++){var c=code.charAt(i);if(c===open)depth++;else if(c===close){depth--;if(depth===0)return code.slice(start,i+1);}}
+ return '';
+}
+function literalAfter(code,name,opener){
+ var m=new RegExp('(?:const|let|var)\\s+'+name+'\\s*=\\s*').exec(code);if(!m)return null;
+ var at=m.index+m[0].length;if(code.charAt(at)!==opener)return null;
+ var text=balanced(code,at);if(!text)return null;
+ try{return Function('"use strict";return ('+text+');')();}catch(e){return null;}
+}
+var EXPECTED_COLORS=[null,'#56b6c2','#e5c07b','#c678dd','#98c379','#e06c75','#61afef','#d19a66'];
+var EXPECTED_PIECES_TIGHT={I:[[1,1,1,1]],O:[[2,2],[2,2]],T:[[0,3,0],[3,3,3]],S:[[0,4,4],[4,4,0]],Z:[[5,5,0],[0,5,5]],J:[[6,0,0],[6,6,6]],L:[[0,0,7],[7,7,7]]};
+var EXPECTED_PIECES={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],O:[[2,2],[2,2]],T:[[0,3,0],[3,3,3],[0,0,0]],S:[[0,4,4],[4,4,0],[0,0,0]],Z:[[5,5,0],[0,5,5],[0,0,0]],J:[[6,0,0],[6,6,6],[0,0,0]],L:[[0,0,7],[7,7,7],[0,0,0]]};
+function fnBody(code,name){
+ var m=new RegExp('function\\s+'+name+'\\s*\\([^)]*\\)\\s*\\{').exec(code);if(!m)return '';
+ return balanced(code,m.index+m[0].length-1);
+}
+function deepCheck(n,code){
+ var i,k;
+ if(n===2){
+  var colors=literalAfter(code,'COLORS','[');
+  if(!colors)return 'COLORS doit être initialisé avec un tableau de valeurs littérales : [ … ].';
+  if(colors.length!==8)return 'COLORS contient '+colors.length+' entrée(s) au lieu de 8 : null, puis les sept couleurs.';
+  for(i=0;i<8;i++){
+   var got=colors[i]===null?null:String(colors[i]).toLowerCase();
+   if(got!==EXPECTED_COLORS[i])return 'Entrée d’indice '+i+' incorrecte : on attend '+(EXPECTED_COLORS[i]===null?'null':'"'+EXPECTED_COLORS[i]+'"')+'. Vérifiez l’ordre des couleurs de la consigne.';
+  }
+ }
+ if(n===3){
+  var pieces=literalAfter(code,'PIECES','{');
+  if(!pieces)return 'PIECES doit être un objet littéral : const PIECES = { … };';
+  var names=['I','O','T','S','Z','J','L'];
+  for(i=0;i<names.length;i++){
+   k=names[i];
+   if(!Array.isArray(pieces[k]))return 'La pièce '+k+' doit être une matrice (tableau de lignes).';
+   var got=JSON.stringify(pieces[k]);
+   if(got===JSON.stringify(EXPECTED_PIECES[k])||got===JSON.stringify(EXPECTED_PIECES_TIGHT[k]))continue;
+   var tight=EXPECTED_PIECES_TIGHT[k];
+   return 'La matrice de la pièce '+k+' ne correspond pas à la forme attendue ('+tight.length+' ligne(s) × '+tight[0].length+' colonne(s)) : vérifiez le nombre de lignes, de colonnes et les valeurs.';
+  }
+  if(Object.keys(pieces).length!==7)return 'PIECES doit contenir exactement les sept pièces I, O, T, S, Z, J et L.';
+ }
+ if(n===4){
+  var body=fnBody(code,'createMatrix');
+  if(!body)return 'La fonction createMatrix est introuvable ou ses accolades sont mal fermées.';
+  try{
+   var create=Function('"use strict";function createMatrix(width,height)'+body+';return createMatrix;')();
+   var m=create(3,2);
+   if(!Array.isArray(m)||m.length!==2)return 'createMatrix(3, 2) doit retourner 2 lignes : une ligne par valeur de height.';
+   for(i=0;i<2;i++){if(!Array.isArray(m[i])||m[i].length!==3||m[i].some(function(v){return v!==0;}))return 'Chaque ligne doit contenir width cases égales à 0 (ici 3 zéros).';}
+   if(m[0]===m[1])return 'Les lignes partagent le même tableau : créez une nouvelle ligne à chaque tour de boucle.';
+  }catch(e){return 'createMatrix provoque une erreur à l’exécution : '+e.message;}
+ }
+ if(n===7){
+  var dm=fnBody(code,'drawMatrix');
+  if(!/\bx\s*\+\s*offsetX\b|\boffsetX\s*\+\s*x\b/.test(dm)||!/\by\s*\+\s*offsetY\b|\boffsetY\s*\+\s*y\b/.test(dm))return 'Passez à drawCell les coordonnées décalées x + offsetX et y + offsetY.';
+  if(!/offsetX\s*=\s*0[\s\S]*offsetY\s*=\s*0/.test(code.slice(code.search(/function\s+drawMatrix/))))return 'Donnez à offsetX et offsetY la valeur par défaut 0 dans la signature de drawMatrix.';
+ }
+ if(n===8){
+  var dg=fnBody(code,'drawGrid');
+  if(!/COLS/.test(dg)||!/ROWS/.test(dg))return 'drawGrid doit parcourir les colonnes (jusqu’à COLS) puis les lignes (jusqu’à ROWS).';
+  if((dg.match(/moveTo/g)||[]).length<2||(dg.match(/lineTo/g)||[]).length<2)return 'Tracez les lignes verticales ET les lignes horizontales : deux séries de moveTo / lineTo.';
+  if(!/canvas\.height|ROWS\s*\*\s*CELL|CELL\s*\*\s*ROWS/.test(dg)||!/canvas\.width|COLS\s*\*\s*CELL|CELL\s*\*\s*COLS/.test(dg))return 'Une ligne verticale doit aller jusqu’en bas du plateau (canvas.height ou ROWS * CELL), une ligne horizontale jusqu’au bord droit (canvas.width ou COLS * CELL).';
+ }
+ return '';
+}
+function assembled(){var last=null;areas.forEach(function(a){if(completed[a.getAttribute('data-step-editor')])last=a;});return last?last.value:'';}
+function save(){try{localStorage.setItem(key,JSON.stringify({values:areas.map(function(a){return a.value;}),completed:completed}));}catch(e){}}
+function refreshLocks(){
+root.querySelectorAll('.tetris-step-editor').forEach(function(card){
+var n=Number(card.getAttribute('data-step')),locked=n>1&&!completed[String(n-1)];
+var area=card.querySelector('[data-step-editor]'),button=card.querySelector('[data-run-step]');
+card.classList.toggle('is-locked',locked);
+if(area)area.disabled=locked;
+if(button)button.disabled=locked;
+card.setAttribute('aria-disabled',locked?'true':'false');
+var note=card.querySelector('.tetris-step-lock-note');
+if(locked&&!note){note=document.createElement('p');note.className='tetris-step-lock-note';note.textContent='Cette étape se débloquera après la validation de l’étape '+(n-1)+'.';card.querySelector('.tetris-lab-head').appendChild(note);}
+else if(!locked&&note)note.remove();
+});
+}
+function refresh(){
+var all=areas.every(function(a){return !!completed[a.getAttribute('data-step-editor')];});
+['6','7'].forEach(function(n){var stepPreview=root.querySelector('[data-preview-step="'+n+'"]');if(stepPreview){stepPreview.disabled=!completed[n];stepPreview.setAttribute('aria-disabled',String(!completed[n]));}});
+var finalStep=root.querySelector('[data-step-editor="10"]');var code=finalStep?finalStep.value:assembled(); finalCode.textContent=all?code:'Validez les 10 étapes pour afficher le code complet.';
+download.disabled=!all;
+preview.hidden=!all;
+if(all){
+preview.srcdoc='<!doctype html><html lang="fr"><meta charset="utf-8"><body style="margin:0;background:#101417;display:flex;flex-direction:column;align-items:center;padding:12px;color:#e8eef2"><canvas id="board" width="300" height="600" style="border:2px solid #2aa379"></canvas><script>try{'+code+'}catch(e){document.body.insertAdjacentHTML("beforeend","<pre style=color:white>"+String(e)+"</pre>")}'+String.fromCharCode(60)+'/script></body></html>';
+previewMsg.textContent='Aperçu identique au résultat de l’étape 10 : plateau dessiné avec les deux cellules de test en bas à gauche.';
+}else{previewMsg.textContent='Validez les 10 étapes pour afficher le plateau.';}
+refreshLocks();
+}
+try{var saved=JSON.parse(localStorage.getItem(key)||'null'),migrated=false;if(!saved){saved=JSON.parse(localStorage.getItem(previousKey)||'null');migrated=!!saved;}if(saved){areas.forEach(function(a,i){var value=saved.values&&typeof saved.values[i]==='string'?saved.values[i]:'';if(value)a.value=value;});completed=saved.completed||{};if(migrated){for(var step=9;step<=10;step++)completed[String(step)]=false;save();}}}catch(e){}
+window.addEventListener('sw:quiz-finished',function(e){if(e.detail&&e.detail.good===e.detail.total&&areas.every(function(a){return !!completed[a.getAttribute('data-step-editor')];})){window.dispatchEvent(new CustomEvent('sw:chapter-complete'));}});
+root.addEventListener('click',function(e){
+var b=e.target.closest('[data-run-step]');if(!b)return;
+var n=Number(b.getAttribute('data-run-step')),area=root.querySelector('[data-step-editor="'+n+'"]'),feedback=root.querySelector('[data-step-feedback="'+n+'"]');
+var deep=checks[n-1].test(area.value)?deepCheck(n,area.value):'';
+if(!checks[n-1].test(area.value)||deep){completed[String(n)]=false;feedback.className='tetris-step-feedback is-error';feedback.textContent=deep||'Étape non validée. Relisez la consigne et ouvrez Aide si besoin.';}
+else{completed[String(n)]=true;feedback.className='tetris-step-feedback is-success';feedback.textContent='Étape '+n+' validée. Vous pouvez continuer.';var nextArea=root.querySelector('[data-step-editor="'+(n+1)+'"]');if(nextArea){var inherited=area.value;var nextStep=n+1;var marker='// Étape '+nextStep+' : ajoutez ici le code demandé.';var starter=nextArea.value;if(nextStep===2||nextStep===3||nextStep===4||nextStep===5||nextStep===6||nextStep===7||nextStep===8){var drawMatch=/\bfunction\s+draw\s*\(\s*\)/.exec(inherited);nextArea.value=drawMatch?inherited.slice(0,drawMatch.index)+marker+'\n\n'+inherited.slice(drawMatch.index):inherited+'\n\n'+marker;if(nextStep===3&&starter.indexOf('const PIECES')!==-1)nextArea.value+='\n\n'+starter;}else{nextArea.value=inherited+'\n\n'+marker;}}}
+for(var j=n+1;j<=10;j++)completed[String(j)]=false;
+save();refresh();
+});
+areas.forEach(function(a){a.addEventListener('input',function(){var n=Number(a.getAttribute('data-step-editor'));for(var j=n;j<=10;j++)completed[String(j)]=false;save();refresh();});});
+download.addEventListener('click',function(){var blob=new Blob([assembled()],{type:'text/javascript;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='tetris.js';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);});
+refresh();
+areas.forEach(function(a){
+var n=Number(a.getAttribute('data-step-editor')),fb=root.querySelector('[data-step-feedback="'+n+'"]');
+if(completed[String(n)]&&fb){fb.className='tetris-step-feedback is-success';fb.textContent='Étape '+n+' déjà validée. Le code est conservé.';}
+else if(n>1&&!completed[String(n-1)]&&fb){fb.textContent='En attente de la validation de l’étape précédente.';}
+});
+})();
+</script>
+
+<script>
+(function(){
+  'use strict';
+  var root=document.getElementById('atelier-chapitre-2');
+  if(!root)return;
+  var dialog=document.createElement('dialog');
+  dialog.className='tetris-cell-preview-dialog';
+  dialog.setAttribute('aria-labelledby','tetris-cell-preview-title');
+  dialog.innerHTML='<h3 id="tetris-cell-preview-title">Aperçu de la page Tetris</h3><p>Rendu réel de votre page avec les fichiers HTML, CSS et JavaScript actuellement présents dans les éditeurs.</p><iframe class="tetris-preview-frame" title="Rendu de la page Tetris" sandbox="allow-scripts"></iframe><div class="tetris-preview-actions"><button type="button" class="btn btn-primary" data-close-cell-preview>Fermer</button></div>';
+  root.appendChild(dialog);
+  var opener=null,frame=dialog.querySelector('.tetris-preview-frame');
+  function sourceFor(selector){
+    var field=root.querySelector(selector);
+    return field&&typeof field.value==='string'?field.value:'';
+  }
+  function renderPage(step){
+    var html=sourceFor('[data-html-reference]');
+    var css=sourceFor('[data-css-reference]');
+    var js=sourceFor('[data-step-editor="'+step+'"]');
+    if(!html.trim())html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aperçu Tetris</title></head><body><main><h1>Mon plateau Tetris</h1><canvas id="board" width="300" height="600"></canvas></main></body></html>';
+    html=html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi,'')
+             .replace(/<script\b[^>]*\/>/gi,'')
+             .replace(/<link\b(?=[^>]*rel\s*=\s*["']?stylesheet)(?=[^>]*href\s*=\s*["'][^"']*tetris\.css)[^>]*>/gi,'');
+    var style='<style>html,body{min-height:100%;margin:0}body{padding:16px;box-sizing:border-box}'+css.replace(/<\/style/gi,'<\\/style')+'</style>';
+    var script='<script>'+js+String.fromCharCode(60)+'/script>';
+    if(/<head\b[^>]*>/i.test(html))html=html.replace(/<head\b[^>]*>/i,function(match){return match+style;});
+    else html='<!doctype html><html lang="fr"><head><meta charset="utf-8">'+style+'</head><body>'+html+'</body></html>';
+    if(/<\/body\s*>/i.test(html))html=html.replace(/<\/body\s*>/i,script+'</body>');
+    else html+=script;
+    frame.srcdoc=html;
+  }
+  function restoreFocus(){
+    frame.srcdoc='about:blank';
+    if(opener&&document.documentElement.contains(opener))opener.focus();
+    opener=null;
+  }
+  var closeButton=dialog.querySelector('[data-close-cell-preview]');
+  closeButton.addEventListener('click',function(event){
+    event.preventDefault();
+    if(dialog.open&&typeof dialog.close==='function')dialog.close();
+    else{dialog.removeAttribute('open');restoreFocus();}
+  });
+  dialog.addEventListener('close',restoreFocus);
+  dialog.addEventListener('cancel',function(){restoreFocus();});
+  dialog.addEventListener('click',function(event){
+    if(event.target===dialog&&dialog.open)dialog.close();
+  });
+  root.addEventListener('click',function(event){
+    var button=event.target.closest('[data-preview-step]');
+    if(!button)return;
+    opener=button;
+    renderPage(button.getAttribute('data-preview-step'));
+    if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');
+  });
+})();
+</script>>
+
+<script>
+(function(){
+  'use strict';
+  var root=document.getElementById('atelier-chapitre-2');
+  if(!root)return;
+  function item(label,re,todo,snippet){return {label:label,re:re,todo:todo,snippet:snippet};}
+  // Chaque étape est découpée en petites pièces de code, dans l’ordre attendu.
+  // L’aide compare la saisie réelle et ne montre que la première pièce manquante.
+  var guides={
+    3:[
+      item('la déclaration de PIECES',/const\s+PIECES\s*=\s*\{/,'Déclarez une constante PIECES initialisée avec un objet.','const PIECES = {'),
+      item('les sept propriétés',/PIECES\s*=\s*\{[\s\S]*\bI\s*:[\s\S]*\bO\s*:[\s\S]*\bT\s*:[\s\S]*\bS\s*:[\s\S]*\bZ\s*:[\s\S]*\bJ\s*:[\s\S]*\bL\s*:/,'Ajoutez les sept propriétés I, O, T, S, Z, J et L avec leurs matrices.','I, O, T, S, Z, J et L : recopiez les sept matrices complètes de la consigne.'),
+      item('la fermeture de PIECES',/PIECES\s*=\s*\{[\s\S]*\}\s*;/,'Fermez l’objet PIECES avec une accolade et un point-virgule.','};')
+    ],
+    1:[
+      item('la récupération du canvas',/const\s+canvas\s*=\s*document\.getElementById\(\s*['"]board['"]\s*\)\s*;/,'Récupérez l’élément HTML dont l’identifiant est board et stockez-le dans canvas.',"const canvas = document.getElementById('board');"),
+      item('la vérification de canvas',/if\s*\(\s*!canvas\s*\)\s*throw\s+new\s+Error\s*\(\s*['"]Canvas #board introuvable['"]\s*\)\s*;/,'Vérifiez que canvas existe. Si sa valeur est nulle, déclenchez une erreur explicite.',"if (!canvas) throw new Error('Canvas #board introuvable');"),
+      item('la récupération du contexte 2D',/const\s+ctx\s*=\s*canvas\.getContext\(\s*['"]2d['"]\s*\)\s*;/,'Demandez le contexte de dessin 2D du canvas et stockez-le dans ctx.',"const ctx = canvas.getContext('2d');"),
+      item('la vérification du contexte 2D',/if\s*\(\s*!ctx\s*\)\s*throw\s+new\s+Error\s*\(\s*['"]Contexte 2D indisponible['"]\s*\)\s*;/,'Vérifiez que le contexte 2D a bien été obtenu. Sinon, déclenchez une erreur explicite.',"if (!ctx) throw new Error('Contexte 2D indisponible');")
+    ],
+    2:[
+      item('la déclaration de COLORS',/(?:const|let|var)\s+COLORS\s*=\s*\[/,'Déclarez le tableau COLORS avec un crochet ouvrant.','const COLORS = ['),
+      item('la première entrée null',/COLORS\s*=\s*\[\s*null\s*,/,'Placez null en première position : l’indice 0 représente une case vide.','  null,'),
+      item('la couleur #56b6c2',/['"]#56b6c2['"]/i,'Ajoutez la première couleur à l’indice 1.','  "#56b6c2",'),
+      item('la couleur #e5c07b',/['"]#e5c07b['"]/i,'Ajoutez la deuxième couleur à l’indice 2.','  "#e5c07b",'),
+      item('les cinq autres couleurs',/COLORS\s*=\s*\[[\s\S]*#c678dd[\s\S]*#98c379[\s\S]*#e06c75[\s\S]*#61afef[\s\S]*#d19a66/i,'Ajoutez les cinq couleurs restantes dans l’ordre donné par la consigne.','  "#c678dd",\n  "#98c379",\n  "#e06c75",\n  "#61afef",\n  "#d19a66"'),
+      item('la fermeture du tableau',/COLORS\s*=\s*\[[\s\S]*\]\s*;?/,'Fermez le tableau avec un crochet fermant.','];')
+    ],
+    4:[
+      item('la fonction createMatrix',/function\s+createMatrix\s*\(/,'Déclarez la fonction createMatrix avec ses paramètres width et height.','function createMatrix(width, height) {'),
+      item('la création de matrix',/(?:const|let|var)\s+matrix\s*=\s*\[\s*\]/,'Créez un tableau vide nommé matrix.','  const matrix = [];'),
+      item('la boucle sur height',/for\s*\([^;]*;[^;]*height[^;]*;[^)]*\)/,'Parcourez les lignes avec une boucle qui s’exécute height fois.','  for (let y = 0; y < height; y++) {'),
+      item('une ligne de width cases nulles',/new\s+Array\(\s*width\s*\)\.fill\(\s*0\s*\)/,'Créez chaque ligne avec width cases initialisées à zéro.','    matrix.push(new Array(width).fill(0));'),
+      item('le retour de matrix',/return\s+matrix\s*;/,'Retournez la matrice construite.','  return matrix;'),
+      item('la fermeture de la fonction',/return\s+matrix\s*;[\s\S]*\}/,'Fermez la fonction après le return.','}')
+    ],
+    5:[
+      item('la déclaration de board',/(?:const|let|var)\s+board\s*=/,'Déclarez la variable board.','const board = createMatrix(COLS, ROWS);'),
+      item('l’appel à createMatrix',/board\s*=\s*createMatrix\s*\(/,'Appelez createMatrix pour construire le plateau.','board = createMatrix(COLS, ROWS);'),
+      item('les colonnes en premier',/createMatrix\(\s*COLS\s*,/,'Passez COLS comme premier argument.','createMatrix(COLS, ROWS);'),
+      item('les lignes en second',/createMatrix\(\s*COLS\s*,\s*ROWS\s*\)/,'Passez ROWS comme second argument.','const board = createMatrix(COLS, ROWS);')
+    ],
+    6:[
+      item('la fonction drawCell',/function\s+drawCell\s*\(/,'Déclarez drawCell avec un premier paramètre qui reçoit le contexte (ctx ou context), puis x, y, value et size.','function drawCell(context, x, y, value, size = CELL) {'),
+      item('le calcul de px',/(?:const|let|var)\s+px\s*=\s*x\s*\*\s*size/,'Calculez la position horizontale en pixels.','  const px = x * size;'),
+      item('le calcul de py',/(?:const|let|var)\s+py\s*=\s*y\s*\*\s*size/,'Calculez la position verticale en pixels.','  const py = y * size;'),
+      item('la couleur de remplissage',/(?:ctx|context)\.fillStyle\s*=\s*COLORS\s*\[\s*value\s*\]/,'Choisissez la couleur à partir de COLORS et de value, en utilisant le nom du paramètre de contexte que vous avez choisi (ctx ou context).','  context.fillStyle = COLORS[value];'),
+      item('le rectangle plein',/fillRect\(\s*px\s*,\s*py\s*,\s*size\s*,\s*size\s*\)/,'Dessinez le carré rempli à la position calculée.','  ctx.fillRect(px, py, size, size);'),
+      item('le contour',/strokeRect\(/,'Ajoutez le contour du carré avec strokeRect.','  ctx.strokeRect(px, py, size, size);'),
+      item('la fermeture de drawCell',/strokeRect\([\s\S]*\}/,'Fermez la fonction après le dessin du contour.','}'),
+      item('l’appel de test drawCell(ctx, 0, 0, 2)',/draw\s*\(\s*\)\s*;[\s\S]*?drawCell\(\s*ctx\s*,\s*0\s*,\s*0\s*,\s*2\s*\)\s*;/,'Après l’appel draw(); situé à la fin du code, ajoutez exactement drawCell(ctx, 0, 0, 2);. Cet appel doit être présent pour tester la cellule dans l’aperçu.','drawCell(ctx, 0, 0, 2);')
+    ],
+    7:[
+      item('la fonction drawMatrix',/function\s+drawMatrix\s*\(/,'Déclarez drawMatrix avec ctx et matrix.','function drawMatrix(ctx, matrix) {'),
+      item('la boucle sur les lignes',/for\s*\([^;]*;[^;]*matrix\.length[^;]*;[^)]*\)/,'Parcourez chaque ligne de la matrice.','  for (let y = 0; y < matrix.length; y++) {'),
+      item('la boucle sur les colonnes',/for\s*\([^;]*;[^;]*matrix\[y\]\.length[^;]*;[^)]*\)/,'À l’intérieur, parcourez chaque colonne de la ligne.','    for (let x = 0; x < matrix[y].length; x++) {'),
+      item('la lecture de matrix[y][x]',/matrix\[y\]\[x\]/,'Lisez la valeur de la case à l’intersection de la ligne y et de la colonne x.','      const value = matrix[y][x];'),
+      item('le test des cases non vides',/matrix\[y\]\[x\]\s*!==\s*0|value\s*!==\s*0/,'Ne dessinez que les cases dont la valeur est différente de zéro.','      if (value !== 0) {'),
+      item('l’appel à drawCell',/drawCell\(\s*ctx\s*,/,'Appelez drawCell avec ctx, x, y, value et CELL.','        drawCell(ctx, x, y, value, CELL);'),
+      item('la fermeture des boucles et de la fonction',/drawCell\([\s\S]*\}\s*\}\s*\}/,'Fermez le if, les deux boucles, puis la fonction.','      }\n    }\n  }\n}'),
+      item('le remplacement de l’appel de test',/draw\s*\(\s*\)\s*;[\s\S]*drawMatrix\(\s*ctx\s*,\s*PIECES\.T\s*\)\s*;/,'Après draw();, remplacez l’ancien appel drawCell(ctx, 0, 0, 2); par drawMatrix(ctx, PIECES.T); pour afficher le tétromino T.','drawMatrix(ctx, PIECES.T);')
+    ],
+    8:[
+      item('la fonction drawGrid',/function\s+drawGrid\s*\(/,'Déclarez la fonction drawGrid.','function drawGrid() {'),
+      item('le début du tracé',/ctx\.beginPath\(\)/,'Commencez un nouveau chemin de dessin.','  ctx.beginPath();'),
+      item('la boucle des lignes verticales',/for\s*\([^;]*;[^;]*x[^;]*COLS[^;]*;[^)]*\)/,'Parcourez les positions des lignes verticales.','  for (let x = 1; x < COLS; x++) {'),
+      item('la boucle des lignes horizontales',/for\s*\([^;]*;[^;]*y[^;]*ROWS[^;]*;[^)]*\)/,'Parcourez les positions des lignes horizontales.','  for (let y = 1; y < ROWS; y++) {'),
+      item('les déplacements et segments',/moveTo\([\s\S]*lineTo\(/,'Pour chaque ligne, utilisez moveTo puis lineTo afin de tracer le segment.','  ctx.moveTo(x * CELL, 0);\n  ctx.lineTo(x * CELL, canvas.height);'),
+      item('le tracé final',/ctx\.stroke\(\)/,'Dessinez tous les segments avec stroke.','  ctx.stroke();'),
+      item('la fermeture de drawGrid',/ctx\.stroke\(\)[\s\S]*\}/,'Fermez la fonction drawGrid.','}'),
+      item('l’appel drawGrid avant le tétromino T',/draw\s*\(\s*\)\s*;[\s\S]*drawGrid\s*\(\s*\)\s*;[\s\S]*drawMatrix\(\s*ctx\s*,\s*PIECES\.T\s*\)\s*;/,'Après draw(); et juste avant drawMatrix(ctx, PIECES.T);, ajoutez drawGrid(); pour afficher le quadrillage avant le tétromino T.','drawGrid();')
+    ],
+    9:[
+      item('la fonction draw',/function\s+draw\s*\(/,'Repérez la fonction draw() déjà commencée dans le code.','function draw() {'),
+      item('la couleur du fond',/ctx\.fillStyle\s*=\s*['"]#101417['"]\s*;/,'Dans draw(), définissez la couleur de fond sombre #101417.','  ctx.fillStyle = "#101417";'),
+      item('le remplissage du canvas',/ctx\.fillRect\(\s*0\s*,\s*0\s*,\s*canvas\.width\s*,\s*canvas\.height\s*\)\s*;/,'Juste après fillStyle, remplissez tout le canvas avec fillRect.','  ctx.fillRect(0, 0, canvas.width, canvas.height);'),
+      item('drawGrid dans draw',/function\s+draw\s*\(\s*\)\s*\{[^}]*drawGrid\s*\(\s*\)\s*;/,'À l’intérieur de draw(), juste après fillRect, ajoutez drawGrid().','  drawGrid();'),
+      item('drawMatrix avec board dans draw',/function\s+draw\s*\(\s*\)\s*\{[^}]*drawGrid\s*\(\s*\)\s*;[^}]*drawMatrix\(\s*ctx\s*,\s*board\s*\)\s*;/,'Toujours dans draw(), après drawGrid(), ajoutez drawMatrix(ctx, board).','  drawMatrix(ctx, board);'),
+      item('la suppression des anciens appels sous draw()',/^(?![\s\S]*draw\s*\(\s*\)\s*;\s*drawGrid\s*\(\s*\)\s*;\s*drawMatrix\s*\(\s*ctx\s*,\s*PIECES\.T\s*\)\s*;)[\s\S]*$/,'Sous l’appel final draw();, supprimez les anciennes lignes drawGrid(); et drawMatrix(ctx, PIECES.T).','Supprimez les deux anciennes instructions placées après draw();')
+    ],
+    10:[
+      item('la première case de test',/board\[19\]\[0\]\s*=\s*1/,'Attribuez la valeur 1 à la case de la dernière ligne et première colonne.','board[19][0] = 1;'),
+      item('la deuxième case de test',/board\[19\]\[1\]\s*=\s*3/,'Attribuez la valeur 3 à la case voisine sur la dernière ligne.','board[19][1] = 3;'),
+      item('l’appel final à draw',/draw\s*\(\s*\)\s*;\s*$/,'À la toute fin du code, après les deux affectations, appelez draw() pour lancer le dessin.','draw();')
+    ]
+  };
+  var dialog=document.createElement('dialog');
+  dialog.className='tetris-help-dialog';
+  dialog.setAttribute('aria-labelledby','ch2-help-title');
+  dialog.innerHTML='<h3 id="ch2-help-title">Aide</h3><div class="tetris-help-body"></div><div class="tetris-help-actions"><button type="button" class="btn btn-primary" data-ch2-help-close>J’ai compris, je continue</button></div>';
+  root.appendChild(dialog);
+  var opener=null;
+  function closeHelp(){if(dialog.close)dialog.close();else dialog.removeAttribute('open');if(opener)opener.focus();}
+  dialog.querySelector('[data-ch2-help-close]').addEventListener('click',closeHelp);
+  dialog.addEventListener('click',function(e){if(e.target===dialog)closeHelp();});
+  function addSection(body,title,source){
+    if(!source)return;
+    var box=document.createElement('section');box.className='tetris-help-section';
+    var h=document.createElement('h4');h.textContent=title;box.appendChild(h);
+    box.appendChild(source.cloneNode(true));body.appendChild(box);
+  }
+  function showHelp(n,card,button){
+    var body=dialog.querySelector('.tetris-help-body'),area=card.querySelector('[data-step-editor]');
+    var code=(area&&area.value)||'',spec=guides[n]||[],done=[],next=null;
+    body.textContent='';opener=button;
+    dialog.querySelector('#ch2-help-title').textContent='Aide — étape '+n;
+    addSection(body,'Consigne',card.querySelector(':scope > p'));
+    spec.forEach(function(part){if(part.re.test(code)){done.push(part.label);}else if(!next){next=part;}});
+    if(done.length){
+      var title=document.createElement('p');title.innerHTML='<strong>Déjà présent dans votre code :</strong>';body.appendChild(title);
+      var ul=document.createElement('ul');ul.className='plain tetris-help-done';
+      done.forEach(function(label){var li=document.createElement('li');li.textContent='✓ '+label;ul.appendChild(li);});
+      body.appendChild(ul);
+    }
+    if(next){
+      var heading=document.createElement('p');heading.innerHTML='<strong>La prochaine instruction à écrire :</strong>';body.appendChild(heading);
+      var todo=document.createElement('p');todo.textContent=next.todo;body.appendChild(todo);
+      var pre=document.createElement('pre'),snippet=document.createElement('code');snippet.textContent=next.snippet;pre.appendChild(snippet);body.appendChild(pre);
+      var note=document.createElement('p');note.className='tetris-help-note';note.textContent='Ajoutez cette instruction dans votre éditeur, en respectant l’indentation et en conservant les lignes déjà écrites. Puis cliquez de nouveau sur « Tester cette étape ».';body.appendChild(note);
+    }else{
+      var complete=document.createElement('p');complete.innerHTML='<strong>Toutes les instructions repérées sont présentes.</strong> Vérifiez leur ordre, les accolades, les parenthèses et les points-virgules, puis relancez le test.';body.appendChild(complete);
+    }
+    if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');
+    dialog.querySelector('[data-ch2-help-close]').focus();
+  }
+  root.querySelectorAll('.tetris-step-editor').forEach(function(card){
+    var n=Number(card.getAttribute('data-step')),run=card.querySelector('.tetris-step-run');
+    if(!run)return;
+    var button=document.createElement('button');button.type='button';button.className='tetris-lab-run tetris-step-help';
+    button.hidden=true;button.textContent='Aide';button.setAttribute('aria-label','Ouvrir l’aide instruction par instruction pour l’étape '+n);
+    button.addEventListener('click',function(){showHelp(n,card,button);});
+    run.parentNode.insertBefore(button,run);
+  });
+  root.addEventListener('click',function(e){
+    var run=e.target.closest('[data-run-step]');if(!run)return;
+    var card=run.closest('.tetris-step-editor'),n=Number(run.getAttribute('data-run-step'));
+    var feedback=card&&card.querySelector('[data-step-feedback]');
+    window.setTimeout(function(){
+      var failed=!!(feedback&&/non validée|pas encore|erreur/i.test(feedback.textContent));
+      var help=card&&card.querySelector('.tetris-step-help');if(help)help.hidden=!failed;
+    },0);
+  });
+})();
+</script>
+
+  <script src="../quiz.js" defer></script>
   <script src="../../../js/course-progress-v23.js" defer></script>
 <script src="../../../js/nav-auth.js" defer></script>
+
+<script>
+(function () {
+  'use strict';
+  var chapter = 2;
+  var nextChapter = 3;
+  var completionKey = 'spriteworks-tetris-chapter-complete:v1:' + chapter;
+  var link = document.getElementById('tetris-chapter-3-link');
+  if (!link) return;
+  function isComplete() {
+    try { return localStorage.getItem(completionKey) === '1'; }
+    catch (error) { return false; }
+  }
+  function refresh() {
+    var unlocked = isComplete();
+    link.href = unlocked ? link.getAttribute('data-target-href') : '#chapitre-verrouille';
+    link.setAttribute('aria-disabled', String(!unlocked));
+    link.tabIndex = unlocked ? 0 : -1;
+    link.style.pointerEvents = unlocked ? '' : 'none';
+    link.style.opacity = unlocked ? '' : '.55';
+    link.title = unlocked ? '' : 'Validez le chapitre ' + chapter + ' pour débloquer le chapitre ' + nextChapter + '.';
+    link.textContent = unlocked ? 'Chapitre ' + nextChapter + ' débloqué →' : 'Chapitre ' + nextChapter + ' verrouillé 🔒';
+  }
+  function markComplete() {
+    try { localStorage.setItem(completionKey, '1'); } catch (error) {}
+    refresh();
+  }
+  window.addEventListener('sw:chapter-complete', markComplete);
+  document.addEventListener('sw:chapter-complete', markComplete);
+  link.addEventListener('click', function (event) {
+    if (link.getAttribute('aria-disabled') === 'true') event.preventDefault();
+  });
+  refresh();
+})();
+</script>
+
 </body>
 </html>
