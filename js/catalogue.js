@@ -66,7 +66,7 @@
     const chapters = key => partial.reduce((total, card) => total + (Number(card.dataset[key]) || 0), 0);
     setText('durationPartial', partial.length
       ? `${count(partial)} · ${chapters('chaptersAvailable')} chapitres disponibles / ${chapters('chaptersPlanned')} prévus · ${formatDuration(partialMinutes)} estimées`
-      : 'Aucune formation partiellement publiée');
+      : 'Aucune formation publiée');
     setText('durationPlanned', `${count(planned)} · ${formatDuration(plannedMinutes)}`);
     setText('durationTotal', formatDuration(completeMinutes + partialMinutes + plannedMinutes));
   }
