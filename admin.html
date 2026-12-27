@@ -32,6 +32,7 @@
     <nav class="admin-menu" aria-label="Sections de l’administration">
       <button type="button" class="admin-menu-item is-active" data-admin-tab="overview" aria-current="page">Vue d’ensemble</button>
       <button type="button" class="admin-menu-item" data-admin-tab="exams">Examens</button>
+      <button type="button" class="admin-menu-item" data-admin-tab="courses">Formations</button>
       <button type="button" class="admin-menu-item" data-admin-tab="learners">Apprenants</button>
       <a class="admin-menu-item" href="messagerie.html">Messagerie</a>
       <button type="button" class="admin-menu-item" data-admin-tab="backups">Sauvegardes</button>
@@ -47,6 +48,24 @@
     </div>
     </section>
 
+    <section class="academy-panel admin-courses admin-tab-panel" data-admin-panel="courses">
+      <div class="admin-section-head">
+        <div>
+          <h2>Publication des formations</h2>
+          <p>Publiez ou dépubliez une formation. Une formation dépubliée reste enregistrée, avec ses chapitres et les progressions des apprenants.</p>
+        </div>
+        <button id="refreshCoursesButton" type="button" class="btn btn-outline btn-sm">Actualiser</button>
+      </div>
+      <p id="courseManagementStatus" class="muted-note" role="status" aria-live="polite">Chargement des formations…</p>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <caption class="sr-only">État de publication des formations</caption>
+          <thead><tr><th scope="col">Formation</th><th scope="col">Chapitres</th><th scope="col">Publication</th><th scope="col">Action</th></tr></thead>
+          <tbody id="courseList"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="academy-panel admin-exams admin-tab-panel" data-admin-panel="exams">
       <div class="admin-section-head">
         <div>
@@ -56,6 +75,13 @@
         <button id="refreshExamsButton" type="button" class="btn btn-outline btn-sm">Actualiser</button>
       </div>
       <p id="examManagementStatus" class="muted-note" role="status" aria-live="polite">Chargement des examens…</p>
+      <section class="admin-css-grading">
+        <h3>Examen CSS — corrections manuelles</h3>
+        <p>Cette zone est réservée aux administrateurs.</p>
+        <button id="refreshCssSubmissionsButton" type="button" class="btn btn-outline btn-sm">Actualiser les copies CSS</button>
+        <p id="cssGradingStatus" class="muted-note" role="status" aria-live="polite">Chargement des copies…</p>
+        <div id="cssSubmissionList"></div>
+      </section>
       <div class="admin-table-wrap">
         <table class="admin-table admin-exam-table">
           <caption class="sr-only">État de publication des examens</caption>
@@ -69,7 +95,7 @@
       <div class="admin-section-head">
         <div>
           <h2>Résultats des apprenants</h2>
-          <p>Les 20 premiers apprenants sont affichés par défaut. Vous pouvez aussi rechercher un membre pour consulter ses copies et certificats, puis effacer uniquement ses données d’examen.</p>
+          <p>Les 20 premiers apprenants sont affichés par défaut. Vous pouvez aussi rechercher un membre pour consulter ses copies et certificats. Les résultats et les certificats disposent de deux suppressions indépendantes.</p>
         </div>
       </div>
       <form id="learnerSearchForm" class="admin-learner-search">
@@ -88,7 +114,7 @@
         </table>
       </div>
       <div class="callout admin-warning" role="note">
-        <strong>Suppression définitive des résultats uniquement.</strong> Les copies, réponses, notes et certificats de l’apprenant seront supprimés. Son compte, son profil et sa progression dans les formations seront conservés. Les administrateurs et votre propre compte ne peuvent pas être ciblés.
+        <strong>Deux suppressions indépendantes.</strong> « Effacer les résultats » supprime les copies, réponses, notes, résultats de quiz et rendus d’exercices, mais conserve les certificats. « Supprimer les certificats » supprime uniquement les certificats et conserve les résultats. Dans les deux cas, le compte, le profil, les badges et la progression sont conservés. Les administrateurs et votre propre compte ne peuvent pas être ciblés.
       </div>
     </section>
 

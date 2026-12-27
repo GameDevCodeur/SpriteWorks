@@ -9,6 +9,7 @@
   var df = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
   var urls = [];
   var db;
+  var currentAdminUserId = null;
 
   function say(text, error) { status.textContent = text; status.dataset.error = error ? 'true' : 'false'; status.hidden = !text; }
   function deny(text, showLogin) {
@@ -66,6 +67,88 @@
     renderOverview(r.data);
   }
 
+  function renderCourses(courses) {
+    var body = $('courseList');
+    body.textContent = '';
+    if (!courses || !courses.length) {
+      var empty = el('tr');
+      var cell = el('td', 'Aucune formation enregistrée.');
+      cell.colSpan = 4;
+      empty.appendChild(cell);
+      body.appendChild(empty);
+      return;
+    }
+    courses.forEach(function (course) {
+      var tr = el('tr');
+      var name = el('th');
+      name.scope = 'row';
+      name.appendChild(el('strong', course.title || course.id));
+      name.appendChild(el('small', course.slug || course.id, 'admin-exam-id'));
+      var chapters = el('td', nf.format(Number(course.lesson_count || 0)));
+      var state = el('td');
+      state.appendChild(el('span', course.published ? 'Publiée' : 'Non publiée',
+        'admin-exam-state ' + (course.published ? 'is-published' : 'is-unpublished')));
+      var action = el('td');
+      var button = el('button', null, 'admin-course-switch');
+      button.type = 'button';
+      button.setAttribute('role', 'switch');
+      button.setAttribute('aria-checked', course.published ? 'true' : 'false');
+      button.setAttribute('aria-label', (course.published ? 'Désactiver ' : 'Activer ') + (course.title || course.id));
+      button.title = course.published ? 'Formation activée — cliquer pour désactiver' : 'Formation désactivée — cliquer pour activer';
+      button.appendChild(el('span', null, 'admin-course-switch-track'));
+      button.appendChild(el('span', course.published ? 'Activée' : 'Désactivée', 'admin-course-switch-label'));
+      button.addEventListener('click', function () { toggleCourse(course, button); });
+      action.appendChild(button);
+      tr.appendChild(name); tr.appendChild(chapters); tr.appendChild(state); tr.appendChild(action);
+      body.appendChild(tr);
+    });
+  }
+
+  async function loadCourses() {
+    var statusNode = $('courseManagementStatus');
+    statusNode.textContent = 'Chargement des formations…';
+    var r = await db.rpc('sw_admin_list_courses');
+    if (r.error) throw r.error;
+    var courses = (r.data || []).map(function (course) {
+      course.lesson_count = 0;
+      return course;
+    });
+    // Le nombre de chapitres est une information complémentaire ; son indisponibilité
+    // ne doit pas empêcher la gestion de la publication.
+    var counts = await db.from('course_lessons').select('course_id');
+    if (!counts.error && counts.data) {
+      var byCourse = {};
+      counts.data.forEach(function (row) { byCourse[row.course_id] = (byCourse[row.course_id] || 0) + 1; });
+      courses.forEach(function (course) { course.lesson_count = byCourse[course.id] || 0; });
+    }
+    renderCourses(courses);
+    statusNode.textContent = courses.length + ' formation(s) chargée(s).';
+  }
+
+  async function toggleCourse(course, button) {
+    var next = !course.published;
+    var action = next ? 'publier' : 'dépublier';
+    var warning = next
+      ? 'La formation « ' + course.title + ' » apparaîtra dans le catalogue public.'
+      : 'La formation « ' + course.title + ' » disparaîtra du catalogue. Ses chapitres et les progressions existantes seront conservés.';
+    if (!window.confirm('Confirmer : ' + action + ' cette formation ?\\n\\n' + warning)) return;
+    button.disabled = true;
+    $('courseManagementStatus').textContent = 'Mise à jour de la publication…';
+    try {
+      var r = await db.rpc('sw_admin_set_course_published', {
+        p_course_id: course.id,
+        p_published: next
+      });
+      if (r.error) throw r.error;
+      await loadCourses();
+      say('Formation « ' + course.title + ' » ' + (next ? 'publiée.' : 'dépubliée.') );
+    } catch (e) {
+      $('courseManagementStatus').textContent = 'Modification impossible.';
+      say('Impossible de ' + action + ' la formation : ' + (e.message || e), true);
+      button.disabled = false;
+    }
+  }
+
   function renderExams(exams) {
     var body = $('examList');
     body.textContent = '';
@@ -92,6 +175,10 @@
       button.setAttribute('aria-label', (exam.published ? 'Désactiver ' : 'Activer ') + (exam.title || exam.course_id));
       button.addEventListener('click', function () { toggleExam(exam, button); });
       action.appendChild(button);
+      var preview = el('a', 'Aperçu admin', 'btn btn-outline btn-sm');
+      preview.href = 'examen.html?cours=' + encodeURIComponent(exam.course_id) + '&preview=admin';
+      preview.style.marginLeft = '0.35rem';
+      action.appendChild(preview);
       tr.appendChild(name); tr.appendChild(state); tr.appendChild(action);
       body.appendChild(tr);
     });
@@ -150,12 +237,22 @@
       var attempts = el('td', nf.format(Number(learner.exam_count || 0)));
       var certificates = el('td', nf.format(Number(learner.certificate_count || 0)));
       var action = el('td');
-      var button = el('button', 'Effacer les résultats', 'btn sw-btn-danger btn-sm');
-      button.type = 'button';
-      button.disabled = Number(learner.exam_count || 0) === 0 && Number(learner.certificate_count || 0) === 0;
-      button.setAttribute('aria-label', 'Effacer les résultats de ' + (learner.display_name || learner.email));
-      button.addEventListener('click', function () { deleteLearnerExamData(learner, button); });
-      action.appendChild(button);
+      var protectedTarget = learner.is_admin === true || learner.user_id === currentAdminUserId;
+      var resultsButton = el('button', 'Effacer les résultats', 'btn sw-btn-danger btn-sm');
+      resultsButton.type = 'button';
+      resultsButton.disabled = protectedTarget;
+      if (protectedTarget) resultsButton.textContent = learner.user_id === currentAdminUserId ? 'Votre compte protégé' : 'Administrateur protégé';
+      resultsButton.setAttribute('aria-label', protectedTarget ? 'Suppression interdite pour ce compte' : 'Effacer les résultats de ' + (learner.display_name || learner.email));
+      resultsButton.addEventListener('click', function () { deleteLearnerExamData(learner, resultsButton); });
+      action.appendChild(resultsButton);
+
+      var certificatesButton = el('button', 'Supprimer les certificats', 'btn btn-outline btn-sm');
+      certificatesButton.type = 'button';
+      certificatesButton.disabled = protectedTarget || Number(learner.certificate_count || 0) === 0;
+      certificatesButton.style.marginTop = '0.35rem';
+      certificatesButton.setAttribute('aria-label', protectedTarget ? 'Suppression interdite pour ce compte' : 'Supprimer les certificats de ' + (learner.display_name || learner.email));
+      certificatesButton.addEventListener('click', function () { deleteLearnerCertificates(learner, certificatesButton); });
+      action.appendChild(certificatesButton);
       tr.appendChild(identity);
       tr.appendChild(attempts);
       tr.appendChild(certificates);
@@ -207,9 +304,9 @@
     var displayName = learner.display_name || learner.email || 'cet apprenant';
     var attempts = Number(learner.exam_count || 0);
     var certificates = Number(learner.certificate_count || 0);
-    var warning = 'Suppression définitive pour ' + displayName + ' (' + learner.email + ').\\n\\n' +
-      attempts + ' copie(s) / note(s) et ' + certificates + ' certificat(s) seront effacés.\\n' +
-      'Le compte et la progression des formations seront conservés. Cette action est irréversible.';
+    var warning = 'Suppression définitive des résultats uniquement pour ' + displayName + ' (' + learner.email + ').\\n\\n' +
+      attempts + ' copie(s) / note(s), ainsi que ses résultats de quiz et ses rendus d’exercices, seront effacés.\\n' +
+      'Ses certificats seront conservés. Le compte, le profil, les badges et la progression des formations seront également conservés. Cette action est irréversible.';
     if (!window.confirm(warning)) return;
 
     var confirmation = window.prompt('Pour confirmer, saisissez exactement l’adresse e-mail de cet apprenant :', '');
@@ -220,7 +317,7 @@
     }
 
     button.disabled = true;
-    $('learnerManagementStatus').textContent = 'Suppression des copies, notes et certificats…';
+    $('learnerManagementStatus').textContent = 'Suppression des copies, notes et résultats…';
     try {
       var r = await db.rpc('sw_admin_delete_learner_exam_data', {
         p_user_id: learner.user_id,
@@ -229,17 +326,62 @@
       if (r.error) throw r.error;
       var result = r.data || {};
       $('learnerManagementStatus').textContent =
-        nf.format(Number(result.deleted_attempts || 0)) + ' copie(s) et note(s), ' +
-        nf.format(Number(result.deleted_certificates || 0)) + ' certificat(s) supprimé(s). Compte et progression conservés.';
-      await searchLearners();
+        nf.format(Number(result.deleted_attempts || 0)) + ' copie(s) / note(s), ' +
+        nf.format(Number(result.deleted_quiz_attempts || 0)) + ' résultat(s) de quiz et ' +
+        nf.format(Number(result.deleted_exercise_submissions || 0)) + ' rendu(s) d’exercice supprimé(s). Compte, profil et progression conservés.';
+      await refreshLearnersAfterAction();
       $('learnerManagementStatus').textContent =
-        nf.format(Number(result.deleted_attempts || 0)) + ' copie(s) et note(s), ' +
-        nf.format(Number(result.deleted_certificates || 0)) + ' certificat(s) supprimé(s). Compte et progression conservés.';
+        nf.format(Number(result.deleted_attempts || 0)) + ' copie(s) / note(s), ' +
+        nf.format(Number(result.deleted_quiz_attempts || 0)) + ' résultat(s) de quiz et ' +
+        nf.format(Number(result.deleted_exercise_submissions || 0)) + ' rendu(s) d’exercice supprimé(s). Compte, profil et progression conservés.';
       say('Données d’examen supprimées pour ' + displayName + '.');
     } catch (e) {
       $('learnerManagementStatus').textContent = 'Suppression impossible : ' + (e.message || e);
       button.disabled = false;
     }
+  }
+
+  async function deleteLearnerCertificates(learner, button) {
+    var displayName = learner.display_name || learner.email || 'cet apprenant';
+    var certificates = Number(learner.certificate_count || 0);
+    if (certificates < 1) return;
+
+    var warning = 'Suppression définitive des ' + certificates + ' certificat(s) de ' + displayName +
+      ' (' + learner.email + ').\\n\\nLes copies, réponses, notes, résultats de quiz, rendus d’exercices, compte, profil, badges et progression seront conservés.\\n' +
+      'Cette action est irréversible.';
+    if (!window.confirm(warning)) return;
+
+    var confirmation = window.prompt('Pour confirmer, saisissez exactement l’adresse e-mail de cet apprenant :', '');
+    if (confirmation === null) return;
+    if (confirmation.trim().toLowerCase() !== String(learner.email || '').trim().toLowerCase()) {
+      window.alert('L’adresse e-mail ne correspond pas. Aucun certificat n’a été supprimé.');
+      return;
+    }
+
+    button.disabled = true;
+    $('learnerManagementStatus').textContent = 'Suppression des certificats…';
+    try {
+      var r = await db.rpc('sw_admin_delete_learner_certificates', {
+        p_user_id: learner.user_id,
+        p_confirm_email: confirmation.trim()
+      });
+      if (r.error) throw r.error;
+      var result = r.data || {};
+      var deleted = Number(result.deleted_certificates || 0);
+      await refreshLearnersAfterAction();
+      $('learnerManagementStatus').textContent = nf.format(deleted) +
+        ' certificat(s) supprimé(s). Les copies, notes, compte, profil et progression sont conservés.';
+      say('Certificats supprimés pour ' + displayName + '.');
+    } catch (e) {
+      $('learnerManagementStatus').textContent = 'Suppression des certificats impossible : ' + (e.message || e);
+      button.disabled = false;
+    }
+  }
+
+  async function refreshLearnersAfterAction() {
+    var query = $('learnerSearchInput').value.trim();
+    if (query.length >= 2) await searchLearners();
+    else await loadDefaultLearners();
   }
 
   async function backup() {
@@ -273,12 +415,97 @@
     }
   }
 
+
+  function renderCssSubmissions(rows) {
+    var root = $('cssSubmissionList'); root.textContent = '';
+    if (!rows || !rows.length) { root.appendChild(el('p','Aucune copie CSS rendue.','muted-note')); return; }
+    rows.forEach(function (item) {
+      // Chaque copie est repliée par défaut : son résumé reste lisible même avec
+      // un grand nombre de candidats. Le composant natif details/summary est accessible au clavier.
+      var card = el('details', null, 'admin-css-submission');
+      card.dataset.attemptId = item.attempt_id;
+      var summary = el('summary', null, 'admin-css-submission-summary');
+      var summaryMain = el('span', null, 'admin-css-submission-main');
+      summaryMain.appendChild(el('strong','Copie · '+(item.learner_name || 'Membre')));
+      summaryMain.appendChild(el('span',
+        (item.submitted_at ? df.format(new Date(item.submitted_at)) : 'Date inconnue') +
+        ' · QCM : '+(item.qcm_correct_count == null ? '—' : item.qcm_correct_count+'/20'),
+        'admin-css-submission-meta'));
+      var summaryAction = el('span','Ouvrir la copie','admin-css-submission-action');
+      summary.appendChild(summaryMain); summary.appendChild(summaryAction);
+      card.appendChild(summary);
+
+      var content = el('div', null, 'admin-css-submission-content');
+      if (item.user_id) content.appendChild(el('p','Identifiant : '+item.user_id,'muted-note'));
+      var analysis = el('div'); analysis.appendChild(el('h5','Réponses d’analyse'));
+      (item.analysis_answers || []).forEach(function(answer,i){
+        analysis.appendChild(el('p','Question '+(i+1)+': '+String(answer || '—')));
+      });
+      content.appendChild(analysis);
+      var pre = el('pre', item.css_submission || 'Aucun CSS transmis.');
+      pre.style.whiteSpace='pre-wrap'; pre.style.maxHeight='22rem'; pre.style.overflow='auto';
+      content.appendChild(el('h5','Réalisation CSS')); content.appendChild(pre);
+      content.appendChild(el('p','Barème : analyse /10 · pratique /20 · total /50. Réussite : au moins 16/20 au QCM et 40/50 au total.'));
+      var form=el('form'); form.className='admin-css-grade-form';
+      var analysisLabel=el('label','Note analyse (0 à 10)'); var analysisInput=el('input'); analysisInput.type='number'; analysisInput.min='0'; analysisInput.max='10'; analysisInput.required=true; analysisInput.value=item.analysis_score == null ? '' : item.analysis_score; analysisLabel.appendChild(analysisInput);
+      var practiceLabel=el('label','Note pratique (0 à 20)'); var practiceInput=el('input'); practiceInput.type='number'; practiceInput.min='0'; practiceInput.max='20'; practiceInput.required=true; practiceInput.value=item.practice_score == null ? '' : item.practice_score; practiceLabel.appendChild(practiceInput);
+      var notesLabel=el('label','Commentaires de correction'); var notes=el('textarea'); notes.rows=3; notes.maxLength=5000; notes.value=item.grading_notes || ''; notesLabel.appendChild(notes);
+      var submit=el('button','Enregistrer la correction','btn btn-primary btn-sm'); submit.type='submit';
+      var actionRow=el('div',null,'admin-css-grade-actions');
+      var feedback=el('span',null,'admin-css-grade-feedback'); feedback.setAttribute('role','status'); feedback.setAttribute('aria-live','polite');
+      actionRow.appendChild(submit); actionRow.appendChild(feedback);
+      form.appendChild(analysisLabel); form.appendChild(practiceLabel); form.appendChild(notesLabel); form.appendChild(actionRow);
+      form.addEventListener('submit',async function(ev){
+        ev.preventDefault();
+        var a=Number(analysisInput.value),p=Number(practiceInput.value);
+        if(!Number.isInteger(a)||a<0||a>10||!Number.isInteger(p)||p<0||p>20){
+          feedback.textContent='Notes invalides : analyse 0–10, pratique 0–20.';
+          return;
+        }
+        submit.disabled=true;
+        feedback.textContent='Enregistrement de la correction…';
+        var result;
+        try{
+          result=await db.rpc('sw_grade_css_exam',{p_attempt:item.attempt_id,p_analysis_score:a,p_practice_score:p,p_notes:notes.value});
+          if(result.error) throw result.error;
+        }catch(e){
+          feedback.textContent='Correction impossible : '+(e.message||e);
+          submit.disabled=false;
+          return;
+        }
+        var confirmation='Correction enregistrée : '+result.data.total_points+'/50 — '+(result.data.passed?'réussite':'non réussi')+'.';
+        try{
+          await loadCssSubmissions({preserveStatus:true});
+          var refreshedCard=Array.from($('cssSubmissionList').querySelectorAll('[data-attempt-id]')).find(function(node){return node.dataset.attemptId===item.attempt_id;});
+          var refreshedFeedback=refreshedCard && refreshedCard.querySelector('.admin-css-grade-feedback');
+          if(refreshedFeedback) refreshedFeedback.textContent=confirmation+' Les notes enregistrées sont affichées dans la copie.';
+        }catch(e){
+          feedback.textContent=confirmation+' La liste n’a pas pu être actualisée : '+(e.message||e);
+        }
+      });
+      content.appendChild(form);
+      card.appendChild(content);
+      root.appendChild(card);
+    });
+  }
+
+  async function loadCssSubmissions(options){
+    var preserveStatus=options && options.preserveStatus;
+    if(!preserveStatus) $('cssGradingStatus').textContent='Chargement des copies CSS…';
+    var r=await db.rpc('sw_list_css_exam_submissions');
+    if(r.error) throw r.error;
+    var rows=typeof r.data==='string'?JSON.parse(r.data):r.data;
+    renderCssSubmissions(rows || []);
+    if(!preserveStatus) $('cssGradingStatus').textContent=(rows||[]).length+' copie(s) CSS chargée(s).';
+  }
+
   async function init() {
     try {
       db = await window.SpriteWorksDB.getClient();
     } catch (e) { return deny('Le service de base de données est indisponible : ' + (e.message || e), false); }
     var session = (await db.auth.getSession()).data.session;
     if (!session) return deny('Connectez-vous avec un compte administrateur pour accéder à cette page.', true);
+    currentAdminUserId = session.user.id;
     var check = await db.rpc('sw_is_admin');
     if (check.error) {
       return deny(/sw_is_admin/.test(check.error.message || '')
@@ -291,13 +518,15 @@
     document.querySelectorAll('[data-admin-tab]').forEach(function (button) {
       button.addEventListener('click', function () { activateAdminTab(button.getAttribute('data-admin-tab')); });
     });
-    activateAdminTab('learners');
+    activateAdminTab('courses');
     $('backupButton').addEventListener('click', backup);
     $('refreshButton').addEventListener('click', function () { loadOverview().then(function () { say(''); }).catch(function (e) { say('Actualisation impossible : ' + e.message, true); }); });
     $('refreshExamsButton').addEventListener('click', function () { loadExams().catch(function (e) { $('examManagementStatus').textContent = 'Actualisation impossible : ' + e.message; }); });
+    $('refreshCssSubmissionsButton').addEventListener('click', function () { loadCssSubmissions().catch(function(e){ $('cssGradingStatus').textContent='Chargement impossible : '+e.message; }); });
+    $('refreshCoursesButton').addEventListener('click', function () { loadCourses().catch(function (e) { $('courseManagementStatus').textContent = 'Actualisation impossible : ' + e.message; }); });
     $('learnerSearchForm').addEventListener('submit', function (event) { event.preventDefault(); searchLearners(); });
     loadDefaultLearners();
-    try { await Promise.all([loadOverview(), loadExams()]); say(''); }
+    try { await Promise.all([loadOverview(), loadExams(), loadCourses(), loadCssSubmissions()]); say(''); }
     catch (e) { say('Impossible de charger les données administratives : ' + (e.message || e), true); }
   }
 

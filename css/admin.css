@@ -82,3 +82,327 @@
 .admin-tab-panel[hidden] { display: none !important; }
 .admin-panel-title { margin: 0 0 .85rem; }
 @media (max-width: 600px) { .admin-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .admin-menu-item { padding: .6rem .4rem; } }
+
+
+/* Lisibilité des formulaires d'administration — champs et zones de correction */
+.admin-main,
+.admin-main #adminApp { color: var(--sw-text); }
+
+.admin-main input:not([type="checkbox"]):not([type="radio"]),
+.admin-main select,
+.admin-main textarea,
+.admin-css-grade-form input,
+.admin-css-grade-form textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding: .8rem .95rem;
+  border: 1px solid var(--sw-line-strong);
+  border-radius: var(--sw-radius);
+  background: #0d1411;
+  color: #f4f8f6;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.24);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.admin-main input::placeholder,
+.admin-main textarea::placeholder {
+  color: #9aa9a2;
+  opacity: 1;
+}
+
+.admin-main input:focus,
+.admin-main select:focus,
+.admin-main textarea:focus,
+.admin-css-grade-form input:focus,
+.admin-css-grade-form textarea:focus {
+  outline: 3px solid rgba(54,196,141,.2);
+  outline-offset: 1px;
+  border-color: var(--sw-green);
+  background: #111b16;
+  box-shadow: 0 0 0 1px var(--sw-green-line);
+}
+
+.admin-css-grading {
+  margin-top: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid var(--sw-green-line);
+  border-radius: var(--sw-radius-l);
+  background: linear-gradient(180deg, rgba(54,196,141,.07), rgba(24,32,29,.72));
+}
+
+.admin-css-grading > h3 {
+  margin: 0 0 .55rem;
+  color: var(--sw-text);
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+
+.admin-css-grading > p { line-height: 1.6; }
+
+#cssSubmissionList {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+#cssSubmissionList > article.academy-panel {
+  display: grid;
+  gap: .85rem;
+  padding: 1.25rem;
+  border: 1px solid var(--sw-line-strong);
+  background: #141c18;
+}
+
+#cssSubmissionList article h4 {
+  margin: 0;
+  color: var(--sw-green-text);
+  font-size: 1.12rem;
+}
+
+#cssSubmissionList article h5 {
+  margin: .25rem 0 .35rem;
+  color: var(--sw-text);
+  font-size: .98rem;
+}
+
+#cssSubmissionList article p { margin: 0; line-height: 1.6; }
+#cssSubmissionList article pre {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--sw-line);
+  border-radius: var(--sw-radius);
+  background: #090e0c;
+  color: #e6eee9;
+  font: .9rem/1.65 var(--sw-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.admin-css-grade-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: .35rem;
+  padding: 1.1rem;
+  border: 1px solid rgba(98,207,220,.28);
+  border-radius: var(--sw-radius);
+  background: rgba(8,15,12,.72);
+}
+
+.admin-css-grade-form label {
+  display: grid;
+  align-content: start;
+  gap: .5rem;
+  color: #e8f0ec;
+  font-size: .92rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.admin-css-grade-form input {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.admin-css-grade-form label:has(textarea) { grid-column: 1 / -1; }
+.admin-css-grade-form textarea {
+  min-height: 7rem;
+  resize: vertical;
+  font-weight: 400;
+}
+
+.admin-css-grade-form button {
+  justify-self: start;
+  min-height: 2.9rem;
+  padding: .75rem 1.2rem;
+  font-size: .95rem;
+  font-weight: 750;
+}
+
+.admin-css-grade-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.admin-css-grade-feedback {
+  color: var(--sw-green-text);
+  font-size: .92rem;
+  line-height: 1.5;
+}
+
+.admin-css-grade-feedback:empty { display: none; }
+
+.admin-css-grade-form button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+#cssGradingStatus {
+  padding: .75rem .9rem;
+  border: 1px solid var(--sw-line);
+  border-radius: var(--sw-radius);
+  background: rgba(8,15,12,.55);
+  color: var(--sw-text);
+  line-height: 1.55;
+}
+
+@media (max-width: 640px) {
+  .admin-css-grading { padding: 1rem; }
+  .admin-css-grade-form { grid-template-columns: 1fr; padding: .9rem; }
+  .admin-css-grade-form label:has(textarea) { grid-column: auto; }
+  .admin-css-grade-form button { width: 100%; }
+  #cssSubmissionList > article.academy-panel { padding: 1rem; }
+}
+
+
+/* Copies CSS repliables : un résumé compact par candidat */
+#cssSubmissionList > .admin-css-submission {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--sw-line-strong);
+  border-radius: var(--sw-radius-l);
+  background: #141c18;
+  box-shadow: var(--sw-shadow);
+}
+
+.admin-css-submission > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4.5rem;
+  padding: 1rem 1.15rem;
+  color: var(--sw-text);
+  cursor: pointer;
+  list-style: none;
+}
+
+.admin-css-submission > summary::-webkit-details-marker { display: none; }
+.admin-css-submission > summary::after {
+  content: "＋";
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--sw-green-line);
+  border-radius: 50%;
+  color: var(--sw-green-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.admin-css-submission[open] > summary {
+  border-bottom: 1px solid var(--sw-line-strong);
+  background: rgba(54,196,141,.07);
+}
+
+.admin-css-submission[open] > summary::after { content: "−"; }
+.admin-css-submission > summary:focus-visible {
+  outline: 3px solid var(--sw-green);
+  outline-offset: -3px;
+}
+
+.admin-css-submission-main {
+  display: grid;
+  min-width: 0;
+  gap: .3rem;
+}
+
+.admin-css-submission-main strong {
+  overflow-wrap: anywhere;
+  color: var(--sw-green-text);
+  font-size: 1.05rem;
+}
+
+.admin-css-submission-meta {
+  color: var(--sw-text-muted);
+  font-size: .88rem;
+  line-height: 1.45;
+}
+
+.admin-css-submission-action {
+  flex: 0 0 auto;
+  color: var(--sw-green-text);
+  font-size: .88rem;
+  font-weight: 700;
+}
+
+.admin-css-submission-content {
+  display: grid;
+  gap: .85rem;
+  padding: 1.15rem;
+}
+
+.admin-css-submission-content > p { margin: 0; line-height: 1.6; }
+.admin-css-submission-content h5 { margin: .25rem 0 .35rem; }
+
+@media (max-width: 560px) {
+  .admin-css-submission > summary { padding: .85rem; gap: .6rem; }
+  .admin-css-submission-action { font-size: .78rem; }
+  .admin-css-submission-content { padding: .85rem; }
+}
+
+
+/* Interrupteur de publication des formations */
+.admin-course-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 2.4rem;
+  padding: .2rem .35rem;
+  border: 0;
+  background: transparent;
+  color: var(--sw-text);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.admin-course-switch-track {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 2.8rem;
+  height: 1.55rem;
+  border: 1px solid var(--sw-line-strong);
+  border-radius: 999px;
+  background: #39433f;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.admin-course-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.35);
+  transition: transform .18s ease;
+}
+.admin-course-switch[aria-checked="true"] .admin-course-switch-track {
+  border-color: var(--sw-green);
+  background: var(--sw-green-deep);
+}
+.admin-course-switch[aria-checked="true"] .admin-course-switch-track::after {
+  transform: translateX(1.25rem);
+}
+.admin-course-switch[aria-checked="true"] .admin-course-switch-label {
+  color: var(--sw-green-text);
+}
+.admin-course-switch:focus-visible {
+  outline: 2px solid var(--sw-green-text);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.admin-course-switch:disabled { opacity: .55; cursor: wait; }
