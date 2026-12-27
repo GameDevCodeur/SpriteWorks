@@ -49,8 +49,11 @@
   function updateDurationSummary() {
     const cards = Array.from(grid.querySelectorAll('.course-card'));
     const planned = cards.filter(card => card.classList.contains('is-coming-soon'));
-    const partial = cards.filter(card => card.dataset.durationScope === 'partial');
-    const complete = cards.filter(card => !card.classList.contains('is-coming-soon') && card.dataset.durationScope !== 'partial');
+    // « En cours de publication » tant qu'il manque des chapitres (15 / 15 = formation complète).
+    const isPartial = card => card.dataset.durationScope === 'partial' && Number(card.dataset.chaptersAvailable) < Number(card.dataset.chaptersPlanned);
+    const partial = cards.filter(isPartial);
+    const complete = cards.filter(card => !card.classList.contains('is-coming-soon') && !isPartial(card));
+    const count = list => `${list.length} formation${list.length > 1 ? 's' : ''}`;
     const sum = list => list.reduce((total, card) => total + (Number(card.dataset.durationMinutes) || 0), 0);
     const completeMinutes = sum(complete);
     const partialMinutes = sum(partial);
@@ -59,12 +62,12 @@
       const element = document.getElementById(id);
       if (element) element.textContent = value;
     };
-    setText('durationComplete', `${complete.length} formations · ${formatDuration(completeMinutes)}`);
+    setText('durationComplete', `${count(complete)} · ${formatDuration(completeMinutes)}`);
     const chapters = key => partial.reduce((total, card) => total + (Number(card.dataset[key]) || 0), 0);
     setText('durationPartial', partial.length
-      ? `${partial.length} formation${partial.length > 1 ? 's' : ''} · ${chapters('chaptersAvailable')} chapitres disponibles / ${chapters('chaptersPlanned')} prévus · ${formatDuration(partialMinutes)} estimées`
+      ? `${count(partial)} · ${chapters('chaptersAvailable')} chapitres disponibles / ${chapters('chaptersPlanned')} prévus · ${formatDuration(partialMinutes)} estimées`
       : 'Aucune formation partiellement publiée');
-    setText('durationPlanned', `${planned.length} formations · ${formatDuration(plannedMinutes)}`);
+    setText('durationPlanned', `${count(planned)} · ${formatDuration(plannedMinutes)}`);
     setText('durationTotal', formatDuration(completeMinutes + partialMinutes + plannedMinutes));
   }
   function updateCount() {
