@@ -71,3 +71,7 @@
 .catalog-duration-stat span{display:block;margin-top:.35rem;font-size:1.08rem;font-weight:800;color:var(--accent)}
 .catalog-duration-total{margin:0;font-weight:700}
 .catalog-duration-note{margin:0;color:var(--text-muted);font-size:.85rem}
+
+/* Page Formations : la présentation occupe toute la largeur du contenu. */
+#catalogue .section-header > div{flex:1 1 100%}
+#catalogue .section-subtitle{max-width:none}
