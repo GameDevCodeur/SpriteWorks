@@ -117,6 +117,7 @@
       if (soon && !card.classList.contains('is-coming-soon')) card.outerHTML = renderCourse(course);
     });
   }
+  document.addEventListener('sw:courses-hidden', () => { updateCount(); filterCourses(); });
   // Les formations disponibles d'abord, les formations « Bientôt » en fin de grille.
   const sortComingSoonLast = () => grid.querySelectorAll('.course-card.is-coming-soon').forEach(card => grid.appendChild(card));
   sortComingSoonLast(); updateCount();
